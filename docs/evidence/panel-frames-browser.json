@@ -1,0 +1,53 @@
+{
+  "proof": "panel-frames",
+  "date": "2026-12-28",
+  "environment": "same computer, headless Chrome 1366x633",
+  "pass": [
+    "a student's panels keep their size and place in the frames ({\"#session\":0,\"#world\":0,\"#food\":0,\"#supplies\":0,\".panel-body\":0,\"#journal-toggle\":0,\"#sound-toggle\":0})",
+    "and so do the Host's ({\"#session\":0,\"#world\":0,\"#connection\":0,\"#host-live details\":0,\"#join-links\":0,\"#class-size-row\":0})",
+    "all three pictures came",
+    "no page errors"
+  ],
+  "measured": {
+    "sheet": {
+      "rules": 4,
+      "panels": {
+        "#sheet": 0
+      }
+    },
+    "student": {
+      "rules": 4,
+      "panels": {
+        "#session": 0,
+        "#world": 0,
+        "#food": 0,
+        "#supplies": 0,
+        ".panel-body": 0,
+        "#journal-toggle": 0,
+        "#sound-toggle": 0
+      }
+    },
+    "journal": {
+      "rules": 4,
+      "panels": {
+        "#family-journal": 0
+      }
+    },
+    "host": {
+      "rules": 4,
+      "panels": {
+        "#session": 0,
+        "#world": 0,
+        "#connection": 0,
+        "#host-live details": 0,
+        "#join-links": 0,
+        "#class-size-row": 0
+      }
+    },
+    "pictures": [
+      "boards.webp",
+      "frame.webp",
+      "lip.webp"
+    ]
+  }
+}

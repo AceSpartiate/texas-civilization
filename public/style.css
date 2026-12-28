@@ -2056,3 +2056,22 @@ body:has(#talk-chip:not([hidden])) #host-spotlight{left:12px;transform:none;max-
 #word-card .word-spanish{color:#e7cf95;font-size:14px}
 .report-letter{display:block;margin-top:6px;min-height:40px}
 #journal-sheets{display:flex;flex-wrap:wrap;gap:8px}
+/* ---- Wood and brass (2026-12-28; docs/PANEL_FRAMES.md). The case of a walnut travelling desk: what is written in light letters is on its
+   boards, and what opens over the map is in its frame with brass at the corners. Three pictures of real geometry, 19 KB together,
+   rendered by scripts/frame-art/; where a page is read stays plain paper. The frames are drawn outside the panels' own edges
+   (border-image-outset), so nothing inside moves and no panel is laid out any differently from before. */
+#session,#world,#food,#supplies,#connection,#field-summary,#join-links,#recover-panel,#host-live details,.panel-body,.panel-reason,
+#class-days,#class-size-row,#late,#student-row,#classes-panel{background-color:#2a201c;background-image:url('assets/ui/boards.webp');background-size:900px auto}
+#session{background-position:-40px -8px}
+#world{background-position:-420px -96px}
+#food{background-position:-90px -190px}
+#supplies{background-position:-560px -300px}
+.panel-row:nth-child(3n+1) .panel-body{background-position:-330px -196px}
+.panel-row:nth-child(3n+2) .panel-body{background-position:-20px -300px}
+#session,#world,#food,#supplies,#connection,#join-links,#recover-panel,#host-live details,
+#class-days,#class-size-row,#late,#student-row,#classes-panel{border:1px solid #6d4a34;border-image:url('assets/ui/lip.webp') 14/6px/2px stretch;border-radius:2px}
+#join-links,#recover-panel,#class-days,#class-size-row,#late,#student-row,#classes-panel{border-width:0}
+#selection,#call-menu,#errand,#going,#auto-ask,#sheet,#family-roll,#join,
+#family-journal[data-open=true],#neighbours[data-open=true]{border-image:url('assets/ui/frame.webp') 66/25px/7px stretch;border-radius:3px}
+#journal-toggle,#sound-toggle{background-image:url('assets/ui/boards.webp');background-size:900px auto;background-position:-230px -196px}
+#selection{box-shadow:0 14px 32px #2a201873}
