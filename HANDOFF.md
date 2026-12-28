@@ -13,6 +13,10 @@ Second of the six groups (*"Do 1-6 in order."*). Same computer only: no Chromebo
 
 **Tests.** tests/house-first.test.mjs (9) and tests/auto-ask.test.mjs (3), each shown to fail with its rule taken out (12 injections); `npm run test:family-view` (8), which found that a wheel zoom stopped the view following.
 
+## Released as v2026.12.28.1 — 2026-12-28
+
+From main 584d58c8 (group 1 of the game review): https://github.com/AceSpartiate/texas-civilization/releases/tag/v2026.12.28.1 (changes from v2026.10.27.2: 1.1 MB). `npm test`: 2527 pass, 0 fail, 1 cancelled at the ten-minute limit under load (the news-phase test; it passes alone in 417 s). Browser proofs: 113 of 120 on the first run; the seven that failed pass on their own, two of them only after fixes in the last commits (`end-sequence`, `looks-face`). The packaged game was started with its own runtime, joined and run. Same computer only: no Chromebook, projector, LAN or classroom.
+
 ## Game review, group 1: bugs and slow starts — 2026-12-28 (branch `fix1-1228`)
 
 The owner asked for a review of the whole game, then *"Do 1-6 in order."* This is the first of six groups. Same computer only: headless Chrome here, no Chromebook, projector, LAN or classroom.
