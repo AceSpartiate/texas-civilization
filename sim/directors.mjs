@@ -40,7 +40,7 @@ import { advanceSouth, grantRides, southProjection, tellSouthAccount } from './s
 import { MODES } from './travel.mjs';
 import { questionWaits } from './encounters.mjs';
 import { supplyOptions, supplyProjection } from './supplies.mjs';
-import { homeAnswerers, homeAskProjection, homeOptions } from './home-asks.mjs';
+import { homeAnswerers, homeAskProjection, homeAskWaits, homeOptions } from './home-asks.mjs';
 
 /**
  * What the gathering, the organisation of the army and the march for Béxar rest on.
@@ -1865,8 +1865,8 @@ export function directorProjection(world, householdId, role, { seen = [] } = {})
   const supply = householdId ? supplyProjection(world, householdId) : null;
   // The muster's question (sim/muster.mjs, owner 2026-10-06): whether each of the family's men at Gonzales joins the army.
   const muster = householdId ? musterProjection(world, householdId) : null;
-  // What the family is asked at home, while it is open (sim/home-asks.mjs, 2026-12-28).
-  const home = householdId ? homeAskProjection(world, householdId) : null;
+  // What the family is asked at home, while it is open and nothing greater is (sim/home-asks.mjs, 2026-12-28).
+  const home = householdId && !homeAskWaits(world, householdId) ? homeAskProjection(world, householdId) : null;
   const asked = (march && march.status === 'open' ? march : null) || muster || supply || home || call || (householdId && world.requests[householdId]) || (rumor && rumor.status !== 'overtaken' ? rumor : null);
   // Put while a rider is still talking with the family, it waits until he has gone (sim/encounters.mjs `questionWaits`, owner
   // 2026-09-29, `FIC-GONZ-909`): the rider's meeting says one more thing is waiting, and this comes up when it ends.

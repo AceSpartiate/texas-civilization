@@ -14,7 +14,7 @@ Fifth of the six groups (*"Do 1-6 in order."*). docs/HOME_QUESTIONS.md. Same com
   message opened a waiting rider in place of the request. Both older than this group (public/app.js).
 - **Not done, and the owner's to say**: shorter waits at the rivers for a family that leaves early.
 
-**Tests.** tests/home-asks.test.mjs (9), tests/road.test.mjs (+1), tests/farm-sale.test.mjs (+1), 23 injections
+**Tests.** tests/home-asks.test.mjs (10), tests/road.test.mjs (+1), tests/farm-sale.test.mjs (+1), 25 injections
 (`npm run test:home-asks-injections`); `npm run test:home-asks` in a browser.
 
 ## Game review, group 4: teach more and show learning — 2026-12-28 (branch `fix4-1228`)

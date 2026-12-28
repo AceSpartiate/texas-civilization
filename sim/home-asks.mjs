@@ -32,6 +32,7 @@ import { canAnswerCalls } from './family.mjs';
 import { canTake } from './disease.mjs';
 import { choreAvailability } from './chores.mjs';
 import { mayVote, pollsOpen, winterOpen } from './winter.mjs';
+import { musterAskFor } from './muster.mjs';
 import { supplyAskFor } from './supplies.mjs';
 import { momentOf } from './directors.mjs';
 
@@ -143,9 +144,15 @@ export function homeAskFor(world, householdId) {
   for (const askId of HOME_ASK_IDS) if (asks[askId]?.status === 'open') return { askId, ...asks[askId] };
   return null;
 }
-/** Whether something else is being asked of this family, so that this waits its turn. */
-const asked = (world, householdId, askId) => Boolean((homeAskFor(world, householdId) && !(askId === 'vote' && homeAskFor(world, householdId).askId === 'land-offer')) || supplyAskFor(world, householdId))
+/**
+ * Whether a greater question stands before the family: a call to arms, the march, the muster, the army's request, a rumour, a settlement
+ * short of food. A question at home waits behind it with its minutes, whichever came first, and comes back when it is answered: while
+ * it stood in front, the call's own five minutes ran out behind it unseen (2026-12-28).
+ */
+export const homeAskWaits = (world, householdId) => Boolean(supplyAskFor(world, householdId) || musterAskFor(world, householdId))
   || [world.marches, world.calls, world.requests, world.rumors].some(table => table?.[householdId]?.status === 'open');
+/** Whether something else is being asked of this family, so that this waits its turn. */
+const asked = (world, householdId, askId) => Boolean(homeAskFor(world, householdId) && !(askId === 'vote' && homeAskFor(world, householdId).askId === 'land-offer')) || homeAskWaits(world, householdId);
 
 /** Whether this person can give this answer, and if not, why, in the words on the control. */
 export function homeAvailability(world, householdId, entity, askId, action) {
