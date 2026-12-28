@@ -16,6 +16,7 @@ import { mountClassPanel } from '/class-panel.js';
 import { mountStudentPanel } from '/student-panel.js';
 import { qrSvg } from '/qr.js';
 import { asksTheWay, mountGoing } from '/going.js';
+import { asksForAJob, mountAutoAsk } from '/auto-ask.js';
 import {drawBexarGround,bexarDrawables} from '/bexar-art.js';
 import {alamoOnMap,bexarToSite} from '/bexar-layout.js';
 import {plotArt} from '/field-art.js';
@@ -288,6 +289,12 @@ const errandPopup = mountErrand({
 const goingPopup = mountGoing({
   $, element, api, say,
   send: input => api('/api/command', { ...input, id: crypto.randomUUID?.() || `cmd-${Date.now()}-${Math.random().toString(36).slice(2)}` }),
+});
+// Auto pressed for somebody with no work to repeat asks which work first (public/auto-ask.js).
+const autoAsk = mountAutoAsk({
+  $, element, api, say,
+  send: input => api('/api/command', { ...input, id: crypto.randomUUID?.() || `cmd-${Date.now()}-${Math.random().toString(36).slice(2)}` }),
+  paint: (canvas, choreId) => drawIcon(canvas, choreId, { drawSprite, spriteFrame }),
 });
 // The shot aimed by the student (owner, 2026-10-02; public/hunt-aim.js, sim/hunt-aim.mjs): opened by the sighting's card, its "!" and
 // *Take the shot* on the hunter's card. Its two orders go through here so their ids are made as every command's is.
@@ -1985,7 +1992,7 @@ function speechRoom(canvas) {
   let boxes = null;
   const measure = () => {
     const frame = canvas.getBoundingClientRect(), k = canvas.width / (frame.width || 1);
-    return [...document.querySelectorAll('#hud-left > *, #site-choose, #survey-choose, #hud-right > *, #lesson, #lesson-resume, #military-notice, #encounter, #call-menu, #town-scene, #wagon-load, #tip, #host-spotlight, #map-tools, #selection, #errand, #going, .panel-row[data-focused=true] .panel-icons')]
+    return [...document.querySelectorAll('#hud-left > *, #site-choose, #survey-choose, #hud-right > *, #lesson, #lesson-resume, #military-notice, #encounter, #call-menu, #town-scene, #wagon-load, #tip, #host-spotlight, #map-tools, #selection, #errand, #auto-ask, #going, .panel-row[data-focused=true] .panel-icons')]
       .filter(one => !one.hidden).map(one => one.getBoundingClientRect()).filter(box => box.width && box.height)
       .map(box => ({ left: (box.left - frame.left) * k, right: (box.right - frame.left) * k, top: (box.top - frame.top) * k, bottom: (box.bottom - frame.top) * k }));
   };
@@ -2332,6 +2339,59 @@ function autoView(world, canvas, framing = framingFor(world)) {
     scale: clampTo(Math.min(canvas.width / (maxX - minX), canvas.height / (maxY - minY)), scaleLimits(world, canvas)),
   };
 }
+/**
+ * **A student's own view: close on the family, and with them as they go** (2026-12-28, the game review). The page used to frame the
+ * whole of a journey - thirteen miles, the family's people seven pixels tall - and three miles of country round the farm. Now it stands
+ * over the main person, or whoever else can be drawn, close enough to know them (`FOLLOW_FIGURE` pixels tall), and at home takes in the
+ * house and everybody about it, never wider than the family's own square of land. While a place on the land is being chosen it is the
+ * whole square. A zoom while following changes how close it stands (`followScale`), not whom it follows; Follow puts both back.
+ * Not the Host's, whose view is the class; not while a fight is in the family's sight, which is framed as it was. Null: nobody can be
+ * drawn, and the wide frame stands.
+ */
+const FOLLOW_FIGURE = 46, AT_HOME_MILES = 1;
+/**
+ * Where on the ground each traveller of the family was drawn in the last frame, by id. A traveller is drawn going out of sight and
+ * coming in again at a walk (`sightOf`), miles from where the server has them between, so the camera follows the drawing.
+ */
+const roadDrawn = new Map();
+function keepRoadDrawn(world, camera) {
+  roadDrawn.clear();
+  for (const entity of entitiesOf(world)) {
+    const spot = entity.kind === 'person' && entity.travel && drawnAt.get(entity.id);
+    if (spot) roadDrawn.set(entity.id, camera.toWorld({ x: spot.x, y: spot.y + spot.size * .45 }));
+  }
+}
+let followScale = null;
+function familyFrame(world, canvas, now) {
+  if (world.role === 'host' || battlePoints(world).length) return null;
+  const home = world.map?.sites?.[homeOf(world)], land = world.land?.grant?.bounds;
+  const across = land ? Math.max(land.maxX - land.minX, land.maxY - land.minY) : .53, landScale = canvas.height * .88 / across;
+  // The whole square, a little to the right, clear of the chooser and the family's column.
+  if (land && (siteLooking() || surveyLooking() || housePlacement)) return { cx: (land.minX + land.maxX) / 2 - canvas.width * .12 / landScale, cy: (land.minY + land.maxY) / 2, scale: landScale };
+  const own = entitiesOf(world).filter(entity => entity.kind === 'person' && entity.location && Number.isFinite(entity.location.x) && (!entity.travel || roadDrawn.has(entity.id)) && !entity.service?.seenFall && !entity.service?.offMap && entity.health?.condition !== 'dead' && !unseenOnRoad.has(entity.id));
+  const lead = own.find(entity => entity.id === focusedId) || own.find(entity => entity.travel) || own[0];
+  // Nobody to be seen, all of them on the road between: their land, where they will come in.
+  if (!lead) return home && world.land ? { cx: home.x, cy: home.y, scale: landScale } : null;
+  const still = reducedMotion.matches || world.status !== 'running', drawn = entity => roadDrawn.get(entity.id) || motionProjection.position(entity, now, still) || entity.location;
+  const at = drawn(lead), near = (a, b, miles) => Math.hypot(a.x - b.x, a.y - b.y) <= miles;
+  const close = FOLLOW_FIGURE / PERSON_MILES;
+  if (!home || !near(at, home, AT_HOME_MILES)) return { cx: at.x, cy: at.y, scale: close };
+  const about = [home, at, ...own.map(drawn).filter(point => near(point, home, across * .75))];
+  const minX = Math.min(...about.map(p => p.x)), maxX = Math.max(...about.map(p => p.x)), minY = Math.min(...about.map(p => p.y)), maxY = Math.max(...about.map(p => p.y));
+  const room = 4 * PERSON_MILES;
+  return { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, scale: Math.max(landScale, Math.min(close, canvas.width * .6 / (maxX - minX + room), canvas.height * .6 / (maxY - minY + room))) };
+}
+/** `familyFrame`, as close as the student has set it. */
+function familyView(world, canvas, now) {
+  const frame = familyFrame(world, canvas, now);
+  return frame && followScale ? { ...frame, scale: followScale } : frame;
+}
+/** A student's zoom while the view follows somebody: closer or farther, still following. False when it follows nobody. */
+function zoomFollowing(view, factor) {
+  if (window.__snapshot?.world.role === 'host' || !(view.following || view.watching)) return false;
+  followScale = clampTo(view.scale * factor, view.limits);
+  return true;
+}
 function cameraFor(world, canvas, now = performance.now()) {
   const auto = autoView(world, canvas), limits = scaleLimits(world, canvas);
   // Watching somebody beats both the automatic frame and a remembered pan, and it reads
@@ -2348,7 +2408,7 @@ function cameraFor(world, canvas, now = performance.now()) {
   if (watchedId && unseenOnRoad.has(watchedId)) watchedId = null;
   const watched = watchedId ? entitiesOf(world).find(entity => entity.id === watchedId && entity.location) : null;
   const at = watched?.location
-    ? motionProjection.position(watched, now, reducedMotion.matches || world.status !== 'running')
+    ? roadDrawn.get(watched.id) || motionProjection.position(watched, now, reducedMotion.matches || world.status !== 'running')
     : null;
   const following = !manualView && !watched;
   // Watch on a fight's card (docs/BATTLES.md §2.7): the fight framed as it moves - both sides, the gun and their smoke -
@@ -2367,8 +2427,8 @@ function cameraFor(world, canvas, now = performance.now()) {
   // A gun's shot jolts the film's camera a few pixels (public/battle-cinema.js `shake`).
   const jolt = filmView ? film.shake(now) : null;
   const raw = (filmView && jolt && (jolt.x || jolt.y) ? { ...filmView, cx: filmView.cx + jolt.x / filmView.scale, cy: filmView.cy + jolt.y / filmView.scale } : filmView) || (at
-    ? { cx: at.x, cy: at.y, scale: clampTo(Math.max(auto.scale, limits.max * .55), limits) }
-    : fieldView || chaseFrame || (following ? auto : manualView));
+    ? { cx: at.x, cy: at.y, scale: followScale ?? clampTo(Math.max(auto.scale, limits.max * .55), limits) }
+    : fieldView || chaseFrame || (following ? familyView(world, canvas, now) || auto : manualView));
   const scale = clampTo(raw.scale, limits);
   const { cx, cy } = clampCentre(raw.cx, raw.cy, scale, world, canvas);
   const framed = filmView ? { ...auto, kind: 'battle', title: world.battle?.name || 'The fight' } : fieldView || auto;
@@ -2646,6 +2706,7 @@ function installMapNavigation() {
     if (factor === 1) return;
     if (performance.now() - measuredAt > 500) measure();
     // Keep the point under the cursor still, so zooming feels like a map and not a slideshow.
+    if (zoomFollowing(view, factor)) { handOnMap(WHEEL_SETTLE_MS); requestMapDraw(); return; }
     stopWatching(); takeCamera();
     manualView = zoomAbout(view, factor, localPoint(event), size(), view.limits);
     handOnMap(WHEEL_SETTLE_MS); requestMapDraw();
@@ -2667,6 +2728,7 @@ function installMapNavigation() {
     const next = keyView(view, event.key, size(), view.limits);
     if (!next) return;
     event.preventDefault();
+    if (next.scale !== view.scale && zoomFollowing(view, next.scale / view.scale)) { requestMapDraw(); return; }
     stopWatching(); takeCamera();
     manualView = next;
     requestMapDraw();
@@ -2677,9 +2739,10 @@ function applyMapView(action, { street = false, at = null } = {}) {
   const world = snapshot.world, canvas = $('#world-map');
   if (action === 'cinema') { toggleCinema(world); return; }
   takeCamera(world);
-  if (action === 'follow') { manualView = null; fieldWatch = null; stopWatching(); drawWorld(world); return; }
+  if (action === 'follow') { manualView = null; followScale = null; fieldWatch = null; stopWatching(); drawWorld(world); return; }
   const view = cameraFor(world, canvas);
-  // Zooming or going somewhere leaves off watching, as the wheel and a drag do: watching beats a manual view in
+  if ((action === 'in' || action === 'out') && zoomFollowing(view, action === 'in' ? 1.4 : 1 / 1.4)) { drawWorld(world); return; }
+  // Going somewhere leaves off watching - and, on the Host's page, a zoom does, as the wheel and a drag do: watching beats a manual view in
   // `cameraFor`, so while somebody was watched these buttons changed nothing at all (found 2026-09-14).
   stopWatching();
   if (action === 'in' || action === 'out') {
@@ -5030,6 +5093,7 @@ function drawWorldNow(world) {
   // tick while the figure is drawn every frame between.
   window.__seatedDrawn = Object.fromEntries(seatedDrawn);
   window.__mulesDrawn = Object.fromEntries(mulesDrawn);
+  keepRoadDrawn(world, camera);
   window.__drawnAt = Object.fromEntries([...drawnAt].map(([id, spot]) => [id, { x: spot.x, y: spot.y, size: spot.size }]));
   soundscape?.frame({ camera, canvas, world, battle: battleSeen, chase: chaseSeen, drawnAt });
   // Presentation evidence, same contract as __viewEntities: who was drawn because they
@@ -5402,7 +5466,7 @@ function renderHousehold(world) {
   renderFamilyPanel(world);
   renderCallMenu(world);
   errandPopup.render(world);
-  goingPopup.render(world);
+  goingPopup.render(world); autoAsk.render(world);
   renderSelection(world);
 }
 // Instructions live beside the person they concern, anchored to where they stand.
@@ -8914,7 +8978,7 @@ function renderReadAloud() {
   for (const [key, button] of readButtons) if (!button.isConnected) readButtons.delete(key);
 }
 /** The popups a tip over the map is placed clear of, or waits behind (the errand is held in public/tips.js `tipToShow`). */
-const TIP_HELD_BY = ['#house-plan', '#house-plot', '#going', '#wagon-load', '#site-choose', '#survey-choose'];
+const TIP_HELD_BY = ['#house-plan', '#house-plot', '#auto-ask', '#going', '#wagon-load', '#site-choose', '#survey-choose'];
 /**
  * Every card and dialog a tip waits behind while it is open (owner, 2026-10-09: "none during an open card or dialog"; public/tips.js
  * `tipToShow`'s `held`): the house site and the stake, the house plans and placing the house, the wagon, how they go, the call's menu,
@@ -10228,7 +10292,12 @@ document.addEventListener('click', async event => {
   if (attention) { openNeed(attention.dataset.attention); return; }
   // The auto switch on a row: on if it is off, off if it is on (docs/FAMILY_PANEL.md §11.7).
   const sw = event.target.closest('[data-auto]');
-  if (sw) { setAutoFor(sw.dataset.auto, sw.getAttribute('aria-pressed') !== 'true'); return; }
+  if (sw) {
+    const world = window.__snapshot?.world, on = sw.getAttribute('aria-pressed') !== 'true';
+    if (on && asksForAJob(world?.entities?.find(one => one.id === sw.dataset.auto), world)) autoAsk.open(sw.dataset.auto, sw);
+    else setAutoFor(sw.dataset.auto, on);
+    return;
+  }
   // The star: make this person the main one; on the main person already, go back to them.
   const star = event.target.closest('[data-focus]');
   if (star) { if (!refusedUnseen(star.dataset.focus)) pressStar(star.dataset.focus); return; }

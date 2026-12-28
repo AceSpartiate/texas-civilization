@@ -217,6 +217,19 @@ button:disabled{opacity:.4;cursor:default}
    the bar steps aside while it is open, as it does for the errand and a rider (§12.13). Laid out for 1366x768 and 1024x768. */
 #going{position:absolute;z-index:13;left:max(20rem,calc(50% - 250px));top:56px;width:min(500px,calc(100% - 20rem - 12px));max-height:calc(100% - 56px - 96px);display:flex;flex-direction:column;background:var(--paper);border:1px solid #8fa392;border-radius:10px;padding:10px 12px 12px;box-shadow:0 6px 20px rgba(20,28,20,.32)}
 #going>*{flex:none}
+#auto-ask{position:absolute;z-index:13;left:max(20rem,calc(50% - 280px));top:56px;width:min(560px,calc(100% - 20rem - 12px));max-height:calc(100% - 56px - 96px);overflow:auto;background:var(--paper);border:1px solid #8fa392;border-radius:10px;padding:10px 12px 12px;box-shadow:0 6px 20px rgba(20,28,20,.32)}
+#auto-ask-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#auto-ask-title{font-family:Georgia,serif;font-size:18px}
+#auto-ask-close{background:none;border:none;color:#62736b;font-size:20px;min-height:0;padding:0 4px;cursor:pointer}
+#auto-ask-jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.auto-job{display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 8px;text-align:left;background:#f3ead2;color:#2f2a1c;border:1px solid #b09a6d;border-radius:8px;cursor:pointer}
+.auto-job:hover{background:#fbf4e0;border-color:#7d6a3f}
+.auto-job canvas{flex:none;width:44px;height:44px}
+.auto-job-words{display:flex;flex-direction:column;min-width:0}.auto-job-words strong{font-size:14px}.auto-job-words small{font-size:12px;color:#6b4a2a}
+#auto-ask-why{margin:6px 0 0;font-size:13px;color:#8a3b22}#auto-ask-why:empty{display:none}
+body[data-lesson=true] #auto-ask{top:calc(14px + var(--lesson-room,116px));z-index:15}
+body[data-watching=true] #auto-ask{display:none!important}
+@media (max-width:760px){#auto-ask{left:8px;right:8px;width:auto}#auto-ask-jobs{grid-template-columns:1fr}}
 #going-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #going-title{font-family:Georgia,serif;font-size:18px}
 #going-close{background:none;border:none;color:#62736b;font-size:20px;min-height:0;padding:0 4px;cursor:pointer}

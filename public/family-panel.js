@@ -778,7 +778,8 @@ export const takesSeveral = request => request?.kind === 'call';
 export function autoLabel(entity, on) {
   return on
     ? `${entity.name} is on auto. ${autoLine(entity) || 'The last work at home given them is repeated.'} What they are asked is answered. Press to take the choices back.`
-    : `Let ${entity.name} decide for themself: repeat the work at home given them, working about the place while it cannot be done, and answer what they are asked.`;
+    : entity.keeps ? `Let ${entity.name} go on by themself: repeat the last work at home given them, working about the place while it cannot be done, and answer what they are asked.`
+    : `Let ${entity.name} go on by themself: choose a job for them to keep at. What they are asked is answered.`;
 }
 
 /**

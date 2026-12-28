@@ -446,6 +446,13 @@
          how they'll travel"). Every order that puts somebody on a road opens this first. Every way, its facts, why one is
          shut and which is quickest are the server's (`/api/ways`, sim/going.mjs); public/going.js draws them and sends the
          one order with the way chosen. Enter sends them; Escape sends nobody. -->
+    <!-- Auto pressed for somebody with no work to repeat (public/auto-ask.js, 2026-12-28): the job first, then the switch. -->
+    <div id="auto-ask" hidden role="dialog" aria-labelledby="auto-ask-title">
+      <div id="auto-ask-head"><span id="auto-ask-title"></span><button type="button" id="auto-ask-close" aria-label="Close, and leave auto off">×</button></div>
+      <p class="ask-text">They do it over and over until you change it.</p>
+      <div id="auto-ask-jobs" role="group" aria-labelledby="auto-ask-title"></div>
+      <p id="auto-ask-why" role="alert"></p>
+    </div>
     <div id="going" hidden role="dialog" aria-labelledby="going-title" aria-describedby="going-text">
       <div id="going-head"><span id="going-title">How will they go?</span><button type="button" id="going-close" aria-label="Close, and send nobody">×</button></div>
       <p id="going-text" class="ask-text"></p>

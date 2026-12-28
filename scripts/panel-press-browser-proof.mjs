@@ -245,6 +245,8 @@ try {
     const down = got ? null : await page.evaluate(() => window.__downOn);
     assert.ok(got, `press ${press + 1} (${onSwitch ? 'an auto switch' : 'an icon'}) held across a snapshot never reached what was pressed: ${JSON.stringify(down)}`);
     if (!onSwitch) await settle();
+    // Auto pressed for somebody with no job asks which (public/auto-ask.js); put away before the next press.
+    else { await page.waitForTimeout(300); await page.keyboard.press('Escape'); }
   }
   // Every switch back as it was found.
   for (const id of autoIds) if (world().entities[id]?.auto) await post('/api/command', { id: `proof-auto-${crypto.randomUUID()}`, action: 'set-auto', entityId: id, on: false }, studentCookie).catch(() => {});

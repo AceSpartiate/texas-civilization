@@ -152,14 +152,26 @@ try {
   const hunter = () => world().entities[hunterId];
   const sw = page.locator(`.panel-row[data-entity-id="${hunterId}"] .panel-auto`);
   assert.equal(await sw.getAttribute('aria-pressed'), 'false');
+  // Nobody has given them work that repeats, so Auto asks which first and stays off until it is told (public/auto-ask.js, 2026-12-28).
   await sw.click();
-  await page.waitForFunction(id => window.__familyPanel?.find(row => row.id === id)?.auto === true, hunterId, { timeout: 10000 });
-  assert.equal(hunter().auto, true, 'the server does not hold the switch');
-  assert.equal(await sw.getAttribute('aria-pressed'), 'true');
-  assert.match(await sw.getAttribute('aria-label'), /take the choices back/);
-  assert.ok(world().events.some(event => event.actorId === hunterId && /decide for themself/.test(event.text)), 'the switch was not written into the family record');
-  ok(`the word "auto" pressed on ${hunter().name}'s row: the server holds it, the row shows pressed on the next snapshot, and the record says so`);
-  await shot(page, 'switch-on');
+  await page.locator('#auto-ask').waitFor({ state: 'visible', timeout: 10000 });
+  assert.match(await page.locator('#auto-ask-title').textContent(), /^What should \S+ keep doing\?$/);
+  const jobs = await page.locator('.auto-job').evaluateAll(tiles => tiles.map(tile => ({ id: tile.dataset.job, words: tile.textContent, w: tile.getBoundingClientRect().width })));
+  assert.ok(jobs.length >= 3 && jobs.some(job => job.id === 'hunt-timber'), `the jobs offered: ${JSON.stringify(jobs)}`);
+  measured.jobs = {};
+  for (const [width, height] of [[1366, 633], [1024, 640]]) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(400);
+    const box = await page.locator('#auto-ask').boundingBox();
+    assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `the question is off a ${width}x${height} screen: ${JSON.stringify(box)}`);
+    await shot(page, `ask-${width}`);
+  }
+  await page.setViewportSize({ width: 1440, height: 950 });
+  measured.jobs = jobs.map(job => job.id);
+  assert.ok(!hunter().auto, 'auto went on before a job was chosen');
+  await page.keyboard.press('Escape');
+  await page.locator('#auto-ask').waitFor({ state: 'hidden' });
+  assert.ok(!hunter().auto, 'closing the question switched auto on');
+  ok(`Auto pressed for ${hunter().name}, who has no job: the page asks which (${jobs.length} offered), and closed, auto is still off`);
 
   // ------------------------------------------------------------------- a hunt from the panel: decided alone, and repeated
   await asMain(page, hunterId);
@@ -191,7 +203,16 @@ try {
   }
   measured.childrenGivenAuto = talked;
   assert.equal(answer.glowed, true, `the hunt was not taken: ${answer.error || 'no glow'} (server: ${JSON.stringify(hunter().chore)} ${hunter().task} ${JSON.stringify(hunter().location)})`);
-  ok('a hunt sent from the panel with the switch on, and the icon glowing');
+  ok('a hunt sent from the panel, and the icon glowing');
+  // The hunt is the job now: Auto goes on with nothing asked.
+  await sw.click();
+  await page.waitForFunction(id => window.__familyPanel?.find(row => row.id === id)?.auto === true, hunterId, { timeout: 10000 });
+  assert.equal(hunter().auto, true, 'the server does not hold the switch');
+  assert.equal(await sw.getAttribute('aria-pressed'), 'true');
+  assert.match(await sw.getAttribute('aria-label'), /take the choices back/);
+  assert.ok(world().events.some(event => event.actorId === hunterId && /decide for themself/.test(event.text)), 'the switch was not written into the family record');
+  ok(`the word "auto" pressed on ${hunter().name}'s row: the server holds it, the row shows pressed on the next snapshot, and the record says so`);
+  await shot(page, 'switch-on');
   const started = Date.now();
   let asking = 0, glows = 0, wasGlowing = true;
   while (hunts(hunterId) < 2 && Date.now() - started < 240000) {
@@ -252,16 +273,29 @@ try {
   await onAuto(planterId);
   await page.waitForFunction(id => /^Auto: plant the field/.test(window.__familyPanel?.find(row => row.id === id)?.autoSays || ''), planterId, { timeout: 10000 });
   ok(`${world().entities[planterId].name} sent to plant the field from the panel, then put on auto: the row says "Auto: plant the field"`);
-  await onAuto(reaperId);
+  // The mother has no job yet: the question, and one chosen from it.
+  await page.locator(`.panel-row[data-entity-id="${reaperId}"] .panel-auto`).click();
+  const job = page.locator('.auto-job[data-job=build-house]');
+  await job.waitFor({ state: 'visible', timeout: 10000 });
+  const chosen = await job.getAttribute('data-job');
+  await job.click();
+  await page.waitForFunction(one => window.__familyPanel?.find(row => row.id === one)?.auto === true, reaperId, { timeout: 10000 });
+  assert.equal(world().entities[reaperId].order.chore, chosen, 'the job chosen is not the one kept');
+  assert.equal(await page.locator('#auto-ask').isHidden(), true);
+  ok(`${world().entities[reaperId].name} asked for a job, ${chosen} chosen, and on auto at it`);
   // The harvest cannot be done yet. On auto its icon is still open to press (the server's `waits`), and pressing it makes it
   // her task: she works about the place until the crop is ripe, and the row says so in the server's words.
   await asMain(page, reaperId);
   const reap = page.locator(`.panel-row[data-entity-id="${reaperId}"] .panel-icon[data-key="harvest-field"]`);
   await reap.waitFor({ state: 'visible', timeout: 10000 });
   assert.equal(await reap.getAttribute('data-waits'), 'true', 'the unripe harvest is not offered to wait for');
+  // A small child with nothing to do stops whoever is asked (sim/aside.mjs): every one given their own Auto first, as in the hunt above.
+  await page.evaluate(async () => { const w = window.__snapshot.world; for (const child of w.entities.filter(one => one.householdId === w.householdId && one.age >= 2 && one.age < 10 && !one.auto)) await fetch('/api/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: `little-${Math.random().toString(36).slice(2)}`, action: 'set-auto', entityId: child.id, auto: true }) }); });
+  await page.waitForFunction(id => !window.__snapshot.world.entities.find(one => one.id === id)?.aside, reaperId, { timeout: 15000 });
   await reap.click();
   // Waiting about the place, or keeping house meanwhile (since 2026-10-03; sim/auto.mjs `houseworkMeanwhile`): "..., once the work in hand is done."
-  await page.waitForFunction(id => /^Auto: bring in the crop[.,]/.test(window.__familyPanel?.find(row => row.id === id)?.autoSays || ''), reaperId, { timeout: 10000 });
+  await page.waitForFunction(id => /^Auto: bring in the crop[.,]/.test(window.__familyPanel?.find(row => row.id === id)?.autoSays || ''), reaperId, { timeout: 10000 })
+    .catch(async error => { throw new Error(`${error.message}: ${JSON.stringify(await page.evaluate(id => ({ row: window.__familyPanel?.find(row => row.id === id), said: document.querySelector('#error')?.textContent }), reaperId))} ${JSON.stringify(world().entities[reaperId].order)} ${JSON.stringify(world().entities[reaperId].chore)}`); });
   assert.equal(world().entities[reaperId].order?.chore, 'harvest-field');
   ok(`${world().entities[reaperId].name} on auto and given the harvest before anything is ripe: it is her task, and she waits`);
   const said = { planter: new Set(), reaper: new Set() };
@@ -312,7 +346,7 @@ try {
   for (const looks of [glowSeen.looks1366, glowSeen.looks1024]) {
     const lit = looks.filter(one => [planterId, reaperId].includes(one.id));
     assert.ok(lit.length === 2 && lit.every(one => one.text === 'Auto ✓' && one.pressed === 'true' && one.glowing && one.visible && one.nameFits), `the switches on: ${JSON.stringify(lit)}`);
-    assert.ok(looks.filter(one => ![planterId, reaperId].includes(one.id)).every(one => one.text === 'Auto' && !one.glowing), 'a switch that is off glows');
+    assert.ok(looks.filter(one => ![planterId, reaperId].includes(one.id)).every(one => one.pressed === 'true' || (one.text === 'Auto' && !one.glowing)), 'a switch that is off glows');
   }
   ok('on, at 1366x768 and 1024x768: both switches read "Auto ✓", are pressed, and glow green; the others read "Auto" and do not');
   // Off again: both leave off, and the field is left as it stands.

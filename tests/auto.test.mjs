@@ -61,7 +61,7 @@ test('the switch is the person\'s and the world\'s: set from the family, shown o
   assert.equal(elena.auto, undefined, 'off is not absent, so a saved class would carry it');
   assert.equal(shown(world, 'hh-1', elena.id).auto, undefined);
   // The words the switch shows, from the projection's `auto` alone.
-  assert.match(autoLabel(elena, false), new RegExp(`Let ${elena.name} decide`));
+  assert.match(autoLabel(elena, false), new RegExp(`Let ${elena.name} go on by themself`));
   assert.match(autoLabel(elena, true), /take the choices back/);
   elena.auto = 'yes';
   assert.throws(() => validateWorld(world), /auto/);

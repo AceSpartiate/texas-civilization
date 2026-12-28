@@ -11,7 +11,7 @@ import { feedOnHandover } from '../sim/hunger.mjs';
 import { redealHousehold } from '../sim/redeal.mjs';
 import { calendarMinutes, withCalendarStep } from '../sim/clock.mjs';
 import { CALL_BUDGET_MS, DECISION_BUDGET_MS, QUESTION_BUDGETS, realTimeMeter } from '../sim/decision-budget.mjs';
-import { createWorld, stepWorld, projectPage, projectMap, applyAction, validateWorld, projectFamily, rollFamily, errandFor, goingFor } from '../sim/world.mjs';
+import { createWorld, stepWorld, projectPage, projectMap, applyAction, validateWorld, projectFamily, rollFamily, errandFor, goingFor, autoJobsFor } from '../sim/world.mjs';
 import { familyMaking, householdName, rollRefusal } from '../sim/family.mjs';
 import { beginNextPeriod, continueEnded, endedEarly, periodOf } from '../sim/periods.mjs';
 import { dateOf } from '../sim/directors.mjs';
@@ -180,6 +180,8 @@ const files = new Map([
   // How they will go, asked before anybody leaves (docs/FAMILY_PANEL.md §15, public/going.js): it draws the server's ways and
   // sends the one order with the way chosen.
   ['/going.js', ['../public/going.js', 'text/javascript']],
+  // "What should Hiram keep doing?", asked when Auto is pressed for somebody with no job to repeat (2026-12-28).
+  ['/auto-ask.js', ['../public/auto-ask.js', 'text/javascript']],
   // How the map answers a hand: pan, zoom, pinch, tap (docs/PERFORMANCE_NAVIGATION.md).
   ['/map-camera.js', ['../public/map-camera.js', 'text/javascript']],
   // The Host's live page in words (docs/HOST_PAGE.md); named off the /host prefix, which is the Host page itself.
@@ -1665,6 +1667,10 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
         try { order = JSON.parse(text); } catch { return json(res, 400, { error: 'That order could not be read.' }); }
         if (!order || typeof order !== 'object' || Array.isArray(order)) return json(res, 400, { error: 'That order could not be read.' });
         return json(res, 200, { mapId: mapKey(), going: goingFor(state.world, identity.householdId, url.searchParams.get('entityId'), order) });
+      }
+      if (req.method === 'GET' && url.pathname === '/api/auto-jobs') {
+        if (!identity.householdId) return json(res, 403, { error: 'Only a family puts its people on auto.' });
+        return json(res, 200, autoJobsFor(state.world, identity.householdId, url.searchParams.get('entityId')));
       }
       // The list of work that exists never changes during a class; only who may do it
       // does, and that rides on the tick. Same reason the map is fetched once.

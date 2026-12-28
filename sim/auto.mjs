@@ -197,6 +197,37 @@ export function waitForTask(world, household, entity, choreId, mode, error) {
   return true;
 }
 
+/**
+ * "What should Hiram keep doing?" (2026-12-28, the game review; the owner: "Do 1-6 in order"): Auto pressed for somebody at home who
+ * has never been given work that repeats used to switch on with nothing to do, and look broken. The page now asks for the job first,
+ * and the switch stays off until one is chosen. These are the jobs it may offer, best first: work they could begin now, and the
+ * place's own large works even when they must wait for it (`JOB_WAITS`). The field is one job, planting and the harvest (`fieldTask`);
+ * a hunt whose place is chosen on the map is not offered.
+ */
+const JOBS = Object.freeze(['plant-field', 'build-house', 'fell-trees', 'clear-plot', 'fence-plot', 'hunt-timber', 'take-small-game', 'fish-the-water',
+  'gather-oysters', 'cut-bee-tree', 'look-to-stock', 'milk-cow', 'keep-house', 'work-garden', 'wash-clothes', 'cut-lane', 'dig-well', 'make-furniture']);
+const JOB_WAITS = Object.freeze(['plant-field', 'build-house', 'fell-trees']);
+export function autoJobs(world, household, person) {
+  if (!person || person.kind !== 'person' || GONE.includes(person.health?.condition)) return [];
+  const offered = new Set(choresFor(world, household, person).map(entry => entry.id));
+  const jobs = [];
+  for (const id of JOBS) {
+    if (!offered.has(id)) continue;
+    const why = heldWhy(world, household, person, { chore: fieldTask(world, household, person, { chore: id }).chore });
+    if (why && !JOB_WAITS.includes(id)) continue;
+    jobs.push({ id, name: id === 'plant-field' ? 'Plant the field and bring in the crop' : CHORES[id].name, ...(why && { why }) });
+  }
+  return jobs.sort((a, b) => Boolean(a.why) - Boolean(b.why));
+}
+
+/** The job chosen for somebody put on auto: remembered as an order given by hand is, and taken up at once if it can be. */
+export function giveJob(world, household, entity, choreId, deps) {
+  if (!autoJobs(world, household, entity).some(job => job.id === choreId)) throw new Error('Choose one of the jobs listed.');
+  entity.order = { chore: choreId, mode: null };
+  setAuto(world, household, entity, true);
+  takeUp(world, household, entity.id, deps);
+}
+
 /** What the page is told it may press for somebody on auto: refused work that repeats can still be given, to wait for (above). */
 export const WAITS = 'On auto, this is remembered and done when it can be; until then they work about the place.';
 export function waitingWork(person, entries = []) {
@@ -302,78 +333,81 @@ export function advanceAuto(world, { beginTravel, modeAvailability }) {
     // Whoever has been waiting is asked first, so two people on auto after one thing take turns with it: the hunter home from
     // the timber does not take the rifle straight back from the one who has been waiting for it all afternoon.
     const waiting = id => (world.entities[id]?.order?.held ? 0 : 1);
-    for (const id of [...household.members].sort((a, b) => waiting(a) - waiting(b))) {
-      const person = world.entities[id];
-      if (!person?.auto) continue;
-      // Dead or taken: nobody can press the switch for them any more, so it is off and the task forgotten.
-      if (GONE.includes(person.health?.condition)) { delete person.auto; delete person.order; continue; }
-      // With the men in a fight (sim/battle-stage.mjs `heldByBattle`): auto takes up nothing until they are back with them. No work
-      // is offered off the family's land today, so this is a guard for the day some is, not a rule any test can yet catch.
-      if (heldByBattle(world, person)) continue;
-      // Called aside by the family's little ones (sim/aside.mjs): nothing is taken up until they are back, and then it is.
-      if (calledAside(person)) continue;
-      // Sick: nothing is taken up, and nobody works about the place; resting mends twice as fast (sim/disease.mjs, the owner
-      // 2026-09-27). The task is taken up again the tick they are well.
-      if (person.health?.condition === 'sick') { if (!person.chore && !person.travel && person.task === 'work') person.task = 'rest'; continue; }
-      // A man on auto with Houston's army takes up the camp's work as his neighbours do (sim/camp.mjs `campChoice`): the
-      // director's day, read from the same offered list a student sees. A refusal is simply a day with nothing to do.
-      if (person.service?.kind === 'houston' && person.service.status === 'serving' && !person.chore && !person.travel) {
-        const chore = campChoice(world, person, choresFor(world, household, person));
-        if (chore) { try { beginChore(world, household, person, chore, { beginTravel, modeAvailability }); } catch { /* refused: nothing to do today */ } }
-        continue;
-      }
-      // Milking on the road (owner, 2026-10-02; sim/milking.mjs): the one work auto takes up away from home, with the family on its
-      // road and its cow - whichever of the two milking orders was given - when it can be done, and nothing meanwhile.
-      if (['milk-cow', 'milk-road'].includes(person.order?.chore) && onTheRoad(household)) {
-        if (!person.chore && choreAvailability(world, household, person, MILK_HERE.road).can) {
-          try { beginChore(world, household, person, MILK_HERE.road, { beginTravel, modeAvailability }); } catch { /* not now */ }
-        }
-        continue;
-      }
-      // Called away - a call, the march, an errand, the army, the family on the road east - or at other work: paused, and
-      // taken up again the tick they are home and free.
-      if (!person.order || !homeAndFree(household, person)) continue;
-      // Home again with a milking order given on the road: the home's milking.
-      if (person.order.chore === 'milk-road') person.order = { ...person.order, chore: MILK_HERE.home };
-      const order = person.order;
-      const hold = why => {
-        // Working about the place meanwhile (sim/routines.mjs): the everyday work of the homestead, a little food a day.
-        if (person.task !== 'work') person.task = 'work';
-        if (order.held === why) return;
-        order.held = why;
-        record(world, 'consequence', { actorId: id, householdId: household.id, importance: 1, text: `${person.name} is working about the place until they can ${taskWords(order.chore)} again: ${why}` });
-      };
-      // The field is one task: ripe plots first, then bare ones (`fieldTask`).
-      const field = fieldTask(world, household, person, order);
-      const why = heldWhy(world, household, person, { ...order, chore: field.chore });
-      if (why) {
-        // Every hoe worn out: mending one is the work about the house that makes the task possible again, and one person mends.
-        const hoe = CHORES[order.chore]?.tool === 'hoe' && allWorn(household, 'hoe');
-        const mending = household.members.some(other => world.entities[other]?.chore?.id === 'mend-hoe');
-        if (hoe && !mending && choreAvailability(world, household, person, 'mend-hoe').can && !lessonRefusal(world, household, { action: 'chore', chore: 'mend-hoe', entityId: id })) {
-          try { beginChore(world, household, person, 'mend-hoe', { beginTravel, modeAvailability }); order.held = why; continue; } catch { /* refused: about the place instead */ }
-        }
-        // Working about the place, for whoever keeps the house by custom (owner, 2026-10-03: "a woman on auto at home keeps house";
-        // sim/custom.mjs, sim/housework.mjs): the house kept if nobody has today, then the wash when it is due, then the garden - the
-        // custom asked as for any order, so a man does them only when no woman of the family is at home.
-        if (houseworkMeanwhile(world, household, person, { beginTravel, modeAvailability })) { order.held = why; continue; }
-        hold(why);
-        continue;
-      }
-      try {
-        // The way is chosen again each time by the one rule (sim/going.mjs, owner 2026-09-24): the quickest that can go now, so a
-        // hunter on auto whose horse is out walks rather than waiting for it, and rides when it is home. Not the way the
-        // student last chose (`order.mode`, kept for an old save): an open question for the owner (docs/FAMILY_PANEL.md §15).
-        // A plot's work goes to the plot it was given, then the next nearest the house, which is remembered as theirs (`plotFor`).
-        // Felling is never sent back to the place it was given: each time it is the nearest timber left (sim/felling.mjs).
-        const plot = PLOT_WORK.includes(order.chore) ? plotFor(world, household, order) : null;
-        if (plot) order.plotId = plot.id;
-        const extra = plot ? { plotId: plot.id } : field.extra ? field.extra : order.ground && order.chore !== 'fell-trees' ? { ground: { ...order.ground } } : {};
-        beginChore(world, household, person, field.chore, { beginTravel, modeAvailability }, quickestForChore(world, household, person, field.chore, modeAvailability), extra);
-        delete order.held;
-      } catch (error) { hold(error.message); }
-    }
+    for (const id of [...household.members].sort((a, b) => waiting(a) - waiting(b))) takeUp(world, household, id, { beginTravel, modeAvailability });
   }
+}
+
+/** One person on auto, this tick - or the moment their job is chosen (`giveJob`): their task taken up, or why not. */
+function takeUp(world, household, id, { beginTravel, modeAvailability }) {
+  const person = world.entities[id];
+  if (!person?.auto) return;
+  // Dead or taken: nobody can press the switch for them any more, so it is off and the task forgotten.
+  if (GONE.includes(person.health?.condition)) { delete person.auto; delete person.order; return; }
+  // With the men in a fight (sim/battle-stage.mjs `heldByBattle`): auto takes up nothing until they are back with them. No work
+  // is offered off the family's land today, so this is a guard for the day some is, not a rule any test can yet catch.
+  if (heldByBattle(world, person)) return;
+  // Called aside by the family's little ones (sim/aside.mjs): nothing is taken up until they are back, and then it is.
+  if (calledAside(person)) return;
+  // Sick: nothing is taken up, and nobody works about the place; resting mends twice as fast (sim/disease.mjs, the owner
+  // 2026-09-27). The task is taken up again the tick they are well.
+  if (person.health?.condition === 'sick') { if (!person.chore && !person.travel && person.task === 'work') person.task = 'rest'; return; }
+  // A man on auto with Houston's army takes up the camp's work as his neighbours do (sim/camp.mjs `campChoice`): the
+  // director's day, read from the same offered list a student sees. A refusal is simply a day with nothing to do.
+  if (person.service?.kind === 'houston' && person.service.status === 'serving' && !person.chore && !person.travel) {
+    const chore = campChoice(world, person, choresFor(world, household, person));
+    if (chore) { try { beginChore(world, household, person, chore, { beginTravel, modeAvailability }); } catch { /* refused: nothing to do today */ } }
+    return;
+  }
+  // Milking on the road (owner, 2026-10-02; sim/milking.mjs): the one work auto takes up away from home, with the family on its
+  // road and its cow - whichever of the two milking orders was given - when it can be done, and nothing meanwhile.
+  if (['milk-cow', 'milk-road'].includes(person.order?.chore) && onTheRoad(household)) {
+    if (!person.chore && choreAvailability(world, household, person, MILK_HERE.road).can) {
+      try { beginChore(world, household, person, MILK_HERE.road, { beginTravel, modeAvailability }); } catch { /* not now */ }
+    }
+    return;
+  }
+  // Called away - a call, the march, an errand, the army, the family on the road east - or at other work: paused, and
+  // taken up again the tick they are home and free.
+  if (!person.order || !homeAndFree(household, person)) return;
+  // Home again with a milking order given on the road: the home's milking.
+  if (person.order.chore === 'milk-road') person.order = { ...person.order, chore: MILK_HERE.home };
+  const order = person.order;
+  const hold = why => {
+    // Working about the place meanwhile (sim/routines.mjs): the everyday work of the homestead, a little food a day.
+    if (person.task !== 'work') person.task = 'work';
+    if (order.held === why) return;
+    order.held = why;
+    record(world, 'consequence', { actorId: id, householdId: household.id, importance: 1, text: `${person.name} is working about the place until they can ${taskWords(order.chore)} again: ${why}` });
+  };
+  // The field is one task: ripe plots first, then bare ones (`fieldTask`).
+  const field = fieldTask(world, household, person, order);
+  const why = heldWhy(world, household, person, { ...order, chore: field.chore });
+  if (why) {
+    // Every hoe worn out: mending one is the work about the house that makes the task possible again, and one person mends.
+    const hoe = CHORES[order.chore]?.tool === 'hoe' && allWorn(household, 'hoe');
+    const mending = household.members.some(other => world.entities[other]?.chore?.id === 'mend-hoe');
+    if (hoe && !mending && choreAvailability(world, household, person, 'mend-hoe').can && !lessonRefusal(world, household, { action: 'chore', chore: 'mend-hoe', entityId: id })) {
+      try { beginChore(world, household, person, 'mend-hoe', { beginTravel, modeAvailability }); order.held = why; return; } catch { /* refused: about the place instead */ }
+    }
+    // Working about the place, for whoever keeps the house by custom (owner, 2026-10-03: "a woman on auto at home keeps house";
+    // sim/custom.mjs, sim/housework.mjs): the house kept if nobody has today, then the wash when it is due, then the garden - the
+    // custom asked as for any order, so a man does them only when no woman of the family is at home.
+    if (houseworkMeanwhile(world, household, person, { beginTravel, modeAvailability })) { order.held = why; return; }
+    hold(why);
+    return;
+  }
+  try {
+    // The way is chosen again each time by the one rule (sim/going.mjs, owner 2026-09-24): the quickest that can go now, so a
+    // hunter on auto whose horse is out walks rather than waiting for it, and rides when it is home. Not the way the
+    // student last chose (`order.mode`, kept for an old save): an open question for the owner (docs/FAMILY_PANEL.md §15).
+    // A plot's work goes to the plot it was given, then the next nearest the house, which is remembered as theirs (`plotFor`).
+    // Felling is never sent back to the place it was given: each time it is the nearest timber left (sim/felling.mjs).
+    const plot = PLOT_WORK.includes(order.chore) ? plotFor(world, household, order) : null;
+    if (plot) order.plotId = plot.id;
+    const extra = plot ? { plotId: plot.id } : field.extra ? field.extra : order.ground && order.chore !== 'fell-trees' ? { ground: { ...order.ground } } : {};
+    beginChore(world, household, person, field.chore, { beginTravel, modeAvailability }, quickestForChore(world, household, person, field.chore, modeAvailability), extra);
+    delete order.held;
+  } catch (error) { hold(error.message); }
 }
 
 /**
