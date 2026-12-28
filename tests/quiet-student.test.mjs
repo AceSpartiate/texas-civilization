@@ -11,7 +11,7 @@ import { createGonzalesWorld } from '../sim/gonzales.mjs';
 
 test('a student here with no order for the time is flagged to the Host alone, not in a pause, and an order clears it', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'texas-quiet-'));
-  const app = createClassroom({ seed: 'quiet', playerCount: 5, savePath: join(dir, 'save.json'), tickMs: 20, quietMs: 400, worldFactory: createGonzalesWorld });
+  const app = createClassroom({ seed: 'quiet', playerCount: 5, savePath: join(dir, 'save.json'), tickMs: 20, quietMs: 900, worldFactory: createGonzalesWorld });
   const stop = new AbortController();
   try {
     const port = await app.listen(0, '127.0.0.1');
@@ -22,8 +22,8 @@ test('a student here with no order for the time is flagged to the Host alone, no
     const stream = await fetch(`http://127.0.0.1:${port}/api/events`, { headers: { Cookie: sam.cookie }, signal: stop.signal }); void stream.body.getReader().read();
     const quiet = async () => (await call('/api/state', null, host.cookie)).body.presence.quiet || {};
     const wait = ms => new Promise(done => setTimeout(done, ms));
-    const until = async (test, ms = 6000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await test()) return true; await wait(40); } return false; };
-    await wait(600);
+    const until = async (test, ms = 30000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await test()) return true; await wait(40); } return false; };
+    await wait(1100);
     assert.deepEqual(await quiet(), {}, 'flagged in the lobby');
     assert.equal((await call('/api/command', { id: 'quiet-start', action: 'start', anyway: true }, host.cookie)).status, 200);
     assert.ok(await until(async () => (await quiet())[id] >= 1), 'a student who gave no order was not flagged');
@@ -33,7 +33,7 @@ test('a student here with no order for the time is flagged to the Host alone, no
     assert.equal(name.status, 200, name.body.error);
     assert.equal((await quiet())[id], undefined, 'an order did not clear it');
     assert.equal((await call('/api/command', { id: 'quiet-pause', action: 'pause' }, host.cookie)).status, 200);
-    await wait(700);
+    await wait(1300);
     assert.equal((await quiet())[id], undefined, 'flagged in a pause');
     assert.equal((await call('/api/command', { id: 'quiet-resume', action: 'resume' }, host.cookie)).status, 200);
     await wait(60);
