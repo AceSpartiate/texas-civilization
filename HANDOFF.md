@@ -12,6 +12,10 @@ Third of the six groups (*"Do 1-6 in order."*). Same computer only: no Chromeboo
 
 **Tests.** tests/battle-brief.test.mjs (4), tests/quiet-student.test.mjs (1), tests/road-scene.test.mjs (3), tests/host-page.test.mjs (+1), each shown to fail with its rule taken out (11 injections).
 
+## Released as v2026.12.28.2 — 2026-12-28
+
+Game review, group 2 (c53d4cd8). Unit suite and the browser proofs of what it touches passed on the verify tree; the packaged build was unpacked and started.
+
 ## Game review, group 2: clearer first ten minutes — 2026-12-28 (branch `fix2-1228`)
 
 Second of the six groups (*"Do 1-6 in order."*). Same computer only: no Chromebook, projector, LAN or classroom.
