@@ -1,9 +1,10 @@
 """The road east's four painted scenes (the Runaway Scrape, spring 1836), painted with FLUX.2 klein 4B fp8 (Apache-2.0).
 
     python scripts/local-art/batches_2026_12_28.py rows      CPU: the reference picture and the rows for paint.py
-    python scripts/local-art/paint.py output/local-2026-12-28/road/rows.json --out output/local-2026-12-28/road/raw    GPU, through the lease
+    python scripts/local-art/paint.py output/local-2026-12-28/road/rows-paint.json --out output/local-2026-12-28/road/raw    GPU, through the lease
     python scripts/local-art/batches_2026_12_28.py sheet     CPU: one contact sheet for the review
-    python scripts/local-art/batches_2026_12_28.py finish    CPU: the picks (picks.json) cut, matched and packed into one sheet
+    python scripts/local-art/batches_2026_12_28.py finish    CPU: the picks (picks.json) cut, matched and packed into one sheet,
+                                                             and the record of what was painted (records/road-2026-12-28.json)
 
 The same method, reference and colour match as the rider scenes' backdrops (batches_2026_10_26.py, batch 1).
 """
@@ -17,6 +18,7 @@ from PIL import Image
 import batches_2026_10_26 as base
 
 base.WORK = os.path.join(base.ROOT, 'output', 'local-2026-12-28')
+base.DATE = '2026-12-28'
 DATE, BATCH, SHEET = '2026-12-28', 'road', 'scenes-local-road-east'
 D = os.path.join(base.WORK, BATCH)
 STYLE = ('Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks, grass and rutted road, '
@@ -61,7 +63,7 @@ def rows():
         if s['board']:
             r.append(base.board(s['board'], os.path.join(refs, f"board-{s['name']}.png")))
         out.append({'name': s['name'], 'model': 'klein4b', 'prompt': STYLE + s['subject'] + TAIL, 'refs': r, 'width': 1360, 'height': 768, 'seeds': list(range(1, 9))})
-    path = os.path.join(D, 'rows.json')
+    path = os.path.join(D, 'rows-paint.json')
     json.dump(out, open(path, 'w', encoding='utf8'), indent=1)
     print(path)
 
@@ -81,6 +83,7 @@ def finish():
         cells.append(base.colour_toward(im, ref, base.B1_MATCH / 2).convert('RGBA'))
     base.pack(cells, os.path.join(base.ATL, f'{SHEET}.png'), (1120, 700), 2)
     shutil.copy(os.path.join(D, 'contact.jpg'), os.path.join(src, 'contact.jpg'))
+    base.record(BATCH)
     print(src)
 
 

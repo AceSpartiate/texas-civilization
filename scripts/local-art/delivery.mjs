@@ -17,8 +17,8 @@ export const REDONE = Object.freeze({ record: ['fix', '2026-10-27'], sources: 'd
  * `sheets`: { sheet: [sprite, ...] } as the atlas build takes them; `made`: sprite -> the row it was cut from when they differ
  * (a frame of a cycle). Returns { SHEETS, promptEntries, provenanceEntries } for scripts/art-deliveries/index.mjs.
  */
-export function localDelivery({ batch, sheets, sources, postProcessing, review, made = {}, redone = [] }) {
-  const record = readRecord(batch);
+export function localDelivery({ batch, date, sheets, sources, postProcessing, review, made = {}, redone = [] }) {
+  const record = readRecord(batch, date);
   const fixes = redone.length ? readRecord(...REDONE.record) : null;
   const rowOf = sprite => (redone.includes(sprite) ? fixes : record).rows.find(row => row.name === (redone.includes(sprite) ? sprite : made[sprite] || sprite));
   const promptEntries = Object.entries(sheets).map(([sheet, sprites]) => ({

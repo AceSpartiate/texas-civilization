@@ -6991,6 +6991,16 @@
       "runtimeFile": "public/assets/frontier-v1/atlases/icons-family-local-5.png",
       "postProcessing": "Each painted at 1024x1024 on a flat pale ground from a board of two of Astra's icons nearest in subject (her panel marks for the sick mark; her cabin, porch and jacals for the farmsteads; her bucket, rail and table for the props), keyed out on the CPU, fitted to her icon size (300 px; the mark 320; the farmsteads 370) and packed one to a clear 384 cell. Claude's icon of each subject was the subject sketch: what it shows, never how.",
       "review": "Four candidates each (eight of each farmstead) on keyed contact sheets (contact-1.jpg, contact-2.jpg, contact-repair.jpg); every candidate licence-checked from its own file; picks looked at full size: writing on the bill of sale and the coins refused (text), a railway under the lookout and a motor truck as the wagon refused (anachronism). The stick horse not shipped after its one repair (a real horse every time); it, the ferry (hands on a rope) and the hoop (taller than the girl) repainted 2026-10-27 from drawn guide sketches (docs/ART_DELIVERY_2026-10-27-LOCAL-FIXES.md): a pole with only a carved head, a man carrying a sack onto a flat ferry under its rope, a hoop no higher than her waist."
+    },
+    {
+      "sheet": "scenes-local-road-east",
+      "promptId": "frontier-v1/scenes-local-road-east",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits of Astra's own frames (style, palette, line) or of a chosen painting of the same batch",
+      "generatedSourcePath": "docs/art-sources/scenes-road-east-2026-12-28/raw/",
+      "runtimeFile": "public/assets/frontier-v1/atlases/scenes-local-road-east.png",
+      "postProcessing": "Painted at 1360x768; cropped to 16:9 about the middle and Lanczos-scaled to 960x540; moved a quarter of the way toward Astra's oil landscape (creation-title-landscape.png) by colour, half as far as the summer scenes of 2026-10-26 since these are wet, grey days; packed four to a sheet, each in a clear 1120x700 cell. scripts/local-art/batches_2026_12_28.py `finish`, CPU only.",
+      "review": "Eight candidates of each on one contact sheet (contact.jpg), every one licence-checked from its own file (32 of 32 allowed); the picks looked at full size for people, text, signatures and anachronism. Refused: roads with a rail fence or far houses, landings with bluffs behind them (there are none on the lower Colorado, Brazos or San Jacinto), oxen, tents standing in the water."
     }
   ],
   "rejectedAttempts": [

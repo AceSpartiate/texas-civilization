@@ -1,5 +1,17 @@
 # Claude handoff — Astra foundation
 
+## Game review, group 3: the big moments on the projector — 2026-12-28 (branch `fix3-1228`)
+
+Third of the six groups (*"Do 1-6 in order."*). Same computer only: no Chromebook, projector, LAN or classroom.
+
+- **A fight is told in one short line** along the bottom, at most 21 words, with *How do we know?* opening the whole account and its sources (`sim/battle-brief.mjs`, `public/fight-words.js`; docs/BATTLES.md §18).
+- **The Alamo opens on the fort**, with thinner smoke, and names are drawn only where they fit. **San Jacinto's picnic** is at the soldiers' own size.
+- **The Host's class list is one line a family**, opened by a press, and says "no orders for 12 min" of a student who has gone quiet (docs/HOST_PAGE.md §2.20). `createClassroom({ quietMs })`.
+- **The road east has a picture** over the family's road card, four of them painted for it (`public/road-scene.js`; docs/ROAD_EAST.md §3b, docs/ART_DELIVERY_2026-12-28-ROAD-EAST.md).
+- **A family on the road is not asked where its house will stand** (`awayEast`, sim/homesite.mjs): the card stood over the Scrape for a family that fled without one.
+
+**Tests.** tests/battle-brief.test.mjs (4), tests/quiet-student.test.mjs (1), tests/road-scene.test.mjs (3), tests/host-page.test.mjs (+1), each shown to fail with its rule taken out (11 injections).
+
 ## Game review, group 2: clearer first ten minutes — 2026-12-28 (branch `fix2-1228`)
 
 Second of the six groups (*"Do 1-6 in order."*). Same computer only: no Chromebook, projector, LAN or classroom.

@@ -1,6 +1,6 @@
 # Complete art manifest
 
-Generated from the shipped library: **6442 usable sprites, 466 PNG atlases, 2102 clips** (1693 pose cycles; 4 layered rigs).
+Generated from the shipped library: **6446 usable sprites, 467 PNG atlases, 2102 clips** (1693 pose cycles; 4 layered rigs).
 
 Read [ASSETS.md](ASSETS.md) for integration. The complete machine-readable inventory is [manifest.json](../public/assets/frontier-v1/manifest.json); every frame, clip, duration, anchor, direction, rig part, checksum, location kit and exclusion is indexed there. Rebuild with `npm run build:art`.
 
@@ -328,6 +328,7 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | icons-family-local-1 | 16 | 1536 × 1536 | 1575866 |
 | icons-family-local-2 | 4 | 768 × 768 | 542430 |
 | marks-local-1 | 4 | 768 × 768 | 394510 |
+| scenes-local-road-east | 4 | 2240 × 1400 | 4759978 |
 | scenes-local-1 | 4 | 2240 × 1400 | 4768867 |
 | scenes-local-2 | 4 | 2240 × 1400 | 4548001 |
 | scenes-local-3 | 4 | 2240 × 1400 | 4292950 |
@@ -3490,6 +3491,10 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | mark-cue-wash | marks-local-1 | State artwork; no motion required |
 | mark-shelter-house | marks-local-1 | State artwork; no motion required |
 | mark-shelter-tent | marks-local-1 | State artwork; no motion required |
+| scene-road-mud | scenes-local-road-east | State artwork; no motion required |
+| scene-ferry-wait | scenes-local-road-east | State artwork; no motion required |
+| scene-camp-rain | scenes-local-road-east | State artwork; no motion required |
+| scene-road-smoke | scenes-local-road-east | State artwork; no motion required |
 | scene-street-gonzales | scenes-local-1 | State artwork; no motion required |
 | scene-street-texian | scenes-local-1 | State artwork; no motion required |
 | scene-street-tejano | scenes-local-1 | State artwork; no motion required |

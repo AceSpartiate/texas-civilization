@@ -8401,6 +8401,75 @@
       "runtimeFile": "public/assets/frontier-v1/atlases/icons-family-local-5.png",
       "postProcessing": "Each painted at 1024x1024 on a flat pale ground from a board of two of Astra's icons nearest in subject (her panel marks for the sick mark; her cabin, porch and jacals for the farmsteads; her bucket, rail and table for the props), keyed out on the CPU, fitted to her icon size (300 px; the mark 320; the farmsteads 370) and packed one to a clear 384 cell. Claude's icon of each subject was the subject sketch: what it shows, never how.",
       "review": "Four candidates each (eight of each farmstead) on keyed contact sheets (contact-1.jpg, contact-2.jpg, contact-repair.jpg); every candidate licence-checked from its own file; picks looked at full size: writing on the bill of sale and the coins refused (text), a railway under the lookout and a motor truck as the wagon refused (anachronism). The stick horse not shipped after its one repair (a real horse every time); it, the ferry (hands on a rope) and the hoop (taller than the girl) repainted 2026-10-27 from drawn guide sketches (docs/ART_DELIVERY_2026-10-27-LOCAL-FIXES.md): a pole with only a carved head, a man carrying a sack onto a flat ferry under its rope, a hoop no higher than her waist."
+    },
+    {
+      "sheet": "scenes-local-road-east",
+      "promptId": "frontier-v1/scenes-local-road-east",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits of Astra's own frames (style, palette, line) or of a chosen painting of the same batch",
+      "prompt": "scene-road-mud (seed 8 of 1, 2, 3, 4, 5, 6, 7, 8; 1360x768; references: output/local-2026-12-28/road/refs/ref-astra-landscape.png): Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks, grass and rutted road, but not its sunset. Paint a new wide landscape picture: a wagon road across a flat Texas coastal prairie in the wet spring of 1836, churned to deep brown mud. Two deep wheel ruts full of rainwater run from the near foreground straight to the horizon, with puddles across the whole road and flattened wet grass on both sides. Low heavy grey rain clouds, slanting rain in the distance, dull grey daylight. No wagons. Seen from eye level with the camera slightly raised, the horizon one third of the way down the picture. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.\n\nscene-ferry-wait (seed 2 of 1, 2, 3, 4, 5, 6, 7, 8; 1360x768; references: output/local-2026-12-28/road/refs/ref-astra-landscape.png, output/local-2026-12-28/road/refs/board-scene-ferry-wait.png): Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks, grass and rutted road, but not its sunset. Image 2 shows a wagon-sheet tent and a cottonwood. Paint a new wide landscape picture: the muddy landing of a river ferry in the wet spring of 1836. A wide brown swollen river runs across the middle of the picture, over its banks and up among the tree trunks. A flat wooden ferry raft lies at the near bank. On the near bank at the left and the right stand a few white-covered ox wagons without their oxen, wooden carts and wagon-sheet tents, waiting, with trunks and barrels set down in the mud beside them. Dark flooded timber on the far bank. Low grey clouds, dull daylight. Seen from eye level with the camera slightly raised, the horizon one third of the way down the picture. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.\n\nscene-camp-rain (seed 8 of 1, 2, 3, 4, 5, 6, 7, 8; 1360x768; references: output/local-2026-12-28/road/refs/ref-astra-landscape.png, output/local-2026-12-28/road/refs/board-scene-camp-rain.png): Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks, grass and rutted road, but not its sunset. Image 2 shows a wagon-sheet tent, a camp fire and a post oak. Paint a new wide landscape picture at dusk: a poor roadside camp under dripping oaks after a day of rain in the spring of 1836. A quilt and a wagon sheet are stretched over ropes between two trees for shelter, a small smoky fire burns low on wet ground in the middle distance, a wooden bucket and a bundle lie beside it, and puddles shine on the trodden mud. Blue-grey evening light with the warm glow of the fire. No wagons. Seen from eye level with the camera slightly raised, the horizon one third of the way down the picture. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.\n\nscene-road-smoke (seed 8 of 1, 2, 3, 4, 5, 6, 7, 8; 1360x768; references: output/local-2026-12-28/road/refs/ref-astra-landscape.png, output/local-2026-12-28/road/refs/board-scene-road-smoke.png): Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks, grass and rutted road, but not its sunset. Image 2 shows a live oak. Paint a new wide landscape picture: an empty rutted wagon road across rolling Texas prairie in the spring of 1836, running from the near foreground to the horizon. Far away on the horizon, small, a settlement is burning: two tall dark columns of smoke rise and lean with the wind under a pale hazy sky, with a faint orange glow at their foot. A few live oaks far off. No wagons, no buildings close by. Seen from eye level with the camera slightly raised, the horizon one third of the way down the picture. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.",
+      "candidates": [
+        {
+          "sprite": "scene-road-mud",
+          "chosen": 8,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "sprite": "scene-ferry-wait",
+          "chosen": 2,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "sprite": "scene-camp-rain",
+          "chosen": 8,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "sprite": "scene-road-smoke",
+          "chosen": 8,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ],
+      "generatedSourcePath": "docs/art-sources/scenes-road-east-2026-12-28/raw/",
+      "runtimeFile": "public/assets/frontier-v1/atlases/scenes-local-road-east.png",
+      "postProcessing": "Painted at 1360x768; cropped to 16:9 about the middle and Lanczos-scaled to 960x540; moved a quarter of the way toward Astra's oil landscape (creation-title-landscape.png) by colour, half as far as the summer scenes of 2026-10-26 since these are wet, grey days; packed four to a sheet, each in a clear 1120x700 cell. scripts/local-art/batches_2026_12_28.py `finish`, CPU only.",
+      "review": "Eight candidates of each on one contact sheet (contact.jpg), every one licence-checked from its own file (32 of 32 allowed); the picks looked at full size for people, text, signatures and anachronism. Refused: roads with a rail fence or far houses, landings with bluffs behind them (there are none on the lower Colorado, Brazos or San Jacinto), oxen, tents standing in the water."
     }
   ]
 }

@@ -1,0 +1,109 @@
+{
+ "batch": "road",
+ "date": "2026-12-28",
+ "model": "FLUX.2 klein 4B fp8 (Apache-2.0)",
+ "rows": [
+  {
+   "name": "scene-road-mud",
+   "stage": "paint",
+   "prompt": "Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks, grass and rutted road, but not its sunset. Paint a new wide landscape picture: a wagon road across a flat Texas coastal prairie in the wet spring of 1836, churned to deep brown mud. Two deep wheel ruts full of rainwater run from the near foreground straight to the horizon, with puddles across the whole road and flattened wet grass on both sides. Low heavy grey rain clouds, slanting rain in the distance, dull grey daylight. No wagons. Seen from eye level with the camera slightly raised, the horizon one third of the way down the picture. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.",
+   "references": [
+    "output/local-2026-12-28/road/refs/ref-astra-landscape.png"
+   ],
+   "size": [
+    1360,
+    768
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "chosen": 8
+  },
+  {
+   "name": "scene-ferry-wait",
+   "stage": "paint",
+   "prompt": "Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks, grass and rutted road, but not its sunset. Image 2 shows a wagon-sheet tent and a cottonwood. Paint a new wide landscape picture: the muddy landing of a river ferry in the wet spring of 1836. A wide brown swollen river runs across the middle of the picture, over its banks and up among the tree trunks. A flat wooden ferry raft lies at the near bank. On the near bank at the left and the right stand a few white-covered ox wagons without their oxen, wooden carts and wagon-sheet tents, waiting, with trunks and barrels set down in the mud beside them. Dark flooded timber on the far bank. Low grey clouds, dull daylight. Seen from eye level with the camera slightly raised, the horizon one third of the way down the picture. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.",
+   "references": [
+    "output/local-2026-12-28/road/refs/ref-astra-landscape.png",
+    "output/local-2026-12-28/road/refs/board-scene-ferry-wait.png"
+   ],
+   "size": [
+    1360,
+    768
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "chosen": 2
+  },
+  {
+   "name": "scene-camp-rain",
+   "stage": "paint",
+   "prompt": "Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks, grass and rutted road, but not its sunset. Image 2 shows a wagon-sheet tent, a camp fire and a post oak. Paint a new wide landscape picture at dusk: a poor roadside camp under dripping oaks after a day of rain in the spring of 1836. A quilt and a wagon sheet are stretched over ropes between two trees for shelter, a small smoky fire burns low on wet ground in the middle distance, a wooden bucket and a bundle lie beside it, and puddles shine on the trodden mud. Blue-grey evening light with the warm glow of the fire. No wagons. Seen from eye level with the camera slightly raised, the horizon one third of the way down the picture. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.",
+   "references": [
+    "output/local-2026-12-28/road/refs/ref-astra-landscape.png",
+    "output/local-2026-12-28/road/refs/board-scene-camp-rain.png"
+   ],
+   "size": [
+    1360,
+    768
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "chosen": 8
+  },
+  {
+   "name": "scene-road-smoke",
+   "stage": "paint",
+   "prompt": "Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks, grass and rutted road, but not its sunset. Image 2 shows a live oak. Paint a new wide landscape picture: an empty rutted wagon road across rolling Texas prairie in the spring of 1836, running from the near foreground to the horizon. Far away on the horizon, small, a settlement is burning: two tall dark columns of smoke rise and lean with the wind under a pale hazy sky, with a faint orange glow at their foot. A few live oaks far off. No wagons, no buildings close by. Seen from eye level with the camera slightly raised, the horizon one third of the way down the picture. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.",
+   "references": [
+    "output/local-2026-12-28/road/refs/ref-astra-landscape.png",
+    "output/local-2026-12-28/road/refs/board-scene-road-smoke.png"
+   ],
+   "size": [
+    1360,
+    768
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "chosen": 8
+  }
+ ],
+ "flags": {},
+ "jobs": 32,
+ "failedJobs": 0,
+ "gpuSeconds": 245.7,
+ "cards": [
+  "4080"
+ ]
+}
