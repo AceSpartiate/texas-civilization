@@ -36,7 +36,8 @@ The review measured thirty-two classes with a student at every screen:
 
 ## 3. The rules they share with every request
 
-One question at a time; it waits behind a rider, and he rides on if its day is running out. Five real minutes once shown, not counted in a
+One question at a time. A call to arms, the march, the muster, the army's request or a rumour comes first, whichever came first, and the
+question at home waits behind it with its minutes. It waits behind a rider, and he rides on if its day is running out. Five real minutes once shown, not counted in a
 pause, in the guided start or while the family's own fight is on its page. Then it lapses and nothing is done. It is the family's request:
 the message, the "!" and the answers on the person's card.
 
@@ -53,5 +54,5 @@ the message, the "!" and the answers on the person's card.
 
 ## 6. Proof
 
-`tests/home-asks.test.mjs` (9), one test each in `tests/road.test.mjs` and `tests/farm-sale.test.mjs`; `npm run test:home-asks-injections`
-(23); `npm run test:home-asks` in a browser. Same computer only.
+`tests/home-asks.test.mjs` (10), one test each in `tests/road.test.mjs` and `tests/farm-sale.test.mjs`; `npm run test:home-asks-injections`
+(25); `npm run test:home-asks` in a browser. Same computer only.

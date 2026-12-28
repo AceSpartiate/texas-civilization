@@ -27,7 +27,7 @@ import { decideCampQuestionFor } from './camp.mjs';
 import { answeredFor } from './lapse.mjs';
 import { lapseCall } from './calls.mjs';
 import { lapseSupply, supplyAskFor } from './supplies.mjs';
-import { homeAskFor, lapseHomeAsk } from './home-asks.mjs';
+import { homeAskFor, homeAskWaits, lapseHomeAsk } from './home-asks.mjs';
 import { lapseMuster, musterAskFor } from './muster.mjs';
 import { questionWaits, sendOnFrom } from './encounters.mjs';
 import { actingId } from './acting.mjs';
@@ -106,7 +106,7 @@ export function openDecisions(world, { heldFor, fightUp } = {}) {
     if (!ask || !household?.played || household.absent) continue;
     const personId = [household.mainId, household.principalId, ...(household.members || [])].find(id => world.entities[id]);
     if (!personId) continue;
-    open.push({ key: `call:ask:${householdId}:${ask.askId}`, personId, call: true, held: Boolean(heldFor?.(household)) || questionWaits(world, householdId, ask) || Boolean(fightUp?.(household)), expire: () => lapseHomeAsk(world, householdId) });
+    open.push({ key: `call:ask:${householdId}:${ask.askId}`, personId, call: true, held: Boolean(heldFor?.(household)) || questionWaits(world, householdId, ask) || homeAskWaits(world, householdId) || Boolean(fightUp?.(household)), expire: () => lapseHomeAsk(world, householdId) });
   }
   return open;
 }

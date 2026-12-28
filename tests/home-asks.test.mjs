@@ -112,6 +112,20 @@ test('a question waits behind a rider with its minutes, and lapses after five re
   assert.ok(world.events.some(event => event.lapsed && event.householdId === id && /Volunteers at the gate/i.test(event.text)));
 });
 
+test('a call to arms comes before a question at home, which waits with its minutes and comes back', () => {
+  const world = gate(), id = openFor(world, 'road-volunteers'), shown = () => directorProjection(world, id, 'student').request, key = `call:ask:${id}:road-volunteers`;
+  spendDecisionBudget(world, 60_000);
+  const spent = world.decisionClock[key].spent;
+  assert.ok(spent > 0, 'its minutes never ran');
+  const was = world.calls?.[id], call = { ...was, id: 'ev-call', status: 'open', offeredMinute: world.minute, gather: world.households[id].homeSiteId, text: 'A call to arms.' };
+  (world.calls ??= {})[id] = call;
+  assert.equal(shown().kind, 'call', 'the question at home stood over the call');
+  spendDecisionBudget(world, 60_000);
+  assert.equal(world.decisionClock[key]?.spent ?? 0, spent, 'its minutes ran behind the call');
+  call.status = 'refused';
+  assert.equal(shown().askId, 'road-volunteers', 'it did not come back');
+});
+
 test('nobody is asked who is not there to answer: a family nobody plays, one whose student has gone', () => {
   const world = autumn(), [unplayed, gone, here] = Object.keys(world.households);
   delete world.households[unplayed].played;

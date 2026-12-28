@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 const FILES = ['tests/home-asks.test.mjs', 'tests/farm-sale.test.mjs', 'tests/road.test.mjs'];
-const T = { gate: 'volunteers stop at the gate', cost: 'an answer costs what it says', waits: 'a question waits behind a rider', nobody: 'nobody is asked who is not there', land: "Houston's offer is put", vote: 'the election is put to the men', letter: "Travis's letter asks", run: 'a family on the run', short: 'every question is short', farm: 'a burned farm counts little', bog: 'the wagon stuck again' };
+const T = { gate: 'volunteers stop at the gate', cost: 'an answer costs what it says', waits: 'a question waits behind a rider', call: 'a call to arms comes before', nobody: 'nobody is asked who is not there', land: "Houston's offer is put", vote: 'the election is put to the men', letter: "Travis's letter asks", run: 'a family on the run', short: 'every question is short', farm: 'a burned farm counts little', bog: 'the wagon stuck again' };
 const ASKS = 'sim/home-asks.mjs';
 const only = process.argv[2];
 const INJECTIONS = [
@@ -17,6 +17,8 @@ const INJECTIONS = [
   { name: 'what was given never comes back', file: ASKS, from: '  bringBack(world);\n', to: '', expect: T.cost },
   { name: 'supper sold brings no coin', file: ASKS, from: '  if (answer.money) resources.money = r4((resources.money ?? 0) + answer.money);\n', to: '', expect: T.cost },
   { name: 'its minutes run while a rider talks', file: 'sim/decision-budget.mjs', from: 'questionWaits(world, householdId, ask) || Boolean(fightUp?.(household)), expire: () => lapseHomeAsk', to: 'Boolean(fightUp?.(household)), expire: () => lapseHomeAsk', expect: T.waits },
+  { name: 'it hides a call to arms', file: 'sim/directors.mjs', from: 'const home = householdId && !homeAskWaits(world, householdId) ?', to: 'const home = householdId ?', expect: T.call },
+  { name: 'its minutes run while a call stands before it', file: 'sim/decision-budget.mjs', from: ' || homeAskWaits(world, householdId)', to: '', expect: T.call },
   { name: 'it never lapses', file: ASKS, from: 'if (open) closeAsk(world, world.households[householdId], open.askId);', to: '', expect: T.waits },
   { name: 'a family whose student has gone is asked', file: ASKS, from: 'if (!household.played || household.absent || household.flight', to: 'if (!household.played || household.flight', expect: T.nobody },
   { name: 'a family nobody plays is asked', file: ASKS, from: 'if (!household.played || household.absent || household.flight', to: 'if (household.absent || household.flight', expect: T.nobody },
