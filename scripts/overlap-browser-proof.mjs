@@ -180,7 +180,7 @@ async function openTownScene(page) {
  * and a tip coming up after that stood on a bubble that could no longer step aside. Tips are measured in their own states.
  */
 async function tipsAway(page) {
-  for (let i = 0; i < 4 && await page.locator('#tip .tip-close').isVisible().catch(() => false); i++) { await page.locator('#tip .tip-close').click(); await page.waitForTimeout(300); }
+  for (let i = 0; i < 4 && await page.locator('#tip .tip-close').isVisible().catch(() => false); i++) { await page.locator('#tip .tip-close').click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(300); }
 }
 const urgentUp = page => page.waitForFunction(() => { const one = document.querySelector('#military-notice'); return one && !one.hidden && one.dataset.urgent === 'true'; }, null, { timeout: 30000 }).then(() => true, () => false);
 
