@@ -4,7 +4,7 @@
 
 The owner asked for a review of the whole game, then *"Do 1-6 in order."* This is the first of six groups. Same computer only: headless Chrome here, no Chromebook, projector, LAN or classroom.
 
-- **Faster start.** Pictures come two at a time and only for what is on the screen: the join page 10.8 → 2.5 MB, the first minute 36.8 → 19.3 MB (docs/PERFORMANCE_LOAD.md, last section; `npm run test:first-load` holds it to a budget).
+- **Faster start.** Pictures come two at a time and only for what is on the screen: the join page 10.8 → 2.5 MB, the first minute 36.8 → 19 to 26 MB (docs/PERFORMANCE_LOAD.md, last section; `npm run test:first-load` holds it to a budget).
 - **Lighter Host page.** 354 → 4 figures recoloured a second, 82% → 17% of the main thread, a 30-family class at tick 250.
 - **Lighter server.** A spring broadcast to 30 students 1,343 → 391 ms of CPU, the text identical (docs/PERFORMANCE_SERVER.md, last section).
 - **Rename or remove a student** from the Host's page (docs/HOST_PAGE.md §2.19). The join page asks for first name and last initial.

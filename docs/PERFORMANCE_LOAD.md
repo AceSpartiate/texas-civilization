@@ -209,7 +209,7 @@ The game review found the first load had grown back. Same computer, headless Chr
 | | Before | Now |
 | --- | --- | --- |
 | Join page | 15 sheets, 10.8 MB | 6 sheets, 2.5 MB |
-| After the first 40 to 60 seconds of play | 88 sheets, 36.8 MB | 44 sheets, 19.3 MB |
+| After the first 40 to 60 seconds of play | 88 sheets, 36.8 MB | 44 to 51 sheets, 19.3 to 26.2 MB |
 | Sheets on their way at once | no limit | 2 |
 
 - `public/art.js` asks for **two sheets at a time** (`SHEETS_AT_ONCE`), so a student's order is never behind forty pictures on the
