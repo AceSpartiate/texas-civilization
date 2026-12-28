@@ -186,6 +186,8 @@ try {
 
   // On the map before the siege: Travis, Bowie and Crockett at Béxar, named, seen by the family with a man there only.
   await inside.waitForFunction(() => (window.__snapshot.world.famous || []).length >= 3, null, { timeout: 30000 });
+  // The view opens close on the main person's side since 2026-12-28: to the town, as a student with a man there goes.
+  await inside.locator('#map-nav [data-view=bexar]').click(); await inside.waitForTimeout(800);
   // The campaign map's frames from the moment they are sent, on the student's page and the Host's at once, measured while the
   // checks below read the same pages.
   const sampling = Promise.all([mapFrames(inside), mapFrames(host)]);

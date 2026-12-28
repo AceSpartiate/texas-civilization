@@ -81,8 +81,8 @@ try {
   const live = () => app.state.world.households['hh-1'];
 
   for (let i = 0; i < 3; i++) { const gotIt = page.getByRole('button', { name: 'Got it' }); if (await gotIt.isVisible().catch(() => false)) { await gotIt.click(); await page.waitForTimeout(200); } }
-  // Nearer, as a student zooms in on the land: the herd is drawn at every zoom from the class's own camera in (`NEAR_SCALE`).
-  for (let i = 0; i < 2; i++) { await page.locator('button[data-view=in]').click(); await page.waitForTimeout(250); }
+  // Out from the family's own frame, as a student looks for the herd on the range about the camp (the view opens close since 2026-12-28).
+  for (let i = 0; i < 2; i++) { await page.locator('button[data-view=out]').click(); await page.waitForTimeout(250); }
   // 1. The herd on the range: the count the server holds, a figure a head.
   await page.waitForFunction(() => window.__herdDrawn?.cattle === 9 && window.__herdDrawn?.hogs === 14, null, { timeout: 20000 }).catch(async error => { console.log(JSON.stringify(await page.evaluate(() => ({ drawn: window.__herdDrawn, herd: window.__snapshot.world.household.herd, ranch: window.__snapshot.world.household.ranch, camera: window.__camera })))); await page.screenshot({ path: 'docs/evidence/herds-debug.png' }); throw error; });
   await page.waitForTimeout(500);
@@ -114,7 +114,17 @@ try {
   const box = observed.herder.drawn.box;
   const canvas = await page.locator('#world-map').boundingBox();
   const scale = await page.evaluate(() => { const c = document.querySelector('#world-map'); return c.width / c.getBoundingClientRect().width; });
-  await page.mouse.move(canvas.x + (box.x + box.w / 2) / scale, canvas.y + (box.y + box.h / 2) / scale);
+  // The first open place on the herd, looking out from its middle: a panel may stand over some of it.
+  const open = await page.evaluate(({ box, canvas, scale }) => {
+    const map = document.querySelector('#world-map');
+    for (const across of [.5, .4, .6, .3, .7, .2, .8]) for (const down of [.5, .4, .6, .3, .7, .2, .8]) {
+      const x = canvas.x + (box.x + box.w * across) / scale, y = canvas.y + (box.y + box.h * down) / scale;
+      if (document.elementFromPoint(x, y) === map) return { x, y };
+    }
+    return null;
+  }, { box, canvas, scale });
+  assert.ok(open, `no part of the herd stands on the open map: ${JSON.stringify(box)}`);
+  await page.mouse.move(open.x, open.y);
   await page.waitForFunction(() => window.__herdHoverShown, null, { timeout: 10000 });
   observed.hover = await page.evaluate(() => window.__herdHoverShown);
   assert.match(observed.hover.words, /9 cattle, (thin|fair|fat) · 14 hogs, (thin|fair|fat)/);
@@ -125,7 +135,8 @@ try {
   // The day out finishes: the ride is in the family's record.
   await page.waitForFunction(id => !window.__snapshot.world.entities.find(one => one.id === id)?.chore, herder.id, { timeout: 60000 });
   world = await snapshot(page);
-  const told = world.events.find(event => event.actorId === herder.id && /(rode|walked) the range and counted the stock/.test(event.text || ''));
+  // The world's own record: the journal leaves the day's round out since 2026-12-28 (sim/world.mjs).
+  const told = app.state.world.events.find(event => event.actorId === herder.id && /(rode|walked) the range and counted the stock/.test(event.text || ''));
   assert.ok(told, 'the ride is not in the family\'s record');
   observed.rode = told.text;
   ok(`the record says: "${told.text}"`);

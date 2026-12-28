@@ -117,7 +117,21 @@ export async function playWholeGame(ctx) {
   // it (sim/childhood.mjs, FIC-GONZ-479/480) - which on a solo game's fast calendar can be before the check below. So a small child
   // counts once the server has had them on auto, and is not pressed again (seen 2026-09-28: six children "left off").
   const tookSmall = new Set();
-  const leftOff = () => student.evaluate(took => window.__familyPanel.filter(row => !row.auto && !took.includes(row.id) && !document.querySelector(`.panel-row[data-entity-id="${row.id}"] .panel-auto`)?.hidden).map(row => row.id), [...tookSmall]);
+  // Since 2026-12-28 Auto asks what somebody with no work yet should keep at, and stays off until a job is chosen (public/auto-ask.js):
+  // the first two old enough bring food in, since a big family starves on one pair of hands; the rest take the first job open now. Nobody is asked of whom there is no work: left off.
+  const noWork = new Set(); let foodJobs = 0;
+  const chooseTheJob = async id => {
+    const answered = await student.waitForFunction(who => window.__familyPanel.find(one => one.id === who)?.auto || !document.querySelector('#auto-ask')?.hidden || /There is no work/.test(document.querySelector('#error')?.textContent || ''), id, { timeout: 10000 }).then(() => true, () => false);
+    if (!answered) return;
+    if (await student.locator('#auto-ask').isVisible()) {
+      const open = student.locator('#auto-ask .auto-job:not(:has(small))');
+      const food = student.locator('#auto-ask .auto-job:not(:has(small))').and(student.locator('[data-job=hunt-timber], [data-job=take-small-game], [data-job=fish-the-water], [data-job=gather-oysters]'));
+      const fed = foodJobs < 2 && await food.count() > 0;
+      if (fed) foodJobs += 1;
+      await (fed ? food : await open.count() ? open : student.locator('#auto-ask .auto-job')).first().click({ timeout: 5000 }).catch(() => {});
+    } else if (await student.evaluate(() => /There is no work/.test(document.querySelector('#error')?.textContent || ''))) noWork.add(id);
+  };
+  const leftOff = () => student.evaluate(took => window.__familyPanel.filter(row => !row.auto && !took.includes(row.id) && !document.querySelector(`.panel-row[data-entity-id="${row.id}"] .panel-auto`)?.hidden).map(row => row.id), [...tookSmall, ...noWork]);
   for (let pass = 0; pass < 3; pass++) {
     const todo = await leftOff();
     if (!todo.length) break;
@@ -125,11 +139,12 @@ export async function playWholeGame(ctx) {
       const toggle = student.locator(`.panel-row[data-entity-id="${row}"] .panel-auto`);
       await toggle.scrollIntoViewIfNeeded().catch(() => {});
       await toggle.click();
+      await chooseTheJob(row);
       const took = await student.waitForFunction(id => window.__familyPanel.find(one => one.id === id)?.auto, row, { timeout: 15000 }).then(() => true, () => false);
       if (took && await student.evaluate(id => window.__familyPanel.find(one => one.id === id)?.age < 10, row)) tookSmall.add(row);
     }
   }
-  await student.waitForFunction(took => window.__familyPanel.every(row => row.auto || took.includes(row.id) || document.querySelector(`.panel-row[data-entity-id="${row.id}"] .panel-auto`)?.hidden), [...tookSmall], { timeout: 15000 })
+  await student.waitForFunction(took => window.__familyPanel.every(row => row.auto || took.includes(row.id) || document.querySelector(`.panel-row[data-entity-id="${row.id}"] .panel-auto`)?.hidden), [...tookSmall, ...noWork], { timeout: 15000 })
     .catch(async error => { throw new Error(`not everybody with a switch is on auto: ${JSON.stringify(await leftOff())}; the page says "${await student.evaluate(() => document.querySelector('#error')?.textContent || '')}" (${error.message.split('\n')[0]})`); });
   measured.onAuto = await student.evaluate(() => window.__familyPanel.filter(row => row.auto).map(row => row.name));
   ok(`${measured.onAuto.length} of the family set to auto from the panel: ${measured.onAuto.join(', ')}`);

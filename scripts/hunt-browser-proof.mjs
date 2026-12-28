@@ -146,7 +146,9 @@ try {
       // Where they were painted while standing in the timber, which is the part that has
       // to move. On the road they are obviously moving; that proves nothing here.
       if (drawn && !hunter.travel && hunter.location.siteId && hunter.location.siteId !== world.household.homeSiteId) {
-        seen.timberSpots.push({ x: Math.round(drawn.x), y: Math.round(drawn.y), doing: hunter.chore?.doing });
+        // Measured on the land, not on the glass: since 2026-12-28 the view follows the family, and a hunter it follows stands still on the screen.
+        const at = window.__camera;
+        seen.timberSpots.push({ x: Math.round(drawn.x + at.cx * at.scale), y: Math.round(drawn.y + at.cy * at.scale), doing: hunter.chore?.doing });
       }
       if (stopAtAsk && hunter.chore?.ask) break;
       if (!stopAtAsk && !hunter.chore && stages.size) break;

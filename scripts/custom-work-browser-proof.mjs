@@ -203,8 +203,9 @@ try {
     if (await send.isVisible().catch(() => false)) await send.click();
   }
   await page.waitForFunction(([id, father]) => window.__snapshot.world.entities.find(one => one.id === id)?.chore?.helping === father, [her.id, him.id], { timeout: 20000 });
-  observed.helping = (await snapshot(page)).events.find(event => event.actorId === her.id && /went to help/.test(event.text || ''))?.text;
-  assert.ok(observed.helping, 'the help is not said in the story');
+  // Kept in the world's own record; the journal leaves the day's round out since 2026-12-28, and the row's badge says it (sim/world.mjs).
+  observed.helping = app.state.world.events.findLast(event => event.actorId === her.id && /went to help/.test(event.text || ''))?.text;
+  assert.ok(observed.helping, 'the help is not kept in the story');
   ok(`help, not lead: with ${him.name} at the house it is on ${her.name}'s bar with the helping-hands badge ("${observed.help.note}"); pressed, she joins him: "${observed.helping}"`);
   for (const id of [her.id, him.id]) await command(page, { action: 'stop-chore', entityId: id });
   await page.waitForFunction(ids => ids.every(id => !window.__snapshot.world.entities.find(one => one.id === id)?.chore), [her.id, him.id], { timeout: 20000 });
@@ -295,7 +296,7 @@ try {
   const childDid = { 'keep-house': /kept house/, 'wash-clothes': /did the wash/ };
   observed.childSent = {};
   for (const work of ['keep-house', 'wash-clothes']) {
-   for (let round = 0; round < 6 && !(await snapshot(page)).events.some(event => event.actorId === kid.id && childDid[work].test(event.text || '')); round++) {
+   for (let round = 0; round < 6 && !app.state.world.events.some(event => event.actorId === kid.id && childDid[work].test(event.text || '')); round++) {
     observed.childSent[work] = round + 1;
     let sent = null;
     for (let attempt = 0; attempt < 10; attempt++) {
@@ -320,7 +321,7 @@ try {
   }
   app.setPace(400);
   assert.ok(observed['keep-house'] || observed.childIndoors, `${kid.name} was never drawn keeping house, nor indoors at it`);
-  observed.childStory = (await snapshot(page)).events.filter(event => event.actorId === kid.id && /kept house|did the wash/.test(event.text || '')).map(event => event.text);
+  observed.childStory = app.state.world.events.filter(event => event.actorId === kid.id && /kept house|did the wash/.test(event.text || '')).map(event => event.text);
   assert.equal(observed.childStory.length, 2, `the child's story: ${observed.childStory.join(' | ')}`);
   ok(`children keep house: with ${him.name} gone to the store and ${her.name} to town, ${kid.name} (${kid.age}) has ${observed.childBar.filter(k => ['keep-house', 'wash-clothes'].includes(k)).join(' and ')} on his bar; ${observed['keep-house'] ? `drawn ${observed['keep-house'].stroke}` : 'keeping it indoors, out of the weather'}; the story: ${observed.childStory.map(text => `"${text}"`).join(' ')}`);
   await page.waitForFunction(id => window.__snapshot.world.events.some(event => event.actorId === id && /bought 2 seed .* to a clean customer/.test(event.text || '')), him.id, { timeout: 120000 });
@@ -366,7 +367,7 @@ try {
   observed.gardenAfter = await page.evaluate(() => window.__gardenDrawn);
   assert.ok(observed.gardenAfter && Object.keys(observed.gardenAfter).length, 'the garden is not drawn once the work is done');
   await shot(page, 'garden');
-  const told =(await snapshot(page)).events.filter(event => event.actorId === her.id && /kitchen garden|worked the garden|did (?:the|a) wash/.test(event.text || '')).map(event => event.text);
+  const told = app.state.world.events.filter(event => event.actorId === her.id && /kitchen garden|worked the garden|did (?:the|a) wash/.test(event.text || '')).map(event => event.text);
   assert.ok(told.some(text => /kitchen garden|worked the garden/.test(text)), `the story: ${told.join(' | ')}`);
   // The wash for whoever's dirty (owner, 2026-10-04): the family washed on the son's day; the father, away then, is washed for, with the
   // mother, who was away in town that day too (since 2026-10-05 the son keeps house only with no grown woman at home).

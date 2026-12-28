@@ -205,6 +205,8 @@ async function measureTheColumn(browser) {
     for (const id of onAuto) {
       await page.locator(`.panel-auto[data-auto="${id}"]`).scrollIntoViewIfNeeded();
       await page.locator(`.panel-auto[data-auto="${id}"]`).click();
+      // Auto asks what they should keep at since 2026-12-28 (public/auto-ask.js): the first job on the list.
+      if (await page.locator('#auto-ask').waitFor({ state: 'visible', timeout: 4000 }).then(() => true, () => false)) await page.locator('#auto-ask .auto-job').first().click();
     }
     await page.waitForFunction(ids => ids.every(id => document.querySelector(`.panel-row[data-entity-id="${id}"]`)?.dataset.onAuto === 'true'), onAuto, { timeout: 20000 });
     seen.onAuto = onAuto;

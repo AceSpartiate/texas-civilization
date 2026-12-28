@@ -1337,6 +1337,9 @@ function sightOf(entity, height, marks) {
     landRunCache.set(key, runs);
   }
   const milesASecond = drawnMilesASecond({ milesATick, tickMs: marks.tickMs });
+  // The closest the view may stand and still have them drawn the whole way (`familyFrame`): people are never drawn under 7 pixels, so farther
+  // out than that their gait covers more ground a second.
+  seen.widest = milesASecond > 0 ? gait * marks.scale / marks.figure * 7 / milesASecond : null;
   // Land already walked is behind them: once this journey has been drawn past the line out of the family's land, a schedule
   // that changes under it (the camera pressed closer, the class pace, the calendar) must not walk them back onto it to pay
   // for it again - which a paced schedule would (public/motion.js `pacedSight`).
@@ -2317,9 +2320,24 @@ function keepRoadDrawn(world, camera) {
     if (spot) roadDrawn.set(entity.id, camera.toWorld({ x: spot.x, y: spot.y + spot.size * .45 }));
   }
 }
-let followScale = null;
+let followScale = null, wholeWay = false;
+/**
+ * The road east and home again, seen from far enough off (2026-12-28). Close by, a family at the class's own pace is drawn only at the ends of a day's
+ * road, and for the hours between it was out of sight and nobody in it could be chosen, with the soldiers coming. So once nobody of a
+ * family on the move can be drawn, the view stands back to where they are drawn walking the whole way, until they halt or are there.
+ */
+function flightFrame(world, now) {
+  const goers = ['fled', 'returning'].includes(world.flight?.status) ? entitiesOf(world).filter(entity => entity.kind === 'person' && entity.travel && !entity.travel.halted && !entity.service?.of && Number.isFinite(entity.location?.x)) : [];
+  const wide = goers.length > 0 && (wholeWay || !goers.some(entity => roadDrawn.has(entity.id)));
+  if (wide !== wholeWay) { wholeWay = wide; followScale = null; }
+  if (!wide) return null;
+  const lead = goers.find(entity => entity.id === focusedId) || goers[0], widest = travelSeen.get(lead.id)?.widest;
+  const at = motionProjection.position(lead, now, reducedMotion.matches || world.status !== 'running') || lead.location;
+  return widest ? { cx: at.x, cy: at.y, scale: Math.min(FOLLOW_FIGURE / PERSON_MILES, widest * .8) } : null;
+}
 function familyFrame(world, canvas, now) {
   if (world.role === 'host' || battlePoints(world).length) return null;
+  const flight = flightFrame(world, now); if (flight) return flight;
   const home = world.map?.sites?.[homeOf(world)], land = world.land?.grant?.bounds;
   const across = land ? Math.max(land.maxX - land.minX, land.maxY - land.minY) : .53, landScale = canvas.height * .88 / across;
   // The whole square, a little to the right, clear of the chooser and the family's column.
