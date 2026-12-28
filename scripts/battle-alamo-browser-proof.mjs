@@ -195,8 +195,8 @@ try {
   for (let i = 0; i < 40; i++) {
     await inside.waitForTimeout(700);
     const one = await sample(`${i}`);
-    if (!one.phase || ['end', 'after'].includes(one.phase)) break;
-    moments.push(one);
+    const over = !one.phase || ['end', 'after'].includes(one.phase);
+    if (!over) moments.push(one);
     if (i === 3) await shot(inside, 'assault-1366');
     if (i === 10) { await inside.setViewportSize({ width: 1024, height: 768 }); }
     if (i === 14) await shot(inside, 'assault-1024');
@@ -206,6 +206,8 @@ try {
         record: await inside.evaluate(id => window.__snapshot.world.entities.find(one => one.id === id), manId) };
       await shot(inside, 'fall');
     }
+    // Looked for first: a man who fell in the assault's last minutes is first seen down when it has ended.
+    if (over) break;
   }
   await inside.setViewportSize({ width: 1366, height: 768 });
   const fighting = moments.filter(one => ['alarm', 'repulse', 'north-wall', 'fallback', 'rooms'].includes(one.phase));

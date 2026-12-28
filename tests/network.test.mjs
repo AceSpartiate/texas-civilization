@@ -34,7 +34,10 @@ test('Gate A: authoritative identity, restart, auth, pause and seed', async () =
     const before = app.state;
     await app.close();
     app = createClassroom({ savePath: join(dir, 'save.json'), tickMs: 10 }); port = await app.listen();
-    assert.deepEqual(app.state, before);
+    // The class opened again is another class day (server/teaching.mjs, 2026-12-28), written beside the world; the rest is as it was.
+    const { teaching, ...reopened } = app.state;
+    assert.deepEqual(reopened, before);
+    assert.deepEqual([teaching.day, teaching.days.length], [2, 1]);
     assert.equal((await call('/api/state', null, clients[0].cookie)).body.world.householdId, clients[0].body.world.householdId);
     assert.equal(Object.keys(app.state.clients).length, 5);
     await call('/api/command', { id: 'host-resume-01', action: 'resume' }, host.cookie);

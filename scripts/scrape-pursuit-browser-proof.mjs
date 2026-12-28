@@ -39,14 +39,15 @@ let live = null;
 function atHarrisburg() {
   const world = live = spring();
   atTimeline(world, on(1836, 4, 12, 12));
-  stowAway(world, world.households['hh-1'], 'harrisburg');
   const household = world.households['hh-1'];
+  // The house site chosen where the family's mark stands, as the family would have in the first period (as scripts/road-browser-
+  // proof.mjs does): played in process with nobody choosing, the chooser's card would stand over the flight card all spring. Before
+  // it goes: since 2026-12-28 a family on the road east is not asked, and may not choose (sim/homesite.mjs `awayEast`).
+  if (household.choosingSite) { const mark = world.map.sites[household.homeSiteId]; delete household.flight; chooseSite(world, household, { x: mark.x, y: mark.y }); }
+  stowAway(world, household, 'harrisburg');
   household.resources = { ...household.resources, food: 40 };
   for (const id of household.members) { const one = world.entities[id]; if (one.kind === 'person' && !['dead'].includes(one.health.condition)) one.health = { condition: 'well' }; }
   household.mainId = household.members.find(id => world.entities[id].principal);
-  // The house site chosen where the family's mark stands, as the family would have in the first period (as scripts/road-browser-
-  // proof.mjs does): played in process with nobody choosing, the chooser's card would stand over the flight card all spring.
-  if (household.choosingSite) { const mark = world.map.sites[household.homeSiteId]; chooseSite(world, household, { x: mark.x, y: mark.y }); }
   // On foot for the choosing of the way, its wagon and oxen at home: a wagon on the road on a wet April day bogs, and the mud is
   // not what this proves (tests/road.test.mjs is). The dragoons meet it with its wagon (`sceneFor` below).
   const home = world.map.sites[household.homeSiteId];
