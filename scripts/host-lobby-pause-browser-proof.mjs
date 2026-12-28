@@ -107,7 +107,7 @@ try {
   measured.words = (await host.locator('#host-paused').textContent()).trim();
   measured.status = (await host.locator('#world').textContent()).trim();
   assert.match(measured.words, /^The class paused itself at .+: no student had the game open for 3 seconds, so nothing went on without them\. Press Resume when the class is back\.$/);
-  const controls = await host.evaluate(() => [...document.querySelectorAll('#host-controls button')].filter(one => !one.hidden).map(one => one.dataset.action));
+  const controls = await host.evaluate(() => [...document.querySelectorAll('#host-controls button[data-action]')].filter(one => !one.hidden).map(one => one.dataset.action));
   assert.ok(controls.includes('resume'), `Resume is not offered: ${controls}`);
   await shot(host, 'paused-itself');
   ok(`the last student page closed, the class paused itself ${measured.pausedAfterMs} ms later and the Host's page says "${measured.words}" (${measured.status}), with Resume offered`);

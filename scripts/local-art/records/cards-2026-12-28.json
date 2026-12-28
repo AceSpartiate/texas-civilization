@@ -1,0 +1,62 @@
+{
+ "batch": "cards",
+ "date": "2026-12-28",
+ "model": "FLUX.2 klein 4B fp8 (Apache-2.0)",
+ "rows": [
+  {
+   "name": "scene-cotton-field",
+   "stage": "paint",
+   "prompt": "Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks, grass and rutted road, but not its sunset. Image 2 shows ripe cotton plants and a small log cabin: copy those cotton plants. Paint a new wide landscape picture: a cotton field on perfectly flat Texas river bottom land in the autumn of the 1820s. The plants are waist-high woody bushes with many thin branches, small lobed brown-green leaves, and many small round fluffy white tufts like cotton balls. Straight rows with bare earth between them run from the near foreground to a low dark line of trees on a flat horizon. In the near foreground two empty split-oak baskets and one long empty cloth sack lie on the bare earth, left by whoever was working. Far off, two small rough log cabins. Heavy overcast light. No hills, no cliffs, no flowers, no lilies, no rocks, no fences, no overhanging branch. Seen from eye level with the camera slightly raised, the horizon one third of the way down the picture. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.",
+   "references": [
+    "output/local-2026-12-28/cards/refs/ref-astra-landscape.png",
+    "output/local-2026-12-28/cards/refs/board-scene-cotton-field.png"
+   ],
+   "size": [
+    1360,
+    768
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "chosen": 7
+  },
+  {
+   "name": "scene-fort-anahuac",
+   "stage": "paint",
+   "prompt": "Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks, grass and rutted road, but not its sunset. Image 2 shows old brick walls of the fort. Paint a new wide landscape picture: a Mexican army fort of red brick, about 1832, new and whole, on a low grassy bluff above a wide shallow bay on the flat Texas Gulf coast. The fort is large and low: brick walls longer than a hundred feet and taller than a man, a wide gateway in the middle, a square bastion at each of two corners, and the roof of a long brick barracks showing over the wall. It fills the middle third of the picture. A sandy wagon track leads to the gate from the near foreground, marsh grass and calm water at the right. Hazy summer light, tall white clouds. No flag, no flagpole, no towers, no battlements, no hills, no rocks, no fence. Seen from eye level with the camera slightly raised, the horizon one third of the way down the picture. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.",
+   "references": [
+    "output/local-2026-12-28/cards/refs/ref-astra-landscape.png",
+    "output/local-2026-12-28/cards/refs/board-scene-fort-anahuac.png"
+   ],
+   "size": [
+    1360,
+    768
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "chosen": 4
+  }
+ ],
+ "flags": {},
+ "jobs": 16,
+ "failedJobs": 0,
+ "gpuSeconds": 103.8,
+ "cards": [
+  "4080"
+ ]
+}

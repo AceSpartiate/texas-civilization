@@ -42,6 +42,7 @@ import { ROLES, voiceOfPerson } from './voice/text.mjs';
 import { advanceEndSequence, beginEndSequence, dueChange, endSequenceStep, endSequenceView } from '../sim/end-sequence.mjs';
 import { CLASS_SCRIPT_VERSION, CLASS_VIDEO_ID } from '../sim/class-flashback.mjs';
 import { classSchedule } from './class-days.mjs';
+import { answerQuestion, askQuestion, breakDay, classReport, closeQuestion, putAwayTalk, teachingView } from './teaching.mjs';
 // Join words (owner, 2026-10-03; docs/HOST_PAGE.md §2.17): the module the page at playtexas.github.io decodes them with.
 import { encodeJoin, isClassroomAddress, joinLink, JOIN_SITE } from '../sim/join-words.mjs';
 // A fight's real-time floor (owner, 2026-09-30, "it happened too fast"; docs/BATTLES.md §15.1).
@@ -126,6 +127,14 @@ const files = new Map([
   ['/cutscene.js', ['../public/cutscene.js', 'text/javascript']],
   ['/rider-scene.js', ['../public/rider-scene.js', 'text/javascript']],
   ['/road-scene.js', ['../public/road-scene.js', 'text/javascript']],
+  // What the game teaches from (docs/TEACHING.md): the sheet, the words to tap, and the report's own page.
+  ['/teaching.js', ['../public/teaching.js', 'text/javascript']],
+  ['/glossary.js', ['../public/glossary.js', 'text/javascript']],
+  ['/class-report.css', ['../public/class-report.css', 'text/css']],
+  ['/class-report.js', ['../public/class-report.js', 'text/javascript']],
+  ['/sim/how-we-got-here.mjs', ['../sim/how-we-got-here.mjs', 'text/javascript']],
+  ['/sim/documents.mjs', ['../sim/documents.mjs', 'text/javascript']],
+  ['/sim/glossary.mjs', ['../sim/glossary.mjs', 'text/javascript']],
   ['/appearance.js', ['../public/appearance.js', 'text/javascript']],
   ['/looks-art.js', ['../public/looks-art.js', 'text/javascript']],
   ['/avatar-art.js', ['../public/avatar-art.js', 'text/javascript']],
@@ -395,6 +404,8 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     restoredSave = opened.restored;
     state = opened.save || { saveVersion: 3, revision: 0, hostKey: token(), sessionId: token().slice(0, 12), sessionCode: randomBytes(3).toString('hex').toUpperCase(), clients: {}, hostCommands: [], world: worldFactory(seed, playerCount) };
     validateWorld(state.world);
+    // A class opened again on another day: the last one is told back as "Previously" (server/teaching.mjs).
+    if (opened.save) breakDay(state);
   } catch (error) { lease.release(); throw error; }
   // The pace the teacher chose is the class's own and comes back with it (classroom audit M1 / design audit M1, 2026-09-29): a
   // class set to Brisk yesterday is Brisk today. `state.pace` is the name ('study', 'brisk', 'quick'); a class that never chose
@@ -812,6 +823,9 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     // Where the class is in the end of the game (sim/end-sequence.mjs): the Host with where each family stands, a family its own.
     const ending = endSequenceView(state.world, identity, identity.role === 'host' ? endFacts() : null, now());
     if (ending) payload.endSequence = ending;
+    // The class's days: "Previously", the question that ends one, and the teacher's talking points (server/teaching.mjs). A class's only.
+    const teaching = solo ? null : teachingView(state, identity);
+    if (teaching) payload.teaching = teaching;
     // The class's size, name, the families a late student could take and how many class days the game takes (2026-09-28).
     if (identity.role === 'host') Object.assign(payload, {
       sessionCode: state.sessionCode, joinUrls, joinWords: joinView(), canStop: Boolean(onStopRequested), presence: presence(),
@@ -1588,6 +1602,13 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
         if (identity.role !== 'host') return json(res, 403, { error: 'Teacher access required.' });
         return json(res, 200, { families: Object.values(state.clients).map(client => ({ householdId: client.householdId, name: client.name })).sort((a, b) => a.householdId.localeCompare(b.householdId, 'en', { numeric: true })) });
       }
+      // The class report (docs/TEACHING.md §3): a page of its own, asked for by the teacher, with what the students wrote. Never on the
+      // Host's page itself, which is projected.
+      if (req.method === 'GET' && url.pathname === '/api/class-report') {
+        if (identity.role !== 'host') return json(res, 403, { error: 'Teacher access required.' });
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end(classReport(state, url.searchParams.get('day')));
+      }
       // The classes kept on this computer, for the Host's list (`classList`): the open one first, then the latest put away.
       if (req.method === 'GET' && url.pathname === '/api/classes') {
         if (identity.role !== 'host') return json(res, 403, { error: 'Teacher access required.' });
@@ -1745,6 +1766,13 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
         endSequenceTick();
         return json(res, 200, { ok: true, stage: state.world.endSequence?.stage || null });
       }
+      // A student's answer to the question that ends a day (server/teaching.mjs): beside the world, never in it.
+      if (req.method === 'POST' && url.pathname === '/api/answer') {
+        const input = await body(req);
+        if (identity.role !== 'student') return json(res, 403, { error: 'Only a student answers.' });
+        commit(s => answerQuestion(s, identity.householdId, input.question, input.text), { actor: identity, when: 'order' });
+        return json(res, 200, { ok: true });
+      }
       if (req.method === 'POST' && url.pathname === '/api/command') {
         const input = await body(req);
         if (typeof input.id !== 'string' || !/^[\w-]{8,80}$/.test(input.id)) return json(res, 400, { error: 'Command ID required' });
@@ -1789,10 +1817,13 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
               if (!joinUrls.some(entry => entry.address === input.address)) throw new Error('That is not one of this computer’s addresses.');
               joinPick = input.address;
             } else if (input.action === 'pause' && s.world.status === 'running') s.world.status = 'paused';
-            else if (input.action === 'resume' && s.world.status === 'paused') s.world.status = runtimeFault?.resumeStatus || 'running';
+            else if (input.action === 'resume' && s.world.status === 'paused') { closeQuestion(s); s.world.status = runtimeFault?.resumeStatus || 'running'; }
             else if (input.action === 'end') { s.world.status = 'ended'; beginEnd(s.world); }
             // The second class period (sim/periods.mjs): the same class carried on into the winter, never a new one.
-            else if (input.action === 'next-period') beginNextPeriod(s.world);
+            else if (input.action === 'next-period') { breakDay(s); beginNextPeriod(s.world); if (s.teaching) s.teaching.from = s.world.minute; }
+            else if (input.action === 'ask-question') askQuestion(s, input.question);
+            else if (input.action === 'close-question') closeQuestion(s);
+            else if (input.action === 'talk-done') putAwayTalk(s, input.talk);
             // A class ended by mistake, part-way through a period, taken up again where it was, paused (owner, 2026-09-28: "Yes,
             // allow Continue"; docs/HOST_PAGE.md §2.8). Its flashbacks go after the commit (`continued`).
             else if (input.action === 'continue-class') { continueEnded(s.world); continued = s.sessionId; }
@@ -1810,7 +1841,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
               s.sessionCode = randomBytes(3).toString('hex').toUpperCase();
               s.clients = {}; s.hostCommands = [];
               s.className = className(input.name);
-              delete s.deal; delete s.lateSeat;
+              delete s.deal; delete s.lateSeat; delete s.teaching;
               // `s.pace` is left as it is: the new class goes on at the pace the teacher is using, and keeps it (`state.pace`).
               // The seed is new so the next class is its own world.
               s.world = worldFactory(token().slice(0, 16), size);
@@ -1841,6 +1872,8 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
               s.world = saved.world;
               s.className = saved.className || null;
               if (saved.deal) s.deal = saved.deal; else delete s.deal;
+              if (saved.teaching) s.teaching = saved.teaching; else delete s.teaching;
+              breakDay(s);
               if (saved.lateSeat) s.lateSeat = saved.lateSeat; else delete s.lateSeat;
               // At its own pace, or the server's if it never chose one (`state.pace`).
               if (paceNamed(saved.pace)) s.pace = saved.pace; else delete s.pace;
@@ -1897,6 +1930,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
               if (!['running', 'paused'].includes(s.world.status)) throw new Error('There is no class under way to stop for today.');
               if (s.world.status === 'running') s.world.status = 'paused';
               forToday = true;
+              breakDay(s);
               stopping = Boolean(onStopRequested);
             } else throw new Error('Host action unavailable');
           } else if (input.action === 'begin-solo') {

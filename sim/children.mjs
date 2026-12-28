@@ -205,7 +205,7 @@ export const PLAYS = Object.freeze([
   name => `${name} rode a stick horse up and down the yard until it was worn out, or ${name} was.`,
   name => `${name} was off in the brush all morning on business nobody in the family was told about.`,
   name => `${name} built something out of sticks and bark behind the house and called it a fort.`,
-  name => `${name} and the other children played at Indians and rangers, and nobody would be the rangers.`,
+  name => `${name} and the other children played at wolf and sheep, and nobody would be the sheep.`,
   name => `${name} lay on their back in the grass most of the hour, which is also what children do.`,
 ]);
 
@@ -314,7 +314,7 @@ export const PLAY_KINDS = Object.freeze({
 });
 /**
  * What a child choosing for themself is drawn at, one to each of `PLAYS` in order: down at the water, the stick horse, off in the
- * brush (hiding), a fort of sticks (on their knees at it), Indians and rangers (running), and lying in the grass.
+ * brush (hiding), a fort of sticks (on their knees at it), wolf and sheep (running), and lying in the grass.
  */
 const PLAYED_AS = Object.freeze([
   { move: 'squat', doing: 'playing at the edge of the water' }, PLAY_KINDS['child-stick-horse'], PLAY_KINDS['child-hide'],

@@ -1,5 +1,17 @@
 # Claude handoff — Astra foundation
 
+## Game review, group 4: teach more and show learning — 2026-12-28 (branch `fix4-1228`)
+
+Fourth of the six groups (*"Do 1-6 in order."*). All of it is docs/TEACHING.md. Same computer only: no Chromebook, projector, LAN or classroom.
+
+- **"How we got here"**: six short cards before Start, on each page and on the projector, with slavery, Native nations and Mexico's side.
+- **"Previously"** when a class is opened again; a family is told only what it lived and heard.
+- **Question and report**: one question ends the day, the answers go only to a report the teacher prints. The save has a new `teaching` part, absent on every older class; `saveVersion` did not move.
+- **Travis's letter** to open and hear, **33 words** to tap with their Spanish, and **six talking points** offered to the Host.
+- Word of the Declaration names four of its people; the children play at wolf and sheep.
+
+**Tests.** tests/teaching.test.mjs (7), 17 injections caught (`npm run test:teaching-injections`); `npm run test:teaching` in a browser.
+
 ## Game review, group 3: the big moments on the projector — 2026-12-28 (branch `fix3-1228`)
 
 Third of the six groups (*"Do 1-6 in order."*). Same computer only: no Chromebook, projector, LAN or classroom.

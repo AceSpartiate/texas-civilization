@@ -3,8 +3,8 @@
   "library": "frontier-v1",
   "maturity": "prototype",
   "counts": {
-    "sheets": 467,
-    "sprites": 6446,
+    "sheets": 468,
+    "sprites": 6448,
     "clips": 2102,
     "poseCycles": 1693,
     "rigs": 4
@@ -26864,6 +26864,47 @@
               [
                 917,
                 1759
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "scenes-local-cards": {
+      "image": "atlases/scenes-local-cards.png",
+      "width": 2240,
+      "height": 700,
+      "bytes": 2378635,
+      "sha256": "61715cb96d5dab2d26be5e8e2b29e7ff3a4f4733c6efc22958f0070633839d18",
+      "alpha": {
+        "threshold": 24,
+        "transparentFraction": 0.338776,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "layout": {
+        "rows": 1,
+        "columns": 2,
+        "method": "Connected alpha components grouped in reading order; measured bounds with two-pixel padding and audited overlap splits.",
+        "measuredRows": [
+          {
+            "row": 1,
+            "yRange": [
+              78,
+              622
+            ],
+            "columns": [
+              [
+                78,
+                1042
+              ],
+              [
+                1198,
+                2162
               ]
             ]
           }
@@ -147633,6 +147674,74 @@
       ],
       "locationKits": [],
       "promptId": "frontier-v1/live-oak-mott"
+    },
+    "scene-cotton-field": {
+      "sheet": "scenes-local-cards",
+      "x": 80,
+      "y": 80,
+      "w": 960,
+      "h": 540,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "label": "scene cotton field",
+      "kind": "scenes-local-cards",
+      "row": 1,
+      "column": 1,
+      "audit": {
+        "sourceBounds": [
+          80,
+          80,
+          960,
+          540
+        ],
+        "visiblePixels": 518400,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      },
+      "logicalHeight": 540,
+      "backdrop": true,
+      "source": "atlases/scenes-local-cards.png",
+      "status": "usable-prototype",
+      "classifications": [
+        "state-artwork"
+      ],
+      "clips": [],
+      "locationKits": [],
+      "promptId": "frontier-v1/scenes-local-cards"
+    },
+    "scene-fort-anahuac": {
+      "sheet": "scenes-local-cards",
+      "x": 1200,
+      "y": 80,
+      "w": 960,
+      "h": 540,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "label": "scene fort anahuac",
+      "kind": "scenes-local-cards",
+      "row": 1,
+      "column": 2,
+      "audit": {
+        "sourceBounds": [
+          1200,
+          80,
+          960,
+          540
+        ],
+        "visiblePixels": 518400,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      },
+      "logicalHeight": 540,
+      "backdrop": true,
+      "source": "atlases/scenes-local-cards.png",
+      "status": "usable-prototype",
+      "classifications": [
+        "state-artwork"
+      ],
+      "clips": [],
+      "locationKits": [],
+      "promptId": "frontier-v1/scenes-local-cards"
     },
     "icon-child-doll": {
       "sheet": "icons-family-local-3",
@@ -344193,7 +344302,7 @@
   ],
   "provenance": {
     "tool": "Built-in image_gen.imagegen",
-    "sourceCount": 467,
+    "sourceCount": 468,
     "originalPNGsUnmodified": true,
     "referenceImagesRedistributed": false,
     "details": "docs/art-provenance.json"

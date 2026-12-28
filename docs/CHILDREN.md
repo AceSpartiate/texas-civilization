@@ -48,7 +48,7 @@ late arrival lasted, and never seen at the play.
 
 | From | Until | Work | Drawn as |
 | --- | --- | --- | --- |
-| 2 | 10 | **Play as they please** (`child-play`) | whichever play their line tells of: at the water, a stick horse, hiding in the brush, a fort of sticks, Indians and rangers, lying in the grass |
+| 2 | 10 | **Play as they please** (`child-play`) | whichever play their line tells of: at the water, a stick horse, hiding in the brush, a fort of sticks, wolf and sheep, lying in the grass |
 | 2 | 7 | **Ride a stick horse** | galloping out and back across the yard (walking) |
 | 2 | 10 | **Play with a corn-husk doll** | sitting by the house |
 | 3 | 10 | **Play tag** | running from place to place about the family's play spot |

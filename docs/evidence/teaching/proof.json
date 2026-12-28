@@ -1,0 +1,33 @@
+{
+  "record": "teaching-browser-proof",
+  "where": "headless Chrome on this computer",
+  "pass": [
+    "the six cards come once the wagon is packed, stand whole on a Chromebook's screen, and do not come twice",
+    "the Host has them too, the journal keeps them, and Start puts them away",
+    "the question stops the class, an answer is kept while it is written, and the projected page is told only the count",
+    "the report opens in a tab of its own, after a warning about the projector, with the student and the answer",
+    "the talking point is offered to the Host alone, stops the class only when pressed, and does not come back",
+    "the letter opens from the journal, and \"besieged\" tells its meaning at a tap",
+    "the class opened again tells the last day to the family and to the room, and Resume puts it away"
+  ],
+  "shots": [
+    "docs/evidence/teaching/card-1-peoples.png",
+    "docs/evidence/teaching/card-2-settlers.png",
+    "docs/evidence/teaching/card-3-slavery.png",
+    "docs/evidence/teaching/card-4-worry.png",
+    "docs/evidence/teaching/card-5-anahuac.png",
+    "docs/evidence/teaching/card-6-split.png",
+    "docs/evidence/teaching/host-card.png",
+    "docs/evidence/teaching/host-questions.png",
+    "docs/evidence/teaching/question.png",
+    "docs/evidence/teaching/host-count.png",
+    "docs/evidence/teaching/report.png",
+    "docs/evidence/teaching/host-talk-offer.png",
+    "docs/evidence/teaching/host-talk.png",
+    "docs/evidence/teaching/letter.png",
+    "docs/evidence/teaching/word.png",
+    "docs/evidence/teaching/previously.png",
+    "docs/evidence/teaching/previously.png",
+    "docs/evidence/teaching/host-previously.png"
+  ]
+}

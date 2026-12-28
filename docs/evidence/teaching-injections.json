@@ -1,0 +1,165 @@
+{
+  "record": "teaching-injections",
+  "date": "2026-12-28",
+  "files": [
+    "tests/teaching.test.mjs"
+  ],
+  "caught": 17,
+  "of": 17,
+  "injections": [
+    {
+      "name": "a card names a claim HISTORY.md does not have",
+      "file": "sim/how-we-got-here.mjs",
+      "expected": "the six cards are short",
+      "caught": true,
+      "failed": [
+        "the six cards are short, tell of slavery, Native nations and Mexico's side, and every one has its claim and its picture"
+      ]
+    },
+    {
+      "name": "the voice drops a sentence of the letter",
+      "file": "sim/documents.mjs",
+      "expected": "Travis's letter is whole",
+      "caught": true,
+      "failed": [
+        "Travis's letter is whole, and what is read aloud says the same words"
+      ]
+    },
+    {
+      "name": "a word is marked every time it stands",
+      "file": "sim/glossary.mjs",
+      "expected": "the words are found where",
+      "caught": true,
+      "failed": [
+        "the words are found where they stand, once each, and never inside another word or as another meaning"
+      ]
+    },
+    {
+      "name": "a family is told another family's story",
+      "file": "sim/recap.mjs",
+      "expected": "a recap tells a family",
+      "caught": true,
+      "failed": [
+        "a recap tells a family its own story and only the news that has reached it, and the class only what is public"
+      ]
+    },
+    {
+      "name": "a sealed thing is told in a recap",
+      "file": "sim/recap.mjs",
+      "expected": "a recap tells a family",
+      "caught": true,
+      "failed": [
+        "a recap tells a family its own story and only the news that has reached it, and the class only what is public"
+      ]
+    },
+    {
+      "name": "news is told before it reached the family",
+      "file": "sim/recap.mjs",
+      "expected": "a recap tells a family",
+      "caught": true,
+      "failed": [
+        "a recap tells a family its own story and only the news that has reached it, and the class only what is public"
+      ]
+    },
+    {
+      "name": "a rumour is told as a thing known",
+      "file": "sim/recap.mjs",
+      "expected": "a recap tells a family",
+      "caught": true,
+      "failed": [
+        "a recap tells a family its own story and only the news that has reached it, and the class only what is public"
+      ]
+    },
+    {
+      "name": "the projector shows a family's private event",
+      "file": "sim/recap.mjs",
+      "expected": "a recap tells a family",
+      "caught": true,
+      "failed": [
+        "a recap tells a family its own story and only the news that has reached it, and the class only what is public"
+      ]
+    },
+    {
+      "name": "a question tells what the families have not heard",
+      "file": "sim/recap.mjs",
+      "expected": "a recap tells a family",
+      "caught": true,
+      "failed": [
+        "a recap tells a family its own story and only the news that has reached it, and the class only what is public"
+      ]
+    },
+    {
+      "name": "a talking point put away comes back",
+      "file": "sim/talk.mjs",
+      "expected": "a talking point is offered",
+      "caught": true,
+      "failed": [
+        "a talking point is offered as its moment passes, for two days, once, and never before the families could know"
+      ]
+    },
+    {
+      "name": "a talking point stands for ever",
+      "file": "sim/talk.mjs",
+      "expected": "a talking point is offered",
+      "caught": true,
+      "failed": [
+        "a talking point is offered as its moment passes, for two days, once, and never before the families could know"
+      ]
+    },
+    {
+      "name": "the Host's page is sent the answers",
+      "file": "server/teaching.mjs",
+      "expected": "a day ends with a question",
+      "caught": true,
+      "failed": [
+        "a day ends with a question only the teacher can ask, answers only the report shows, and the next opens with \"Previously\""
+      ]
+    },
+    {
+      "name": "what a student typed is markup in the report",
+      "file": "server/teaching.mjs",
+      "expected": "a day ends with a question",
+      "caught": true,
+      "failed": [
+        "a day ends with a question only the teacher can ask, answers only the report shows, and the next opens with \"Previously\""
+      ]
+    },
+    {
+      "name": "an answer is taken after the question closed",
+      "file": "server/teaching.mjs",
+      "expected": "a day ends with a question",
+      "caught": true,
+      "failed": [
+        "a day ends with a question only the teacher can ask, answers only the report shows, and the next opens with \"Previously\""
+      ]
+    },
+    {
+      "name": "the class plays on under the question",
+      "file": "server/teaching.mjs",
+      "expected": "a day ends with a question",
+      "caught": true,
+      "failed": [
+        "a day ends with a question only the teacher can ask, answers only the report shows, and the next opens with \"Previously\""
+      ]
+    },
+    {
+      "name": "stopping and opening again are two days",
+      "file": "server/teaching.mjs",
+      "expected": "\"Previously\" is told",
+      "caught": true,
+      "failed": [
+        "a day ends with a question only the teacher can ask, answers only the report shows, and the next opens with \"Previously\"",
+        "\"Previously\" is told while the class stands still, to each page its own, even for a class saved before there were days"
+      ]
+    },
+    {
+      "name": "an ordinary pause tells the last day again",
+      "file": "server/teaching.mjs",
+      "expected": "\"Previously\" is told",
+      "caught": true,
+      "failed": [
+        "\"Previously\" is told while the class stands still, to each page its own, even for a class saved before there were days"
+      ]
+    }
+  ]
+}

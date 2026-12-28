@@ -153,6 +153,12 @@ export const RESPELL = Object.freeze({
   'Río': 'Ree-oh',
   'Paso de Francia': 'Pah-so deh Frahn-see-ah',
   'Alazán': 'Ah-lah-sahn',
+  'Zacatecas': 'Sah-kah-teh-kahs',
+  // ------------------------------------------------------------------ the cards before Start and the Declaration (docs/TEACHING.md)
+  'Mier y Terán': 'Mee-air ee Teh-rahn', 'Terán': 'Teh-rahn',
+  'Karankawa': 'Kuh-rank-uh-wah', 'Comanche': 'Kuh-man-chee', 'Comanches': 'Kuh-man-cheez',
+  'Fredonia': 'Free-doh-nee-uh',
+  'Ruiz': 'Roo-eess',
   // ------------------------------------------------------------------ words, and the abbreviations espeak-ng reads as "dot"
   '¡Alto!': 'Ahl-toe!', 'Alto': 'Ahl-toe',
   'Dr.': 'Doctor', 'Col.': 'Colonel', 'Capt.': 'Captain', 'Gen.': 'General', 'Lt.': 'Lieutenant', 'Maj.': 'Major',
@@ -170,6 +176,7 @@ export const AS_WRITTEN = Object.freeze(new Set([
   'Navarro', 'Sesma', 'Filisola', 'Cos', 'Condelle', 'Garza', 'Lozano', 'Lerma', 'Sosa', 'Felipe', 'Marta', 'Castro', 'Perfecto',
   'Angelina', 'Francisco', 'Guadalupe', 'Gonzales', 'Goliad', 'Nacogdoches', 'Matamoros', 'Velasco', 'Mina', 'Alamo',
   // English names of the record and of the pools
+  'Childress', 'Cherokee', 'Cherokees',
   'Travis', 'Crockett', 'Bonham', 'Dickinson', 'Almeron', 'Susanna', 'Joe', 'Ben', 'Kimbell', 'Martin', 'Smith', 'Sutherland',
   'Moore', 'Smither', 'Austin', 'Burleson', 'Fannin', 'Johnson', 'Karnes', 'Neill', 'Grant', 'Horton', 'Houston', 'Rusk',
   'Sherman', 'Lamar', 'Hockley', 'McCulloch', 'Emily', 'West', 'Twin', 'Sisters', 'William', 'Barret', 'James', 'David',

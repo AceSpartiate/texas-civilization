@@ -6,7 +6,7 @@
  */
 
 /** Everything the line may not stand on or under. */
-const FURNITURE = '#family-panel, #host-live, #hud-left > *, #hud-right > *, #military-notice, #map-tools > *, #map-framing, #host-spotlight, #tip, #selection, .panel-row[data-focused=true] .panel-icons';
+const FURNITURE = '#family-panel, #host-live, #hud-left > *, #hud-right > *, #military-notice, #map-tools > *, #map-framing, #host-spotlight, #talk-chip, #tip, #selection, .panel-row[data-focused=true] .panel-icons';
 const GAP = 10, NARROWEST = 260, WIDEST = 720, BESIDE = 560, CORNER = 24;
 
 /**
@@ -58,7 +58,8 @@ export function mountFightWords({ $, host = false }) {
         // Another fight closes the card; another moment of this one does not.
         if (shown && shown.id !== battle.id) close();
         shown = battle; key = next; placedAt = 0;
-        title.textContent = battle.title || ''; title.hidden = !battle.title;
+        // "Night. Night. The guns fall quiet": a line that opens with its own title says it once.
+        title.textContent = battle.title || ''; title.hidden = !battle.title || battle.brief.startsWith(`${battle.title}.`);
         line.textContent = battle.brief;
       }
       root.hidden = false;

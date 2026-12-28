@@ -527,6 +527,11 @@ owner's *"Do 1-6 in order."*
 - ceiling: an order is what the family's people are told to do. A student reading, listening or watching a fight is quiet too, so it is a
   hint to look over, not a mark against anybody.
 
+### 2.21 Cards, a question, a report and talking points (2026-12-28)
+
+**How we got here** stands in the lobby; **Question and report** stands while a class runs; and at six moments a small card offers a question to
+pause and ask. All of it is in docs/TEACHING.md. Students' answers are never sent to this page, only how many have come.
+
 ## 3. Proof
 
 - `tests/absence.test.mjs` (4): the marker; the director's, questions answered at once, nothing held; back again; the

@@ -34,7 +34,7 @@ let url = `http://127.0.0.1:${await app.listen(0, '127.0.0.1')}`;
 const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_EXECUTABLE && { executablePath: process.env.BROWSER_EXECUTABLE }) });
 const errors = [];
 const button = (page, action) => page.locator(`#host-controls [data-action="${action}"]`);
-const shown = page => page.evaluate(() => [...document.querySelectorAll('#host-controls button')].filter(one => !one.hidden).map(one => one.dataset.action));
+const shown = page => page.evaluate(() => [...document.querySelectorAll('#host-controls button[data-action]')].filter(one => !one.hidden).map(one => one.dataset.action));
 
 try {
   for (let i = 1; i <= 5; i++) {

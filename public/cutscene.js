@@ -155,12 +155,13 @@ export function createStage(canvas) {
   }
 
   /** A backdrop drawn to cover the scene, anchored at its foot so the ground is never cut away. */
-  function drawCover(name, frameOf, width, height) {
+  /** `lift` of what stands above the box is let down into it: 0 keeps the painting's ground at the foot, 1 its sky at the top. */
+  function drawCover(name, frameOf, width, height, lift = 0) {
     const logicalH = frameOf.logicalHeight || frameOf.h;
     const scale = Math.max(width / frameOf.w, height / frameOf.h);
     const drawnH = logicalH * scale;
     const anchorY = frameOf.anchorY ?? 1;
-    return drawSprite(ctx, name, width / 2 + (frameOf.anchorX - 0.5) * frameOf.w * scale, height - (1 - anchorY) * frameOf.h * scale, drawnH) > 0;
+    return drawSprite(ctx, name, width / 2 + (frameOf.anchorX - 0.5) * frameOf.w * scale, height - (1 - anchorY) * frameOf.h * scale + lift * Math.max(0, frameOf.h * scale - height), drawnH) > 0;
   }
 
   /** The speaker's warm ring on the ground, under everybody. */

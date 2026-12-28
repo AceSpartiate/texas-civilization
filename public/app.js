@@ -45,6 +45,9 @@ import { bindFlashback, renderFlashback } from '/flashback.js';
 import { createCourtship } from '/courtship.js';
 import { createRiderScene } from '/rider-scene.js';
 import { createRoadScene } from '/road-scene.js';
+import { mountTeaching } from '/teaching.js';
+import { mountGlossary } from '/glossary.js';
+import { GLOSSARY } from '/sim/glossary.mjs';
 import { bindNeighbours, openNeighbours, renderNeighbours } from '/neighbours.js';
 import { bindLooks, renderLooks } from '/appearance.js';
 import { avatarBinding, avatarVariant, drawAvatar, drawAvatarPortrait } from '/avatar-art.js';
@@ -297,6 +300,9 @@ const goingPopup = mountGoing({
 // Auto pressed for somebody with no work to repeat asks which work first (public/auto-ask.js).
 // What is happening in the fight, along the bottom of the map (docs/BATTLES.md §18).
 const fightWords = mountFightWords({ $, host: hostPage });
+// The sheet the game teaches from, and the words a student can tap (docs/TEACHING.md).
+const teaching = mountTeaching({ $, element, host: hostPage, api, say, readAloud, words: GLOSSARY });
+mountGlossary({ element });
 const autoAsk = mountAutoAsk({
   $, element, api, say,
   send: input => api('/api/command', { ...input, id: crypto.randomUUID?.() || `cmd-${Date.now()}-${Math.random().toString(36).slice(2)}` }),
@@ -7657,6 +7663,8 @@ function renderReportList(world, reports, describe, heard) {
     item.dataset.topicId = report.topicId; item.dataset.status = report.status;
     if (unreadReports.has(report.topicId)) item.dataset.unread = 'true';
     item.append(...heard(report));
+    // Travis's own letter, once word of it has reached the family (sim/documents.mjs).
+    const letter = teaching.letterFor(report.topicId); if (letter) item.append(letter);
     // A rider who has ridden on can still be read back. Deferred reading is a requirement,
     // and the family's own record is the right place to keep the conversation that brought
     // it: the meeting is what happened, the report is what is remembered.
@@ -9945,7 +9953,9 @@ function render(snapshot) {
   // While a class is under way the stop is *Stop for today* (docs/HOST_PAGE.md §2.8): it saves the class paused, and stops the
   // server when it can. Stop Server, which does the same without the words, is offered only when no class is under way.
   const whenAvailable = { start: ['lobby'], pause: ['running'], resume: ['paused'], 'stop-for-today': ['running', 'paused'], end: ['running', 'paused'], 'new-class': ['lobby', 'ended'], 'stop-server': ['lobby', 'ended'] };
-  for (const button of $('#host-controls').querySelectorAll('button')) {
+  $('#host-cards').hidden = !host || world.status !== 'lobby';
+  $('#host-day-end').hidden = !host || world.status === 'lobby' || Boolean(snapshot.lifecycle);
+  for (const button of $('#host-controls').querySelectorAll('button[data-action]')) {
     // Continuing to the winter is offered only where the server says this class can go on (sim/periods.mjs).
     const allowed = button.dataset.action === 'next-period' ? Boolean(world.ending?.host?.canContinue) : (whenAvailable[button.dataset.action] || []).includes(world.status);
     // A stop control is only offered when this process can actually stop itself.
@@ -9980,6 +9990,8 @@ function render(snapshot) {
   // Nor over the lone parent's scenes, which are the whole screen while they last (public/courtship.js).
   renderTip(world, { hidden: Boolean(creating) || courtshipScenes.open });
   renderReadAloud();
+  // Last, so it knows what else has the whole screen: a family being made, the wagon being loaded, a rider's scene, the end of the game.
+  teaching.show(snapshot, { free: !creating && !wagonOpen && $('#ending').hidden && !document.body.dataset.riderScene });
   soundscape?.observe(snapshot);
   // The shot aimed by the student (public/hunt-aim.js): the server's verdict comes in the snapshot after the trigger.
   huntAim.update(world);
