@@ -227,7 +227,7 @@ try {
     const eyesThen = inside().members.map(id => world().entities[id]).filter(one => one.location && !['dead', 'captured'].includes(one.health.condition)).map(one => one.location);
     const miles = Math.min(...eyesThen.map(point => Math.hypot(point.x - home.x, point.y - home.y)));
     assert.ok(known.minute - burnedAt >= miles / WORD_MILES_A_DAY * 1440 - 24 * 60, 'the word came faster than people could carry it');
-    assert.ok(after.events.some(text => /Word came along the road from people fleeing east: on .+ foragers of .+ reached the family's farm and burned the house, the field and the fences/.test(text)), 'no account in plain words');
+    assert.ok(after.events.some(text => /People fleeing east brought word\. On .+ soldiers of .+ reached the family's farm\. They burned the house, the field and the fences/.test(text)), 'no account in plain words');
     assert.equal(after.report?.source, 'People fleeing east');
   }
   evidence.word = { how: known.how, knownAt: known.minute, hoursAfter: Math.round((known.minute - burnedAt) / 60), report: after.report };

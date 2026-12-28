@@ -21,7 +21,7 @@ import { findPath } from '../sim/geography.mjs';
 import { meetFamily } from './support/meet-family.mjs';
 
 const TOPIC = 'cannon-request';
-const TRUTH = 'A Mexican detachment has reached the Guadalupe opposite Gonzales to reclaim the cannon. Local settlers have refused to return it.';
+const TRUTH = 'Mexican soldiers have reached the Guadalupe, across from Gonzales. They have come to take back the cannon. The people of the town will not give it up.';
 let near = null, far = null;
 // No director: this proof is about the road and the riders on it, and a scenario
 // dispatching its own couriers on its own schedule would only add noise.

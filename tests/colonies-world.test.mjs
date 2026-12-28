@@ -54,7 +54,7 @@ test('every family on the real map reaches its own settlement by road, and its t
 test('the Gonzales chapter plays to its documented end on the real map', () => {
   const { world, metrics } = runScenario({ seed: 'colonies-chapter', playerCount: 5, strategy: 'help', map: 'colonies' });
   assert.equal(metrics.complete, true, 'the directors reach the end');
-  assert.match(metrics.historicalOutcome, /withdraws/, 'Castañeda withdraws, as HIST-GONZ-004 fixes');
+  assert.match(metrics.historicalOutcome, /Mexican soldiers left/, 'Castañeda withdraws, as HIST-GONZ-004 fixes');
   assert.ok(Object.keys(world.participation?.gonzales || {}).length > 0, 'families took part');
 });
 

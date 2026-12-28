@@ -71,9 +71,9 @@ test("each far family is asked its own settlement's call once the express has br
   }
   assert.ok(asked >= 10);
   // What each settlement asked, as the letters give it.
-  assert.match(SETTLEMENT_CALLS['san-felipe'].text, /Washington is already turning out to march to Gonzales/);
+  assert.match(SETTLEMENT_CALLS['san-felipe'].text, /The men around Washington are already on their way/);
   for (const coast of ['matagorda', 'columbia']) {
-    assert.match(SETTLEMENT_CALLS[coast].text, /James Kerr's on the Lavaca/);
+    assert.match(SETTLEMENT_CALLS[coast].text, /James Kerr’s, on the Lavaca/);
     assert.equal(SETTLEMENT_CALLS[coast].gather, 'victoria');
   }
   for (const inland of ['san-felipe', 'mina', 'liberty', 'victoria']) assert.equal(SETTLEMENT_CALLS[inland].gather, 'gonzales');
@@ -123,7 +123,7 @@ test('turning out: the one sent rides for the gathering with the family powder, 
   assert.equal(person.location.siteId, 'gonzales');
   assert.equal(person.task, 'help');
   const story = storyOf(world, household.id).map(event => event.text);
-  assert.ok(story.some(text => text === `${person.name} reached Gonzales, where volunteers from the settlements are gathering and waiting to be made into an army.`), story.slice(-4).join(' / '));
+  assert.ok(story.some(text => text === `${person.name} reached Gonzales. Volunteers from the settlements are gathering there, waiting to be made into an army.`), story.slice(-4).join(' / '));
   assert.ok(household.memories.some(id => world.events.find(event => event.id === id)?.text === `${person.name} went with the volunteers.`));
   assert.equal(view(world, household.id).request.status, 'accepted');
 });
@@ -249,7 +249,7 @@ test('a family may send more than one to the settlement’s call, each with the 
   for (const id of [first, second]) {
     // Waiting with the volunteers, or already at the camp's work (owner, 2026-10-05; sim/militia.mjs): away at the war either way.
     assert.ok(world.entities[id].task === 'help' || CHORES[world.entities[id].chore?.id]?.camp, `${id} is neither waiting nor at the camp's work`);
-    assert.ok(said.some(text => text === `${world.entities[id].name} reached Gonzales, where volunteers from the settlements are gathering and waiting to be made into an army.`), `${id}'s arrival was never said`);
+    assert.ok(said.some(text => text === `${world.entities[id].name} reached Gonzales. Volunteers from the settlements are gathering there, waiting to be made into an army.`), `${id}'s arrival was never said`);
   }
   assert.ok(world.calls[household.id].arrivedMinute <= world.calls[household.id].arrived[second]);
   // A family that kept everybody home has answered: nobody goes after it.

@@ -483,7 +483,7 @@ function candidates(world, household, trip) {
     }
     // The farm burned: the fog lifted over the family's own land. Sealed from it until word came or it came home.
     if (Number.isFinite(flight.burned)) {
-      const by = flight.burnedBy?.hand === 'mexican' ? `Foragers of ${flight.burnedBy.name}` : 'Men of the Texas army';
+      const by = flight.burnedBy?.hand === 'mexican' ? `Soldiers of ${flight.burnedBy.name}` : 'Men of the Texas army';
       const knew = flight.burnKnown?.minute;
       const how = flight.burnKnown?.how;
       const reveal = how === 'there' ? 'The family’s own people saw it.'

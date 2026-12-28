@@ -2342,3 +2342,18 @@ No save field, action or saved state changed and no save version moved: `dark` i
 Evidence: tests/short-bar.test.mjs (9) and tests/simple-ui.test.mjs (7), every one seen failing under its injection;
 `npm run test:simple-ui` (docs/evidence/simple-ui-browser.json and its pictures); the regressions put back are
 docs/evidence/simple-ui-injections.json (21 unit, 6 in the browser, all caught). Same computer, headless Chrome: no Chromebook.
+
+## Amendment, 2026-12-28 — Auto asks for a job; two works lit; one hunger warning (game review, "Do 1-6 in order")
+
+- **Auto asks first.** Pressing *Auto* on somebody with nothing to keep at opens `#auto-ask` (public/auto-ask.js): "What should Hiram keep
+  doing?", with the jobs the server says they could keep at (`GET /api/auto-jobs`, sim/auto.mjs `autoJobs`). Auto goes on when a job is
+  given (`set-auto` with `chore`), and not before. Closing it leaves Auto off. A job that must wait says why. Somebody with a job
+  remembered goes straight on, as before; so does a small child, whose Auto chooses for itself.
+- **Two works lit at most** (public/short-bar.js `litWorks`). While food was low every way to food was lit, six at a time, which pointed at
+  nothing. Now, in order: the guided start's step; food, two ways when the family is out of food or worse; the house wanting doing; the
+  surest way to food. Nobody already at food is pointed at more. The ways not lit go behind "More" by the short bar's own rule.
+- **One warning for a hungry family** (`needsOf`). The "!" stands on the row of whoever has least time and names everybody starving.
+  The faces still show each person's hunger. The story says a family grown weak in one line (sim/hunger.mjs).
+- **The journal without the day's round.** The server no longer sends a family its lines of importance 1 (sim/world.mjs `projectWorld`):
+  about forty a day of setting out, helping and finishing pushed out the sale and the sickness. A line said again is listed once, with
+  how often (`storyLines`). The family's whole story is kept, and the ending still reads it.

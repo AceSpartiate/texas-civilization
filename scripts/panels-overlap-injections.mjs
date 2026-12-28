@@ -42,7 +42,7 @@ const INJECTIONS = [
   {
     name: 'the panel is drawn but its one button never is, so it is a panel a student cannot use and a measurement of nothing',
     file: 'public/app.js',
-    from: "  $('#site-build').hidden = !facts?.can;",
+    from: "  $('#site-build').hidden = !facts?.can || (picking && !siteHouse);",
     to: "  $('#site-build').hidden = true;",
     expect: 'carries no control a student could press',
   },

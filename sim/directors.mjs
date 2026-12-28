@@ -229,7 +229,7 @@ export const TIMELINE = Object.freeze(Object.fromEntries(Object.entries(FROM_MID
 export const momentOf = (world, key) => TIMELINE[key] - (world.director?.arrival ? 0 : ARRIVAL_MINUTES);
 /** The calendar moment a minute of this class's clock falls on: kept in sim/clock.mjs, where the hunt's season reads it too. */
 export { dateOf };
-export const HISTORICAL_OUTCOME = 'Mexican detachment withdraws; Texians retain the cannon.';
+export const HISTORICAL_OUTCOME = 'The Mexican soldiers left. The Texians kept the cannon.';
 const captions = {
   gathering: 'People gather near Gonzales. Supplies and civilian work support them.',
   approach: 'Texian militia advances toward the Mexican camp on the morning of October 2.',
@@ -1300,7 +1300,7 @@ function advanceGathering(world, movement) {
     // who was hurt (`HIST-TEX-024`); the wrong first account is not carried.
     const eventId = record(world, 'milestone', {
       visibility: 'public', importance: 3, classification: 'DOCUMENTED', claimId: 'HIST-TEX-020',
-      text: 'Word has come of a fight at Mission Concepción on the morning of the 28th. About ninety men under Bowie and Fannin, surrounded in the fog, beat back the Mexican cavalry and infantry and took a cannon. Richard Andrews of Mina was killed. How many of the Mexican soldiers fell, the reports do not agree: sixteen dead were counted on the field, and others say fifty, sixty-seven, or more.',
+      text: 'Word has come of a fight at Mission Concepción on the morning of the 28th. About ninety men under Bowie and Fannin were surrounded in the fog. They beat back the Mexican cavalry and infantry and took a cannon. Richard Andrews of Mina was killed. The reports do not agree on how many of the Mexican soldiers fell. Sixteen dead were counted on the field. Others say fifty, sixty-seven, or more.',
     });
     fromTheArmy(world, 'concepcion-fight', { truth: world.events.find(e => e.id === eventId).text, claimId: 'HIST-TEX-020' });
     fightConcepcion(world, eventId);
@@ -1357,7 +1357,7 @@ function advanceSiege(world, movement) {
   // The rumour first (owner, §7b): the camp took the pack train for the garrison's silver.
   once(world, 'grass-alarm', () => {
     const text = 'In the camp before Béxar the word is that a Mexican pack train is coming in from the west, carrying silver to pay the garrison.';
-    sendWord(world, 'silver-train', { truth: 'A Mexican pack train was coming in to Béxar from the west, carrying grass cut for the garrison\'s horses.', text, status: 'rumor', claimId: 'HIST-TEX-031', source: 'Talk from the camp' }, { from: 'bexar', beginTravel });
+    sendWord(world, 'silver-train', { truth: 'A Mexican pack train was coming in to Béxar from the west. It carried grass cut for the army’s horses in the town.', text, status: 'rumor', claimId: 'HIST-TEX-031', source: 'Talk from the camp' }, { from: 'bexar', beginTravel });
     openQuestion(world, 'grass', said('HIST-TEX-031', text), { beginTravel });
   });
   // The Grass Fight on the engine (sim/concepcion-grass.mjs): a yes rides or marches out at the alarm, the question shuts when
@@ -1370,7 +1370,7 @@ function advanceSiege(world, movement) {
     // A class that reached the alarm before the engine keeps the fight it had.
     once(world, 'grass-fight', () => { fightGrass(world, null, { beginTravel }); spotlight(world, { key: 'grass-fight', text: 'The Grass Fight. Riders go out after a Mexican pack train and find it carries grass for the horses, not silver.', siteId: 'bexar', claimId: 'HIST-TEX-032' }); });
   }
-  const GRASS_FIGHT = 'Fuller word of the fight near Béxar on November 26: Bowie\'s horsemen and Jack\'s infantry caught a Mexican pack train west of the town, near the Alazán, and drove back into Béxar the troops sent out to meet them. The packs held grass cut for the horses, not silver. No man of ours was killed, and a few were slightly hurt. How many Mexican soldiers fell, the reports do not agree: three, fifteen, about fifty, or sixty.';
+  const GRASS_FIGHT = 'Fuller word has come of the fight near Béxar on November 26. Bowie’s horsemen and Jack’s infantry caught a Mexican pack train west of the town, near the Alazán. Troops came out of Béxar to meet them, and were driven back in. The packs held grass cut for the horses, not silver. No man of ours was killed, and a few were slightly hurt. The reports do not agree on how many Mexican soldiers fell: three, fifteen, about fifty, or sixty.';
   // The record dates both at San Felipe - the rumour on December 1, the fuller word after (`HIST-TEX-034`) - so each leaves the
   // army before Béxar by express in time to be there then (`leaveInTime`, docs/COLONIES.md §5.4d): a family nearer Béxar hears
   // before San Felipe, one farther off after. The Host's report is on San Felipe's day. Where no express can go, every family is
@@ -1440,7 +1440,7 @@ function advanceStorming(world, movement, { due, said }) {
   // The express of December 6 reached San Felipe late on the 8th, and it was wrong: the attack "on the 6th", the town taken. It
   // leaves the army by express in time to be at San Felipe then (`leaveInTime`, docs/COLONIES.md §5.4d), and never before the
   // assault; the Host's report on San Felipe's day.
-  const EXPRESS_WORD = { truth: BEXAR_VICTORY, text: 'An express from the army says the volunteers went into Béxar about daylight on the 6th and have possessed themselves of the town, silencing the big guns, with two killed and a few wounded. Ugartechea is expected with six hundred men.', status: 'rumor', claimId: 'HIST-TEX-044', source: 'An express from the army' };
+  const EXPRESS_WORD = { truth: BEXAR_VICTORY, text: 'An express from the army says the volunteers went into Béxar about daylight on the 6th. They hold the town and have silenced the big guns. Two of them were killed and a few wounded. Ugartechea is expected with six hundred Mexican soldiers.', status: 'rumor', claimId: 'HIST-TEX-044', source: 'An express from the army' };
   leaveInTime(world, 'bexar-express', { anchor: 'bexar-express', from: 'bexar', to: 'san-felipe', floor: momentOf(world, 'assault') }, () => sendWord(world, 'bexar-storming', EXPRESS_WORD, { from: 'bexar', beginTravel, publicToo: false }));
   once(world, 'bexar-express', () => {
     learn(world, 'public', 'bexar-storming', { status: 'rumor', source: EXPRESS_WORD.source, text: EXPRESS_WORD.text });
@@ -1510,8 +1510,8 @@ function advanceWinter(world, movement = {}) {
   });
   // Word from Béxar leaves Béxar by express on the day the timeline has it (docs/COLONIES.md §5.4d).
   const fromBexar = { from: 'bexar', beginTravel: movement.beginTravel };
-  once(world, 'travis-news', () => sendWord(world, 'winter-travis', { truth: 'William Barret Travis has come to Béxar with about thirty horsemen, and Bowie means to hold the place.', claimId: 'HIST-TEX-051', source: 'Word from Béxar' }, fromBexar));
-  once(world, 'crockett-news', () => sendWord(world, 'winter-crockett', { truth: 'David Crockett of Tennessee has reached Béxar with a few volunteers. Colonel Neill has gone home to his sick family, and Travis and Bowie command together.', claimId: 'HIST-TEX-051', source: 'Word from Béxar' }, fromBexar));
+  once(world, 'travis-news', () => sendWord(world, 'winter-travis', { truth: 'William Barret Travis has come to Béxar with about thirty horsemen. Bowie means to hold the place.', claimId: 'HIST-TEX-051', source: 'Word from Béxar' }, fromBexar));
+  once(world, 'crockett-news', () => sendWord(world, 'winter-crockett', { truth: 'David Crockett of Tennessee has reached Béxar with a few volunteers. Colonel Neill has gone home to his sick family. Travis and Bowie command together.', claimId: 'HIST-TEX-051', source: 'Word from Béxar' }, fromBexar));
   // What Béxar believed, to everybody (sim/surprise.mjs): not that Santa Anna is marching (owner, 2026-09-26).
   once(world, 'spring-grass', () => sendWord(world, 'winter-grass', { truth: SPRING_WORD, claimId: 'HIST-TEX-611', source: 'Word from Béxar' }, fromBexar));
   // Blas Herrera's warning, disbelieved, to a family with somebody in or near Béxar, and nobody else; with it the way out for a
@@ -1674,19 +1674,19 @@ function advanceScrape(world, { beginTravel } = {}) {
 }
 
 /** The winter's first news (sim/winter.mjs): what a man could sign up for, the garrison and the expedition, and the government. */
-const WINTER_TERMS = 'General Houston calls for volunteers. A man who enlists in the regular army for two years or the war is promised $24 and 800 acres of land; an auxiliary volunteer, 640 acres for the war or 320 for a year. Men enlist at San Felipe.';
-const WINTER_BEXAR = 'Colonel Neill holds Béxar with fewer than a hundred men, without money, horses or clothing, since Johnson and Grant took most of the men and supplies south for an attack on Matamoros. Bowie has come to Béxar with thirty men. General Houston met the Matamoros volunteers at Refugio and talked most of them out of it; Johnson and Grant have gone on with the rest to San Patricio, on the Nueces.';
-const WINTER_COUNCIL = 'The government at San Felipe has fallen out with itself: the council has put out Governor Smith over the Matamoros business, and Smith will not go.';
+const WINTER_TERMS = 'General Houston calls for volunteers. A man who joins the regular army for two years, or for the war, is promised $24 and 800 acres of land. A volunteer who joins to help the army is promised 640 acres for the war, or 320 acres for a year. Men sign up at San Felipe.';
+const WINTER_BEXAR = 'Colonel Neill holds Béxar with fewer than a hundred men. They have no money, horses or clothing. Johnson and Grant took most of the men and supplies south to attack Matamoros. Bowie has come to Béxar with thirty men. General Houston met the Matamoros volunteers at Refugio and talked most of them out of going. Johnson and Grant went on with the rest to San Patricio, on the Nueces.';
+const WINTER_COUNCIL = 'The government at San Felipe is fighting with itself. The council has put Governor Smith out of office over the plan to attack Matamoros. Smith will not go.';
 
 /** The fuller word of the storming, as the government heard it on December 15 (`HIST-TEX-038` to `-044`), in the owner's wording (§7c). */
-const BEXAR_VICTORY = 'Word has come that Béxar has fallen. For four days the volunteers fought through the town house by house, cutting through walls and digging trenches across the streets, while the families of Béxar lay shut in their houses; a woman of the town was shot carrying water to them. Ben Milam was killed on the 7th and Johnson took command. On the 9th Cos sent out a white flag from the Alamo, and by the capitulation dated the 11th he and his officers go into the interior on their word not to oppose the Constitution of 1824, his men keeping their muskets. Between four and six of ours were killed and about two dozen wounded. How many Mexican soldiers were killed and wounded the reports do not agree: about a hundred and fifty, or about three hundred.';
+const BEXAR_VICTORY = 'Word has come that Béxar has fallen. For four days the volunteers fought through the town, house by house. They cut through walls and dug trenches across the streets. The families of Béxar lay shut in their houses. A woman of the town was shot carrying water to the volunteers. Ben Milam was killed on the 7th, and Johnson took command. On the 9th General Cos sent out a white flag from the Alamo. By the agreement dated the 11th, he and his officers go into the interior of Mexico. They gave their word not to oppose the Constitution of 1824, and his men keep their muskets. Between four and six of ours were killed, and about two dozen wounded. The reports do not agree on how many Mexican soldiers were killed and wounded: about a hundred and fifty, or about three hundred.';
 export function advanceDirectors(world, movement) {
   if (!world.director || world.director.complete) return;
   // The second period has its own moments; the first period's were all settled before the winter (sim/periods.mjs).
   if (world.period === 2) { advanceWinter(world, movement); return; }
   if (world.period === 3) { advanceScrape(world, movement); return; }
   once(world, 'notice', () => {
-    establishTruth(world, { id: 'cannon-request', text: 'A Mexican detachment has reached the Guadalupe opposite Gonzales to reclaim the cannon. Local settlers have refused to return it.', siteId: 'gonzales', classification: 'DOCUMENTED', claimId: 'HIST-GONZ-002' });
+    establishTruth(world, { id: 'cannon-request', text: 'Mexican soldiers have reached the Guadalupe, across from Gonzales. They have come to take back the cannon. The people of the town will not give it up.', siteId: 'gonzales', classification: 'DOCUMENTED', claimId: 'HIST-GONZ-002' });
     world.director.phase = 'news';
   });
   if (world.truth['cannon-request']) {
@@ -1710,8 +1710,8 @@ export function advanceDirectors(world, movement) {
   }
   once(world, 'publicNotice', () => learn(world, 'public', 'cannon-request', { source: 'Public report (reconstructed timing)' }));
   // The men gathering at the ferry at dusk on the 1st, asking who goes with them (`HIST-TEX-470`; the call is `FIC-GONZ-011`).
-  once(world, 'upriver-call', () => establishTruth(world, { id: UPRIVER_CALL, text: 'The men at Gonzales are gathering at the ferry to cross the Guadalupe tonight, with the cannon, and go up the river after the Mexican camp.', siteId: 'gonzales', classification: 'DOCUMENTED', claimId: 'HIST-TEX-470' }));
-  once(world, 'crossing', () => establishTruth(world, { id: CROSSING, text: 'The Texian force crossed the Guadalupe in the night and went upriver after the Mexican camp.', siteId: 'gonzales', classification: 'DOCUMENTED', claimId: 'HIST-GONZ-003' }));
+  once(world, 'upriver-call', () => establishTruth(world, { id: UPRIVER_CALL, text: 'The men at Gonzales are gathering at the ferry. Tonight they will cross the Guadalupe with the cannon, and go up the river after the Mexican camp.', siteId: 'gonzales', classification: 'DOCUMENTED', claimId: 'HIST-TEX-470' }));
+  once(world, 'crossing', () => establishTruth(world, { id: CROSSING, text: 'The Texian force crossed the Guadalupe in the night. It went up the river after the Mexican camp.', siteId: 'gonzales', classification: 'DOCUMENTED', claimId: 'HIST-GONZ-003' }));
   for (const topic of [UPRIVER_CALL, CROSSING]) {
     if (!world.truth[topic] || world.minute >= momentOf(world, 'approach')) continue;
     for (const household of Object.values(world.households)) {

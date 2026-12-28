@@ -232,7 +232,7 @@ export function advanceConcepcion(world, movement, { momentOf, sendWord }) {
     battle.done.word = world.minute;
     const eventId = record(world, 'milestone', {
       visibility: 'public', importance: 3, classification: 'DOCUMENTED', claimId: 'HIST-TEX-020',
-      text: 'Word has come of a fight at Mission Concepción on the morning of the 28th. About ninety men under Bowie and Fannin, surrounded in the fog, beat back the Mexican cavalry and infantry and took a cannon. Richard Andrews of Mina was killed. How many of the Mexican soldiers fell, the reports do not agree: sixteen dead were counted on the field, and others say fifty, sixty-seven, or more.',
+      text: 'Word has come of a fight at Mission Concepción on the morning of the 28th. About ninety men under Bowie and Fannin were surrounded in the fog. They beat back the Mexican cavalry and infantry and took a cannon. Richard Andrews of Mina was killed. The reports do not agree on how many of the Mexican soldiers fell. Sixteen dead were counted on the field. Others say fifty, sixty-seven, or more.',
     });
     battle.wordId = eventId;
     sendWord(world, 'concepcion-fight', { truth: world.events.find(event => event.id === eventId).text, claimId: 'HIST-TEX-020' });

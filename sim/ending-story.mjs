@@ -56,7 +56,7 @@ export function deathsLine(world, household) {
 export function flightLine(world, household) {
   const flight = household.flight;
   if (!flight) return null;
-  const burnedBy = flight.burnedBy?.hand === 'mexican' ? `foragers of ${flight.burnedBy.name}` : 'the Texas army';
+  const burnedBy = flight.burnedBy?.hand === 'mexican' ? `soldiers of ${flight.burnedBy.name}` : 'the Texas army';
   const burned = Number.isFinite(flight.burned);
   const refuge = flight.refuge ? world.map.sites[flight.refuge]?.name : null;
   if (flight.status === 'ordered') return 'They were told to leave in the spring, and the class ended before they had decided.';

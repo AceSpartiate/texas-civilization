@@ -208,7 +208,7 @@ test('a family that stays is burned out when a column\'s foragers reach the farm
   assert.equal(household.flight.status, 'stayed');
   assert.equal(household.improvements.cabin, 'ruined', 'the foragers came and did not burn the farm');
   assert.equal(household.flight.burnedBy.hand, 'mexican');
-  assert.ok(world.events.some(event => event.householdId === household.id && /Foragers of .+ came to the farm on .+ and burned the house, the field and the fences while the family's own people looked on/.test(event.text)), 'the family at home was not told what it saw');
+  assert.ok(world.events.some(event => event.householdId === household.id && /On .+ soldiers of .+ came to the farm\. They burned the house, the field and the fences while the family looked on/.test(event.text)), 'the family at home was not told what it saw');
   // Whoever was at home when the foragers came is taken at the share.
   for (const one of home) assert.equal(one.health.condition, share(world, one.id, 'enemy') < CAPTURED_AT_HOME ? 'captured' : 'well', `${one.name}'s capture did not follow the share`);
   // Burned out, the family can still go with what it can carry.

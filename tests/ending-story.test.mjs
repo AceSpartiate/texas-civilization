@@ -16,11 +16,11 @@ test('the spring is said as it was: stayed or went, burned or standing, home or 
   const flight = extra => { household.flight = { orderedMinute: 100, ...extra }; return flightLine(w, household); };
   assert.equal(flightLine(w, { ...household, flight: undefined }), null);
   assert.match(flight({ status: 'home', refuge: 'gonzales', leftMinute: 200, homeMinute: 900 }), /never burned\. They came home to the house standing\./);
-  assert.match(flight({ status: 'home', refuge: 'gonzales', leftMinute: 200, burned: 400, burnedBy: { hand: 'mexican', name: 'Urrea’s column' }, homeMinute: 900 }), /foragers of Urrea’s column burned the farm.*came home to the ashes/);
+  assert.match(flight({ status: 'home', refuge: 'gonzales', leftMinute: 200, burned: 400, burnedBy: { hand: 'mexican', name: 'Urrea’s column' }, homeMinute: 900 }), /soldiers of Urrea’s column burned the farm.*came home to the ashes/);
   assert.match(flight({ status: 'home', leftMinute: 200, burned: 400 }), /the Texas army burned the farm/);
   assert.match(flight({ status: 'returning', refuge: 'gonzales', leftMinute: 200 }), /on the road home/);
   assert.match(flight({ status: 'stayed', stayedMinute: 150 }), /stayed on the farm\. The Mexican army never came that way, and the house stands\./);
-  assert.match(flight({ status: 'stayed', burned: 400, burnedBy: { hand: 'mexican', name: 'Sesma’s column' } }), /stayed on the farm\. On .* foragers of Sesma’s column burned it\./);
+  assert.match(flight({ status: 'stayed', burned: 400, burnedBy: { hand: 'mexican', name: 'Sesma’s column' } }), /stayed on the farm\. On .* soldiers of Sesma’s column burned it\./);
   // The old wrong line: a farm that never burned is never said to be burned.
   for (const status of ['home', 'returning', 'refuged', 'fled']) assert.doesNotMatch(flight({ status, leftMinute: 200 }), /burned farm|ashes|burned the farm/);
   // Nobody sent, and gone east: the family did not stay with the land.

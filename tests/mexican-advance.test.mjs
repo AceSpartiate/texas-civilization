@@ -245,7 +245,7 @@ test('a family learns its farm burned only by its own people seeing it or by the
   assert.ok(world.minute - burned >= nearest() / WORD_MILES_A_DAY * 1440 - 240, 'the word came faster than a rider');
   const after = view(world, household.id);
   assert.equal(after.land.cabin, 'ruined');
-  assert.ok(after.events.some(event => /Word came along the road/.test(event.text) && /burned the house, the field and the fences/.test(event.text)), 'no account in plain words');
+  assert.ok(after.events.some(event => /People fleeing east brought word/.test(event.text) && /burned the house, the field and the fences/.test(event.text)), 'no account in plain words');
   assert.ok(after.reports.some(report => report.topicId === `farm-burned:${household.id}` && report.source === 'People fleeing east'));
   validateWorld(world);
 });

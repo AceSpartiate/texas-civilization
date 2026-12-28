@@ -2348,7 +2348,7 @@ function autoView(world, canvas, framing = framingFor(world)) {
  * Not the Host's, whose view is the class; not while a fight is in the family's sight, which is framed as it was. Null: nobody can be
  * drawn, and the wide frame stands.
  */
-const FOLLOW_FIGURE = 46, AT_HOME_MILES = 1;
+const FOLLOW_FIGURE = 46, AT_HOME_MILES = 1, COMING_HOME_MILES = .2;
 /**
  * Where on the ground each traveller of the family was drawn in the last frame, by id. A traveller is drawn going out of sight and
  * coming in again at a walk (`sightOf`), miles from where the server has them between, so the camera follows the drawing.
@@ -2375,7 +2375,8 @@ function familyFrame(world, canvas, now) {
   const still = reducedMotion.matches || world.status !== 'running', drawn = entity => roadDrawn.get(entity.id) || motionProjection.position(entity, now, still) || entity.location;
   const at = drawn(lead), near = (a, b, miles) => Math.hypot(a.x - b.x, a.y - b.y) <= miles;
   const close = FOLLOW_FIGURE / PERSON_MILES;
-  if (!home || !near(at, home, AT_HOME_MILES)) return { cx: at.x, cy: at.y, scale: close };
+  // Somebody on the road is kept close until home would be on the screen with them (scripts/family-view-browser-proof.mjs).
+  if (!home || !near(at, home, lead.travel ? COMING_HOME_MILES : AT_HOME_MILES)) return { cx: at.x, cy: at.y, scale: close };
   const about = [home, at, ...own.map(drawn).filter(point => near(point, home, across * .75))];
   const minX = Math.min(...about.map(p => p.x)), maxX = Math.max(...about.map(p => p.x)), minY = Math.min(...about.map(p => p.y)), maxY = Math.max(...about.map(p => p.y));
   const room = 4 * PERSON_MILES;
@@ -2570,7 +2571,7 @@ function installMapNavigation() {
   const currentView = () => {
     const snapshot = window.__snapshot; if (!snapshot) return null;
     const camera = cameraFor(snapshot.world, canvas);
-    return { cx: camera.cx, cy: camera.cy, scale: camera.scale, limits: camera.limits };
+    return { cx: camera.cx, cy: camera.cy, scale: camera.scale, limits: camera.limits, following: camera.following, watching: camera.watching };
   };
   const active = new Map();
   // The press under way: where it began, how far (CSS pixels) its one pointer has wandered, the most pointers it has had
@@ -5425,10 +5426,9 @@ function renderHousehold(world) {
   // thing they can change and the thing they would have to leave.
   const land = world.land;
   const houseName = id => (houseCatalogue?.get(id)?.name || 'house').toLowerCase();
-  const inHundred = share => partsIn100(share);
   // The house, in the server's numbers (sim/houses.mjs, FIC-GONZ-008): going up, or lived in and what it does.
   const houseWords = !land ? '' : land.home
-    ? ` They live in a ${houseName(land.house.layout)}: rest there mends ${inHundred(land.home.restShare)} in 100 of the usual, and ${inHundred(land.home.spoilagePerDay)} in 100 of the food spoil each day.${land.home.crowded ? ' It is crowded: more of the family sleep in it than it holds, and they rest the worse for it.' : ''}`
+    ? ` They live in a ${houseName(land.house.layout)}: ${restWords(land.home.restShare)}, and ${foodKeeps(land.home.spoilagePerDay)}.${land.home.crowded ? ' It is too small for everybody, so they rest worse.' : ''}`
     : land.house
     ? land.house.work > 0
       // Hours at the family's pace, from the server (sim/houses.mjs; half a spell's old hour since 2026-09-29).
@@ -5436,8 +5436,8 @@ function renderHousehold(world) {
       : ` They mean to build a ${houseName(land.house.layout)}, and nobody has started on it.`
     : '';
   const ground = land ? [(() => {
-    // What the camp costs is said in numbers, from the server's own (FIC-GONZ-008).
-    const camp = (land.camp ? ` There is no house yet, so they camp by the wagon: rest there mends ${Math.round(land.camp.restShare * 100)} parts in 100 of what it would under a roof, and ${Math.round(land.camp.spoilagePerDay * 100)} parts in 100 of the food spoil each day.` : '') + houseWords;
+    // What the camp costs, in words, from the server's own numbers (FIC-GONZ-008).
+    const camp = (land.camp ? ` There is no house yet, so they camp by the wagon: ${restWords(land.camp.restShare)}, and ${foodKeeps(land.camp.spoilagePerDay)}.` : '') + houseWords;
     // The field in plots, from the server's own count (sim/fields.mjs): cleared, fenced, and staked waiting to be cleared.
     const plots = land.plots || [], staked = plots.filter(plot => plot.state === 'staked').length;
     const fieldWords = `${land.cleared ? `${land.cleared * 10} acres cleared in ${land.cleared === 1 ? 'one plot' : `${land.cleared} plots`}, ${land.fenced === land.cleared ? (land.cleared === 1 ? 'fenced' : 'all fenced') : land.fenced ? `${land.fenced} fenced` : 'no fence round any of it'}` : 'no ground cleared'}${staked ? `; ${staked === 1 ? 'one more plot' : `${staked} more plots`} staked out to clear` : ''}.`;
@@ -8060,10 +8060,15 @@ const ownLandView = land => land.cabin === 'ruined' ? { shelter: 'ruined' }
   : land.shelter === 'camp' ? (land.house?.work > 0 ? { shelter: 'building', layout: land.house.layout, phase: land.house.phase } : { shelter: 'camp' })
   : { shelter: 'house', ...(land.house && { layout: land.house.layout }) };
 const TOOL_WORDS = { axe: 'a felling axe', broadaxe: 'a broadaxe' };
-/** A share as a student reads it: "1 part", "1.5 parts", "115 parts". */
-function partsIn100(share) {
-  const parts = Math.round(share * 1000) / 10;
-  return `${Number.isInteger(parts) ? parts : parts.toFixed(1)} ${parts === 1 ? 'part' : 'parts'}`;
+/**
+ * What a roof does for the family, in words a student reads at once (the game review, 2026-12-28): it said "rest there mends 67 parts in
+ * 100 of the usual". The shares are the server's own (`FIC-GONZ-008`); the words are these four and three.
+ */
+function restWords(share) {
+  return share >= 1.1 ? 'people rest very well there' : share >= .93 ? 'people rest well there' : share >= .8 ? 'people rest fairly well there' : 'people rest badly there';
+}
+function foodKeeps(perDay) {
+  return !perDay ? 'food keeps' : perDay <= .011 ? 'a little food spoils each day' : 'some food spoils each day';
 }
 /**
  * The house's card (owner, 2026-09-29: "The choosing of a house button is hard to miss ... Let's do the same thing with the house
@@ -8131,7 +8136,7 @@ function renderHousePlan(world) {
     const li = element('li', ''); li.dataset.layout = choice.id; li.dataset.chosen = String(chosen === choice.id);
     li.append(element('p', house.name, 'house-name'), element('p', house.describe, 'house-line'));
     li.append(element('p', `Needs ${house.needs.length ? house.needs.map(tool => TOOL_WORDS[tool] || tool).join(' and ') : 'no axe at all'}. About ${house.hours} hours of one person's work, and fewer with more hands. Holds ${house.room} before it is crowded.`, 'house-line'));
-    li.append(element('p', `Rest in it mends ${partsIn100(house.restShare)} in 100 of the usual; ${house.spoilagePerDay ? `${partsIn100(house.spoilagePerDay)} in 100 of the food spoil a day` : 'the food keeps'}.`, 'house-line'));
+    li.append(element('p', `${restWords(house.restShare).replace(/^p/, 'P')}, and ${foodKeeps(house.spoilagePerDay)}.`, 'house-line'));
     li.append(element('p', house.good, 'house-line house-good'), element('p', house.bad, 'house-line house-bad'));
     const button = element('button', chosen === choice.id ? 'Chosen' : 'Build this');
     button.type = 'button'; button.dataset.layout = choice.id;

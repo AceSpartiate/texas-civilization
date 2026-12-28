@@ -33,7 +33,7 @@ export function recordFarmBurned(world, household) {
   const by = household.flight.burnedBy || {};
   // Burned by the Texas army as a family left late (sim/scrape.mjs `burnForSilence`, `FIC-GONZ-907`), or by a column's foragers.
   if (by.hand === 'texian') return establishTruth(world, { id: farmTopic(household), text: 'The Texas army burned the farm as the family left.', siteId: household.homeSiteId, classification: 'FICTIONAL FOR GAMEPLAY', claimId: 'FIC-GONZ-907' });
-  return establishTruth(world, { id: farmTopic(household), text: `Foragers of ${by.name || 'the Mexican army'} burned the farm.`, siteId: household.homeSiteId, classification: 'FICTIONAL FOR GAMEPLAY', claimId: 'FIC-GONZ-465' });
+  return establishTruth(world, { id: farmTopic(household), text: `Soldiers of ${by.name || 'the Mexican army'} burned the farm.`, siteId: household.homeSiteId, classification: 'FICTIONAL FOR GAMEPLAY', claimId: 'FIC-GONZ-465' });
 }
 
 /**
@@ -56,14 +56,14 @@ export function learnOwnBurning(world, household, how) {
   const stock = household.herdLeft?.driven ? ' The stock on the range was driven off with the column.' : '';
   const when = dayWords(world, flight.burned);
   const text = {
-    there: `Foragers of ${name} came to the farm on ${when} and burned the house, the field and the fences while the family's own people looked on.${took}${drove}${lost}`,
-    sight: `There is smoke over the family's own land. Foragers of ${name} have burned the farm: the house, the field and the fences.${took}${drove}${lost}`,
-    word: `Word came along the road from people fleeing east: on ${when} foragers of ${name} reached the family's farm and burned the house, the field and the fences.${took}${drove}${lost}${stock}`,
-    home: `Coming home, the family found what nobody had told them: foragers of ${name} burned the farm on ${when}.${took}${drove}${lost}`,
+    there: `On ${when} soldiers of ${name}, out hunting for food, came to the farm. They burned the house, the field and the fences while the family looked on.${took}${drove}${lost}`,
+    sight: `There is smoke over the family's own land. Soldiers of ${name}, out hunting for food, have burned the farm: the house, the field and the fences.${took}${drove}${lost}`,
+    word: `People fleeing east brought word. On ${when} soldiers of ${name} reached the family's farm. They burned the house, the field and the fences.${took}${drove}${lost}${stock}`,
+    home: `The family came home and found what nobody had told them. Soldiers of ${name} burned the farm on ${when}.${took}${drove}${lost}`,
   }[how];
   if (!world.truth[farmTopic(household)]) recordFarmBurned(world, household);
   // The report is the short fact; the account in the family's record is the whole of it.
-  learn(world, household.id, farmTopic(household), { status: 'confirmed', source: { there: 'Their own eyes', sight: 'The smoke', word: 'People fleeing east', home: 'Their own eyes' }[how], text: `Foragers of ${name} burned the family's farm on ${when}.` });
+  learn(world, household.id, farmTopic(household), { status: 'confirmed', source: { there: 'Their own eyes', sight: 'The smoke', word: 'People fleeing east', home: 'Their own eyes' }[how], text: `Soldiers of ${name} burned the family's farm on ${when}.` });
   record(world, 'consequence', { householdId: household.id, importance: 3, classification: 'FICTIONAL FOR GAMEPLAY', claimId: 'FIC-GONZ-465', text });
   return true;
 }

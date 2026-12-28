@@ -14,8 +14,11 @@ test('the jobs offered are work that repeats: what can be begun first, then the 
   const world = running('auto-ask-1'), { person, jobs } = autoJobsFor(world, 'hh-1', father(world).id);
   assert.equal(person.name, father(world).given || father(world).name);
   assert.ok(jobs.length >= 3, `only ${jobs.length} jobs were offered`);
-  const firstWait = jobs.findIndex(job => job.why);
-  if (firstWait >= 0) assert.ok(jobs.slice(firstWait).every(job => job.why), 'a job that must wait stood before one that can be begun');
+  assert.equal(jobs[0].id, 'plant-field');
+  world.households['hh-1'].resources.seed = 0;
+  const short = autoJobsFor(world, 'hh-1', father(world).id).jobs;
+  assert.deepEqual(short.filter(job => job.why).map(job => [job.id, job.why]), [['plant-field', 'Not enough seed.']]);
+  assert.equal(short.at(-1).id, 'plant-field', 'a job that must wait stood before one that can be begun');
   assert.ok(jobs.every(job => !['hunt-land', 'practice', 'visit-shop'].includes(job.id)));
   assert.throws(() => autoJobsFor(world, 'hh-2', father(world).id), /one of your family/);
 });

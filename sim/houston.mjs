@@ -366,12 +366,12 @@ export function tellSanJacinto(world, { beginTravel }, only = null) {
 
 export const HOUSTON_WORD = Object.freeze({
   colorado: 'General Houston has fallen back over the Colorado with about twelve hundred men and is camped near Beeson\'s crossing. Men are joining him there.',
-  goliadDefeat: 'Word has come that Fannin was caught on the open prairie near Goliad and has surrendered his whole command to Urrea. Many of the men are leaving the army to see to their families.',
+  goliadDefeat: 'Word has come that Fannin was caught on the open prairie near Goliad. He has surrendered his whole command to Urrea. Many of the men are leaving the army to see to their families.',
   sanFelipe: 'The army has fallen back to the Brazos. San Felipe is burned, and Houston is camped above it at Groce\'s, drilling the men.',
   massacre: 'It is said the prisoners taken with Fannin were marched out of Goliad on Palm Sunday and shot, some four hundred of them. A few got away.',
   // April 12 (`HIST-TEX-089`). The boat herself is drawn at the crossing from 2026-09-21 (`yellowStone`).
   marchEast: 'The army has left Groce\'s and is marching east on the road to Harrisburg. Tonight it is camped at Donoho\'s, a few miles on.',
   brazos: 'The army is crossing the Brazos on the steamboat Yellow Stone. She came up the river for cotton under Captain John E. Ross, and General Houston has taken her to carry the men, the horses and the wagons over the flood.',
-  santaAnnaBrazos:'Santa Anna has crossed the Brazos at Fort Bend with about seven hundred men and is making for Harrisburg and the government.',
-  victory: 'On the afternoon of April 21 General Houston attacked Santa Anna\'s camp on the San Jacinto and destroyed his army in eighteen minutes. Santa Anna himself was taken the next day. The war is won; the families can go home.',
+  santaAnnaBrazos:'Santa Anna has crossed the Brazos at Fort Bend with about seven hundred men. He is making for Harrisburg and the government there.',
+  victory: 'On the afternoon of April 21 General Houston attacked Santa Anna’s camp on the San Jacinto. In eighteen minutes Santa Anna’s army was destroyed. He himself was taken the next day. The war is won. The families can go home.',
 });

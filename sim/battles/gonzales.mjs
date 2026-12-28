@@ -67,7 +67,7 @@ export const GONZALES = Object.freeze({
   // The director's moment this starts at (sim/directors.mjs `TIMELINE`): the force over the river on the night of October 1.
   startKey: 'crossing',
   claimId: 'HIST-GONZ-003',
-  outcome: 'Mexican detachment withdraws; Texians retain the cannon.',
+  outcome: 'The Mexican soldiers left. The Texians kept the cannon.',
   // Why somebody with the men can be given no other order until they come back with them (sim/battle-stage.mjs `heldByBattle`).
   held: name => `${name} is with the men facing the Mexican camp, and comes back with them when it is over.`,
   sides: {

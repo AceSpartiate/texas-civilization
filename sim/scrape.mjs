@@ -282,7 +282,7 @@ export function burnByForagers(world, household, fate, column) {
   // What the family's page keeps showing until the family knows: the land as they left it, and the goods and the herd the foragers took.
   flight.unseen = structuredClone({ improvements: household.improvements ?? null, field: household.field ?? null, plots: household.plots ?? null, furniture: household.furniture ?? null, interior: household.interior ?? null, ...(Object.keys(taken).length && { taken }), ...(drove && { herd }) });
   const name = column?.name || 'The Mexican army';
-  ruin(world, household, ['cabin', 'field', 'fence'], { visibility: 'sealed', text: `Foragers of ${name} came to the farm${Object.keys(taken).length ? `, took what the family had in the house - ${goodsWords(taken)} -` : ''}${drove ? `, drove off the whole herd (${drove})` : ''} and burned the house, the field and the fences.` });
+  ruin(world, household, ['cabin', 'field', 'fence'], { visibility: 'sealed', text: `Soldiers of ${name} came to the farm${Object.keys(taken).length ? `, took what the family had in the house - ${goodsWords(taken)} -` : ''}${drove ? `, drove off the whole herd (${drove})` : ''} and burned the house, the field and the fences.` });
   household.furniture = {};
   delete household.interior;
   delete household.herdLookedDay;
@@ -297,20 +297,20 @@ export function burnByForagers(world, household, fate, column) {
   if (flight.status === 'ordered') flight.status = 'stayed';
   recordFarmBurned(world, household);
   const place = world.map.sites[household.homeSiteId]?.settlementId ? `near ${world.map.sites[world.map.sites[household.homeSiteId].settlementId]?.name}` : 'on its land';
-  record(world, 'world-event', { visibility: 'public', importance: 2, classification: 'FICTIONAL FOR GAMEPLAY', claimId: 'FIC-GONZ-465', text: `Foragers of ${name} burned ${householdName(world, household)}'s farm ${place}.` });
+  record(world, 'world-event', { visibility: 'public', importance: 2, classification: 'FICTIONAL FOR GAMEPLAY', claimId: 'FIC-GONZ-465', text: `Soldiers of ${name} burned ${householdName(world, household)}'s farm ${place}.` });
   // Whoever is at home is there: they see it, and are taken at the share the Mexican army's coming always carried. The
   // family knows it then and there, by its own people (household-level knowledge, docs/LIVING_INFORMATION.md's boundary).
   const there = atHome(world, household);
   for (const person of there) {
     if (share(world, person.id, 'enemy') >= CAPTURED_AT_HOME) continue;
     person.health = { condition: 'captured' }; person.task = 'rest'; person.chore = null;
-    tell(world, household, `${person.name} was at home when foragers of ${name} came, and was taken prisoner.`, { actorId: person.id, claimId: 'FIC-GONZ-465' });
-    if (household.played) spotlight(world, { key: `taken:${person.id}`, text: `Foragers of ${name} take ${person.name}, of ${householdName(world, household)}, prisoner at home.`, siteId: household.homeSiteId, householdId: household.id });
+    tell(world, household, `${person.name} was at home when soldiers of ${name} came, and was taken prisoner.`, { actorId: person.id, claimId: 'FIC-GONZ-465' });
+    if (household.played) spotlight(world, { key: `taken:${person.id}`, text: `Soldiers of ${name} take ${person.name}, of ${householdName(world, household)}, prisoner at home.`, siteId: household.homeSiteId, householdId: household.id });
   }
   if (there.length) learnOwnBurning(world, household, 'there');
   // A student's house burning is a moment most of the class would miss (owner, 2026-09-16): the Host's camera goes to it, and
   // the family is not told by the camera (`tell: false`).
-  if (household.played) spotlight(world, { key: `burned:${household.id}`, text: `Foragers of ${name} burn ${householdName(world, household)}'s house and field ${place}.`, siteId: household.homeSiteId, claimId: 'FIC-GONZ-465', householdId: household.id, tell: false });
+  if (household.played) spotlight(world, { key: `burned:${household.id}`, text: `Soldiers of ${name} burn ${householdName(world, household)}'s house and field ${place}.`, siteId: household.homeSiteId, claimId: 'FIC-GONZ-465', householdId: household.id, tell: false });
 }
 
 /**

@@ -449,11 +449,11 @@ export function reliefEstimate(world, household, entity) {
 export const RELIEF_SHARE = 0.1;
 
 export const ALAMO_WORD = Object.freeze({
-  siege: 'Travis writes from the Alamo that he is besieged by a thousand or more Mexicans under Santa Anna, under a continual bombardment, and calls on every man able to bear arms to come to his aid. He will never surrender or retreat.',
-  fannin: 'Fannin set out from Goliad to relieve the Alamo with some three hundred men and four guns, and has turned back; his wagons broke down and his oxen strayed.',
-  declaration: 'The convention at Washington has declared Texas independent, on March 2, and named Sam Houston commander of all its forces.',
-  sanPatricio: 'It is said Urrea\'s cavalry fell on Johnson\'s men at San Patricio before dawn, killing some and taking the rest prisoner.',
-  aguaDulce: 'It is said Grant and his party were cut to pieces by Mexican cavalry at Agua Dulce Creek.',
+  siege: 'Travis writes from the Alamo. A thousand or more Mexicans under Santa Anna are all around him, and their guns never stop. He calls on every man who can carry a gun to come and help. He will never surrender or retreat.',
+  fannin: 'Fannin set out from Goliad to help the Alamo, with some three hundred men and four guns. He has turned back. His wagons broke down and his oxen strayed.',
+  declaration: 'The convention at Washington has declared Texas independent of Mexico, on March 2. It has named Sam Houston commander of the whole army.',
+  sanPatricio: 'It is said Urrea’s cavalry fell on Johnson’s men at San Patricio before dawn. Some were killed, and the rest taken prisoner.',
+  aguaDulce: 'It is said Mexican cavalry caught Grant and his men at Agua Dulce Creek and cut them to pieces.',
   // Never "every man was killed" without Joe, who fought and lived (docs/BATTLES.md §2c.3; the audit's error 1, 2026-09-26).
   fallRumour: 'Two riders from Béxar say the Alamo has fallen. General Houston thinks they are spies.',
   fall: 'The Alamo has fallen. It was stormed at dawn on March 6, and nearly every defender was killed, Travis, Bowie and Crockett among them. Joe, a man Travis held as a slave, who fought beside him, was spared with Mrs. Dickinson and her child, and they have come in to Gonzales.',

@@ -646,7 +646,7 @@ export function storyLines(events = [], most = 12) {
   for (const event of [...events].reverse()) {
     const key = String(event.text || event.type).replace(/[\d.,]+/g, '#');
     const line = lines.get(key);
-    if (line) line.times += 1; else lines.set(key, { ...event, times: 1 });
+    if (line) line.times += event.times || 1; else lines.set(key, { ...event, times: event.times || 1 });
   }
   return [...lines.values()].slice(0, most);
 }

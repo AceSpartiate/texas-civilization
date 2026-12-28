@@ -108,7 +108,7 @@ test('those who went fought and those who stayed were present, and each is told 
   assert.ok(word, 'the country never heard of the fight');
   assert.match(word.text, /Richard Andrews/);
   assert.match(word.text, /do not agree/);
-  assert.match(word.text, /sixteen/); assert.match(word.text, /sixty-seven/);
+  assert.match(word.text, /Sixteen/); assert.match(word.text, /sixty-seven/);
   // And the families hear it in their own reports, not the Host's page alone.
   for (const household of Object.values(world.households)) assert.match(world.knowledge.households[household.id]['concepcion-fight']?.text || '', /do not agree/, `${household.id} never heard of Concepción`);
 });

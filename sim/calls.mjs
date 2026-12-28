@@ -36,33 +36,33 @@ const COAST = Object.freeze(['matagorda', 'columbia']);
 export const SETTLEMENT_CALLS = Object.freeze({
   'san-felipe': {
     gather: 'gonzales',
-    text: 'An express has brought word to San Felipe that the Mexican troops are at Gonzales. The committee asks the men to turn out, and the District of Washington is already turning out to march to Gonzales as fast as it can. Does somebody from your family go?',
-    there: name => `${name} reached Gonzales, where volunteers from the settlements are gathering and waiting to be made into an army.`,
+    text: 'A fast rider has brought word to San Felipe: Mexican soldiers are at Gonzales. The committee asks the men to go and help. The men around Washington are already on their way. Does somebody from your family go?',
+    there: name => `${name} reached Gonzales. Volunteers from the settlements are gathering there, waiting to be made into an army.`,
   },
   mina: {
     gather: 'gonzales',
-    text: 'Word has come up the Colorado that the Mexican troops are at Gonzales, and the settlements below are mustering as fast as they can. Does somebody from your family ride to Gonzales to join them?',
-    there: name => `${name} reached Gonzales, where volunteers from the settlements are gathering and waiting to be made into an army.`,
+    text: 'Word has come up the Colorado: Mexican soldiers are at Gonzales. The settlements down the river are calling out their men as fast as they can. Does somebody from your family ride to Gonzales to join them?',
+    there: name => `${name} reached Gonzales. Volunteers from the settlements are gathering there, waiting to be made into an army.`,
   },
   matagorda: {
     gather: 'victoria',
-    text: "The committee at Matagorda asks the volunteers of the town and the country east of it to gather at James Kerr's on the Lavaca as speedily as they can. The town is badly armed and its men are few. Does somebody from your family go?",
-    there: name => `${name} reached Victoria, on the road the volunteers from Matagorda and the Lavaca are gathering on.`,
+    text: "The committee at Matagorda asks for volunteers from the town and the country east of it. They are to meet at James Kerr’s, on the Lavaca, as soon as they can. The town has few men and few guns. Does somebody from your family go?",
+    there: name => `${name} reached Victoria. The volunteers from Matagorda and the Lavaca are gathering on the road there.`,
   },
   columbia: {
     gather: 'victoria',
-    text: "Volunteers from Columbia and the lower Brazos are to gather at James Kerr's on the Lavaca and go on from there. Does somebody from your family go?",
-    there: name => `${name} reached Victoria, on the road the volunteers from Matagorda and the Lavaca are gathering on.`,
+    text: "Volunteers from Columbia and the lower Brazos are to meet at James Kerr’s, on the Lavaca. They will go on from there together. Does somebody from your family go?",
+    there: name => `${name} reached Victoria. The volunteers from Matagorda and the Lavaca are gathering on the road there.`,
   },
   liberty: {
     gather: 'gonzales',
-    text: 'An express from San Felipe has reached the Trinity with word that the Mexican troops are at Gonzales and the settlements are turning out. Does somebody from your family ride west to join them?',
-    there: name => `${name} reached Gonzales after the long ride from the Trinity. Volunteers from the settlements are gathering there and waiting to be made into an army.`,
+    text: 'A fast rider from San Felipe has reached the Trinity. Mexican soldiers are at Gonzales, and the settlements are sending their men. Does somebody from your family ride west to join them?',
+    there: name => `${name} reached Gonzales after the long ride from the Trinity. Volunteers from the settlements are gathering there, waiting to be made into an army.`,
   },
   victoria: {
     gather: 'gonzales',
-    text: 'Word has come to Victoria that the Mexican troops are at Gonzales and the colonists are gathering there. Does somebody from your family ride to join them?',
-    there: name => `${name} reached Gonzales, where volunteers from the settlements are gathering and waiting to be made into an army.`,
+    text: 'Word has come to Victoria: Mexican soldiers are at Gonzales, and the colonists are gathering there. Does somebody from your family ride to join them?',
+    there: name => `${name} reached Gonzales. Volunteers from the settlements are gathering there, waiting to be made into an army.`,
   },
   // The ranchos near Béxar (sim/starts.mjs, owner 2026-09-29: "Béxar at 20+"; `HIST-TEX-782`, `-791`): not a colony's call but
   // Juan Seguín's, raising Tejanos from the ranchos on the San Antonio River when the colonists' army came to the Salado. Asked
@@ -71,7 +71,7 @@ export const SETTLEMENT_CALLS = Object.freeze({
   bexar: {
     home: true,
     afterArmy: 'leave-cibolo',
-    text: 'Juan Seguín of Béxar is going from rancho to rancho along the San Antonio River, raising a company of Tejano volunteers to join the colonists\' army, which is coming to the Salado, a few miles from the town. Does somebody from your family ride with him?',
+    text: 'Juan Seguín of Béxar is riding from rancho to rancho along the San Antonio River. He is raising a company of Tejano volunteers to join the colonists’ army. That army is coming to the Salado, a few miles from the town. Does somebody from your family ride with him?',
     there: name => `${name} is ready to ride with Seguín's company, and sets out to find the army.`,
   },
   // Gonzales's own, and the one call that is not asked on the strength of an express: the town is
@@ -82,7 +82,7 @@ export const SETTLEMENT_CALLS = Object.freeze({
   gonzales: {
     gather: 'gonzales',
     gathering: true,
-    text: 'Volunteers are coming into Gonzales from every settlement, and there is talk of making them into an army and marching on Béxar. Does somebody from your family join them?',
+    text: 'Volunteers are coming into Gonzales from every settlement. There is talk of making them an army and marching on Béxar. Does somebody from your family join them?',
     there: name => `${name} joined the volunteers gathering in Gonzales, waiting to be made into an army.`,
   },
 });

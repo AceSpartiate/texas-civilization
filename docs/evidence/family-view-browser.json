@@ -1,0 +1,13 @@
+{
+  "evidenceClass": "same-computer browser",
+  "checks": [
+    "the family was seen on the road (6 looks)",
+    "people stand at least 40 px tall on the road (46, 46, 46, 46, 46, 46)",
+    "one of the family is in the middle half of the screen (0.04, 0.04, 0.04, 4.44, 0.04, 0.04 from the middle)",
+    "a zoom stands farther off and still follows (2421 to 1627 pixels a mile)",
+    "and keeps that distance as the class goes on",
+    "a pan is the student's own view",
+    "Follow puts the view back on the family, at its own distance",
+    "choosing where the house stands shows the whole of the family's land ({\"chooser\":true,\"top\":37.98000000000377,\"bottom\":595.0200000000037,\"left\":568.4000000000017,\"right\":1125.4399999999978})"
+  ]
+}

@@ -129,4 +129,10 @@ test('the journal is sent what mattered, not the day\'s round, and says a line a
   assert.ok(!events.some(event => /set out: keep house/.test(event.text)));
   const lines = storyLines([{ id: 1, text: 'Sold 4 food for 2 reales.' }, { id: 2, text: 'The hoe is worn out.' }, { id: 3, text: 'Sold 5 food for 3 reales.' }]);
   assert.deepEqual(lines.map(line => [line.id, line.times]), [[3, 2], [2, 1]]);
+  // The same words again and again go out once, the newest, with the count, and leave the room to what else happened.
+  for (let i = 0; i < 30; i++) record(world, 'consequence', { householdId: 'hh-1', importance: 2, text: 'Ana will leave it and come home.' });
+  const later = projectWorld(world, 'hh-1', 'student').events, left = later.filter(event => /will leave it/.test(event.text));
+  assert.deepEqual(left.map(event => [event.id, event.times]), [[world.events.at(-1).id, 30]]);
+  assert.ok(later.some(event => event.text === 'The corn is ready to bring in.'), 'pushed out by one line said again');
+  assert.equal(storyLines(later).find(line => /will leave it/.test(line.text)).times, 30);
 });

@@ -55,7 +55,7 @@ function onePerFamily(people) {
  * the middle of March, when the grass would feed its animals; the garrison was small and short of everything; its two
  * commanders shared the command. It says nothing of snow: no Texian is recorded as having heard of it (`HIST-TEX-612`).
  */
-export const SPRING_WORD = 'Word from Béxar: Colonel Travis does not look for the Mexican army before the middle of March, when the grass is up and its horses and oxen can feed on the prairie. The men holding Béxar are few and short of everything - money, clothes, horses, food - and they have two commanders, Travis for the regulars and Bowie for the volunteers, who do not always agree.';
+export const SPRING_WORD = 'Word from Béxar. Colonel Travis does not expect the Mexican army before the middle of March. By then the grass is up, and its horses and oxen can feed on the prairie. The men holding Béxar are few. They are short of money, clothes, horses and food. They have two commanders, Travis for the regulars and Bowie for the volunteers, who do not always agree.';
 
 /**
  * Blas Herrera's warning, as the officers at Béxar took it (`HIST-TEX-614`): heard only by a family with somebody there, and
@@ -63,7 +63,7 @@ export const SPRING_WORD = 'Word from Béxar: Colonel Travis does not look for t
  * public's, so no tavern repeats it. It says soldiers are on the Rio Grande, not that they are coming (owner: "not that he's
  * marching").
  */
-export const HERRERA_WORD = 'At dark a Tejano rider, Blas Herrera, came in to Béxar saying there are Mexican soldiers on the Rio Grande. The officers talked it over in Colonel Travis\'s room until late. Most of them do not believe it - no army can come before the grass, they say - and they broke up without deciding anything.';
+export const HERRERA_WORD = 'At dark a Tejano rider, Blas Herrera, came in to Béxar. He says there are Mexican soldiers on the Rio Grande. The officers talked it over in Colonel Travis’s room until late. Most of them do not believe it. No army can come before the grass is up, they say. They broke up without deciding anything.';
 
 /** The evening of February 20 (`herrera`): the warning heard by whoever of a family is in or near Béxar, and the way out. */
 export function tellHerrera(world) {
@@ -81,7 +81,7 @@ export function tellHerrera(world) {
 }
 
 /** What the arrival was, for the world's record: the truth of `bexar-arrival`. */
-export const ARRIVAL_TRUTH = 'In the early afternoon of February 23 the sentry on the roof of San Fernando rang the bell: the Mexican army was in sight on the heights west of Béxar. Scouts rode out and came back; about three o\'clock the garrison went into the Alamo with a few families, and Santa Anna\'s army marched into the town.';
+export const ARRIVAL_TRUTH = 'The Mexican army has come to Béxar. Early in the afternoon of February 23 the sentry on the roof of San Fernando church rang the bell. The army was in sight on the hills west of the town. Scouts rode out to look and came back. About three o’clock the men holding the town went into the Alamo, with a few families. Then Santa Anna’s army marched into the town.';
 /**
  * The arrival as it is heard (`HIST-TEX-613`, `-616`): at Béxar, through the family's own person, on the day; at Gonzales, from
  * Travis's note to Judge Ponton of three that afternoon; in the other settlements, from the riders carrying it on. Travis's
