@@ -1,13 +1,13 @@
 {
   "result": "PASS",
-  "date": "2026-10-04T12:37:20.002Z",
-  "browser": "154.0.8037.93",
+  "date": "2026-12-28T18:11:19.851Z",
+  "browser": "159.0.8154.113",
   "catalog": {
-    "sprites": 3010,
-    "clips": 1041,
-    "sheets": 424,
+    "sprites": 6707,
+    "clips": 2208,
+    "sheets": 559,
     "missingSheets": [],
-    "shown": 1041
+    "shown": 2208
   },
   "actualAnimatedPixels": true,
   "pauseFreezesPixels": true,
@@ -15,13 +15,13 @@
   "phoneNoOverflow": true,
   "journalKeyboard": true,
   "externalRequests": 0,
-  "observedDrawMs": 1,
+  "observedDrawMs": 1.1000000089406967,
   "deliveredPixels": {
-    "rust-ride-e": 47377,
-    "blue-girl-ride-n": 35260,
-    "blue-wagon-driver-w": 26489,
+    "rust-ride-e": 46550,
+    "blue-girl-ride-n": 35078,
+    "blue-wagon-driver-w": 26727,
     "mustang-graze": 36969,
-    "steamboat-laden": 60564,
+    "steamboat-laden": 71265,
     "alamo-face-church-south": 56700,
     "alamo-face-gate": 109302
   },

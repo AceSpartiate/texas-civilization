@@ -31,6 +31,8 @@ export function familyRows(live, presence) {
     people: family.people.map(person => ({ name: person.name, role: person.role, where: person.where })),
     // A child who died of a sickness is counted and never named (sim/host.mjs, the owner 2026-09-27).
     ...(family.lost && { lost: family.lost }),
+    // How many of those died of hunger (sim/host.mjs, 2026-09-30). Dropped here until 2026-12-28, so every one was said to be a sickness.
+    ...(family.lostHunger && { lostHunger: family.lostHunger }),
   }));
 }
 

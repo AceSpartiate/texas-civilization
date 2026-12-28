@@ -68,6 +68,35 @@ export function watchMissing() {
  * doubled the steady frames' 95th percentile in the battle view (10 to 20-30 ms), most likely the browser throwing out
  * pictures it was using to keep the ones prepared. `img.decode()` was worse: an <img> on the canvas paid again at its second draw.
  */
+/**
+ * How many sheets come down at once (2026-12-28). There was no limit, and a page's first minute asks for fifty: they filled every
+ * connection a browser opens to one server, so on a slow classroom Wi-Fi a student's own order - joining, naming the family - sat
+ * behind pictures. Measured at 3 Mbps: joining 18.5 s with no limit, 0.1 s at two; naming 19-41 s, then 1.5 s. The rest wait
+ * their turn (`waitingSheets`), and the next one started is one something on the screen is still asking for (`WANTED_MS`), so a
+ * page that has moved on to a battle is not kept waiting for the town it has left.
+ */
+export const SHEETS_AT_ONCE = 2;
+const WANTED_MS = 1000;
+let sheetsOnTheWire = 0;
+const waitingSheets = new Map();
+const nowMs = () => globalThis.performance?.now?.() ?? Date.now();
+/** Resolves when this sheet may be fetched; `leaveQueue` lets the next one in. `held`: asked for by name, so always wanted. */
+function takeTurn(name, held) {
+  if (sheetsOnTheWire < SHEETS_AT_ONCE) { sheetsOnTheWire++; return Promise.resolve(); }
+  return new Promise(resolve => waitingSheets.set(name, { resolve, held, asked: nowMs() }));
+}
+function leaveQueue() {
+  sheetsOnTheWire--;
+  if (!waitingSheets.size) return;
+  const now = nowMs();
+  let next = null;
+  for (const [name, one] of waitingSheets) if (one.held || now - one.asked < WANTED_MS) { next = name; break; }
+  next ??= waitingSheets.keys().next().value;
+  const { resolve } = waitingSheets.get(next);
+  waitingSheets.delete(next);
+  sheetsOnTheWire++;
+  resolve();
+}
 async function loadImage(source) {
   if (typeof fetch === 'function' && typeof createImageBitmap === 'function') {
     try {
@@ -158,8 +187,10 @@ function retrySheet(name) {
   const timer = setTimeout(() => { sheetPending.delete(name); requestSheet(name); }, RETRY_SHEET_MS[Math.min(tries, RETRY_SHEET_MS.length - 1)]);
   timer?.unref?.(); // in node (the tests) a retry never holds the process open
 }
-function requestSheet(name) {
+function requestSheet(name, held = false) {
   if (!art.sheets[name]) return Promise.resolve(null);
+  const waiting = waitingSheets.get(name);
+  if (waiting) { waiting.asked = nowMs(); if (held) waiting.held = true; }
   if (!sheetPending.has(name)) {
     sheetsLoading++;
     sheetPending.set(name, (async () => {
@@ -171,7 +202,9 @@ function requestSheet(name) {
       // the same size, so every frame's rectangle holds, at about a third of the bytes - lossless for a sheet whose people are
       // recoloured (public/person-palette.js reads their pixels). Pinned by the PNG master's hash, which is what the manifest
       // records. The server sends the PNG where no current WebP was made (server/delivery.mjs `pictureFor`).
-      const image = await loadImage(`${WEBP_BASE}${sheetPath(source).replace(/\.png$/, '.webp')}${pin}`);
+      await takeTurn(name, held);
+      let image = null;
+      try { image = await loadImage(`${WEBP_BASE}${sheetPath(source).replace(/\.png$/, '.webp')}${pin}`); } finally { leaveQueue(); }
       sheetsLoading--;
       if (image) { art.images[name] = image; sheetFailures.delete(name); } else retrySheet(name);
       art.status = Object.keys(art.images).length ? 'ready' : 'unavailable';
@@ -191,7 +224,7 @@ function requestSheet(name) {
 export async function loadArt({ all = false, sheets = [] } = {}) {
   if (!await ensureManifests()) return art;
   const wanted = all ? Object.keys(art.sheets) : [...CORE_SHEETS, ...sheets];
-  await Promise.all([...new Set(wanted)].filter(name => art.sheets[name]).map(requestSheet));
+  await Promise.all([...new Set(wanted)].filter(name => art.sheets[name]).map(name => requestSheet(name, true)));
   art.status = Object.keys(art.images).length ? 'ready' : 'unavailable';
   return art;
 }
@@ -205,7 +238,25 @@ export async function loadArt({ all = false, sheets = [] } = {}) {
  * `windLean`), and it is undone exactly: the inverse shear composes back to the identity in whole numbers. Nothing calls
  * it for a person; a figure leaning in the wind would be animation, not weather. */
 const personPaletteCache = new Map();
-const PERSON_PALETTE_LIMIT = 320;
+/**
+ * How much the coloured frames kept may hold, in bytes of pixels (2026-12-28). It was a count, 320 frames, set when the class had
+ * fewer figures: the Host's map and San Jacinto now want about a thousand, so every frame drawn threw out one wanted next and the
+ * page coloured the same people over and over (about 80% of a processor core in both). A frame kept for a drawing half its size or
+ * less is kept at half size, a quarter of the memory, so three times the frames fit in little more than the 65 MB they held.
+ */
+const PERSON_PALETTE_BYTES = 96 * 1024 * 1024;
+let paletteBytes = 0;
+function keepColoured(key, canvas) {
+  const old = personPaletteCache.get(key);
+  if (old) { paletteBytes -= old.width * old.height * 4; personPaletteCache.delete(key); }
+  personPaletteCache.set(key, canvas); paletteBytes += canvas.width * canvas.height * 4;
+  while (paletteBytes > PERSON_PALETTE_BYTES && personPaletteCache.size > 1) {
+    const [oldest, dropped] = personPaletteCache.entries().next().value;
+    paletteBytes -= dropped.width * dropped.height * 4; personPaletteCache.delete(oldest);
+  }
+}
+/** What is kept, for the proofs. */
+export const colouredFrames = () => ({ frames: personPaletteCache.size, bytes: paletteBytes, limit: PERSON_PALETTE_BYTES });
 /**
  * A person's frame in their own colours, coloured ahead and in the browser's idle time where it can be.
  *
@@ -236,20 +287,27 @@ function framesOfStem(stem) {
   }
   return stems.get(stem) || [];
 }
-function colourFrame(image, frame, name, appearance, key) {
-  const canvas = document.createElement('canvas');
+function colourFrame(image, frame, name, appearance, key, small = false) {
+  let canvas = document.createElement('canvas');
   canvas.width = frame.w; canvas.height = frame.h;
   const paint = canvas.getContext('2d', { willReadFrequently: true });
   paint.drawImage(image, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
   const pixels = paint.getImageData(0, 0, frame.w, frame.h);
   if(frame.semantic)tintSemanticFrame(pixels,appearance,{neutralClothing:frame.neutralClothing,...(frame.fixedTint&&{fixedTint:frame.fixedTint})});else if(frame.socketOnly)removeSocketPixels(pixels);else recolourPersonFrame(pixels, name, appearance);
   paint.putImageData(pixels, 0, 0);
-  personPaletteCache.set(key, canvas);
-  if (personPaletteCache.size > PERSON_PALETTE_LIMIT) personPaletteCache.delete(personPaletteCache.keys().next().value);
+  if (small) {
+    const half = document.createElement('canvas');
+    half.width = Math.ceil(frame.w / 2); half.height = Math.ceil(frame.h / 2);
+    const shrink = half.getContext('2d');
+    shrink.imageSmoothingQuality = 'high';
+    shrink.drawImage(canvas, 0, 0, half.width, half.height);
+    canvas = half; canvas.small = true;
+  }
+  keepColoured(key, canvas);
   const palette = paletteKey(appearance), stem = stemOf(name);
   if (!warmed.has(`${stem}:${palette}`)) {
     warmed.add(`${stem}:${palette}`);
-    for (const other of framesOfStem(stem)) if (other !== name) colourAhead.set(`${other}:${palette}`, { name: other, appearance });
+    for (const other of framesOfStem(stem)) if (other !== name) colourAhead.set(`${other}:${palette}`, { name: other, appearance, small });
     askIdle();
   }
   return canvas;
@@ -261,41 +319,61 @@ function askIdle() {
   const idle = globalThis.requestIdleCallback || (work => setTimeout(() => work({ timeRemaining: () => 8 }), 16));
   idle(deadline => {
     idleAsked = false;
-    for (const [key, { name, appearance }] of colourAhead) {
+    for (const [key, { name, appearance, small }] of colourAhead) {
       if (deadline.timeRemaining() < 4) break;
       colourAhead.delete(key);
       const frame = art.frames[name], image = frame && art.images[frame.sheet];
-      if (image && !personPaletteCache.has(key)) colourFrame(image, frame, name, appearance, key);
+      const kept = personPaletteCache.get(key);
+      if (image && (!kept || (kept.small && !small))) colourFrame(image, frame, name, appearance, key, small);
     }
     askIdle();
   });
 }
 /** The coloured picture to draw for this frame and the frame whose measures it has: itself, or the clip's last drawn (above). */
-function appearanceFrame(image, frame, name, appearance) {
+function appearanceFrame(image, frame, name, appearance, small = false) {
   const palette = paletteKey(appearance), key = `${name}:${palette}`, hold = `${stemOf(name)}:${palette}`;
   let canvas = personPaletteCache.get(key);
+  // Kept at half size for a drawing far off, and now drawn close: coloured again at its own size.
+  if (canvas?.small && !small) canvas = null;
   if (canvas) { personPaletteCache.delete(key); personPaletteCache.set(key, canvas); }
   else {
     if (!budgetArmed) { budgetArmed = true; colourSpent = 0; queueMicrotask(() => { budgetArmed = false; }); }
     const held = heldColour.get(hold);
     if (held && colourSpent >= COLOUR_BUDGET_MS) {
-      colourAhead.delete(key); colourAhead.set(key, { name, appearance });
+      colourAhead.delete(key); colourAhead.set(key, { name, appearance, small });
       askIdle();
       return held;
     }
     const began = performance.now();
-    canvas = colourFrame(image, frame, name, appearance, key);
+    canvas = colourFrame(image, frame, name, appearance, key, small);
     colourSpent += performance.now() - began;
   }
   const drawn = { canvas, frame };
   heldColour.set(hold, drawn);
   return drawn;
 }
+/** The pixels on the canvas a drawing this high covers, whatever the canvas has been scaled by. */
+function drawnPixels(ctx, height) {
+  const m = ctx.getTransform?.();
+  return m ? height * Math.max(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)) : Infinity;
+}
+/**
+ * Whether a drawing here cannot be seen, so its sheet is not worth asking for (2026-12-28). The map lays every town out whenever it
+ * is close enough to draw one, on the screen or a hundred miles off it, and a student's first minute on their own land fetched every
+ * town's buildings and the Alamo's rooms: twenty-five sheets, 9 MB. Asked only while a sheet is missing. Generous: a sprite is at most
+ * about four times as wide as it is high.
+ */
+function offCanvas(ctx, x, y, height) {
+  const m = ctx.canvas && ctx.getTransform?.();
+  if (!m) return false;
+  const px = m.a * x + m.c * y + m.e, py = m.b * x + m.d * y + m.f, reach = drawnPixels(ctx, height) * 4 + 64;
+  return px < -reach || py < -reach || px > ctx.canvas.width + reach || py > ctx.canvas.height + reach;
+}
 export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, anchor, lean = 0, appearance = null, widthScale = 1 } = {}) {
   let frame = art.frames[name];
   const image = frame && art.images[frame.sheet];
   if (!image || !(height > 0)) {
-    if (frame && !image) { missing?.add(frame.sheet); requestSheet(frame.sheet); }
+    if (frame && !image && !offCanvas(ctx, x, y, height)) { missing?.add(frame.sheet); requestSheet(frame.sheet); }
     return 0;
   }
   // A frame of Astra's family rig (2026-10-13) is a body with its head on the painted neck socket (`rig`), or one person carrying
@@ -311,7 +389,7 @@ export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, a
   if ((frame.semantic || frame.socketOnly) && !appearance) appearance = semanticDefaults(frame.rig?.identity || frame.compound?.identity || name.split('-rig-')[0]);
   drawnSheets.add(frame.sheet);
   let source = null;
-  if (appearance && typeof document !== 'undefined') ({ canvas: source, frame } = appearanceFrame(image, frame, name, appearance));
+  if (appearance && typeof document !== 'undefined') ({ canvas: source, frame } = appearanceFrame(image, frame, name, appearance, drawnPixels(ctx, height) * 2 <= (frame.logicalHeight || frame.h)));
   const scale = height / (frame.logicalHeight || frame.h);
   const width = frame.w * scale * widthScale, drawnHeight = frame.h * scale;
   // Undone by hand rather than with save and restore: the map lays down hundreds of sprites a redraw, and save and restore
@@ -402,6 +480,13 @@ function readyWith(name, seen) {
  * before it draws (public/house-plot.js `penWalls`: a pen's rear walls, whose chimney is placed before anything is drawn).
  */
 drawSprite.ready = spriteReady;
+/** Whether this clip's own sheet is already here. Never asks for it (`clipReady` does): for a second choice drawn only while the first is on its way. */
+export function clipHere(name) {
+  const sprite = art.clips[name]?.frames?.[0]?.sprite, frame = art.frames[sprite];
+  return Boolean(frame && art.images[frame.sheet]);
+}
+/** Whether the library has this clip at all, here yet or not. */
+export const clipKnown = name => Boolean(art.frames[art.clips[name]?.frames?.[0]?.sprite]);
 function neutralMotion() { return { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, alpha: 1 }; }
 function clipDuration(clip) {
   if (!clip || !Array.isArray(clip.frames) || !clip.frames.length) return 0;

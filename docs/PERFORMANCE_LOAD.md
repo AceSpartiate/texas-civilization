@@ -201,3 +201,24 @@ for a WebP over HTTP is never pinned), `tests/delivery.test.mjs` (the page asks 
 and Claude's), `tests/creation.test.mjs` (the title's landscape named by its WebP). Each failed under an injection first:
 [webp-tips-touch-injections.json](evidence/webp-tips-touch-injections.json) (`npm run test:webp-tips-touch-injections`).
 The recolouring proofs (`test:looks`, `test:looks-face`, `test:creation`) and the art proofs were run against the WebPs.
+
+## The first minute's pictures, held to a budget — 2026-12-28
+
+The game review found the first load had grown back. Same computer, headless Chrome, 1366x633, WebP, a 22-family class.
+
+| | Before | Now |
+| --- | --- | --- |
+| Join page | 15 sheets, 10.8 MB | 6 sheets, 2.5 MB |
+| After the first 40 to 60 seconds of play | 88 sheets, 36.8 MB | 44 sheets, 19.3 MB |
+| Sheets on their way at once | no limit | 2 |
+
+- `public/art.js` asks for **two sheets at a time** (`SHEETS_AT_ONCE`), so a student's order is never behind forty pictures on the
+  browser's six connections, and starts next one the screen has asked for in the last second. A drawing **off the canvas** asks for
+  nothing (`offCanvas`): at about 40 seconds every town's buildings and the Alamo's used to be fetched for a map edge nobody saw.
+- The nine parent-look sheets wait until somebody is choosing looks; the old cast is not fetched for a person whose own sheet is coming.
+- **Recoloured people are kept by size, not by count** (96 MB of canvas, `PERSON_PALETTE_BYTES`). The 320-frame limit was smaller than
+  a class on the Host's page, which recoloured the same frames for ever: 354 a second and 82% of the page's main thread, now 4 and 17%
+  (a 30-family class at tick 250, both measured side by side).
+
+`npm run test:first-load` fails if the join page passes 4 MB, the first minute 26 MB, more than two sheets come at once, or a place the
+student cannot see is fetched. ceiling: it measures bytes on this computer, not the time they take on a school's Wi-Fi.

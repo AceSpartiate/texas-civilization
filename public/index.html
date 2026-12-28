@@ -75,7 +75,7 @@
   <!-- The class code first and large (owner, 2026-10-03; docs/HOST_PAGE.md §2.17): a student sent here by the join words types it
        from the Host screen. Hidden on the coded address, which carries it (§2.14). -->
   <label class="join-code-box">Class code, from your teacher's screen <input name="code" required maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-  <label>Your name <input name="name" required maxlength="40" autocomplete="off"></label>
+  <label>First name and last initial <input name="name" required maxlength="40" autocomplete="off"></label>
   <button>Join</button>
   <p id="join-error" role="alert"></p>
   <p class="other-way"><button type="button" id="away-toggle">I was already in this class</button> <button type="button" id="rejoin-toggle">I already have a family key</button></p>
@@ -299,6 +299,16 @@
         <select id="late-seat"></select>
         <p id="late-note" role="status"></p>
       </div>
+      <!-- Rename a student or take one out of the class (2026-12-28, public/student-panel.js). -->
+      <details id="student-row" hidden>
+        <summary>Rename or remove a student</summary>
+        <label for="student-pick">Student</label>
+        <select id="student-pick"></select>
+        <label for="student-name">Name on the screen</label>
+        <input id="student-name" maxlength="40" autocomplete="off">
+        <div class="student-buttons"><button type="button" id="student-rename">Rename</button><button type="button" id="student-remove">Remove</button></div>
+        <p id="student-note" role="status"></p>
+      </details>
       <div id="classes" hidden>
         <button type="button" id="classes-toggle" aria-expanded="false" aria-controls="classes-panel">Classes</button>
         <div id="classes-panel" hidden>

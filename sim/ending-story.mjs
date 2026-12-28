@@ -33,6 +33,25 @@ const people = (world, household) => household.members.map(id => world.entities[
  */
 export const wagonLeftEvent = (world, household) => (world.events || []).find(event => event.householdId === household.id && (event.road === 'wagon-left' || /^The family left the wagon and the ox where they stood/.test(event.text || ''))) || null;
 
+/**
+ * Who of the family died, and of what, said first in its story (2026-12-28, the game review): a family that had starved to the last
+ * child was told only that it was "camped at Washington". Counted, not named, for the story goes up on the projector and a child who
+ * died is never named there (sim/ending.mjs `unnamedOnProjector`). Null for a family that lost nobody.
+ */
+export function deathsLine(world, household) {
+  const all = people(world, household), dead = all.filter(person => person.health?.condition === 'dead');
+  if (!dead.length) return null;
+  const starved = dead.filter(person => person.health.starved).length;
+  // A class from before the sicknesses had names keeps only the record of it (sim/disease.mjs `die`).
+  const died = new Set((world.events || []).filter(event => event.sickness === 'died').map(event => event.actorId));
+  const sick = dead.filter(person => !person.health.starved && (person.health.disease || died.has(person.id))).length;
+  const causes = [[starved, 'of hunger'], [sick, 'of sickness'], [dead.length - starved - sick, 'in the war']].filter(([n]) => n);
+  const count = n => (n === 1 ? 'one' : String(n));
+  const words = causes.length === 1 ? `${dead.length === 1 ? 'One' : dead.length} of the family died ${causes[0][1]}.`
+    : `${dead.length} of the family died: ${causes.map(([n, how]) => `${count(n)} ${how}`).join(causes.length === 2 ? ' and ' : ', ')}.`;
+  return dead.length === all.length ? `${words} Nobody was left alive at the end.` : words;
+}
+
 /** The spring, in one or two plain sentences: stayed or went, what became of the farm, and where the family was at the end. */
 export function flightLine(world, household) {
   const flight = household.flight;
@@ -69,7 +88,9 @@ export function flightLine(world, household) {
     : ' The farm they left was never burned.';
   // Where the family was when the class ended, by its own status (triage 2026-09-29 2.9): until this every family not yet home
   // read "on the road home", a family still going east and one camped at a refuge as much as one turned for home.
-  const end = flight.status === 'home'
+  // Nowhere, for a family with nobody left alive to be there (`deathsLine` has said so).
+  const end = people(world, household).every(person => person.health?.condition === 'dead') ? ''
+    : flight.status === 'home'
     ? burned ? ' They came home to the ashes.' : ' They came home to the house standing.'
     : flight.status === 'returning' ? ' When the class ended they were on the road home.'
     : flight.status === 'refuged' ? ` When the class ended they were camped at ${refuge || 'a refuge to the east'}.`

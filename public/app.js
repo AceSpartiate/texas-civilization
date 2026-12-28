@@ -1,5 +1,5 @@
 // Renderers consume the server's permitted projection. They never advance simulation state.
-import { drawSprite, drawClip, clipInfo, clipReady, hasSprite, loadArt, onArtReady, pickSprite, sheetsFirstDrawn, spriteFrame, spriteReady, watchMissing } from '/art.js';
+import { drawSprite, drawClip, clipHere, clipInfo, clipKnown, clipReady, hasSprite, loadArt, onArtReady, pickSprite, sheetsFirstDrawn, spriteFrame, spriteReady, watchMissing } from '/art.js';
 import { drawArmy } from '/army-view.js';
 import { drawFamous, famousArt } from '/famous-view.js';
 import { ProjectionMotion, GaitClock, clipGait, STRIDE, entityClip, drawnClipName, travelHeading, travelDirection, figureScale, carryingInfantClip, mountedInfantClip, carriedWithRider, mountOf, seatOf, teamDrivenBy, wagonTeams, seatedClip, seatLayout, wagonRigClip, openCoverClip, OPEN_WAGON, rigReach, DrawnHeading, passengersOf, bedLayout, passengerClip, SEAT, walksBeside, drawnAlone, mounted, MOUNTED_HEIGHT, figureOf, alongRoute, drawnHeightsPerSecond, drawnMilesASecond, fadeToward, FADE_STALE_MS, GAIT_CEILING, landRuns, paceMilesASecond, travelMilesATick, travelSight, passBegin, passRide, passStep, sameRoad, PASS_BEFORE_MILES, routeIndexAfter, sameJourney, gaitMilesASecond, trailHolds, walkToward, roundCorners } from '/motion.js';
@@ -13,6 +13,7 @@ import { rosterLine } from '/roster-line.js';
 import { mountErrand } from '/errand.js';
 import { reconnector, reconnectWords } from '/reconnect.js';
 import { mountClassPanel } from '/class-panel.js';
+import { mountStudentPanel } from '/student-panel.js';
 import { qrSvg } from '/qr.js';
 import { asksTheWay, mountGoing } from '/going.js';
 import {drawBexarGround,bexarDrawables} from '/bexar-art.js';
@@ -23,7 +24,7 @@ import {drawGonzalesGround,gonzalesDrawables,GONZALES_ART_BOUNDS} from '/gonzale
 import { TOWN_WALK, TownWalker, drawTownSpeech, renderSceneCard, townSceneAt, townSceneDrawables } from '/town-scenes.js';
 import { drawSpeech, speechLayout } from '/speech.js';
 import { ambientGround, campMan, crowdDrawables, drawAmbientSpeech, propItem } from '/ambient.js';
-import { beginTownLabels, drawTownGround, drawTownLabels, townDrawables, townLabelsDrawn, townLots } from '/town-art.js';
+import { beginTownLabels, queueTownLabel, drawTownGround, drawTownLabels, townDrawables, townLabelsDrawn, townLots } from '/town-art.js';
 import { placeSprite } from '/place-art.js';
 import { renderInterior, clearInteriorChoice } from '/interior.js';
 import { TOWN_LAYOUTS, townPoint } from '/town-layouts.js';
@@ -591,12 +592,16 @@ function miniPerson(ctx, x, y, size, entity) {
     })) return;
   }
   const binding = entity.side ? { id: `${entity.side === 'mexican' ? 'regular' : 'volunteer'}-idle-e` } : entityClip(entity, entity.observed);
-  const own = entity.side ? null : drawnClipOf(binding, binding.id, entity);
+  // Their own figure has a picture of this and it is on its way: the old cast is drawn meanwhile only if it is here already. It was
+  // asked for too until 2026-12-28, so a family's first minute fetched both casts - six more sheets, 5 MB - to show one for a moment.
+  const coming = Boolean(entity.appearance) && clipKnown(familyBinding(entity).id);
+  const own = entity.side || (coming && !clipHere(binding.id)) ? null : drawnClipOf(binding, binding.id, entity);
   if (entity.id && !entity.side) { (window.__clipsDrawn ??= {})[entity.id] = own?.clip || binding.id; (window.__flipsDrawn ??= {})[entity.id] = (own ? own.upright : binding.upright) ? false : Boolean(entity.flip); }
-  if (binding.work && drawAtWork(ctx, binding, own?.clip || binding.id, x, y, size, entity)) return;
+  const mayDraw = !coming || clipHere(own?.clip || binding.id);
+  if (mayDraw && binding.work && drawAtWork(ctx, binding, own?.clip || binding.id, x, y, size, entity)) return;
   // A north or south cycle is drawn facing that way already; mirroring it would turn a
   // person walking away into a person walking away backwards.
-  if (!binding.work && animated(ctx, own?.clip || binding.id, x, y, size, entity.id || entity.side, { paused: own ? false : binding.frozen, flip: (own ? own.upright : binding.upright) ? false : entity.flip, gait: entity.gait })) return;
+  if (mayDraw && !binding.work && animated(ctx, own?.clip || binding.id, x, y, size, entity.id || entity.side, { paused: own ? false : binding.frozen, flip: (own ? own.upright : binding.upright) ? false : entity.flip, gait: entity.gait })) return;
   const tint = hashOf(entity.id || entity.name || 'person');
   const coat = entity.side === 'mexican' ? '#4a6079' : entity.side === 'texian' ? '#7d5f45'
     // The principal's rust coat marks the one person a student directs, and nobody who is
@@ -4469,8 +4474,11 @@ function drawWorldNow(world) {
       if (settlement && site.id !== 'gonzales' && camera.scale >= 200 && world.map?.shops?.[site.id]) {
         for (const shop of world.map.shops[site.id]) {
           // A keeper in one of the town's own drawn buildings is drawn with the town (public/town-art.js).
-          if (shop.building) continue;
-          const p = camera.toScreen({ x: site.x + shop.x, y: site.y + shop.y }), height = 0.024 * camera.scale;
+          if (shop.building && site.id !== 'bexar') continue;
+          const p = camera.toScreen({ x: site.x + shop.x, y: site.y + shop.y });
+          // Béxar's are its own drawn houses (public/bexar-art.js), which name nobody: only the keeper's trade is written.
+          if (shop.building) { if (camera.scale > 1000) standing.push({ y: p.y, draw: () => queueTownLabel(shop.label, p.x, p.y, camera.scale, true) }); continue; }
+          const height = 0.024 * camera.scale;
           standing.push({ y: p.y, draw: () => {
             drawSprite(ctx, shop.sprite, p.x, p.y, height);
             if (camera.scale > 1000) { ctx.save(); ctx.font = '12px Georgia'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#f2e6c9'; ctx.strokeText(shop.label, p.x, p.y + 16); ctx.fillStyle = '#4c422e'; ctx.fillText(shop.label, p.x, p.y + 16); const w = ctx.measureText(shop.label).width + 6; shopNames.push({ x: p.x - w / 2, y: p.y + 4, w, h: 16, name: shop.label }); ctx.restore(); }
@@ -6214,7 +6222,7 @@ function renderFamilyPanel(world) {
     // off the row"): ", 20" beside "daughter" cut names of more than about five letters in the 19rem column.
     setText(row.label, role);
     // What they have become goes under the name: the mark and the camp drill (docs/FAMILY_PANEL.md §11).
-    const become = standing(entity);
+    const become = standing(entity, people);
     setText(row.note, become);
     if (row.note.hidden !== !become) row.note.hidden = !become;
     const firstName = entity.given || entity.name;
@@ -9775,7 +9783,10 @@ function render(snapshot) {
   $('#lifecycle').textContent = snapshot.lifecycle?.message || '';
   // The class paused itself with no student in it (owner, 2026-09-29: "Pause after 3 min"; server/app.mjs `pauseIfEmpty`): why,
   // said plainly on the Host's page until Resume. The server sends it to the Host alone, and only while the class is paused.
-  const pausedWords = emptyPauseWords(snapshot.emptyPaused);
+  // Or it was opened from a copy, the save itself being damaged (server/storage.mjs `openSave`): said there too, until Resume.
+  const pausedWords = snapshot.restoredSave
+    ? `The saved class was damaged, so it was opened from the copy made ${new Date(snapshot.restoredSave.savedAt).toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit' })}. Anything after that is lost. Press Resume to go on.`
+    : emptyPauseWords(snapshot.emptyPaused);
   if ($('#host-paused').textContent !== pausedWords) $('#host-paused').textContent = pausedWords;
   $('#host-paused').hidden = !pausedWords;
   renderWatching(snapshot.world);
@@ -9844,6 +9855,7 @@ function render(snapshot) {
   }
   renderJoinLinks(snapshot);
   renderClassPanel(snapshot);
+  if (host) renderStudentPanel(snapshot);
   renderSlice(world);
   renderEnding(world);
   renderFlashback(snapshot);
@@ -10041,6 +10053,7 @@ const reconnect = reconnector({
 });
 // The Host's class controls (public/class-panel.js): class days, class size, late students and the classes on this computer.
 const renderClassPanel = mountClassPanel({ $, api, element, command: (action, extra = {}) => api('/api/command', { id: crypto.randomUUID?.() || `cmd-${Date.now()}-${Math.random().toString(36).slice(2)}`, action, ...extra }) });
+const renderStudentPanel = mountStudentPanel({ $, element, command: (action, extra = {}) => api('/api/command', { id: crypto.randomUUID?.() || `cmd-${Date.now()}-${Math.random().toString(36).slice(2)}`, action, ...extra }) });
 function connect(snapshot) {
   reconnect.stop();
   if (snapshot) render(snapshot);

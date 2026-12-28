@@ -40,6 +40,8 @@ not a settlement families are dealt to, so its trades inform the larger towns ra
 | **Liberty**, **Matagorda** | blacksmith, tavern | Small. |
 | **Victoria** | blacksmith, stock pens | Small; the stock pens since 2026-09-24 (§4d), because De León's colony's wealth was cattle and horses. |
 
+| **Béxar** | blacksmith | Added 2026-12-28. Its store and carpenter (`FIC-GONZ-988`) had stood there since 2026-09-29 and were never registered as shops, so its one family could buy nothing. The smith, Teodoro Pérez, is **invented**. Keepers stand at drawn houses on its two plazas (`BEXAR_PLACES`); a class saved before is given them on load (`openBexarShops`). |
+
 A settlement no family is dealt near has no keepers. `TOWN_TRADES` and `KEEPERS` in `sim/shops.mjs` hold the table.
 
 **Each keeper is a man or a woman as authored with their name** (2026-09-24): `KEPT_BY_WOMEN` in `sim/shops.mjs` (the

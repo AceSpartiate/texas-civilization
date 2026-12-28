@@ -1424,6 +1424,8 @@ function projectHousehold(world, household) {
   // What the story has already said of the family's hunger (sim/hunger.mjs): the server's bookkeeping; the rows carry the stage.
   delete shown.hungerTold;
   delete shown.handoverFed;
+  // The teacher's Remove (server/app.mjs `remove-student`): a mark for the seats, gone as soon as anybody plays the family.
+  delete shown.unseated;
   // The herd's month of minding (sim/stock.mjs): the server's log; the page gets what it draws and tells (`ranch`).
   delete shown.herdCare;
   const ranch = ranchShown(world, household);

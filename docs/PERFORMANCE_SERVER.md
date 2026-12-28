@@ -163,3 +163,9 @@ upper bound on a real server's**, because this process also holds the four playe
 31 pages is 0.31-0.38 s; at Quick (a tick a second) that is half the thread, and a school laptop is slower. The next step is still
 the one above: project only the pages a change touched. 30 house-site checks at once (`/api/site`) and the battle views on a
 Chromebook were not measured.
+
+## The calendar step read once per broadcast — 2026-12-28
+
+Every family's page asked, many times over, how long a calendar step is, and each asking walked the timeline. The broadcast now reads
+it once (server/app.mjs, sim/clock.mjs `withCalendarStep`). Thirty student pages, CPU: 1,343 → 391 ms at tick 960, 906 → 344 at tick
+1184, 469 → 437 at tick 329. The text sent is identical, compared page by page.

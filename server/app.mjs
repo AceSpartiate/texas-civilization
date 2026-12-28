@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { etagFor, fileFacts, notModified, pictureFor, PIN_LENGTH, PINNED_CACHE, REVALIDATE_CACHE, sendBody } from './delivery.mjs';
 import { setAbsent } from '../sim/absence.mjs';
 import { feedOnHandover } from '../sim/hunger.mjs';
+import { redealHousehold } from '../sim/redeal.mjs';
+import { calendarMinutes, withCalendarStep } from '../sim/clock.mjs';
 import { CALL_BUDGET_MS, DECISION_BUDGET_MS, QUESTION_BUDGETS, realTimeMeter } from '../sim/decision-budget.mjs';
 import { createWorld, stepWorld, projectPage, projectMap, applyAction, validateWorld, projectFamily, rollFamily, errandFor, goingFor } from '../sim/world.mjs';
 import { familyMaking, householdName, rollRefusal } from '../sim/family.mjs';
@@ -29,7 +31,7 @@ import { huntFacts } from '../sim/hunting.mjs';
 import { fellFacts } from '../sim/felling.mjs';
 import { TERRAIN_FILES } from '../sim/province.mjs';
 import { gunzipSync } from 'node:zlib';
-import { readSave, writeSave, acquireSaveLock, archiveSave } from './storage.mjs';
+import { readSave, writeSave, acquireSaveLock, archiveSave, BACKUP_EVERY_MS, keepBackup, openSave } from './storage.mjs';
 // The end-of-game flashback's videos, kept beside the save (docs/FLASHBACK.md): the routes are `/api/flashback/...` below.
 import { bodyBytes, createFlashbackStore, flashbackPayload, scriptCache } from './flashback.mjs';
 import { flashbackReady, SCRIPT_VERSION } from '../sim/flashback.mjs';
@@ -185,6 +187,7 @@ const files = new Map([
   // Coming back after the server was out of reach, and the teacher's class controls (2026-09-28).
   ['/reconnect.js', ['../public/reconnect.js', 'text/javascript']],
   ['/class-panel.js', ['../public/class-panel.js', 'text/javascript']],
+  ['/student-panel.js', ['../public/student-panel.js', 'text/javascript']],
   // The join address's QR code on the Host's page, made on this computer (triage 1.8, 2026-09-29).
   ['/qr.js', ['../public/qr.js', 'text/javascript']],
   ['/alamo-workshop.html', ['../public/alamo-workshop.html', 'text/html']],
@@ -382,9 +385,11 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
   // A lock left by a server that certainly stopped was taken over and the save backed up (server/storage.mjs); said here so
   // the log and the Host's page can tell the teacher the class opened after an unclean stop.
   const recoveredLock = lease.recovered || null;
-  let state;
+  let state, restoredSave = null;
   try {
-    state = readSave(savePath) || { saveVersion: 3, revision: 0, hostKey: token(), sessionId: token().slice(0, 12), sessionCode: randomBytes(3).toString('hex').toUpperCase(), clients: {}, hostCommands: [], world: worldFactory(seed, playerCount) };
+    const opened = openSave(savePath);
+    restoredSave = opened.restored;
+    state = opened.save || { saveVersion: 3, revision: 0, hostKey: token(), sessionId: token().slice(0, 12), sessionCode: randomBytes(3).toString('hex').toUpperCase(), clients: {}, hostCommands: [], world: worldFactory(seed, playerCount) };
     validateWorld(state.world);
   } catch (error) { lease.release(); throw error; }
   // The pace the teacher chose is the class's own and comes back with it (classroom audit M1 / design audit M1, 2026-09-29): a
@@ -404,7 +409,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     committed = JSON.stringify(state);
     writeSave(savePath, committed);
   } catch (error) { lease.release(); throw error; }
-  let durable = committed, unsavedTicks = 0, saveTimer = null;
+  let durable = committed, unsavedTicks = 0, saveTimer = null, backedUpAt = 0;
   // The flashback videos (server/flashback.mjs): in `flashbacks/` beside the save, a folder a class. A server with no save keeps
   // none unless it is given a folder, and its pages are told so.
   const flashbacks = createFlashbackStore(flashbackDir !== undefined ? flashbackDir : savePath ? join(dirname(savePath), 'flashbacks') : null);
@@ -630,6 +635,12 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
   }
   /** Two display names that a class would take for the same student: the same letters, in any case, however spaced. */
   const sameName = (a, b) => String(a ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase() === String(b ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  /** The student who plays this family, for the Host's Rename and Remove, or the refusal in words. */
+  const clientOf = (s, householdId) => {
+    const client = Object.values(s.clients).find(one => one.householdId === householdId);
+    if (!client) throw new Error('No student is playing that family now.');
+    return client;
+  };
   /** One line on the class's own public record, which is what the Host page reads (`projectWorld`, role 'host'). */
   const tellClass = (world, text) => record(world, 'presence', { visibility: 'public', importance: 2, claimId: 'FIC-GONZ-186', text });
   /**
@@ -658,7 +669,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     for (const household of Object.values(state.world.households).sort((a, b) => householdNumber(a.id) - householdNumber(b.id))) {
       if (!livingIn(household)) continue;
       const client = held.get(household.id);
-      if (!client && !household.played) open.push({ householdId: household.id, family: familyWords(household), kind: 'free' });
+      if (!client && (!household.played || household.unseated)) open.push({ householdId: household.id, family: familyWords(household), kind: 'free' });
       else if (client && !here.has(household.id)) open.push({ householdId: household.id, family: familyWords(household), kind: 'student-away', student: client.name, presence: marks[household.id] || 'gone' });
     }
     return open;
@@ -668,10 +679,10 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     const held = heldBy(), here = streaming();
     if (late && state.lateSeat) {
       const household = state.world.households[state.lateSeat], client = held.get(state.lateSeat);
-      if (household && livingIn(household) && (client ? !here.has(household.id) : !household.played)) return { householdId: household.id, previous: client || null };
+      if (household && livingIn(household) && (client ? !here.has(household.id) : !household.played || household.unseated)) return { householdId: household.id, previous: client || null };
     }
     const free = Object.values(state.world.households).sort((a, b) => householdNumber(a.id) - householdNumber(b.id))
-      .find(household => !held.has(household.id) && !household.played && livingIn(household));
+      .find(household => !held.has(household.id) && (!household.played || household.unseated) && livingIn(household));
     return free ? { householdId: free.id, previous: null } : null;
   }
   /**
@@ -789,6 +800,8 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
       sessionCode: state.sessionCode, joinUrls, joinWords: joinView(), canStop: Boolean(onStopRequested), presence: presence(),
       classSize: state.world.playerCount, className: state.className || null, keepsClasses: Boolean(shelfDir),
       lateSeat: state.lateSeat || null, seats: seats(), schedule: classSchedule(state.world, PACES),
+      // Opened from a backup because the save itself could not be read (`openSave`), said until the class goes on.
+      ...(restoredSave && restoredSave.sessionId === state.sessionId && state.world.status !== 'running' && { restoredSave: { savedAt: restoredSave.savedAt } }),
       ...(recoveredLock && { recoveredLock: { reason: recoveredLock.reason, backup: recoveredLock.backup && basename(recoveredLock.backup) } }),
       // Why the class is paused, when it paused itself with nobody in it (`pauseIfEmpty`, owner 2026-09-29).
       ...(emptyPaused?.sessionId === state.sessionId && state.world.status === 'paused' && { emptyPaused: { at: emptyPaused.at, ms: emptyPaused.ms } }),
@@ -856,7 +869,10 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     if (closing) return;
     const started = performance.now();
     const made = new Map();
-    for (const stream of streams) send(stream, made, actors);
+    // The step of the calendar is worked out once for the whole broadcast (2026-12-28). It is asked for by every person of every
+    // family on every page, and working it out reads the whole class; nothing changes between one page and the next, so with thirty
+    // families the pages of a late-spring tick took four times as long as they need (docs/PERFORMANCE_SERVER.md).
+    withCalendarStep(state.world, calendarMinutes(state.world), () => { for (const stream of streams) send(stream, made, actors); });
     lastBroadcastMs = performance.now() - started;
     lastBroadcast = Date.now();
   }
@@ -912,6 +928,17 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
       const unavailable = new Error(runtimeFault.message, { cause: error }); unavailable.status = 503; throw unavailable;
     }
     durable = committed; unsavedTicks = 0;
+    backUp();
+  }
+  /**
+   * A copy of a save that has just been written, kept beside it every few minutes, the last three of them (2026-12-28,
+   * server/storage.mjs `keepBackup`; docs/RECOVERY.md): a class whose save is damaged is opened from the newest that reads. Never
+   * the reason a class stops: a copy that cannot be made is said in the log and tried again at the next save.
+   */
+  function backUp() {
+    if (!savePath || Date.now() - backedUpAt < BACKUP_EVERY_MS || (state.world.status === 'lobby' && !Object.keys(state.clients).length)) return;
+    try { keepBackup(savePath, durable); backedUpAt = Date.now(); }
+    catch (error) { console.error(`The class's backup copy could not be made: ${error.message}`); }
   }
   /**
    * Every change to the class: made, checked, serialised, and then saved and shown.
@@ -1389,6 +1416,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
           // Nobody's until now - the director's, or never played (`joinedBegun`, below).
           const nobodys = !s.world.households[identity.householdId]?.played;
           markPlayed(s.world, identity.householdId);
+          delete s.world.households[identity.householdId]?.unseated;
           if (s.lateSeat === identity.householdId) s.lateSeat = null;
           if (late) {
             const household = s.world.households[identity.householdId];
@@ -1703,7 +1731,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
         // A student's order - not Play Solo's own Pause, Resume, Save or Start - is made with the others that arrive in the same
         // moment, in one commit, and answered when it has gone through (`queueOrder`, triage 1.6).
         if (identity.role === 'student' && !SOLO_CONTROLS.has(input.action) && input.action !== 'begin-solo') return queueOrder(identity, input, res);
-        let archived = null, rotatedSession = null, stopping = false, wantedPace = null, forToday = false, continued = null, deleted = null;
+        let archived = null, rotatedSession = null, stopping = false, wantedPace = null, forToday = false, continued = null, deleted = null, removed = null;
         const priorSession = state.sessionId;
         // The solo player's own Pause, Resume and Save (owner, 2026-09-27: "i shouldn't need to open the class view to pause,
         // save or shut down the server"). Written at once, as the Host's commands are, rather than within SAVE_WITHIN_MS.
@@ -1812,6 +1840,21 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
                 s.deal = (s.deal || 0) + 1;
                 delete s.lateSeat;
               }
+            } else if (input.action === 'rename-student') {
+              // A name typed at the join is on the projector at once (2026-12-28): the teacher can put it right without a new class.
+              const client = clientOf(s, input.householdId), name = typeof input.name === 'string' ? input.name.trim().replace(/\s+/g, ' ').slice(0, 40) : '';
+              if (!name) throw new Error('Type the name this student should have.');
+              const taken = Object.values(s.clients).find(other => other !== client && sameName(other.name, name));
+              if (taken) throw new Error(`${taken.name} is already a student in this class. Add a last initial.`);
+              client.name = name;
+            } else if (input.action === 'remove-student') {
+              // Out of the class: their device is signed out (below) and the seat is free. Before Start the family is dealt again,
+              // die and all (sim/redeal.mjs); after it the family goes on in the computer's hands and the next to join may take it.
+              const client = clientOf(s, input.householdId), household = s.world.households[client.householdId];
+              removed = Object.keys(s.clients).find(key => s.clients[key] === client);
+              delete s.clients[removed];
+              if (s.world.status === 'lobby') redealHousehold(s.world, worldFactory(s.world.seed, s.world.playerCount), household.id);
+              else { household.unseated = true; setAbsent(s.world, household, true); }
             } else if (input.action === 'late-seat') {
               // Which family the next student to join after Start is given: one nobody plays, or one whose student is not
               // here (`seats`). Nothing chosen is the first family nobody plays.
@@ -1870,7 +1913,11 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
         }, { actor: identity, when: identity.role === 'host' || soloControl ? 'now' : 'order' });
         // Pressed by the player, the pause is theirs: a page that closes and comes back does not undo it (`soloCame`).
         if (soloControl && input.action !== 'solo-save') soloAwayPaused = false;
+        // A student taken out of the class: their page is let go, asks again, and is shown the join screen.
+        if (removed) for (const stream of [...streams]) if (stream.identity.credentialHash === removed) { streams.delete(stream); stream.res.end(); }
         if (rotatedSession) {
+          // The class just opened is the one worth a copy, not the one put away (`backUp`).
+          backedUpAt = 0;
           res.setHeader('Set-Cookie', [setCookie(`tr_host_${rotatedSession}`, state.hostKey, 604800), setCookie(`tr_host_${priorSession}`, '', 0)]);
           // Credentials belong to the archived class. End those streams so a previous
           // student cannot silently inherit a household in the new one.

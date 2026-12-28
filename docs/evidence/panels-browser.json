@@ -1,7 +1,7 @@
 {
   "record": "panels-browser",
-  "date": "2026-10-27",
-  "browser": "156.0.8078.47",
+  "date": "2026-12-28",
+  "browser": "159.0.8154.113",
   "screens": [
     {
       "width": 1366,
@@ -686,7 +686,7 @@
               "label": "!5 min",
               "box": {
                 "x": 44,
-                "y": 195,
+                "y": 196,
                 "w": 32,
                 "h": 32
               },
@@ -899,7 +899,7 @@
               "label": "!2 min",
               "box": {
                 "x": 44,
-                "y": 319,
+                "y": 318,
                 "w": 32,
                 "h": 32
               },
@@ -1696,7 +1696,7 @@
               "label": "!5 min",
               "box": {
                 "x": 44,
-                "y": 196,
+                "y": 195,
                 "w": 32,
                 "h": 32
               },
@@ -2206,7 +2206,7 @@
           "room": "239px",
           "scrolls": true,
           "scrollTop": 0,
-          "scrollHeight": 1439,
+          "scrollHeight": 1353,
           "clientHeight": 355,
           "tight": true,
           "lesson": false,
@@ -2243,7 +2243,7 @@
           "inside": true,
           "onTop": true,
           "aboveBar": true,
-          "scrollTop": 1084,
+          "scrollTop": 998,
           "by": null
         },
         "laterMain": {
@@ -2294,7 +2294,7 @@
           "room": "239px",
           "scrolls": true,
           "scrollTop": 0,
-          "scrollHeight": 1439,
+          "scrollHeight": 1353,
           "clientHeight": 355,
           "tight": true,
           "lesson": false,
@@ -2331,7 +2331,7 @@
           "inside": true,
           "onTop": true,
           "aboveBar": true,
-          "scrollTop": 1084,
+          "scrollTop": 998,
           "by": null
         },
         "laterMain": {
@@ -2382,7 +2382,7 @@
           "room": "239px",
           "scrolls": true,
           "scrollTop": 0,
-          "scrollHeight": 1439,
+          "scrollHeight": 1353,
           "clientHeight": 355,
           "tight": true,
           "lesson": false,
@@ -2419,7 +2419,7 @@
           "inside": true,
           "onTop": true,
           "aboveBar": true,
-          "scrollTop": 1084,
+          "scrollTop": 998,
           "by": null
         },
         "laterMain": {
@@ -2470,7 +2470,7 @@
           "room": "239px",
           "scrolls": true,
           "scrollTop": 0,
-          "scrollHeight": 1439,
+          "scrollHeight": 1353,
           "clientHeight": 355,
           "tight": true,
           "lesson": false,
@@ -2507,7 +2507,7 @@
           "inside": true,
           "onTop": true,
           "aboveBar": true,
-          "scrollTop": 1084,
+          "scrollTop": 998,
           "by": null
         },
         "laterMain": {

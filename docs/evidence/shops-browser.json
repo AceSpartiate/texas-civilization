@@ -1,6 +1,6 @@
 {
   "record": "The shops of the towns, in a browser: docs/TOWNS.md",
-  "date": "2026-10-27",
+  "date": "2026-12-28",
   "verdict": "PASS",
   "note": "Same computer only. A student pressed Go to town to trade on the family panel, read every shop of Gonzales and its prices in the popup, put a meal at the tavern paid in food on the list and sent the person; the keepers were in sight while the person was in Gonzales, and the meal is in the story. Since 2026-10-03 the same person bought a mule at the stock pens, led it home, saw it standing in the yard, and rode it to town chosen on its way card, drawn in its saddle (Claude's stand-in mule); then bought a second, saw the wagon's way name the pair with its pace as a bar, and sent the wagon behind both mules with the ox left home (the owner's answers of the same day: the price 8, and a mule pulls at a pace for the weight). Every other trade is proved in tests/shops.test.mjs and tests/mules.test.mjs; the load and the wagon in scripts/errand-browser-proof.mjs. No LAN or district claim.",
   "checks": [
@@ -92,13 +92,13 @@
     "muleLed": "mule-walk-n",
     "muleYard": {
       "mule": {
-        "x": 541.605723781375,
-        "y": -1201.4395527769905,
+        "x": 541.0303711858483,
+        "y": -1206.1892720762382,
         "size": 74.25000000000001
       },
       "horse": {
-        "x": 564.4518776275289,
-        "y": -1219.7164758539136,
+        "x": 563.8765250320022,
+        "y": -1224.4661951531614,
         "size": 74.25000000000001
       },
       "clip": "mule-idle"
@@ -175,21 +175,21 @@
         "parts": [
           {
             "part": "wagon",
-            "x": 807,
-            "y": 105,
+            "x": 808,
+            "y": 107,
             "height": 140
           },
           {
             "part": "rider",
-            "x": 807,
-            "y": 71,
+            "x": 808,
+            "y": 72,
             "height": 90,
             "seated": true
           },
           {
             "part": "ox",
-            "x": 807,
-            "y": 155,
+            "x": 808,
+            "y": 156,
             "height": 99
           }
         ],

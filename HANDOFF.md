@@ -1,5 +1,22 @@
 # Claude handoff — Astra foundation
 
+## Game review, group 1: bugs and slow starts — 2026-12-28 (branch `fix1-1228`)
+
+The owner asked for a review of the whole game, then *"Do 1-6 in order."* This is the first of six groups. Same computer only: headless Chrome here, no Chromebook, projector, LAN or classroom.
+
+- **Faster start.** Pictures come two at a time and only for what is on the screen: the join page 10.8 → 2.5 MB, the first minute 36.8 → 19.3 MB (docs/PERFORMANCE_LOAD.md, last section; `npm run test:first-load` holds it to a budget).
+- **Lighter Host page.** 354 → 4 figures recoloured a second, 82% → 17% of the main thread, a 30-family class at tick 250.
+- **Lighter server.** A spring broadcast to 30 students 1,343 → 391 ms of CPU, the text identical (docs/PERFORMANCE_SERVER.md, last section).
+- **Rename or remove a student** from the Host's page (docs/HOST_PAGE.md §2.19). The join page asks for first name and last initial.
+- **A damaged save opens from a copy** no more than about five minutes old, paused, and the Host is told (docs/RECOVERY.md, *What is saved*).
+- **Béxar has its shops:** the store and the carpenter that already stood there, and an invented smith (docs/TOWNS.md §3). Old classes get them on load. No `saveVersion` move.
+- **The dead are counted.** A family's ending says how many it lost and to what, unnamed; the Host's list says *of hunger* when it was hunger.
+- **One best shot.** "The best shot on this land" goes to one person of ten or older.
+
+**Tests.** tests/review-fixes-1228.test.mjs (9) and tests/art-queue.test.mjs (1), each shown to fail with its fix taken out (14 injections). tests/art-arrival.test.mjs now lets its sheets come two at a time.
+
+**Not done.** A student who joins and whose page never opens a stream is still never marked absent.
+
 ## Released as v2026.10.27.2 — 2026-10-27
 
 From main 5c868fd8: https://github.com/AceSpartiate/texas-civilization/releases/tag/v2026.10.27.2 (changes from v2026.10.27.1: 1.0 MB). `npm test` 2554: 2518 pass, 0 fail, 36 skipped. Browser proofs 119/119 on the clean verify tree (28 rerun after two proof workers were killed mid-run; `looks` failed once on blank swatches and passed rerun). Same computer only: no Chromebook, projector, LAN or classroom.

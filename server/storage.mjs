@@ -10,7 +10,7 @@ import { dirname, basename, join, resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { openSouth } from '../sim/south.mjs';
 import { openAdvancePlaces } from '../sim/advance-places.mjs';
-import { keepersToTheirDoors } from '../sim/shops.mjs';
+import { keepersToTheirDoors, openBexarShops } from '../sim/shops.mjs';
 
 /**
  * When process `pid` began, in milliseconds since 1970: a number; `undefined` when there is no such process; null when it
@@ -191,7 +191,39 @@ export function readSave(path) {
   // And every keeper of a drawn town at the door the town now draws (sim/shops.mjs `keepersToTheirDoors`): a class saved before
   // the lots were drawn wider than surveyed (2026-10-27) had them at the surveyed doors. No version moved: nothing is added.
   if (save.world) keepersToTheirDoors(save.world);
+  if (save.world) openBexarShops(save.world);
   return save;
+}
+/** How often a class's save is copied while it is played, and how many copies are kept (2026-12-28; docs/RECOVERY.md). */
+export const BACKUP_EVERY_MS = 5 * 60 * 1000, BACKUPS_KEPT = 3;
+/** The copies' own paths, newest first: `backups/classroom-1.json`, `-2`, `-3`, beside the save. */
+export const backupPaths = path => Array.from({ length: BACKUPS_KEPT }, (_, i) => join(dirname(path), 'backups', `${basename(path, '.json')}-${i + 1}.json`));
+/** Keep this save text as the newest copy, each older one a place further back and the oldest gone. */
+export function keepBackup(path, text) {
+  const places = backupPaths(path);
+  for (let i = places.length - 1; i > 0; i--) if (existsSync(places[i - 1])) whileHeld(() => renameSync(places[i - 1], places[i]));
+  writeSave(places[0], text);
+}
+/**
+ * The class to open: the save, or - when it cannot be read at all, cut short by a full disk or a power cut - the newest copy that
+ * can. Until 2026-12-28 a damaged save refused to start and the class was lost. The damaged file is kept in `archive/`, never
+ * overwritten, and the class opens paused. A save this build reads and refuses (another build's `saveVersion`) is not damaged and
+ * still refuses: a copy of it would be the same.
+ */
+export function openSave(path) {
+  try { return { save: readSave(path), restored: null }; }
+  catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    for (const copy of path ? backupPaths(path) : []) {
+      let save;
+      try { save = readSave(copy); } catch { continue; }
+      if (!save?.world || !save.sessionId) continue;
+      if (save.world.status === 'running') save.world.status = 'paused';
+      const damaged = archiveSave(path, 'damaged');
+      return { save, restored: { sessionId: save.sessionId, savedAt: statSync(copy).mtime.toISOString(), copy: basename(copy), damaged: damaged && basename(damaged) } };
+    }
+    throw error;
+  }
 }
 // Keep the previous class before a deliberate reset. This is an explicit teacher
 // action, not a rotating backup of every checkpoint.

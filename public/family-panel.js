@@ -684,10 +684,20 @@ export const DRILLED_ROW = 3;
  * revealed - a steady hand is already written on the hunt's own controls (`unsteadyBecause` in sim/chores.mjs) and the
  * drill is already said at San Jacinto. This is the same fact, where a student looks first.
  */
-export function standing(entity) {
+/**
+ * The one person of a family who is its best shot: the highest at the hunt among those old enough to be sent for game, the eldest
+ * where two are level. Every one at the top of the skill was called it until 2026-12-28, the baby among them.
+ */
+export const SHOOTS_FROM = 10;
+const shoots = one => one?.health?.condition !== 'dead' && !(one?.age < SHOOTS_FROM);
+export function bestShot(family) {
+  return family.filter(one => shoots(one) && (one.skills?.hunting ?? 1) >= 3)
+    .sort((a, b) => b.skills.hunting - a.skills.hunting || (b.age ?? 0) - (a.age ?? 0) || String(a.id).localeCompare(String(b.id)))[0] || null;
+}
+export function standing(entity, family = [entity]) {
   const words = [];
-  const hunting = entity?.skills?.hunting ?? 1;
-  if (hunting >= 3) words.push('the best shot on this land');
+  const hunting = shoots(entity) ? entity?.skills?.hunting ?? 1 : 1;
+  if (hunting >= 3 && bestShot(family)?.id === entity.id) words.push('the best shot on this land');
   else if (hunting >= 2) words.push('a steady shot');
   if ((entity?.service?.drilled ?? 0) >= DRILLED_ROW || (entity?.militia?.drilled ?? 0) >= DRILLED_ROW) words.push('steady in the line');
   // Away at the war (sim/militia.mjs `militiaShown`): the days of food in his pack and his powder and ball, at a glance.

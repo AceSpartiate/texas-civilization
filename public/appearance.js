@@ -48,6 +48,13 @@ const placeOf = (family, id) => {
   return { index: Math.max(0, all.findIndex(person => person.id === id)), of: all.length, steps: family?.joinedBegun ? 3 : 4 };
 };
 
+/** The pictures alone: a sheet of art arriving repaints these, and leaves the buttons a student may be pressing where they are. */
+function paintLooks(person) {
+  drawAvatarPortrait(document.querySelector('#looks-preview'), picked, person.sex, person);
+  drawAvatarFigure(document.querySelector('#looks-figure'), picked, person.sex, person, { walking: previewWalking, direction: previewDirection });
+  for (const option of document.querySelectorAll('#looks-parts button[data-part="head"]')) drawAvatarPortrait(option.querySelector('canvas'), { ...picked, head: option.dataset.value }, person.sex, person);
+}
+
 function draw(person, { index = 0, of = 1, steps = 4 } = {}) {
   previewPerson = person;
   const box = document.querySelector('#looks');
@@ -62,8 +69,6 @@ function draw(person, { index = 0, of = 1, steps = 4 } = {}) {
     // The step counter (four steps, three without a die) and Astra's Save wording (2026-10-02), whose button says the same.
     step.textContent = `Step ${steps} of ${steps}. ${of > 1 ? `Parent ${index + 1} of ${of}. ` : ''}${last ? 'Save when ready to meet your family.' : 'Save this look, then choose the next parent.'}`;
   }
-  drawAvatarPortrait(document.querySelector('#looks-preview'), picked, person.sex, person);
-  drawAvatarFigure(document.querySelector('#looks-figure'), picked, person.sex, person, { walking: previewWalking, direction: previewDirection });
   document.querySelector('#looks-summary').textContent = `${capital(picked.skin)} skin · ${picked.hair} hair · ${picked.clothing} clothes`;
   const rows = document.querySelector('#looks-parts');
   rows.replaceChildren(...PARTS.map(([part, label]) => {
@@ -81,7 +86,6 @@ function draw(person, { index = 0, of = 1, steps = 4 } = {}) {
       if (part === 'head') {
         const canvas = make('canvas');
         canvas.width = canvas.height = 96;
-        drawAvatarPortrait(canvas, { ...picked, [part]: value }, person.sex, person);
         option.append(canvas);
       } else {
         const swatch = make('span', null, 'looks-swatch');
@@ -96,10 +100,13 @@ function draw(person, { index = 0, of = 1, steps = 4 } = {}) {
     row.append(options);
     return row;
   }));
+  paintLooks(person);
   box.dataset.entityId = person.id;
   document.querySelector('#looks-done').textContent = index + 1 < of ? 'Save & choose the next parent' : 'Save & meet your family';
 }
 
+/** The parents' looks, nine sheets: asked for when the family book opens on somebody still to be dressed, not by every page as it opens. */
+let wantLooks = () => {}, looksWanted = false;
 /** Show the pop-up while a parent waits to be chosen for, and only once the family has its last name. */
 export function renderLooks(family, { blocked = false } = {}) {
   const box = document.querySelector('#looks');
@@ -107,6 +114,7 @@ export function renderLooks(family, { blocked = false } = {}) {
   // Only for a rolled family that has its last name - or one a late student took over from the computer, which has no die
   // (`joinedBegun`, owner 2026-09-30) - the looks come next after the name.
   const next = blocked || !(family?.roll || family?.joinedBegun) || family.canRoll || !family.named ? null : waiting(family)[0];
+  if (!looksWanted && family && !blocked && waiting(family).length) { looksWanted = true; wantLooks(); }
   if (!next) { box.hidden = true; showing = null; return; }
   if (showing !== next.id) {
     showing = next.id;
@@ -131,9 +139,9 @@ export function bindLooks({ command, refresh, family }) {
     if (!showing || document.querySelector('#looks')?.hidden) return;
     const book = actions.family();
     const person = waiting(book).find(one => one.id === showing);
-    if (person) draw(person, placeOf(book, person.id));
+    if (person) paintLooks(person);
   });
-  loadArt({ sheets: ['people-cast2-idle', ...['mother-scarf', 'mother-braid', 'mother-loose', 'mother-straw', 'father-hat', 'father-beard', 'father-moustache', 'father-straw'].map(name => `people-family-${name}`)] });
+  wantLooks = () => loadArt({ sheets: ['people-cast2-idle', ...['mother-scarf', 'mother-braid', 'mother-loose', 'mother-straw', 'father-hat', 'father-beard', 'father-moustache', 'father-straw'].map(name => `people-family-${name}`)] });
   document.querySelector('#looks-walk')?.addEventListener('click', event => {
     previewWalking = !previewWalking;
     event.currentTarget.setAttribute('aria-pressed', String(previewWalking));

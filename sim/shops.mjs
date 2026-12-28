@@ -464,6 +464,9 @@ export const TOWN_TRADES = Object.freeze({
   liberty: ['blacksmith', 'tavern'],
   matagorda: ['blacksmith', 'tavern'],
   victoria: ['blacksmith', 'stockman'],
+  // The store, the carpenter and a smith, as in every settlement (docs/TOWNS.md §3), for its one family. Left out of this table
+  // until 2026-12-28, so they stood in the town and dealt in nothing: a family near Béxar could buy and sell nowhere.
+  bexar: ['blacksmith'],
 });
 
 /** The invented keepers, per town and trade. Mixed names, as every town here is (FIC-GONZ-009). */
@@ -475,6 +478,7 @@ export const KEEPERS = Object.freeze({
   liberty: { blacksmith: 'Moses Tubb', tavern: 'Dolores Ybarbo' },
   matagorda: { blacksmith: 'Horace Pell', tavern: 'Eliza Crump' },
   victoria: { blacksmith: 'Ramón Sosa', stockman: 'Tomás Villarreal' },
+  bexar: { blacksmith: 'Teodoro Pérez' },
 });
 /**
  * Which of those keepers are women, per town and trade; every other keeper is a man. Authored with the names, not read from
@@ -483,7 +487,7 @@ export const KEEPERS = Object.freeze({
  */
 export const KEPT_BY_WOMEN = Object.freeze({
   gonzales: ['tavern', 'weaver'], 'san-felipe': ['tavern', 'weaver'], columbia: ['tavern', 'weaver'],
-  mina: ['tavern'], liberty: ['tavern'], matagorda: ['tavern'], victoria: [],
+  mina: ['tavern'], liberty: ['tavern'], matagorda: ['tavern'], victoria: [], bexar: [],
 });
 export const keeperSex = (settlementId, trade) => KEPT_BY_WOMEN[settlementId]?.includes(trade) ? 'female' : 'male';
 
@@ -512,6 +516,15 @@ export const GONZALES_PLACES = Object.freeze({
   mill: { building: 'gonzales-house-art-23', x: -.12, y: .22 },
   // The stock pens at the edge of town, in the drawing's open shed there (docs/TOWNS.md §4d).
   stockman: { building: 'gonzales-outbuilding-art-2', x: -.32, y: .10 },
+});
+/**
+ * Béxar is drawn already too (public/bexar-layout.js): its three keepers have houses on its two plazas, by their ids there and at
+ * their exact places (`bexarToSite`) - tests/review-fixes-1228.test.mjs reads that file and holds the two together.
+ */
+export const BEXAR_PLACES = Object.freeze({
+  store: { building: 'plaza-islas-north-14', x: .033, y: -.051 },
+  carpenter: { building: 'plaza-islas-south-19', x: -.009, y: .057 },
+  blacksmith: { building: 'plaza-armas-south-9', x: -.101, y: .021 },
 });
 /** A new town's places, in the order store, carpenter, then its trades. */
 const NEW_PLACES = [{ x: -.16, y: -.13 }, { x: .18, y: .05 }, { x: .20, y: -.16 }, { x: -.24, y: .10 }, { x: .04, y: .22 }, { x: -.04, y: -.24 }, { x: .28, y: .18 }, { x: -.28, y: -.06 }, { x: -.16, y: .26 }, { x: .30, y: -.04 }];
@@ -559,8 +572,9 @@ export function placesInLayout(settlementId, trades) {
  * to `world.map.shops` so a town's buildings can be drawn for anybody, whether or not one of their family is standing there.
  * Called once, when the world is built.
  */
-export function createShopkeepers(world, near) {
+export function createShopkeepers(world, near, only = null) {
   for (const [settlementId, trades] of Object.entries(TOWN_TRADES)) {
+    if (only && settlementId !== only) continue;
     const site = world.map.sites[settlementId];
     if (!site) continue;
     const families = settlementId === 'gonzales' && !near.length ? (world.playerCount || 15) : near.filter(home => home.settlementId === settlementId).length;
@@ -572,7 +586,7 @@ export function createShopkeepers(world, near) {
     const shops = [];
     const layoutPlaces = placesInLayout(settlementId, ['store', 'carpenter', ...trades]);
     ['store', 'carpenter', ...trades].forEach((trade, index) => {
-      const at = gonzales ? GONZALES_PLACES[trade] : layoutPlaces[trade] || NEW_PLACES[index % NEW_PLACES.length];
+      const at = gonzales ? GONZALES_PLACES[trade] : settlementId === 'bexar' ? BEXAR_PLACES[trade] : layoutPlaces[trade] || NEW_PLACES[index % NEW_PLACES.length];
       if (!at) return;
       let keeper = existing[trade];
       if (!keeper && TRADES[trade]) {
@@ -621,6 +635,15 @@ export function keepersToTheirDoors(world) {
       if (site && !keeper.travel && keeper.location?.siteId === settlementId) keeper.location = { x: place(site.x + keeper.shopSpot.x), y: place(site.y + keeper.shopSpot.y), siteId: settlementId };
     }
   }
+}
+
+/**
+ * A class saved before Béxar's keepers kept shop (2026-12-28), with a family near Béxar, has them open now. Called by
+ * server/storage.mjs `readSave`; no `saveVersion` moves, for nothing it holds is read another way.
+ */
+export function openBexarShops(world) {
+  if (!world?.entities?.['town-store-bexar'] || world.map?.shops?.bexar) return;
+  createShopkeepers(world, Object.values(world.map.sites).filter(site => site.kind === 'homestead' && site.settlementId), 'bexar');
 }
 
 /** Keepers keep to their doors, stepping out and back as the day goes. Deterministic from the tick. */

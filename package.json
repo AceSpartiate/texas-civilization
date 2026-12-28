@@ -196,6 +196,7 @@
     "test:yard-layout": "node scripts/yard-layout-browser-proof.mjs",
     "test:yard-layout-injections": "node scripts/yard-layout-injections.mjs",
     "test:trees-front": "node scripts/trees-front-browser-proof.mjs",
-    "test:military-notice": "node scripts/military-notice-visual-proof.mjs"
+    "test:military-notice": "node scripts/military-notice-visual-proof.mjs",
+    "test:first-load": "node scripts/first-load-browser-proof.mjs"
   }
 }

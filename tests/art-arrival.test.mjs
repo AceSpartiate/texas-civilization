@@ -45,10 +45,10 @@ test('the sheets a drawing asked about and did not have are named, and each arri
     // Asked about after the watch ended: not the ground's.
     art.spriteReady('e');
     assert.deepEqual([...noted].sort(), ['ground-a', 'ground-b', 'ground-c', 'ground-d'], 'the sheets the drawing was without were not all named, or others were');
-    for (let i = 0; release.length < 4 && i < 500; i++) await new Promise(resolve => setTimeout(resolve, 2));
-    assert.equal(release.length, 4, 'the sheets drawn or asked for were not all fetched (hasSprite only reports)');
-    for (const go of release) go();
-    for (let i = 0; arrived.length < 4 && i < 500; i++) await new Promise(resolve => setTimeout(resolve, 2));
+    // Two come at a time (`SHEETS_AT_ONCE`, 2026-12-28): each let go lets the next one be asked for, until all four have come.
+    let letGo = 0;
+    for (let i = 0; arrived.length < 4 && i < 500; i++) { while (letGo < release.length) release[letGo++](); await new Promise(resolve => setTimeout(resolve, 2)); }
+    assert.equal(letGo, 4, 'the sheets drawn or asked for were not all fetched (hasSprite only reports)');
     assert.deepEqual([...arrived].sort(), ['famous-e', 'ground-b', 'ground-c', 'ground-d'], `an arriving sheet did not say which it was: ${arrived}`);
     // A sheet drawn the first time is counted once.
     const before = art.sheetsFirstDrawn();

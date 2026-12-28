@@ -20,6 +20,14 @@ The one exception is the `archive` subfolder. Choosing **New Class** on the Host
 
 The `revision` is the latest committed revision; the save on disk is at most the five seconds described above behind it, and `fault.lastSavedRevision` names the last completed checkpoint when a write fails. Headless `createClassroom()` instances without `savePath` are intentionally ephemeral; they have no disk persistence or save lease. Normal `server/main.mjs` always supplies a save path.
 
+**Copies of the open class, and a damaged save (2026-12-28).** While a class is played, `classroom.json` is copied about every five
+minutes of saving to `classroom.json.backup-1`, `-2` and `-3` beside it, newest first (server/storage.mjs `keepBackup`,
+`BACKUP_EVERY_MS`, `BACKUPS_KEPT`). If the main save cannot be read as JSON at all when the server starts, `openSave` moves it to
+`archive` with `damaged` in its name and opens the newest copy that reads, **paused**; the Host's page says when that copy was made
+until the class is resumed. At most about five minutes of play are lost. Only unreadable text does this: a save from another version,
+or one that reads but breaks a rule of the world, is refused as before and never replaced by a copy. The copies are on the same disk,
+so they are no protection against losing the computer.
+
 ## One owner per save
 
 The server acquires `<save>.lock` before reading or initializing a save. The lock includes a format version, `processId`, random ownership `token`, and creation timestamp. It is held for the lifetime of the server, independently of the chosen HTTP port. Opening the same save on another port or from another in-process server instance is refused. A second process must not fork an independent world from the same checkpoint and overwrite the first process's history.

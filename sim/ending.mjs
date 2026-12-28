@@ -27,7 +27,7 @@ import { canContinue, interimStandings, nextPeriodLabel } from './periods.mjs';
 import { landPromised } from './winter.mjs';
 import { surpriseReveal } from './surprise.mjs';
 // The spring said as it was, the war's prisoners named, and a debrief from the class's own story (sim/ending-story.mjs).
-import { classHooks, familyQuestions, flightLine, nobodyWentLine, springWords, warPrisoners } from './ending-story.mjs';
+import { classHooks, deathsLine, familyQuestions, flightLine, nobodyWentLine, springWords, warPrisoners } from './ending-story.mjs';
 // What families did for each other (sim/neighbourly.mjs, owner 2026-09-28: "helping is recorded in the ending").
 import { helpWhat, helpedLines, neighbourLines } from './neighbourly.mjs';
 // What came after for a Tejano or a free Black family's people (sim/start-story.mjs, owner 2026-09-29): the story's last line.
@@ -323,6 +323,7 @@ export function familyEnding(world, householdId) {
   const final = finalNumber(money + sale, glory, land.reales, kept);
   const prisoners = taken.map(one => ({ ...one, text: `${one.name} was taken prisoner ${one.where === 'home' ? 'at home' : 'on the road east'}.` }));
   const story = [
+    deathsLine(world, household),
     miles === null ? null : `The family lived ${miles} road miles from Gonzales.`,
     heard ? `Word that soldiers had come for the cannon reached them on ${heard.date}.` : 'Word of the cannon never reached them before the end.',
     parts.length ? null : nobodyWentLine(household),

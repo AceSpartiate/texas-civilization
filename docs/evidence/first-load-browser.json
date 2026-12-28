@@ -1,0 +1,19 @@
+{
+  "result": "PASS",
+  "date": "2026-12-28T18:03:52.497Z",
+  "join": {
+    "sheets": 6,
+    "bytes": 2497164
+  },
+  "renamed": true,
+  "play": {
+    "sheets": 44,
+    "bytes": 19347770
+  },
+  "mostAtOnce": 2,
+  "removed": true,
+  "budget": {
+    "join": 4000000,
+    "play": 26000000
+  }
+}

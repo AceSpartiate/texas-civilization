@@ -498,6 +498,21 @@ The film also frames **where the fighting is** (§17.2): bodies standing silent 
 Same computer only: `npm run test:battle-cinema` (the page out of the fight's way, nothing over the middle of the screen, and back
 when the teacher takes the camera). Not proved on a projector.
 
+### 2.19 A student renamed or removed (2026-12-28)
+
+**Rename or remove a student**, in the teacher's column (public/student-panel.js; server/app.mjs `rename-student`,
+`remove-student`). Before, a rude name or a wrong seat stayed on the projector until the class was made again.
+
+- **Rename** changes the name on the screen and in the student's own page. An empty name, or one another student in the class has,
+  is refused with the reason.
+- **Remove** is asked twice. The student's page is signed out at once and goes back to the join page.
+  - *In the lobby* the family is dealt again as it first was (sim/redeal.mjs), so the next student in that seat rolls for
+    themselves. What the last student did there stays in the numbered record as a blank line that belongs to nobody.
+  - *Once the class has started* the family goes on under the computer as any absent family does (§2.4), and its seat is free for
+    a late student.
+- The join page now asks for **First name and last initial**.
+- The class panel says how many of a family's dead died of hunger; it used to say every child who starved "died of sickness".
+
 ## 3. Proof
 
 - `tests/absence.test.mjs` (4): the marker; the director's, questions answered at once, nothing held; back again; the
