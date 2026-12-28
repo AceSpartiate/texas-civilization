@@ -80,8 +80,16 @@ espeak-ng gives the respelling, not by ear: [`evidence/read-aloud/pronunciation.
   or an é arrives broken ("Non UTF8 encoded string", found in the first build). So the words it is given are respelled, then
   made plain: quotes straight, a dash a pause, accents dropped - which is why every accented name must be respelled first.
 - `ceiling:` a name a student types when renaming somebody goes to espeak-ng's own guess; the game cannot know it in advance.
-- Spanish **sentences** (a soldier's "¡Alto!" in a speech bubble) are read in the English voice; Kokoro's Spanish voices scored
-  3.4-3.7 (§R1). "¡Alto!" itself is respelled.
+- **Spanish sentences are said by a Spanish voice** (2026-12-28): `SPANISH` in `server/voice/text.mjs`, Kokoro's `em_alex` with
+  espeak-ng's Spanish, whoever's role asks. They used to be read in the English voice, because the Spanish voices score lower for
+  naturalness (§R1); but a computer that listens heard only 18 of the 45 correctly that way ("¡A la bayoneta!" as "I'll be on
+  to"), and 43 in this one. An English sentence that quotes "¡Alto!" stays in its own voice. Accents are kept, since they say which
+  syllable is loud, and are handed over as UTF-8 bytes spelled in the code page (`handed`).
+- **Every clip has been listened to by a computer** (2026-12-28, not by a person): `scripts/listen-voice.mjs` lists the sentences and
+  `scripts/listen-voice.py` hears each with Whisper large-v3 (all 3,984, through `gpu_job.py`) and scores what it heard. No clip was
+  silent, cut short or garbled. What it did find is fixed: the Spanish, "Ugartechea" (said with a K), *real* and *reales* as money, and
+  the "!" a student is told to press, which was passed over in silence and is now read "exclamation mark". Most other differences are
+  Whisper's spelling (Behar, Uraya, colonel/kernel), so a person's ear still outranks it.
 
 ## 4. Fixed text, spoken at package time
 

@@ -531,6 +531,20 @@
       "attribution": "Voices: Kokoro-82M by hexgrad (Apache-2.0). Read by a computer voice.",
       "directory": "voice/",
       "file": null
+    },
+    {
+      "id": "voice-spanish",
+      "kind": "speech",
+      "what": "Read-aloud: what is said in Spanish, in Kokoro's em_alex (Spanish-speaking man).",
+      "made": "scripts/build-voice.mjs at package time and server/voice/service.mjs on the Host, from the game's own text (server/voice/text.mjs SPANISH)",
+      "licence": "project-owned",
+      "voice": "em_alex",
+      "author": "Spoken for this game by Kokoro-82M v1.0 (hexgrad, Apache-2.0), voice em_alex",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "checked": "2026-12-28",
+      "attribution": "Voices: Kokoro-82M by hexgrad (Apache-2.0). Read by a computer voice.",
+      "directory": "voice/",
+      "file": null
     }
   ],
   "speechModel": {

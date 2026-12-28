@@ -35,6 +35,17 @@ export const VOICES = Object.freeze({
   rider: Object.freeze({ id: 'am_fenrir', sid: 14, who: 'American man' }),
 });
 export const ROLES = Object.freeze(Object.keys(VOICES));
+/**
+ * The voice a sentence in Spanish is said in, whoever's role asked: a man's, with Spanish sounds (2026-12-28). In the English voices
+ * a computer that listens heard 18 of the game's 45 shouts and calls in Spanish, "¡A la bayoneta!" as "I'll be on to"; in this one, 44
+ * (docs/READ_ALOUD.md §3). ceiling: one man for all of them; ef_dora (sid 28) is the woman if a woman of the game ever speaks Spanish.
+ */
+export const SPANISH = Object.freeze({ id: 'em_alex', sid: 29, who: 'Spanish-speaking man' });
+/** The game's Spanish sentences: every one that is all inside ¡ ! or ¿ ?, and these. */
+const IN_SPANISH = new Set(['Ya pasó.', 'Todavía no.', 'Hay mujeres y niños.']);
+export const isSpanish = sentence => /^[“"'‘]?[¡¿][^!?]*[!?][”"'’]?$/u.test(sentence) || IN_SPANISH.has(sentence);
+/** The voice that says a sentence asked for in a role. */
+export const voiceFor = (role, sentence) => (isSpanish(sentence) ? SPANISH : VOICES[role]);
 
 /** Who speaks for a person of the game: the page's own rule (public/read-aloud.js), so a line begun here is the line it asks for. */
 export { voiceOfPerson } from '../../public/read-aloud.js';
@@ -87,9 +98,17 @@ function cutLong(sentence) {
  * broken ("Non UTF8 encoded string is received", 2026-09-30): quotes are made straight, a dash a pause, and a letter's accent
  * dropped - which is why every accented name the game deals is respelled first.
  */
-export const spoken = sentence => plain(respell(sentence));
+export const spoken = sentence => (isSpanish(sentence) ? sentence.normalize('NFC').replace(/[¡¿“”"]/g, '').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim() : plain(respell(sentence)));
+/**
+ * The same as the voice's program is handed it. It reads UTF-8 out of a command line that Windows gives it in the code page, so an
+ * accent - kept in Spanish, where it says which syllable is loud - goes as the letters its two bytes are in that page. True of the
+ * Western code page (1252), which is the packaging computer's; the game's Spanish is all fixed text, spoken there.
+ */
+export const handed = sentence => Buffer.from(spoken(sentence), 'utf8').toString('latin1');
 export function plain(text) {
   return String(text)
+    // The game's own sign for a question waiting, which the voice would pass over without a sound.
+    .replace(/\bA “!”/g, 'An exclamation mark').replace(/“!”/g, 'exclamation mark').replace(/−/g, ' minus ')
     .replace(/[‘’ʼ`]/g, "'").replace(/[“”«»]/g, '"').replace(/\s*[—–]\s*/g, ', ').replace(/…/g, '...').replace(/[¡¿]/g, '')
     .normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\x20-\x7E]/g, ' ')
     .replace(/\s+/g, ' ').replace(/ ,/g, ',').replace(/,+/g, ',').trim();
@@ -97,8 +116,8 @@ export function plain(text) {
 
 /** The name a sentence in a voice is kept under, in the package and in the Host's cache: 32 hex characters. */
 export function keyOf(role, sentence) {
-  const voice = VOICES[role];
-  if (!voice) throw new Error(`No voice ${role}`);
+  if (!VOICES[role]) throw new Error(`No voice ${role}`);
+  const voice = voiceFor(role, sentence);
   return createHash('sha256').update(`${MODEL}|${voice.id}|${spoken(sentence)}`).digest('hex').slice(0, 32);
 }
 export const KEY = /^[0-9a-f]{32}$/;

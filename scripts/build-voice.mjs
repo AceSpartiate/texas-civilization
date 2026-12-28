@@ -18,9 +18,9 @@ import { cpus } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONVERSATIONS } from '../sim/encounters.mjs';
-import { HOLE, MODEL, VOICES, keyOf, splitSentences } from '../server/voice/text.mjs';
+import { HOLE, MODEL, SPANISH, VOICES, isSpanish, keyOf, splitSentences } from '../server/voice/text.mjs';
 import { fixedSentences, readable, sourceVocabulary } from '../server/voice/inventory.mjs';
-import { kokoroSynthesiser, runtimeReady } from '../server/voice/service.mjs';
+import { SPANISH_DICTIONARY, kokoroSynthesiser, runtimeReady } from '../server/voice/service.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 export const OUT = join(root, 'public', 'voice');
@@ -75,6 +75,7 @@ async function main() {
   }
   const speak = todo.slice(0, only);
   if (speak.length && !runtimeReady(runtimeDir)) throw new Error('The voice is not in runtime/voice: run node scripts/bundle-voice.mjs first.');
+  if (speak.some(line => isSpanish(line.text)) && !existsSync(join(runtimeDir, SPANISH_DICTIONARY))) throw new Error('runtime/voice has no Spanish: run node scripts/bundle-voice.mjs --force.');
   const jobs = Math.max(1, Number(process.env.VOICE_BUILD_JOBS) || Math.floor(cpus().length / 3));
   console.log(`${lines.size} fixed sentences: ${lines.size - todo.length - copied} already here, ${copied} from the shared cache, ${speak.length} to speak with ${jobs} at once.`);
   const synth = kokoroSynthesiser({ runtimeDir, threads: 2 });
@@ -108,7 +109,7 @@ async function main() {
   }
   writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({
     about: 'The read-aloud sentences spoken at package time (scripts/build-voice.mjs, docs/READ_ALOUD.md). Made, not kept in git.',
-    model: MODEL, voices: Object.fromEntries(Object.entries(VOICES).map(([role, voice]) => [role, voice.id])),
+    model: MODEL, voices: Object.fromEntries(Object.entries({ ...VOICES, spanish: SPANISH }).map(([role, voice]) => [role, voice.id])),
     made: new Date().toISOString(), sentences: Object.keys(here).length, of: lines.size, bytes,
     vocabulary: [...sourceVocabulary()].sort(), lines: here,
   }));

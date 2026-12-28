@@ -30,6 +30,7 @@ export const RESPELL = Object.freeze({
   'Santa Anna': 'Sahntah Ahnah',
   'Castañeda': 'Kahss-tahn-yeh-dah',
   'Castrillón': 'Kahs-tree-yohn',
+  'Ugartechea': 'Oo-gar-teh-chay-ah',
   'Músquiz': 'Moos-kees',
   'Sánchez': 'Sahn-chess',
   'Ramírez': 'Rah-mee-ress',
@@ -159,6 +160,11 @@ export const RESPELL = Object.freeze({
   'Karankawa': 'Kuh-rank-uh-wah', 'Comanche': 'Kuh-man-chee', 'Comanches': 'Kuh-man-cheez',
   'Fredonia': 'Free-doh-nee-uh',
   'Ruiz': 'Roo-eess',
+  // ------------------------------------------------------------------ the money (heard as "reels", scripts/listen-voice.py)
+  'reales': 'ray-ah-less',
+  // One of them, only where it is money: "what you do in it is real" is the other word.
+  'half a real': 'half a ray-ahl', 'of a real a day': 'of a ray-ahl a day', 'costs a real': 'costs a ray-ahl', 'comes to a real': 'comes to a ray-ahl',
+  'a real for every': 'a ray-ahl for every', 'a real of the': 'a ray-ahl of the', 'a real among': 'a ray-ahl among', '1 real': 'one ray-ahl',
   // ------------------------------------------------------------------ words, and the abbreviations espeak-ng reads as "dot"
   '¡Alto!': 'Ahl-toe!', 'Alto': 'Ahl-toe',
   'Dr.': 'Doctor', 'Col.': 'Colonel', 'Capt.': 'Captain', 'Gen.': 'General', 'Lt.': 'Lieutenant', 'Maj.': 'Major',

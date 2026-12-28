@@ -12,7 +12,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BEDS, SOUNDS } from '../public/audio-mix.js';
 import { TUNES } from '../public/audio-music.js';
-import { MODEL, VOICES } from '../server/voice/text.mjs';
+import { MODEL, SPANISH, VOICES } from '../server/voice/text.mjs';
 import { DOWNLOADS } from '../scripts/bundle-voice.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -78,7 +78,7 @@ test('every tune is a public-domain composition or the project\'s own, and says 
 
 test('read-aloud speaks only in voices the manifest records, from a model whose licence lets the game be sold', () => {
   const recorded = Object.fromEntries(manifest.entries.filter(entry => entry.kind === 'speech').map(entry => [entry.id.replace(/^voice-/, ''), entry.voice]));
-  assert.deepEqual(recorded, Object.fromEntries(Object.entries(VOICES).map(([role, voice]) => [role, voice.id])), 'server/voice/text.mjs VOICES and the manifest\'s speech entries differ');
+  assert.deepEqual(recorded, Object.fromEntries(Object.entries({ ...VOICES, spanish: SPANISH }).map(([role, voice]) => [role, voice.id])), 'server/voice/text.mjs VOICES and the manifest\'s speech entries differ');
   assert.equal(manifest.speechModel.id, MODEL, 'the manifest records another model than the one the voice speaks with');
   assert.doesNotMatch(manifest.speechModel.licence, REFUSED);
   assert.equal(manifest.speechModel.licence, 'Apache-2.0');

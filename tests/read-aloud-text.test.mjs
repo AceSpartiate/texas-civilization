@@ -8,7 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AS_WRITTEN, RESPELL, respell } from '../server/voice/pronunciation.mjs';
-import { HOLE, KEY, ROLES, VOICES, keyOf, plain, splitSentences, spoken, voiceOfPerson } from '../server/voice/text.mjs';
+import { HOLE, KEY, ROLES, SPANISH, VOICES, handed, isSpanish, keyOf, plain, splitSentences, spoken, voiceFor, voiceOfPerson } from '../server/voice/text.mjs';
 import { VOICE_ROLES, voiceOfPerson as pageVoiceOf, voiceVolume } from '../public/read-aloud.js';
 // The simulation first, as the server loads it: sim/shops.mjs is part of a cycle that only resolves from the top.
 import '../sim/world.mjs';
@@ -60,6 +60,29 @@ test('what the voice is given is plain ASCII: its program reads the command line
   assert.match(line, /^[\x20-\x7E]+$/, line);
   assert.equal(line, '"Ahl-toe!" shouted the dragoon, Ho-say\'s wagon stopped... at Bayhar.');
   assert.equal(plain('Músquiz'), 'Musquiz');
+});
+
+test('a sentence in Spanish is said by the Spanish voice with its accents, and an English one that quotes it is not', () => {
+  for (const line of ['¡A la bayoneta!', '¿Quién vive?', '“¡Viva Santa Anna!”', '¡Alto, o hacemos fuego!', 'Ya pasó.']) {
+    assert.ok(isSpanish(line), line);
+    for (const role of ROLES) assert.equal(voiceFor(role, line), SPANISH);
+  }
+  for (const line of ['“¡Alto!” shouted the dragoon.', 'Soldiers shout “¡Alto!”, which means “Halt!”.', 'Halt!']) {
+    assert.ok(!isSpanish(line), line);
+    assert.equal(voiceFor('rider', line), VOICES.rider);
+  }
+  assert.equal(spoken('¿Quién vive?'), 'Quién vive?', 'the accent says which syllable is loud');
+  assert.equal(Buffer.from(handed('¿Quién vive?'), 'latin1').toString('utf8'), 'Quién vive?', 'the program reads UTF-8 out of the code page');
+  assert.equal(handed('Will you go?'), 'Will you go?');
+  assert.equal(keyOf('man', '¡A las armas!'), keyOf('narrator', '¡A las armas!'), 'one voice, one clip');
+});
+
+test('the sign for a question waiting is read out, and money is not the other word "real"', () => {
+  assert.equal(spoken('A “!” means someone needs an answer.'), 'An exclamation mark means someone needs an answer.');
+  assert.equal(spoken('Press the “!” to answer.'), 'Press the exclamation mark to answer.');
+  assert.equal(spoken('Choose with + and −, then send.'), 'Choose with + and minus, then send.');
+  assert.equal(spoken('Work a day for half a real, or 3 reales.'), 'Work a day for half a ray-ahl, or 3 ray-ah-less.');
+  assert.equal(spoken('What you do in it is real.'), 'What you do in it is real.');
 });
 
 test('a line is split where sentences end, never at an abbreviation or an initial', () => {

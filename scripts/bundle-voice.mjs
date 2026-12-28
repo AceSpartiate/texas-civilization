@@ -12,7 +12,7 @@
 //                                                        process of its own, never inside node.exe.
 //   bin/opusenc.exe                                      Xiph's encoder (BSD): the WAV it speaks to the Ogg Opus a Chromebook plays.
 //   kokoro/                                              Kokoro-82M v1.0, full precision (Apache-2.0), as sherpa-onnx packs it,
-//                                                        with espeak-ng's data for English only.
+//                                                        with espeak-ng's data for English and Spanish only.
 //   LICENSES/                                            every licence, and the GPL's source: espeak-ng's, sherpa-onnx's and
 //                                                        piper-phonemize's source archives and a written offer for the rest.
 import { createHash } from 'node:crypto';
@@ -83,14 +83,14 @@ async function bundle({ from = null, force = false } = {}) {
     untar(got[DOWNLOADS[0].name], work);
     const cli = join(work, 'sherpa-onnx-v1.13.8-win-x64-shared-MT-Release', 'bin');
     for (const name of ['sherpa-onnx-offline-tts.exe', 'onnxruntime.dll', 'onnxruntime_providers_shared.dll']) copyFileSync(join(cli, name), join(stage, 'bin', name));
-    // The model, with espeak-ng's data for English: every other language's dictionary is left out (17 MB to about 1 MB).
+    // The model, with espeak-ng's data for English and Spanish: every other language's dictionary is left out (17 MB to about 1 MB).
     untar(got[DOWNLOADS[1].name], work);
     const model = join(work, 'kokoro-multi-lang-v1_0');
     for (const name of ['model.onnx', 'voices.bin', 'tokens.txt']) renameSync(join(model, name), join(stage, 'kokoro', name));
     const data = join(model, 'espeak-ng-data');
     for (const path of walk(data)) {
       const rel = relative(data, path);
-      if (/^[a-z]+_dict$/.test(rel) && rel !== 'en_dict') continue;
+      if (/^[a-z]+_dict$/.test(rel) && !['en_dict', 'es_dict'].includes(rel)) continue;
       mkdirSync(dirname(join(stage, 'kokoro', 'espeak-ng-data', rel)), { recursive: true });
       copyFileSync(path, join(stage, 'kokoro', 'espeak-ng-data', rel));
     }
@@ -158,7 +158,7 @@ The game reads its lines aloud with a computer voice made on this computer. Noth
   bin/onnxruntime_providers_shared.dll
   bin/opusenc.exe                   opus-tools 0.2 by the Xiph.Org Foundation (BSD, opus-tools-LICENSE.txt).
   kokoro/                           Kokoro-82M v1.0 by hexgrad (Apache-2.0, Kokoro-82M-LICENSE.txt), in the
-                                    form sherpa-onnx publishes it, with espeak-ng's English data (GPL-3.0).
+                                    form sherpa-onnx publishes it, with espeak-ng's English and Spanish data (GPL-3.0).
 
 The source of the GPL-3.0 program
 ---------------------------------

@@ -23,7 +23,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, s
 import { constants as osConstants, setPriority } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KEY, ROLES, VOICES, keyOf, spoken, splitSentences } from './text.mjs';
+import { KEY, ROLES, handed, isSpanish, keyOf, splitSentences, voiceFor } from './text.mjs';
 import { sourceVocabulary, wordsOf } from './inventory.mjs';
 
 /** Where the voice's program and model are unpacked by scripts/bundle-voice.mjs. */
@@ -31,6 +31,8 @@ export const RUNTIME_FILES = Object.freeze({
   tts: 'bin/sherpa-onnx-offline-tts.exe', opusenc: 'bin/opusenc.exe',
   model: 'kokoro/model.onnx', voices: 'kokoro/voices.bin', tokens: 'kokoro/tokens.txt', data: 'kokoro/espeak-ng-data',
 });
+/** What the package build needs besides, to say the game's Spanish. All of that is fixed text, so a Host without it lacks nothing. */
+export const SPANISH_DICTIONARY = 'kokoro/espeak-ng-data/es_dict';
 /** The most a page may ask for at once: lines, and characters in a line. */
 export const ASK = Object.freeze({ lines: 12, chars: 2400, sentences: 24 });
 /** Opus for speech: 24 kbit/s mono at the model's 24 kHz, about 3 KB a second. */
@@ -66,8 +68,8 @@ export function kokoroSynthesiser({ runtimeDir, threads = 2, timeoutMs = 120000,
   const synth = async ({ role, text }, { wav, opus }) => {
     await run(file('tts'), [
       `--kokoro-model=${file('model')}`, `--kokoro-voices=${file('voices')}`, `--kokoro-tokens=${file('tokens')}`,
-      `--kokoro-data-dir=${file('data')}`, '--kokoro-lang=en-us', `--num-threads=${threads}`, `--sid=${VOICES[role].sid}`,
-      `--output-filename=${wav}`, spoken(text),
+      `--kokoro-data-dir=${file('data')}`, `--kokoro-lang=${isSpanish(text) ? 'es' : 'en-us'}`, `--num-threads=${threads}`, `--sid=${voiceFor(role, text).sid}`,
+      `--output-filename=${wav}`, handed(text),
     ]);
     await run(file('opusenc'), ['--quiet', '--bitrate', String(OPUS_BITRATE), '--comp', '10', wav, opus]);
     rmSync(wav, { force: true });
