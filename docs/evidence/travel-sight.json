@@ -1,6 +1,6 @@
 {
   "record": "travel-sight-browser",
-  "date": "2026-09-29",
+  "date": "2026-12-28",
   "ownerDirection": "Owner, 2026-09-21, after a real class on Chromebooks: \"students saw characters moving too fast. i thought we were going to use fog of war for that? if they're moving too fast then players shouldn't be able to follow them until they arrive.\"",
   "how": "node scripts/travel-sight-proof.mjs: two classes on the real land, five families, a student page and the teacher's page open on each, both sending the same person on foot from their own land to Gonzales. The first runs the farming day (twenty minutes a tick); the second is played in process to October 3 first, so it runs the gathering (four hours a tick). Headless Chrome 1280x850 on this computer.",
   "threshold": {
@@ -9,11 +9,11 @@
   "slow": {
     "person": "hh-1-thomas",
     "seen": {
-      "minute": 260,
+      "minute": 280,
       "tickMs": 2500,
       "location": {
-        "x": 99.65775777832971,
-        "y": 19.03779377733623,
+        "x": 120.32631858005077,
+        "y": 23.995699116156167,
         "siteId": null
       },
       "away": false,
@@ -21,17 +21,17 @@
         "to": "gonzales",
         "miles": null,
         "back": null,
-        "progress": 0.9960159362549801,
+        "progress": 0.7716049382716049,
         "step": 1,
-        "points": 256
+        "points": 273
       },
       "drawn": {
-        "x": -187,
-        "y": 1064
+        "x": 636,
+        "y": 404
       },
       "cardOpen": false,
       "row": "Travelling",
-      "spoken": "At Family 1 home: Drusilla (work), Benita (rest), Ruperto (rest), Juniper the ox (animal), Bess the mare (animal), Family wagon (wagon), Second wagon (wagon), Third wagon (wagon), Buck the ox (animal), Berry the ox (animal). Nicolás is on the road to Gonzales, about 1% of the way.",
+      "spoken": "At Family 1 home: Almira (work), Effie (rest), Andrew (rest), Juniper the ox (animal), Bess the mare (animal), Family wagon (wagon), Second wagon (wagon), Third wagon (wagon), Buck the ox (animal), Berry the ox (animal). Elias is on the road to Gonzales, about 0% of the way.",
       "rowLive": {
         "unseen": "false",
         "line": "",
@@ -47,12 +47,12 @@
     },
     "teacher": {
       "location": {
-        "x": 99.6578,
-        "y": 19.0378,
+        "x": 120.3263,
+        "y": 23.9957,
         "siteId": null
       },
-      "road": 3,
-      "progress": 0.996,
+      "road": 6,
+      "progress": 0.7716,
       "drawn": true,
       "where": [
         "on the road to Gonzales",
@@ -67,13 +67,13 @@
   "fast": {
     "person": "hh-1-thomas",
     "seen": {
-      "minute": 7580,
+      "minute": 7800,
       "tickMs": 2500,
       "location": null,
       "away": true,
       "travel": {
         "to": "gonzales",
-        "miles": 107,
+        "miles": 104,
         "back": "there about October 8",
         "progress": null,
         "step": null,
@@ -81,17 +81,17 @@
       },
       "drawn": null,
       "cardOpen": true,
-      "row": "Amos is away on the road to Gonzales, about 107 miles off, and should be there about October 8.",
-      "spoken": "At Family 1 home: Mahala (work), Delia (rest), Ruperto (rest), Juniper the ox (animal), Bess the mare (animal), Family wagon (wagon). Amos is away on the road to Gonzales, about 107 miles off, and should be there about October 8."
+      "row": "Joel is away on the road to Gonzales, about 104 miles off, and should be there about October 8.",
+      "spoken": "At Family 1 home: Elizabeth (work), Minerva (rest), Micajah (rest), Juniper the ox (animal), Bess the mare (animal), Family wagon (wagon). Joel is away on the road to Gonzales, about 104 miles off, and should be there about October 8."
     },
     "teacher": {
       "location": {
-        "x": 86.03,
-        "y": -21.73,
+        "x": 83.0576,
+        "y": -21.9374,
         "siteId": null
       },
-      "road": 4,
-      "progress": 0,
+      "road": 14,
+      "progress": 3.3663,
       "drawn": true,
       "where": [
         "on the road to Gonzales",
@@ -106,12 +106,12 @@
       "portrait": "true",
       "star": "true",
       "opacity": 0.45,
-      "refusal": "Amos cannot be chosen while out of sight. On the road to Gonzales — back in view when they arrive.",
+      "refusal": "Joel cannot be chosen while out of sight. On the road to Gonzales — back in view when they arrive.",
       "following": null,
       "drawn": false,
       "location": false,
       "away": true,
-      "starRefusal": "Amos cannot be chosen while out of sight. On the road to Gonzales — back in view when they arrive.",
+      "starRefusal": "Joel cannot be chosen while out of sight. On the road to Gonzales — back in view when they arrive.",
       "watchedWhileDrawn": "hh-1-thomas"
     },
     "back": {
@@ -146,12 +146,12 @@
     "at four hours a tick the server sends no place for them at all",
     "and no road, no progress and no pace with it",
     "so the page draws nobody: there is no figure to skate across the map",
-    "their row on the family panel says the same: \"Amos is away on the road to Gonzales, about 107 miles off, and should be there about October 8.\"",
-    "and the page says it aloud for a screen reader: \"At Family 1 home: Mahala (work), Delia (rest), Ruperto (rest), Juniper the ox (animal), Bess the mare (animal), Family w\"",
-    "the teacher is not a family and still has them on the road at {\"x\":86.03,\"y\":-21.73,\"siteId\":null}",
+    "their row on the family panel says the same: \"Joel is away on the road to Gonzales, about 104 miles off, and should be there about October 8.\"",
+    "and the page says it aloud for a screen reader: \"At Family 1 home: Elizabeth (work), Minerva (rest), Micajah (rest), Juniper the ox (animal), Bess the mare (animal), Fam\"",
+    "the teacher is not a family and still has them on the road at {\"x\":83.0576,\"y\":-21.9374,\"siteId\":null}",
     "and the teacher's class panel says where they are: \"on the road to Gonzales\"",
     "out of sight, their row is greyed (portrait at 0.45 opacity) and says \"On the road to Gonzales — back in view when they arrive\"",
-    "their portrait and star are held, and a press on either is refused: \"Amos cannot be chosen while out of sight. On the road to Gonzales — back in view when they arrive.\"",
+    "their portrait and star are held, and a press on either is refused: \"Joel cannot be chosen while out of sight. On the road to Gonzales — back in view when they arrive.\"",
     "the camera was on them while they were drawn, and out of sight it is not (watching nobody)",
     "on arrival their row is live again (drawn in Gonzales), the camera not back on them by itself, and their portrait goes to them with nothing refused",
     "the pages raised no errors"

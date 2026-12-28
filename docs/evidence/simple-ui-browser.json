@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-28T19:11:25.152Z",
+  "when": "2026-12-28T19:21:59.905Z",
   "pass": [
     "an empty last name says what is needed (\"Type a last name for your family first.\") and the card stays, with the keyboard in the box",
     "on arrival the house-site card is open and no tip stands over it; \"order\" waits for it to close",
@@ -10,7 +10,7 @@
     "\"More\" is reached with the keyboard and opens the full bar in place: 10 works, then 22, the focus kept on it (\"Fewer\")",
     "\"More\" is per person (closed on Charity), remembered for Wiley across choosing another and a reload, and closes again",
     "a work behind \"More\" (fish-the-water) that the person is set to stands on the short bar, glowing",
-    "a work behind \"More\" that the refusal line names (survey-plot) is drawn on the short bar",
+    "a work behind \"More\" that the refusal line names (visit) is drawn on the short bar",
     "a resting person with work open carries the ringed idle mark, 21px, with nothing over it",
     "a small child's portrait chooses her and shows her bar, with no \"too young to be sent\" and the main person unchanged",
     "the journal's roster reads in sentences (\"Wiley Hill is resting at home.\")",
@@ -313,10 +313,10 @@
     },
     "activeShown": "fish-the-water",
     "namedShown": {
-      "target": "survey-plot"
+      "target": "visit"
     },
     "idle": {
-      "id": "hh-1-parent-1",
+      "id": "hh-1-child-1",
       "size": 21,
       "onTop": true,
       "on": "panel-idle-mark",

@@ -48,6 +48,8 @@ export function houseCardLines(plan, people = 0) {
     `Beds for ${plan.room}${people > plan.room ? ` (you are ${people})` : ''}`,
   ];
 }
+/** The same in one line, for the short list beside the land. */
+export const houseCardLine = plan => `${plan.logs ? `${plan.logs} logs` : 'No logs'} \u00b7 ${daysWords(plan.hours)}${halfDays(plan.hours) > 1 ? '' : '\u2019s work'} \u00b7 beds for ${plan.room}`;
 /** The finished house's own picture, small, for a card. */
 export function houseCardPicture(canvas, plan, catalogue, drawSprite, spriteFrame) {
   const ctx = canvas.getContext('2d'), pieces = plan.pieces.map(([type, x, y]) => [type, x, y, catalogue.pieces.find(piece => piece.id === type)?.stageCount || 1, 0]);

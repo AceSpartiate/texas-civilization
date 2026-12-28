@@ -13,7 +13,8 @@
 // grid missed taps it, or moves the map and presses Enter. Finer grids cost the server's one thread for every student asking.
 import { holdingOf } from './grants.mjs';
 import { siteFacts, SITE_MARGIN } from './ground.mjs';
-import { chooseRefusal, siteFactsFor } from './homesite.mjs';
+import { chooseRefusal } from './homesite.mjs';
+import { houseSiteFacts } from './houses.mjs';
 import { PLOT_SIDE, plotFacts, plotsOf, whereFromHouse } from './survey.mjs';
 import { woodsRule } from './woods.mjs';
 
@@ -47,7 +48,7 @@ function spread(ranked, apart) {
  * of the river bottom, then open ground, then timber near, then nearest the wagon. Each is checked in full, lane and all, before
  * it is offered, so a suggestion is never refused when it is looked at.
  */
-function siteSuggestions(world, household) {
+function siteSuggestions(world, household, layout = null) {
   if (chooseRefusal(world, household)) return [];
   const bounds = holdingOf(world, household).bounds, rule = woodsRule(world);
   const mark = world.map.sites[household.homeSiteId];
@@ -71,7 +72,8 @@ function siteSuggestions(world, household) {
   for (const spot of spots) {
     if (offered.length >= SUGGESTED) break;
     if (!offered.every(other => far(other, spot) >= apart)) continue;
-    const facts = siteFactsFor(world, household, spot);
+    // For the house picked, where one is (2026-12-28): a long house wants more level ground than a post does.
+    const facts = houseSiteFacts(world, household, spot, layout);
     if (!facts.can) continue;
     const ground = { open: 'open ground', brush: 'brush', timber: 'timber' }[facts.ground] || facts.ground;
     const water = facts.needsWell ? 'needs a well' : 'water close by';
@@ -120,9 +122,9 @@ export const SUGGEST_JOBS = Object.freeze(['site', 'survey-plot', 'clear-plot', 
  * Up to three suggested places for this family and this choice, each `{ x, y, label, words }` (and `plotId` for a plot), or an
  * empty list when there is nowhere, or the choice is not open to the family now. Reads the world and changes nothing.
  */
-export function suggestPlaces(world, household, job) {
+export function suggestPlaces(world, household, job, layout = null) {
   if (!household) return [];
-  if (job === 'site') return siteSuggestions(world, household);
+  if (job === 'site') return siteSuggestions(world, household, layout);
   if (world.status === 'lobby' || household.choosingSite) return [];
   if (job === 'survey-plot') return surveySuggestions(world, household);
   if (job === 'clear-plot' || job === 'fence-plot' || job === 'plant-field') return plotSuggestions(world, household, job);

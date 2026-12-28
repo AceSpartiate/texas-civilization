@@ -1636,7 +1636,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
         if (!identity.householdId) return json(res, 403, { error: 'Only a family chooses places on its land.' });
         const job = url.searchParams.get('job');
         if (!SUGGEST_JOBS.includes(job)) return json(res, 400, { error: 'Nothing is suggested for that.' });
-        return json(res, 200, { mapId: mapKey(), places: suggestPlaces(state.world, state.world.households[identity.householdId], job) });
+        return json(res, 200, { mapId: mapKey(), places: suggestPlaces(state.world, state.world.households[identity.householdId], job, url.searchParams.get('layout')) });
       }
       if (req.method === 'GET' && url.pathname === '/api/site') {
         if (!identity.householdId) return json(res, 403, { error: 'Only a family chooses where its house stands.' });

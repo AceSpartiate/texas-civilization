@@ -803,13 +803,12 @@ body[data-panel=true] #house-plan,body[data-panel=true] #house-plot{z-index:13}
 #site-choose p{margin:6px 0 0;font-size:14px;line-height:1.45}
 #site-note:empty{display:none}
 #site-choose[data-picking=true] .eyebrow{display:none}
-#site-houses{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
-@media (min-width:761px){body #site-choose[data-picking=true]{width:min(50rem,calc(100% - var(--place-left,12px) - 12px))!important}}
-.site-house{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;height:100%;padding:4px 6px 6px;text-align:left;font-size:13px;line-height:1.3;background:#f3ead2;color:#3f3524;border:1px solid #b09a6d;border-radius:6px}
+#site-houses{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.site-house{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:2px 8px 2px 3px;text-align:left;font-size:13px;line-height:1.25;background:#f3ead2;color:#3f3524;border:1px solid #b09a6d;border-radius:6px}
 .site-house:hover:not(:disabled),.site-house:focus-visible{background:#fff6df;border-color:#7a4726}
-.site-house canvas{width:100%;height:auto;flex:none;background:#c9cf9f;border-radius:4px}
+.site-house canvas{width:76px;height:40px;flex:none;background:#c9cf9f;border-radius:4px}
 .site-house-words{display:flex;flex-direction:column}
-.site-house strong{font-size:15px}
+.site-house strong{font-size:14.5px}
 .site-house:disabled{opacity:.62}
 #site-house-change{margin-top:8px;min-height:32px;padding:4px 10px;font-size:13px;background:#f3ead2;color:#3f3524;border-color:#b09a6d}
 /* "Set the house here" stays in sight (owner, 2026-10-09: the play-through found it below the card's fold, 33px at 1366 wide and 151px at
@@ -1667,7 +1666,7 @@ body:has(#wagon-load:not([hidden])) #military-notice{display:none}
 @media(prefers-reduced-motion:reduce){#military-notice[data-call=open]:has(#military-message[hidden]),.panel-row[data-called=true] .panel-portrait{animation:none;box-shadow:0 0 0 3px #c2582c}#call-flash{display:none}}
 /* The card that asked a question stands aside while the question is answered (it held the same words, and the meeting and
    the call's menu stood on every one of its buttons), and is back the moment the answer closes. */
-body:has(#encounter:not([hidden])) #selection,body:has(#call-menu:not([hidden])) #selection{display:none}
+body:has(#tips-list:not([hidden])) #selection,body:has(#encounter:not([hidden])) #selection,body:has(#call-menu:not([hidden])) #selection{display:none}
 /* The land choosers stop above the bar (at 1024x600 the site chooser ran 127px down over its icons), and short of the
    middle of the screen, where the camera keeps the person the student has chosen (at 1024 it stood on them). */
 body[data-placing=true] #site-choose,body[data-placing=true] #survey-choose{max-height:calc(100% - var(--place-top,64px) - var(--bar-room,12px) - 8px)}

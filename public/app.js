@@ -34,7 +34,7 @@ import {groundPattern,paveWay} from '/ground-texture.js';
 import { GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawWeatherAir, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
 /** The weather with the day fully up, for everything drawn into the kept ground (public/weather-art.js `weatherMix`). */
 const STEADY = Object.freeze({ fade: false });
-import { drawHousePlot, houseCardLines, houseCardPicture, houseFootprint, plotCell, plotted, renderHousePlot } from '/house-plot.js';
+import { drawHousePlot, houseCardLine, houseCardPicture, houseFootprint, plotCell, plotted, renderHousePlot } from '/house-plot.js';
 import { CABIN_PEOPLE, PERSON_MILES, YARD_PICTURES, houseOnGround, spacingRefusal, standingAt } from '/sim/house-footprint.mjs';
 import { drawWoodsCover, ensureWoods, stumpsVisible, timberAt, treesNear, treesVisible, woodsLayersFor, woodsShown } from '/woods-view.js';
 import { clearLaid, figureBox, inFront, paintInFront, redrawn } from '/trees-front.js';
@@ -6663,6 +6663,8 @@ function goToPerson(id) {
   // Out of sight on the road (`unseenOnRoad`): what is waiting on them opens - their card, for the "!" and the story cards - but the
   // camera does not go looking for somebody it cannot draw, and their row is not chosen.
   if (unseenOnRoad.has(id)) { if (world) { watchChase(world); renderSelection(world); renderTutorial(world); } return; }
+  // Come in close to whoever is chosen, whatever the zoom was before (`familyView`).
+  if (watchedId !== id) followScale = null;
   watchedId = id; manualView = null; fieldWatch = null; panelExpanded = id;
   if (world) { drawWorld(world); renderFamilyPanel(world); renderSelection(world); renderTutorial(world); }
 }
@@ -8363,7 +8365,7 @@ const SUGGESTED_JOBS = new Set(['site', 'survey-plot', 'clear-plot', 'fence-plot
 async function askSuggested(job, key) {
   suggestedAsking = key;
   let places = [];
-  try { ({ places } = await api(`/api/suggest?job=${encodeURIComponent(job)}`)); } catch { places = []; }
+  try { ({ places } = await api(`/api/suggest?job=${encodeURIComponent(job)}${job === 'site' && siteHouse ? `&layout=${siteHouse}` : ''}`)); } catch { places = []; }
   if (suggestedAsking !== key) return;
   suggestedAsking = '';
   suggested = { key, places: places || [] };
@@ -8420,7 +8422,7 @@ function renderSite(world) {
   if (!picking) siteHouse = null;
   setData(panel, 'picking', String(picking && !siteHouse));
   renderSiteHouses(world, picking && !siteHouse);
-  $('#site-choose-title').textContent = picking && !siteHouse ? 'Pick your house' : plan ? `Where the ${plan.name.toLowerCase()} stands` : 'Where the house stands';
+  $('#site-choose-title').textContent = picking && !siteHouse ? `Pick a house for ${world.household?.members?.length || 'your family'}` : plan ? `Where the ${plan.name.toLowerCase()} stands` : 'Where the house stands';
   $('#site-house-change').hidden = !(picking && siteHouse);
   $('#site-text').textContent = !choosing.can ? choosing.why
     : picking && !siteHouse ? 'Pick a house first. Then you choose where on your land it stands.'
@@ -8430,7 +8432,7 @@ function renderSite(world) {
   $('#site-build').hidden = !facts?.can || (picking && !siteHouse);
   if (plan) $('#site-build').textContent = 'Build it here';
   $('#site-build').disabled = siteSetPending;
-  if (choosing.can && !(picking && !siteHouse)) renderSuggested($('#site-suggested'), 'site', `site:${window.__snapshot?.sessionId}:${window.__snapshot?.mapRevision || 0}`, sitePick?.point, lookAtSite);
+  if (choosing.can && !(picking && !siteHouse)) renderSuggested($('#site-suggested'), 'site', `site:${window.__snapshot?.sessionId}:${window.__snapshot?.mapRevision || 0}:${siteHouse || ''}`, sitePick?.point, lookAtSite);
   else $('#site-suggested').hidden = true;
 }
 /** The houses to pick from, each with its picture, its logs, its days and its beds. Built again only when what they say changes. */
@@ -8444,9 +8446,9 @@ function renderSiteHouses(world, open) {
   list.replaceChildren(...world.land.choices.map(choice => {
     const plan = plotCatalogue.plans.find(each => each.id === choice.id), li = element('li', ''), button = element('button', '', 'site-house'), canvas = element('canvas', '');
     button.type = 'button'; button.dataset.siteHouse = choice.id; button.disabled = !choice.can;
-    canvas.width = 220; canvas.height = 92; canvas.dataset.siteHouse = choice.id; canvas.setAttribute('aria-hidden', 'true');
+    canvas.width = 152; canvas.height = 80; canvas.dataset.siteHouse = choice.id; canvas.setAttribute('aria-hidden', 'true');
     const words = element('span', '', 'site-house-words');
-    words.append(element('strong', plan.name), ...(choice.can ? houseCardLines(plan, people) : [choice.why]).map(line => element('span', line)));
+    words.append(element('strong', plan.name), element('span', choice.can ? houseCardLine(plan) : choice.why));
     button.append(canvas, words); li.append(button);
     drawHouseChoice(canvas);
     return li;
@@ -10320,7 +10322,7 @@ document.addEventListener('click', async event => {
     // picked off the map is already on screen and moving the camera would only be rude.
     const world = window.__snapshot?.world;
     const mine = world && entitiesOf(world).some(entity => entity.id === selectedId);
-    if (mine) { watchedId = selectedId; manualView = null; }
+    if (mine) { if (watchedId !== selectedId) followScale = null; watchedId = selectedId; manualView = null; }
     if (world) { drawWorld(world); renderSelection(world); renderTutorial(world); }
     return;
   }

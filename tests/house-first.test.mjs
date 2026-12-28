@@ -5,10 +5,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction, projectWorld, stepWorld, validateWorld } from '../sim/world.mjs';
+import { plotsOf } from '../sim/fields.mjs';
 import { holdingOf } from '../sim/grants.mjs';
 import { houseSiteFacts } from '../sim/houses.mjs';
 import { siteFactsFor } from '../sim/homesite.mjs';
 import { PIECES, PLANS, plotCatalogue } from '../sim/houseplot.mjs';
+import { suggestPlaces } from '../sim/suggest.mjs';
 import { daysWords, houseCardLines } from '../public/house-plot.js';
 import { LIT_AT_MOST, litWorks, shortBar } from '../public/short-bar.js';
 import { feedsNow, needsOf, storyLines } from '../public/family-panel.js';
@@ -29,11 +31,14 @@ test('the house picked is built where the family sets it, in the one choice', ()
   const world = arrived('house-first-1'), household = world.households['hh-1'], { bounds } = holdingOf(world, household);
   const point = [...grid(bounds, 9)].find(each => houseSiteFacts(world, household, each, 'round-log').can);
   assert.ok(point, 'there is somewhere to build');
+  const { field } = houseSiteFacts(world, household, point, 'round-log');
   applyAction(world, 'hh-1', { action: 'choose-site', ...point, layout: 'round-log' });
   const home = world.map.sites[household.homeSiteId];
   assert.equal(household.choosingSite, undefined);
   assert.equal(household.house.plan, 'round-log');
   assert.deepEqual({ x: household.house.placement.x, y: household.house.placement.y }, { x: home.x, y: home.y }, 'the house stands on the place chosen');
+  const laid = plotsOf(world, household)[0];
+  assert.deepEqual({ x: laid.x, y: laid.y }, { x: field.x, y: field.y }, 'the field is laid where the chooser drew it');
   assert.equal(projectWorld(world, 'hh-1', 'student').land.house.plan, 'round-log');
   validateWorld(world);
 });
@@ -47,6 +52,16 @@ test('a place too near the line for the whole house is refused before anything i
   assert.throws(() => applyAction(world, 'hh-1', { action: 'choose-site', ...point, layout: 'dog-run' }));
   assert.throws(() => applyAction(world, 'hh-1', { action: 'choose-site', ...point, layout: 'a castle' }), /not a kind of house/);
   assert.equal(JSON.stringify([household, world.map.sites[household.homeSiteId], world.events.length]), before);
+});
+
+test('the places suggested are places the picked house can stand', () => {
+  for (const seed of ['house-first-2', 'house-first-5', 'house-first-6']) {
+    const world = arrived(seed);
+    for (const household of Object.values(world.households)) {
+      const places = suggestPlaces(world, household, 'site', 'dog-run');
+      for (const place of places) assert.equal(houseSiteFacts(world, household, place, 'dog-run').can, true, `${seed} ${household.id} ${place.label}`);
+    }
+  }
 });
 
 test('each card says the logs, the days and the beds its house comes to', () => {

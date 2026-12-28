@@ -223,7 +223,7 @@ export function layStartingPlot(world, household, { houses = housesOnLand(world,
  * Where the first ten acres would be laid were the house's site at `point`, for the family looking a place over before choosing
  * it (sim/homesite.mjs `siteFactsFor`; the chooser draws them, owner 2026-10-05). The site is moved there only for the looking.
  */
-export function startingPlotIfSite(world, household, point) {
+export function startingPlotIfSite(world, household, point, house = null) {
   const site = world.map.sites[household.homeSiteId];
   if (!site || !startingPlotOpen(world, household)) return null;
   // The labor stays round the mark (sim/grants.mjs `holdingOf`): kept while the site is moved, as choosing it keeps it.
@@ -231,7 +231,8 @@ export function startingPlotIfSite(world, household, point) {
   household.mark ||= { ...was };
   site.x = point.x; site.y = point.y;
   try {
-    const houses = housesOnLand(world, household);
+    // The house picked, standing there, where one is (sim/houses.mjs `houseSiteFacts`): the field is laid clear of it.
+    const houses = house ? housesOnLand(world, household, [{ ...house, placement: { x: point.x, y: point.y, rotation: 0 } }]) : housesOnLand(world, household);
     return findStartingPlot(world, household, startingAround(world, household, houses), { houses });
   } finally {
     site.x = was.x; site.y = was.y;

@@ -1,6 +1,6 @@
 import { checkHousePlacement } from './house-placement.mjs';
 import { chooseSite, siteFactsFor } from './homesite.mjs';
-import { layStartingPlot } from './starting-plot.mjs';
+import { layStartingPlot, startingPlotIfSite } from './starting-plot.mjs';
 // The house a family chooses, raises, and then lives with.
 //
 // docs/SETTLING_IN.md §5, step 4. A family that arrives has no roof (sim/settling.mjs) and
@@ -319,7 +319,9 @@ export function houseSiteFacts(world, household, point, layout) {
   if (why) return { ...facts, can: false, why };
   try { checkHousePlacement(world, household, { x: Math.round(point.x * 100) / 100, y: Math.round(point.y * 100) / 100, rotation: 0 }, layout); }
   catch (error) { return { ...facts, can: false, why: error.message }; }
-  return facts;
+  // The first ten acres as they will be laid, clear of this house.
+  const field = startingPlotIfSite(world, household, { x: Math.round(point.x * 100) / 100, y: Math.round(point.y * 100) / 100 }, { plan: layout, pieces: planPieces(layout) });
+  return field ? { ...facts, field } : facts;
 }
 
 /**
