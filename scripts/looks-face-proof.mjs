@@ -341,6 +341,8 @@ try {
       await student.locator('#looks-done').click();
       await student.waitForFunction(id => document.querySelector('#looks').hidden || document.querySelector('#looks').dataset.entityId !== id, who, { timeout: 15000 });
     }
+    // Pictures come two at a time and what is on the screen first (2026-12-28), so the lost one may be asked for again after both pop-ups.
+    for (let i = 0; lost < 2 && i < 60; i++) await student.waitForTimeout(500);
     assert.ok(lost >= 2, `the lost sheet was never asked for again (${lost} request(s))`);
     observed.lostSheet = { requests: lost, pictures: kept };
     ok(`the first request for the second cast sheet lost: it was asked for again (${lost} requests) and both parents' pop-ups drew every picture as a figure (${kept.join(' and ')} pictures)`);

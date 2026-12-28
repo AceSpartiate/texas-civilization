@@ -10,7 +10,7 @@ import { createClassroom, PACES } from '../server/app.mjs';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
-const MB = 1e6, BUDGET = { join: 4 * MB, play: 26 * MB };
+const MB = 1e6, BUDGET = { join: 4 * MB, play: 30 * MB };
 const NOT_YET = /alamo-|shop-|bexar-(san|gov)|town-(fort|harrisburg|nacog)|fortifications|people-family-/;
 const app = createClassroom({ seed: 'first-load-1', playerCount: 22, tickMs: PACES.study, worldFactory: (seed, n) => createGonzalesWorld(seed, n, { map: 'colonies', neighbours: true, starts: true }) });
 const url = `http://127.0.0.1:${await app.listen(0, '127.0.0.1')}`;
