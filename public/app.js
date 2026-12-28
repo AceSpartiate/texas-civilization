@@ -31,7 +31,7 @@ import { placeSprite } from '/place-art.js';
 import { renderInterior, clearInteriorChoice } from '/interior.js';
 import { TOWN_LAYOUTS, townPoint } from '/town-layouts.js';
 import {drawWater,drawRoad,drawCrossing,drawFerry,crossingAngle} from '/landscape-art.js';
-import {groundPattern,paveWay} from '/ground-texture.js';
+import {groundPattern,layPrairie,paveWay} from '/ground-texture.js';
 import { GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawWeatherAir, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
 /** The weather with the day fully up, for everything drawn into the kept ground (public/weather-art.js `weatherMix`). */
 const STEADY = Object.freeze({ fade: false });
@@ -2999,6 +2999,8 @@ function drawRelief(ctx, world, camera) {
   }
   // The land's classes and its hillshade - hills, bluffs, the Balcones escarpment - over the relief's tint (`drawLand`).
   drawLand(ctx, world, camera);
+  // The painted grass over all of it, close in (public/ground-texture.js).
+  window.__prairieDrawn = layPrairie(ctx, camera.scale, camera.toScreen({ x: 0, y: 0 }));
   // On the real land its own lines go over everything, at the band the zoom draws. The invented province's sketch lines
   // were painted under the colony's relief and showed through it only as it faded: kept so for that country.
   const landHere = levelsOf(world);

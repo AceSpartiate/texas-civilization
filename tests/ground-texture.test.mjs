@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ALONG_TILE, LAYERS, TEXTURES, groundPattern, levelsMade, paveWay, useCanvasMaker, useTextureSource, wayLayers } from '../public/ground-texture.js';
+import { ALONG_TILE, LAYERS, PRAIRIE, TEXTURES, groundPattern, layPrairie, levelsMade, paveWay, useCanvasMaker, useTextureSource, wayLayers } from '../public/ground-texture.js';
 
 function recorder() {
   const strokes = [], fills = [];
@@ -120,10 +120,22 @@ test('every tile the roads ask for is a measured, whole, square frame of the del
   for (const name of Object.values(TEXTURES)) {
     const frame = atlas.frames[name];
     assert.ok(frame, `${name} is not in the art library`);
-    assert.equal(frame.sheet, 'ground-roads', `${name} is not on the road tiles' sheet`);
+    assert.equal(frame.sheet, name === TEXTURES.prairie ? 'ground-prairie' : 'ground-roads', `${name} is not on its sheet`);
     // The painted pixels with no clear padding (public/art.js `spriteImage` reads these): a padded tile draws a seam round every repeat.
     const [, , w, h] = frame.audit.sourceBounds;
     assert.deepEqual([w, h], [512, 512], `${name} is not a whole 512 tile`);
     assert.equal(frame.audit.visiblePixels, w * h, `${name} has clear pixels inside it`);
   }
+});
+
+test('the painted grass comes in close, is not drawn from far off, and is pinned to the land', () => {
+  const fills = [], ctx = { canvas: { width: 100, height: 50 }, globalAlpha: 1, save() {}, restore() { this.globalAlpha = 1; }, createPattern: () => ({ setTransform(at) { this.at = at; } }), fillRect() { fills.push({ alpha: this.globalAlpha, at: this.fillStyle.at }); } };
+  assert.equal(layPrairie(ctx, PRAIRIE.from / PRAIRIE.miles, { x: 0, y: 0 }), 0, 'drawn from far off');
+  assert.equal(fills.length, 0);
+  assert.equal(layPrairie(ctx, 2605, { x: 30, y: 40 }), 1);
+  assert.ok(Math.abs(fills[0].alpha - PRAIRIE.strength) < 1e-9);
+  assert.equal(layPrairie(ctx, 2605, { x: 37, y: 40 }), 1);
+  assert.equal(fills[1].at.e - fills[0].at.e, 7, 'the grass did not move with the land');
+  useTextureSource(() => null);
+  assert.equal(layPrairie(ctx, 2605, { x: 0, y: 0 }), 0, 'something was laid without its sheet');
 });

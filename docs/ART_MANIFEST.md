@@ -1,6 +1,6 @@
 # Complete art manifest
 
-Generated from the shipped library: **6448 usable sprites, 468 PNG atlases, 2102 clips** (1693 pose cycles; 4 layered rigs).
+Generated from the shipped library: **6449 usable sprites, 469 PNG atlases, 2102 clips** (1693 pose cycles; 4 layered rigs).
 
 Read [ASSETS.md](ASSETS.md) for integration. The complete machine-readable inventory is [manifest.json](../public/assets/frontier-v1/manifest.json); every frame, clip, duration, anchor, direction, rig part, checksum, location kit and exclusion is indexed there. Rebuild with `npm run build:art`.
 
@@ -319,6 +319,7 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | marks-local-2 | 1 | 384 × 384 | 147117 |
 | homecoming-local-1 | 4 | 768 × 768 | 529982 |
 | icons-family-local-5 | 1 | 384 × 384 | 57815 |
+| ground-prairie | 1 | 768 × 768 | 300152 |
 | ground-roads | 4 | 1536 × 1536 | 1774179 |
 | homestead-local-1 | 6 | 1024 × 1536 | 1308207 |
 | homestead-local-2 | 4 | 1024 × 1024 | 572804 |
@@ -3449,6 +3450,7 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | grave-marker | homecoming-local-1 | State artwork; no motion required |
 | coins-and-paper | homecoming-local-1 | State artwork; no motion required |
 | icon-child-stick-horse | icons-family-local-5 | State artwork; no motion required |
+| ground-prairie | ground-prairie | State artwork; no motion required |
 | road-tile-wagon | ground-roads | State artwork; no motion required |
 | road-tile-street | ground-roads | State artwork; no motion required |
 | road-tile-path | ground-roads | State artwork; no motion required |

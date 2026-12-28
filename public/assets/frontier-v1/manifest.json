@@ -3,8 +3,8 @@
   "library": "frontier-v1",
   "maturity": "prototype",
   "counts": {
-    "sheets": 468,
-    "sprites": 6448,
+    "sheets": 469,
+    "sprites": 6449,
     "clips": 2102,
     "poseCycles": 1693,
     "rigs": 4
@@ -27236,6 +27236,43 @@
               [
                 40,
                 344
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "ground-prairie": {
+      "image": "atlases/ground-prairie.png",
+      "width": 768,
+      "height": 768,
+      "bytes": 300152,
+      "sha256": "5aefe64896db7a5e7fcd857c693f49c84be6358bb758a03d16e28fc70fb38e73",
+      "alpha": {
+        "threshold": 24,
+        "transparentFraction": 0.571326,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "layout": {
+        "rows": 1,
+        "columns": 1,
+        "method": "Connected alpha components grouped in reading order; measured bounds with two-pixel padding and audited overlap splits.",
+        "measuredRows": [
+          {
+            "row": 1,
+            "yRange": [
+              126,
+              642
+            ],
+            "columns": [
+              [
+                126,
+                642
               ]
             ]
           }
@@ -148642,6 +148679,38 @@
       "clips": [],
       "locationKits": [],
       "promptId": "frontier-v1/icons-family-local-5"
+    },
+    "ground-prairie": {
+      "sheet": "ground-prairie",
+      "x": 126,
+      "y": 126,
+      "w": 516,
+      "h": 516,
+      "anchorX": 0.499,
+      "anchorY": 0.9283,
+      "label": "ground prairie",
+      "kind": "ground-prairie",
+      "row": 1,
+      "column": 1,
+      "audit": {
+        "sourceBounds": [
+          128,
+          128,
+          512,
+          512
+        ],
+        "visiblePixels": 157025,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      },
+      "source": "atlases/ground-prairie.png",
+      "status": "usable-prototype",
+      "classifications": [
+        "state-artwork"
+      ],
+      "clips": [],
+      "locationKits": [],
+      "promptId": "frontier-v1/ground-prairie"
     },
     "road-tile-wagon": {
       "sheet": "ground-roads",
@@ -344302,7 +344371,7 @@
   ],
   "provenance": {
     "tool": "Built-in image_gen.imagegen",
-    "sourceCount": 468,
+    "sourceCount": 469,
     "originalPNGsUnmodified": true,
     "referenceImagesRedistributed": false,
     "details": "docs/art-provenance.json"

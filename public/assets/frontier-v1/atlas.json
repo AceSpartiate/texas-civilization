@@ -27226,6 +27226,43 @@
         ]
       }
     },
+    "ground-prairie": {
+      "image": "atlases/ground-prairie.png",
+      "width": 768,
+      "height": 768,
+      "bytes": 300152,
+      "sha256": "5aefe64896db7a5e7fcd857c693f49c84be6358bb758a03d16e28fc70fb38e73",
+      "alpha": {
+        "threshold": 24,
+        "transparentFraction": 0.571326,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "layout": {
+        "rows": 1,
+        "columns": 1,
+        "method": "Connected alpha components grouped in reading order; measured bounds with two-pixel padding and audited overlap splits.",
+        "measuredRows": [
+          {
+            "row": 1,
+            "yRange": [
+              126,
+              642
+            ],
+            "columns": [
+              [
+                126,
+                642
+              ]
+            ]
+          }
+        ]
+      }
+    },
     "ground-roads": {
       "image": "atlases/ground-roads.png",
       "width": 1536,
@@ -121477,6 +121514,30 @@
           257
         ],
         "visiblePixels": 16844,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      }
+    },
+    "ground-prairie": {
+      "sheet": "ground-prairie",
+      "x": 126,
+      "y": 126,
+      "w": 516,
+      "h": 516,
+      "anchorX": 0.499,
+      "anchorY": 0.9283,
+      "label": "ground prairie",
+      "kind": "ground-prairie",
+      "row": 1,
+      "column": 1,
+      "audit": {
+        "sourceBounds": [
+          128,
+          128,
+          512,
+          512
+        ],
+        "visiblePixels": 157025,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }

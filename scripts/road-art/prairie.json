@@ -1,0 +1,17 @@
+{
+  "sprite": "ground-prairie",
+  "subject": "A solid unbroken carpet of short green prairie grass seen from high above, like a painted meadow: thousands of tiny soft brush dabs of olive green, moss green and pale straw, so close together that no earth shows, gently mottled in broad soft patches of slightly lighter and slightly darker green. Low contrast, calm and quiet, the same everywhere. No separate plants, no bushes, no rosettes, no spiky leaves, no cactus, no bare soil, no sand, no flowers, no stones, no paths, no stripes.",
+  "candidate": 8,
+  "spread": 15,
+  "light": [
+    250,
+    246,
+    206
+  ],
+  "dark": [
+    52,
+    66,
+    28
+  ],
+  "strength": 2.4
+}

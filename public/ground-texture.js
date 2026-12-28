@@ -18,7 +18,9 @@
 import { curveSegment, curveThrough } from './curve.js';
 
 /** The sheet's tiles, by what they are laid on. */
-export const TEXTURES = Object.freeze({ road: 'road-tile-wagon', street: 'road-tile-street', path: 'road-tile-path', verge: 'road-tile-verge' });
+export const TEXTURES = Object.freeze({ road: 'road-tile-wagon', street: 'road-tile-street', path: 'road-tile-path', verge: 'road-tile-verge', prairie: 'ground-prairie' });
+/** The prairie's tile: how much country it covers, in miles (about 450 feet), and the sizes on the screen between which it comes in. */
+export const PRAIRIE = Object.freeze({ miles: 0.085, from: 60, whole: 150, strength: 0.65 });
 /** The tiles laid along a way rather than flat. */
 export const ALONG = Object.freeze(new Set(['road', 'path']));
 
@@ -91,6 +93,24 @@ export function groundPattern(ctx, kind, tile, anchor = { x: 0, y: 0 }) {
   const scale = tile / size, offset = value => Math.round(((value % tile) + tile) % tile);
   made.pattern.setTransform?.({ a: scale, b: 0, c: 0, d: scale, e: offset(anchor.x), f: offset(anchor.y) });
   return made.pattern;
+}
+
+/**
+ * The painted grass laid over the whole ground (2026-12-28, the game review): a veil of light and dark strokes over the map's own
+ * colours, so every country keeps its colour. Pinned to the land and as large as the land is, it comes in as the view comes close and
+ * is not drawn from farther off, where it would be noise. Laid into the kept ground, so a frame that only moves people pays nothing.
+ * Returns how strongly it was laid, 0 while its sheet has not arrived. ceiling: one grass for every country; a tile a class of ground
+ * (sand, brush) is the way out.
+ */
+export function layPrairie(ctx, scale, anchor) {
+  const tile = Math.round(scale * PRAIRIE.miles), shown = Math.max(0, Math.min(1, (tile - PRAIRIE.from) / (PRAIRIE.whole - PRAIRIE.from)));
+  const pattern = shown > 0 ? groundPattern(ctx, 'prairie', tile, anchor) : null;
+  if (!pattern) return 0;
+  ctx.save();
+  ctx.globalAlpha *= shown * PRAIRIE.strength; ctx.fillStyle = pattern;
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.restore();
+  return shown;
 }
 
 /**

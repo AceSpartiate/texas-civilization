@@ -8511,6 +8511,17 @@
       "runtimeFile": "public/assets/frontier-v1/atlases/scenes-local-cards.png",
       "postProcessing": "Painted at 1360x768; cropped to 16:9 about the middle and Lanczos-scaled to 960x540; moved a quarter of the way toward Astra's oil landscape (creation-title-landscape.png) by colour; packed two to a sheet, each in a clear 1120x700 cell. scripts/local-art/batches_2026_12_28_cards.py `finish`, CPU only.",
       "review": "Two rounds of eight of each, the second after the first gave lilies for cotton, hills on the coast and a hut for a fort; every one licence-checked from its own file (16 of 16 in the round used); the picks looked at full size for people, text, signatures and anachronism."
+    },
+    {
+      "sheet": "ground-prairie",
+      "promptId": "frontier-v1/ground-prairie",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1, 1024x1024), through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "text to image, candidate seed 8 of 1-8",
+      "prompt": "A solid unbroken carpet of short green prairie grass seen from high above, like a painted meadow: thousands of tiny soft brush dabs of olive green, moss green and pale straw, so close together that no earth shows, gently mottled in broad soft patches of slightly lighter and slightly darker green. Low contrast, calm and quiet, the same everywhere. No separate plants, no bushes, no rosettes, no spiky leaves, no cactus, no bare soil, no sand, no flowers, no stones, no paths, no stripes. Seamless tileable texture seen from directly overhead, flat orthographic top-down view of the ground only, filling the whole frame edge to edge with an even, uniform density of detail and no focal point. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: soft gouache and oil brushwork, small painterly dabs, muted warm palette, gentle even daylight with no cast shadows. No horizon, no perspective, no sky, no objects, no people, no animals, no plants taller than the ground, no vignette, no border, no frame, no text, no lettering, no signature, no watermark.",
+      "generatedSourcePath": "docs/art-sources/ground-prairie-2026-12-28/raw/",
+      "runtimeFile": "public/assets/frontier-v1/atlases/ground-prairie.png",
+      "postProcessing": "Made seamless from its own pixels as the road tiles are (scripts/road-art/finish.py), then only its light and dark kept, as pale and dark strokes on a clear ground (scripts/road-art/prairie.py).",
+      "review": "A first eight were refused: agave-like desert plants on bare earth. Of the second eight, seed 8 has an even density with no stripes, patches or plant that repeats to the eye (candidates.jpg)."
     }
   ]
 }
