@@ -923,6 +923,9 @@ body[data-finale-controls="open"] #hud-right{z-index:61;pointer-events:auto;back
 .flight-route-stops{margin:0;padding-left:20px;display:grid;gap:4px}
 .flight-route-stop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
 .flight-route-name{flex:1 1 8em;min-width:0}
+#flight-scene{display:block;width:100%;height:112px;margin:0 0 7px;border-radius:5px;border:1px solid #8a7448}
+#flight-scene[hidden]{display:none}
+@media (max-height:660px){#flight-scene{height:84px}}
 #flight-route-editor .flight-route-remove{padding:2px 8px;font-size:12px;line-height:1.4;min-height:0;background:#efe6d2;color:#4b3a22;border:1px solid #b8a47c;border-radius:4px;box-shadow:none}
 .flight-route-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .flight-route-add select{flex:1 1 10em;min-width:0}
@@ -1004,6 +1007,9 @@ body[data-finale-controls="open"] #hud-right{z-index:61;pointer-events:auto;back
 .host-family[data-presence=absent]{border-left-color:#c2582c}
 .host-family[data-presence=gone]{border-left-color:#7a6a4a}
 .host-family-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font:600 12.5px/1.3 Georgia,serif}
+.host-family-toggle{display:block;width:100%;min-height:0;padding:0;background:none;border:0;color:inherit;text-align:left;cursor:pointer}
+.host-summary{display:block;font:500 12px/1.35 system-ui;color:#d8c9a2}
+.host-quiet{font:600 11px/1.3 system-ui;padding:1px 6px;border-radius:9px;background:#e0b25c;color:#2b2115}
 .host-family-settlement{font:500 10.5px/1.3 system-ui;color:#d8c9a2;letter-spacing:.06em;text-transform:uppercase}
 .host-presence{font:600 10px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:9px;background:#3b3427;color:#f7eed5}
 .host-presence[data-presence=here]{background:#4f7a3a}.host-presence[data-presence=away]{background:#8a6a2a}.host-presence[data-presence=absent]{background:#8a3b22}
@@ -1991,3 +1997,17 @@ body[data-film=host] #host-spotlight{left:12px;right:auto;top:auto;bottom:68px;t
 body[data-film=host] #host-spotlight-back{padding:2px 8px;font-size:11px}
 body[data-film=student] #selection,body[data-film=student] #tip,body[data-film=student] #site-choose,body[data-film=student] #survey-choose{display:none}
 body[data-film=student] .panel-row[data-focused=true] .panel-icons{display:none}
+
+/* The fight in one line along the bottom of the map, and the whole account behind its button (docs/BATTLES.md §18, 2026-12-28; public/fight-words.js
+   measures where it goes: clear of the columns and of whatever stands at the foot of the screen). Larger on the Host, which is projected. */
+#fight-words{position:absolute;box-sizing:border-box;z-index:4;font:16px/1.35 Georgia,serif;color:#2f2a1f}
+#fight-words-strip{display:flex;align-items:center;gap:8px 14px;padding:8px 10px 8px 14px;background:#fbf6eaf2;border:1px solid #8a7a58;border-radius:8px;box-shadow:0 2px 8px #0005}
+#fight-words-strip p{flex:1;margin:0}
+#fight-words-title:not([hidden])::after{content:"."}
+#fight-words-know{flex:none;min-height:36px;padding:6px 12px;font:600 13px/1.2 system-ui;background:#3b2417;color:#fff3dc;border:1px solid #6e4a30;border-radius:7px;cursor:pointer}
+#fight-words-card{margin-bottom:8px;padding:12px 16px;max-height:min(46vh,24rem);overflow-y:auto;overscroll-behavior:contain;background:#fbf6ea;border:1px solid #8a7a58;border-radius:8px;box-shadow:0 3px 12px #0006}
+#fight-words-card p{margin:0 0 8px}
+#fight-words-from{font-weight:700}
+#fight-words-note{margin:0!important;font-size:.88em;color:#5a4f3a}
+#fight-words[data-host=true]{font-size:20px}
+@media(max-width:1100px){#fight-words[data-host=true]{font-size:17px}}

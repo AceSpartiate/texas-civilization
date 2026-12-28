@@ -1459,3 +1459,24 @@ the thinning), measured by `npm run test:battle-cinema` on this computer in head
    words in view during a fight, the panel could instead narrow to names and colours.
 3. **A man firing north drawn side-on** (the art request above) and **the parting in the smoke** (the ceiling above).
 4. **The Alamo by night** is still dark under Astra's grade at the alarm; the figures read once the dawn comes up. Not changed.
+
+## 18. The big moments on the projector (2026-12-28; branch `fix3-1228`)
+
+The game review found the class view of a fight hard to read from a desk: forty-word captions over the fighting, seventeen names at the
+Alamo running down into the town, a white cloud where the fort was. The owner: *"Do 1-6 in order."*
+
+- **Short words along the bottom** (`sim/battle-brief.mjs`, `public/fight-words.js`): one or two sentences, twenty-one words at most, for
+  each of the 145 phases. They say only what the phase's caption says, and a story told later is still called one.
+- **"How do we know?"** opens the whole caption as it was, where the account comes from (`FIGHT_SOURCES`, out of HISTORY.md), and that the
+  staging is worked out. It stays open while the fight goes on. Escape closes it. Amends §2: the caption is no longer drawn on the map.
+  The strip finds its own room between the page's panels (`roomForWords`).
+- **The picnic at San Jacinto** (`drawLegendScene`) is drawn at the soldiers' size. It stood three times as tall.
+- **The Alamo opens on the fort** (public/battle-cinema.js `open`): the establishing shot ends twice as near, on the defenders, with a
+  quarter of the smoke until its last third (`smoke`). The Alamo's smoke is drawn at three fifths after it (`SMOKE_SHARE`). Every other
+  fight's smoke comes up the same way as its opening shot ends, and is as it was after it.
+- **Names only where they fit** (`drawPeople`): from far off, a name that finds no room beside its own person is left out until the view
+  comes closer, and those fighting are named before those sheltering. Close in, everybody is named as before (§2c.2). A disputed
+  account's tag is always drawn. Nobody off the screen is named.
+
+Proof: tests/battle-brief.test.mjs (4), each shown to fail with its rule taken out; tests/famous-people-view.test.mjs still holds every
+name close in. Photographs on this computer only: no projector or classroom claim.

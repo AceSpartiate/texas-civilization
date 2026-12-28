@@ -138,6 +138,10 @@ const bankAlpha = density => Math.min(0.88, 1 - Math.exp(-0.7 * density));
  * would be. ceiling: the men are seen through the smoke as if it were thinner where they stand, not lit; a figure drawn in the
  * smoke's own grey (a silhouette pass) would keep the smoke whole and is the way out if the owner finds the parting showing.
  */
+/** The walls are the Alamo's story: its smoke is drawn at three fifths, so the class sees the fort through it (2026-12-28). */
+/** How tall a person would stand on the ground, in pixels, before names step down for room, and before every name in a crowd is written (`drawPeople`). */
+const NAMES_CLOSE = 44, NAMES_ALL = 80;
+const SMOKE_SHARE = Object.freeze({ alamo: 0.6 });
 const MEN_THIN = 0.62, PLUME_OVER_MAN = 0.55;
 
 const hash = key => {
@@ -699,7 +703,7 @@ export function createBattleView(art) {
    * Draw one frame of the battle. `camera` is `{ toScreen, figure, scale }`; `time` the page's animation clock; `now` the
    * frame's performance.now(); `wind` the day's wind vector where the fight is (public/weather-art.js `weatherMix`).
    */
-  function draw(ctx, battle, { camera, time, now, tickMs, wind = null, reducedMotion = false, paused = false, bounds = null, named = false, clear = null }) {
+  function draw(ctx, battle, { camera, time, now, tickMs, wind = null, reducedMotion = false, paused = false, bounds = null, named = false, clear = null, smokeShare = 1 }) {
     const started = performance.now();
     // Held still: nothing new is fired and no cycle moves, for somebody who asked for less motion or a class the Host paused.
     const still = reducedMotion || paused;
@@ -1311,7 +1315,7 @@ export function createBattleView(art) {
     }
     // Fog lying over the field (the phase's `fog`, 0 to 1): Concepción's morning, thinning as it lifts about eight.
     const fogShown = battle.fog > 0 ? drawFog(ctx, battle, camera, bounds, time, reducedMotion) : 0;
-    const smokeDrawn = drawSmoke(ctx, camera, figurePx, now, reducedMotion, bounds, battle, clear, menAt);
+    const smokeDrawn = drawSmoke(ctx, camera, figurePx, now, reducedMotion, bounds, battle, clear, menAt, smokeShare * (SMOKE_SHARE[battle.id] ?? 1));
     const bubbles = drawLines(ctx, battle, camera, figurePx, now, time, bounds, drawn, drawnBy);
     view.civiliansSeen = Math.max(view.civiliansSeen, civilians);
     view.shotsTotal += shots;
@@ -1863,10 +1867,17 @@ export function createBattleView(art) {
     const font = Math.round(Math.max(11, Math.min(15, figurePx * 0.3)));
     ctx.save();
     ctx.font = `${font}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    for (const { person, x, y } of labels) {
+    // From far off a name that finds no room beside its own person is left out until the view comes closer, and those doing something
+    // are named before those sheltering (2026-12-28: seventeen names at the Alamo ran down the page into the town).
+    const near = (camera.scale || 0) * 0.019, far = near < NAMES_CLOSE, sheltering = ({ person }) => ['sick', 'seated', 'hide', 'fire-hidden'].includes(person.pose);
+    const clash = (x, w, top) => boxes.some(b => x - w / 2 < b.x + b.w && b.x < x + w / 2 && top < b.y + b.h && b.y < top + font + 3);
+    for (const { person, x, y } of near < NAMES_ALL ? [...labels].sort((a, b) => sheltering(a) - sheltering(b)) : labels) {
+      const steps = near >= NAMES_ALL ? 10 : far ? 1 : sheltering({ person }) ? 2 : 10;
+      if (bounds && (x < -20 || y < -20 || x > bounds.width + 20 || y > bounds.height + figurePx)) continue;
       const text = person.name, w = ctx.measureText(text).width + 6;
       let top = y + 3;
-      for (let i = 0; i < 10 && boxes.some(b => x - w / 2 < b.x + b.w && b.x < x + w / 2 && top < b.y + b.h && b.y < top + font + 3); i++) top += font + 3;
+      for (let i = 0; i < steps && clash(x, w, top); i++) top += font + 3;
+      if (near < NAMES_ALL && !person.tag && clash(x, w, top)) continue;
       boxes.push({ x: x - w / 2, y: top, w, h: font + 3 });
       const said = shown.find(one => one.id === person.id);
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(252,249,238,.92)'; ctx.strokeText(text, x, top + font); ctx.fillStyle = '#26382e'; ctx.fillText(text, x, top + font); said.labelled = true;
@@ -2206,9 +2217,9 @@ export function createBattleView(art) {
   function drawLegendScene(ctx, scene, camera, figurePx, time, reducedMotion) {
     if (scene.id !== 'emily-west-picnic' || scene.kind !== 'tradition') return null;
     const p = camera.toScreen(scene);
-    // A slightly enlarged, dashed-edge vignette at normal battle zoom lets the class read the faces without implying
-    // that this late legend is one more surveyed fact on the field.
-    const scenePx = Math.max(figurePx, 46);
+    // At the size of the soldiers round it (2026-12-28, the game review: at 46 px whatever the zoom, two people and a tent stood
+    // as big as the whole camp), never so small that nobody can tell it is two people. The dashed label says it is a later story.
+    const scenePx = Math.max(figurePx, 14);
     art.drawSprite(ctx, 'picnic-command-tent', p.x, p.y - scenePx * 0.65, scenePx * 3.7);
     art.drawSprite(ctx, 'picnic-blanket', p.x, p.y + scenePx * 0.45, scenePx * 2.3);
     art.drawSprite(ctx, 'picnic-basket', p.x - scenePx * 1.05, p.y + scenePx * 0.8, scenePx * 0.9);
@@ -2302,7 +2313,7 @@ export function createBattleView(art) {
    * middle, a figure across), and a fresh plume drawn over a man is drawn thinner (`PLUME_OVER_MAN`): the banks keep their size,
    * their build-up and their drift, and are as thick as ever where nobody stands, and the men are seen in them as dark shapes.
    */
-  function drawSmoke(ctx, camera, figurePx, now, reducedMotion, bounds, battle = null, clearAt = null, menAt = []) {
+  function drawSmoke(ctx, camera, figurePx, now, reducedMotion, bounds, battle = null, clearAt = null, menAt = [], share = 1) {
     view.smoke = view.smoke.filter(s => now - s.born < s.life);
     settleBanks(now);
     const dark = Boolean(battle && (battle.light === 'night' || battle.light === 'dawn' || (typeof battle.light === 'number' && battle.light > 0.5)));
@@ -2358,7 +2369,7 @@ export function createBattleView(art) {
         haze++;
       }
       thin();
-      if (layer && haze) ctx.drawImage(layer.layer, 0, 0, bounds.width, bounds.height);
+      if (layer && haze) { ctx.save(); ctx.globalAlpha = share; ctx.drawImage(layer.layer, 0, 0, bounds.width, bounds.height); ctx.restore(); }
       return { alive: view.smoke.length + view.banks.length, inView: haze, banks: view.banks.length, banksInView: 0, density, cover: +cover.toFixed(3), lingerMs, haze, plumes: 0, walls: 0, clearings: layer ? clear.length : 0, menThinned, puffsThinned: 0 };
     }
     // The banks first, under the fresh plumes: each grows as it ages and as it thickens, lying where the wind has taken it; a gun's
@@ -2376,7 +2387,7 @@ export function createBattleView(art) {
       cover = Math.max(cover, alpha);
     }
     thin();
-    if (layer && banksInView) ctx.drawImage(layer.layer, 0, 0, bounds.width, bounds.height);
+    if (layer && banksInView) { ctx.save(); ctx.globalAlpha = share; ctx.drawImage(layer.layer, 0, 0, bounds.width, bounds.height); ctx.restore(); }
     let inView = banksInView, puffsThinned = 0;
     // The men by where they stand, in cells two figures across, so a plume finds whoever is under it without looking at everybody.
     const cell = Math.max(8, figurePx * 2), grid = new Map();
@@ -2394,7 +2405,7 @@ export function createBattleView(art) {
       const at = camera.toScreen({ x: s.x + (s.jetX || 0) * thrown + s.vx * age, y: s.y + (s.jetY || 0) * thrown + s.vy * age - (s.jetUp || 0) * lifted - (s.rise || 0) * age });
       if (bounds && at.x >= 0 && at.y >= 0 && at.x <= bounds.width && at.y <= bounds.height) inView++;
       const size = figurePx * lerp(s.size0, s.size1, Math.sqrt(t)) * (s.scale ?? 1);
-      let alpha = s.alpha * (t < 0.04 ? t / 0.04 : Math.pow(1 - t, 1.3));
+      let alpha = share * s.alpha * (t < 0.04 ? t / 0.04 : Math.pow(1 - t, 1.3));
       // Thinner over one of the class's own men, so he is seen through it.
       if (clear.some(c => Math.abs(c.x - at.x) < figurePx * 1.6 && Math.abs(c.y - (at.y - size * 0.4)) < figurePx * 1.8)) alpha *= 0.4;
       // And thinner over any man in the fight, so he is not lost under a fresh billow (§17.2). The billow stands up from its foot.

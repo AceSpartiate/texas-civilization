@@ -3,7 +3,7 @@
 // remembers nothing, so it is tested as pure functions; the browser proof presses the page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PRESENCE_LABELS, emptyPauseWords, familyRows, presenceWord, storyView, spotlightBanner } from '../public/live-page.js';
+import { PRESENCE_LABELS, emptyPauseWords, familyRows, familySummary, presenceWord, storyView, spotlightBanner } from '../public/live-page.js';
 
 test('a family\'s presence word: nobody playing, here, away a moment, playing itself, gone', () => {
   const presence = { households: { 'hh-1': 'here', 'hh-2': 'away', 'hh-3': 'gone' } };
@@ -28,6 +28,16 @@ test('the class rows carry each family\'s name, settlement, presence, how many t
   assert.deepEqual(rows.map(r => r.guided), ['stopped the guided start at step 4', '']);
   assert.deepEqual(rows[0].people, [{ name: 'Amos', role: 'father', where: 'with the army at the camp above Béxar' }]);
   assert.deepEqual(familyRows(null, null), []);
+});
+
+test('a family is one line: how many are living, and who is at the war, on the road east, sick, taken or dead', () => {
+  const person = where => ({ name: 'A', role: 'child', where });
+  assert.equal(familySummary([person('at home')]), '1 person');
+  assert.equal(familySummary([person('at home: planting corn'), person('on the road to Gonzales'), person('on the road home')]), '3 people');
+  assert.equal(familySummary([person('with the army at the camp above Béxar'), person('with Houston\'s army at Groce\'s: drilling with the company'), person('shut in the Alamo'), person('at home')]), '4 people, 3 at the war');
+  assert.equal(familySummary([person('bogged in the mud on the road east to Liberty'), person('at Liberty, fled from home'), person('sick with the measles, at Liberty, fled from home'), person('dead')]), '3 people, 3 fleeing east, 1 sick, 1 dead');
+  assert.equal(familySummary([person('very sick, a prisoner at Goliad'), person('with Fannin at Goliad')]), '2 people, 1 at the war, 1 sick, 1 taken prisoner');
+  assert.equal(familyRows({ families: [{ id: 'hh-1', name: 'A', played: true, people: [person('at home')] }] }, { households: { 'hh-1': 'here' }, quiet: { 'hh-1': 12 } })[0].quiet, 12);
 });
 
 test('the Rumor Mill shows the running story and the latest word with its day and how firm it was; with no news it says so', () => {

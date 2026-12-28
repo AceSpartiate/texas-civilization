@@ -45,12 +45,16 @@ export const laneOf = (world, household) => Object.values(world.map.routes).find
 /** The family has reached its land and not yet said where the house goes. */
 export const choosing = household => household.choosingSite === true;
 
+/** The family has left its land for the Runaway Scrape and is not home yet (sim/scrape.mjs). */
+const awayEast = household => ['fled', 'refuged', 'returning'].includes(household.flight?.status);
+
 /** Why this family cannot choose a site now (without looking at where), or null. */
 export function chooseRefusal(world, household) {
   if (!household) return 'No family to decide for.';
   if (!choosing(household)) return household.site ? 'The house site is chosen.' : 'Your house stands where it stands.';
   if (world.status === 'lobby') return 'The family chooses where its house stands when it reaches its land.';
   if (household.arriving) return 'The wagon has not reached the land yet.';
+  if (awayEast(household)) return 'The family is on the road east. The place for the house is chosen when it is home again.';
   return null;
 }
 
@@ -267,7 +271,7 @@ export function lanePoint(world, household) {
 
 /** For the family's own land line: whether it is choosing, what its site is, and what water costs it. */
 export function siteProjection(world, household) {
-  if (choosing(household)) return { choosingSite: { can: !chooseRefusal(world, household), ...(chooseRefusal(world, household) && { why: chooseRefusal(world, household) }), mark: household.mark || { x: world.map.sites[household.homeSiteId].x, y: world.map.sites[household.homeSiteId].y } } };
+  if (choosing(household)) return { choosingSite: { can: !chooseRefusal(world, household), ...(awayEast(household) && { away: true }), ...(chooseRefusal(world, household) && { why: chooseRefusal(world, household) }), mark: household.mark || { x: world.map.sites[household.homeSiteId].x, y: world.map.sites[household.homeSiteId].y } } };
   if (!household.site) return {};
   const lane = laneState(world, household);
   return { site: { ...household.site, ...(household.well && { well: true }), burden: waterBurden(household) }, ...(lane && { lane: { miles: lane.miles, cut: lane.cut } }) };

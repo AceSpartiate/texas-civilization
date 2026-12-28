@@ -125,6 +125,7 @@ const files = new Map([
   // The cutscene's stage both kinds of scene draw with, and a rider's visit as a scene (owner, 2026-10-05).
   ['/cutscene.js', ['../public/cutscene.js', 'text/javascript']],
   ['/rider-scene.js', ['../public/rider-scene.js', 'text/javascript']],
+  ['/road-scene.js', ['../public/road-scene.js', 'text/javascript']],
   ['/appearance.js', ['../public/appearance.js', 'text/javascript']],
   ['/looks-art.js', ['../public/looks-art.js', 'text/javascript']],
   ['/avatar-art.js', ['../public/avatar-art.js', 'text/javascript']],
@@ -182,6 +183,7 @@ const files = new Map([
   ['/going.js', ['../public/going.js', 'text/javascript']],
   // "What should Hiram keep doing?", asked when Auto is pressed for somebody with no job to repeat (2026-12-28).
   ['/auto-ask.js', ['../public/auto-ask.js', 'text/javascript']],
+  ['/fight-words.js', ['../public/fight-words.js', 'text/javascript']],
   // How the map answers a hand: pan, zoom, pinch, tap (docs/PERFORMANCE_NAVIGATION.md).
   ['/map-camera.js', ['../public/map-camera.js', 'text/javascript']],
   // The Host's live page in words (docs/HOST_PAGE.md); named off the /host prefix, which is the Host page itself.
@@ -351,7 +353,7 @@ export const WOODS_BATCH_MAX = 64;
  * `LESSON_RESUME_MS`, five minutes when not given). Both are options only so a test or a browser proof can hold the clock,
  * jump it, or shorten the window; a real class passes neither.
  */
-export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tickMs = 200, savePath, joinUrls = [], worldFactory = createWorld, onStopRequested = null, stopDelayMs = 250, solo = false, absentMs = ABSENT_MS, soloGamesDir = null, timings = null, saveWithinMs = SAVE_WITHIN_MS, decisionBudgetMs = DECISION_BUDGET_MS, callBudgetMs = CALL_BUDGET_MS, questionBudgets = null, now = Date.now, lessonResumeMs, soloWatch = null, flashbackDir, streamTimings = STREAMS, emptyPauseMs = null, voice: givenVoice, battleFloors = false } = {}) {
+export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tickMs = 200, savePath, joinUrls = [], worldFactory = createWorld, onStopRequested = null, stopDelayMs = 250, solo = false, absentMs = ABSENT_MS, quietMs = 10 * 60000, soloGamesDir = null, timings = null, saveWithinMs = SAVE_WITHIN_MS, decisionBudgetMs = DECISION_BUDGET_MS, callBudgetMs = CALL_BUDGET_MS, questionBudgets = null, now = Date.now, lessonResumeMs, soloWatch = null, flashbackDir, streamTimings = STREAMS, emptyPauseMs = null, voice: givenVoice, battleFloors = false } = {}) {
   const { perFamily: streamsPerFamily, pingMs: streamPingMs, staleMs: streamStaleMs } = { ...STREAMS, ...streamTimings };
   if (!Number.isInteger(streamsPerFamily) || streamsPerFamily < 1 || !(streamPingMs > 0) || !(streamStaleMs > streamPingMs)) throw new Error('Stream timings must be a positive count, a ping and a longer stale time');
   if (!Number.isInteger(playerCount) || playerCount < 5 || playerCount > 30) throw new Error('Class size must be 5–30');
@@ -494,6 +496,18 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
   // who left; a household whose stream has closed is *away* until the grace window passes.
   const AWAY_GRACE_MS = 90000;
   const lastSeen = new Map();
+  /**
+   * How long the class has run since each student last gave an order (2026-12-28, the game review): a student stuck or looking
+   * elsewhere shows on the class panel after `quietMs` of play. A pause is not counted, nor the time before their page came.
+   * In memory only, like presence.
+   */
+  const lastOrder = new Map();
+  let ranMs = 0;
+  function quietFor(id) {
+    if (!lastOrder.has(id)) lastOrder.set(id, ranMs);
+    const quiet = ranMs - lastOrder.get(id);
+    return state.world.status === 'running' && quiet >= quietMs ? Math.max(1, Math.floor(quiet / 60000)) : 0;
+  }
   // A class left running with nobody in it (`pauseIfEmpty`, below): since when, and why it paused itself.
   let emptySince = null, emptyPaused = null;
   /**
@@ -517,7 +531,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
   function presence() {
     const here = streaming(), now = Date.now();
     let away = 0;
-    const households = {}, students = {};
+    const households = {}, students = {}, quiet = {};
     for (const client of Object.values(state.clients)) {
       const id = client.householdId;
       if (!id) continue;
@@ -527,8 +541,9 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
       // 'absent' is the world's word (sim/absence.mjs): the family is being run for. It outranks the grace.
       households[id] = here.has(id) ? 'here' : state.world.households[id]?.absent ? 'absent' : at !== undefined && now - at < AWAY_GRACE_MS ? 'away' : 'gone';
       if (households[id] === 'away') away++;
+      if (households[id] === 'here') { const minutes = quietFor(id); if (minutes) quiet[id] = minutes; } else lastOrder.delete(id);
     }
-    return { here: here.size, away, joined: Object.keys(state.clients).length, households, students };
+    return { here: here.size, away, joined: Object.keys(state.clients).length, households, students, ...(Object.keys(quiet).length && { quiet }) };
   }
   /**
    * Absent families go on by themselves (sim/absence.mjs): a joined household whose stream has been closed for `absentMs`
@@ -1737,7 +1752,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
         if (commands.includes(input.id)) return json(res, 200, { ok: true, duplicate: true });
         // A student's order - not Play Solo's own Pause, Resume, Save or Start - is made with the others that arrive in the same
         // moment, in one commit, and answered when it has gone through (`queueOrder`, triage 1.6).
-        if (identity.role === 'student' && !SOLO_CONTROLS.has(input.action) && input.action !== 'begin-solo') return queueOrder(identity, input, res);
+        if (identity.role === 'student' && !SOLO_CONTROLS.has(input.action) && input.action !== 'begin-solo') { lastOrder.set(identity.householdId, ranMs); return queueOrder(identity, input, res); }
         let archived = null, rotatedSession = null, stopping = false, wantedPace = null, forToday = false, continued = null, deleted = null, removed = null;
         const priorSession = state.sessionId;
         // The solo player's own Pause, Resume and Save (owner, 2026-09-27: "i shouldn't need to open the class view to pause,
@@ -2006,6 +2021,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     // Measured before anything else, so a paused or waiting class is always a lap not run (`realTimeMeter`).
     const realMs = realTime.lap(running, Math.max(3 * tickEvery(), 2000));
     if (!running) { emptySince = null; return; }
+    ranMs += realMs;
     try { if (pauseIfEmpty()) return; } catch (error) { console.error('The class could not pause itself:', error.cause?.message || error.message); }
     // The class's own end, whenever it falls (the last period's end, or held for the news), begins the end sequence in the same commit.
     try { commit(s => { markAbsences(s.world); stepWorld(s.world, { realMs, decisionBudgetMs, callBudgetMs, ...(questionBudgets && { questionBudgets }) }); if (s.world.status === 'ended') beginEnd(s.world); }, { when: 'tick' }); }

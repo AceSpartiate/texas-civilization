@@ -513,6 +513,20 @@ when the teacher takes the camera). Not proved on a projector.
 - The join page now asks for **First name and last initial**.
 - The class panel says how many of a family's dead died of hunger; it used to say every child who starved "died of sickness".
 
+### 2.20 One line a family, and a student who has given no order (2026-12-28)
+
+The class panel listed every person of every family, and a class of thirty was a scroll of two hundred lines. The game review, then the
+owner's *"Do 1-6 in order."*
+
+- **One line a family:** its name, its student, whether they are here, and what a teacher would look for in a few words: *11 people, 2 at
+  the war, 1 sick*. Counted from the same words the list always showed (public/live-page.js `familySummary`). A press opens the family's
+  people as before, and it stays open while the class goes on.
+- **"No orders for 12 min"** beside a student who is here and has given no order for ten minutes of play (server/app.mjs `quietFor`,
+  `quietMs`). Counted only while the class runs; gone with their next order; never sent to a student. In memory only, so it begins again
+  when the server does.
+- ceiling: an order is what the family's people are told to do. A student reading, listening or watching a fight is quiet too, so it is a
+  hint to look over, not a mark against anybody.
+
 ## 3. Proof
 
 - `tests/absence.test.mjs` (4): the marker; the director's, questions answered at once, nothing held; back again; the

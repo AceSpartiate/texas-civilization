@@ -32,7 +32,7 @@ export const CINEMA = Object.freeze({
   // How quickly the camera glides to a new shot (a time constant: two thirds of the way in this long).
   glideMs: 1300,
   // How far out the establishing shot begins, and how close a shot of one person is, against the field's own frame.
-  wideOut: 2.8, closeIn: 2.3,
+  wideOut: 2.8, closeIn: 2.3, openSmoke: .25,
   // A man of the class hit while the camera is on him: it holds on him this long, without a word, then moves on and never comes back
   // to him (owner, 2026-09-30, asked what the camera should do: "Hold a moment"; docs/BATTLES.md §16.4).
   holdHitMs: 3200,
@@ -115,7 +115,7 @@ export function createCinema({ mode = 'host' } = {}) {
     update(input, now) {
       const dt = c.lastNow === null ? 0 : Math.max(0, Math.min(250, now - c.lastNow));
       c.lastNow = now; c.reduced = Boolean(input.reduced);
-      if (input.field) c.field = input.field;
+      if (input.field) { c.field = input.field; c.open = input.open || null; }
       // The field as it was framed while men were last firing: where the smoke lies when the fighting is over.
       if (input.field && input.firing) c.fought = input.field;
       // The end of the game takes the screen: the film stops at once, and nothing is put back (the end sequence has the camera).
@@ -144,7 +144,7 @@ export function createCinema({ mode = 'host' } = {}) {
         case 'establish':
           // Another fight sent in its place while the title is up: this establishing shot is already the new one's.
           if (input.battleId && input.battleId !== c.battleId) c.battleId = input.battleId;
-          if (now - c.since >= (c.reduced ? 0 : CINEMA.establishMs)) { go('follow', now); c.shotSince = now; c.cam = { ...(input.field || c.field) }; }
+          if (now - c.since >= (c.reduced ? 0 : CINEMA.establishMs)) { go('follow', now); c.shotSince = now; c.cam = { ...(c.open || input.field || c.field) }; }
           break;
         case 'follow': {
           if (input.battleId && input.battleId !== c.battleId && mode === 'host') { if (c.reduced) { c.battleId = input.battleId; go('establish', now); } else go('recut', now); break; }
@@ -187,8 +187,9 @@ export function createCinema({ mode = 'host' } = {}) {
       if (c.state === 'opening' || c.state === 'recut') return c.cam || c.field;
       if (c.state === 'establish') {
         if (c.reduced) return c.field;
+        // The Alamo opens on the fort (`open`), the shot's end nearer than the field's frame; every other fight on its field.
         const wide = { ...c.field, scale: c.field.scale / CINEMA.wideOut };
-        return between(wide, c.field, easeInOut((now - c.since) / CINEMA.establishMs));
+        return between(wide, c.open || c.field, easeInOut((now - c.since) / CINEMA.establishMs));
       }
       if (c.state === 'follow' || c.state === 'closing') return c.cam || c.field;
       return null;
@@ -202,6 +203,15 @@ export function createCinema({ mode = 'host' } = {}) {
       if (c.state === 'closing') return Math.max(0, Math.min(1, (t - CINEMA.holdMs) / CINEMA.fadeOutMs));
       if (c.state === 'reveal') return Math.max(0, 1 - t / CINEMA.fadeInMs);
       return 0;
+    },
+    /**
+     * How much of the smoke is drawn now, 0 to 1: a quarter while the establishing shot shows the class the ground, coming up to all of
+     * it as the shot ends (2026-12-28, the game review: the Alamo opened as a white cloud with names in it).
+     */
+    smoke(now) {
+      if (c.state === 'opening' || c.state === 'recut') return CINEMA.openSmoke;
+      if (c.state !== 'establish' || c.reduced) return 1;
+      return lerp(CINEMA.openSmoke, 1, easeInOut(((now - c.since) / CINEMA.establishMs - .7) / .3));
     },
     /** The title over the establishing shot: how strongly it is drawn, 0 to 1, or 0 when there is none. */
     title(now) {

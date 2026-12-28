@@ -106,6 +106,15 @@ Each row is **chosen by default; the owner may change it.** The grounding is wha
   Washington, Lynchburg and Liberty - for `CROSSING_HOURS`, and pass the other fords and ferries as road
   (`findWay(..., { ferries: false })` in `sim/scrape.mjs` and `moveOn`).
 
+### 3b. The road as a picture (2026-12-28)
+
+The road card opens with a painted strip of what the family is in (public/road-scene.js): deep mud, families waiting at the river, a wet
+camp, smoke on the horizon with troops near, timber or open prairie. The family's own wagon is set on it. It is read off the flight the
+page already had, and tells the family nothing its words do not. The scenes: docs/ART_DELIVERY_2026-12-28-ROAD-EAST.md.
+
+A family on the road is no longer asked where its house will stand: the *Pick a house* card stood over the Scrape for a family that had
+not built (sim/homesite.mjs `awayEast`). It is asked again when it is home.
+
 ## 4. Proof
 
 - `tests/road.test.mjs` (8): the bog, the hold, digging out and the spent ox; waiting and leaving the wagon; the hunt from

@@ -13,6 +13,24 @@ export const PRESENCE_LABELS = Object.freeze({
   here: 'here', away: 'away a moment', absent: 'playing itself', gone: 'gone', nobody: 'nobody playing',
 });
 
+/**
+ * A family in a few words, for its one line on the class panel (2026-12-28, the game review: every person of every family stood on
+ * the list, and a class of thirty was a scroll of two hundred lines): how many are living, and what a teacher would look for - who is
+ * at the war, on the road east, sick, taken or dead. Read off the server's own words for each person (sim/host.mjs `whereWords`).
+ */
+export function familySummary(people = []) {
+  // The sickness is said first ("sick with the measles, at Liberty"), so where they are is read after it.
+  const count = test => people.filter(person => test.test(person.where.replace(/^(very )?sick( with [^,]*)?, /, ''))).length;
+  const sick = people.filter(person => /^(very )?sick\b/.test(person.where)).length;
+  const dead = count(/^dead$/), living = people.length - dead;
+  const parts = [
+    [count(/\bwith (the army|Houston|Fannin|.* at )|in the Alamo|riding for the Alamo|in the fighting|marching with/), 'at the war'],
+    [count(/road east|fled from home|Mexican army on the road|ordered to halt|running from/), 'fleeing east'],
+    [sick, 'sick'], [count(/^a prisoner/), 'taken prisoner'], [dead, 'dead'],
+  ].filter(([n]) => n).map(([n, words]) => `${n} ${words}`);
+  return [`${living} ${living === 1 ? 'person' : 'people'}`, ...parts].join(', ');
+}
+
 /** The class panel's rows: settlement by settlement, families in household order, each person in words. */
 export function familyRows(live, presence) {
   return (live?.families || []).map(family => ({
@@ -25,6 +43,9 @@ export function familyRows(live, presence) {
     student: presence?.students?.[family.id] || '',
     ready: Boolean(family.ready),
     waiting: family.waiting || 0,
+    // Minutes of play since this student last gave an order, once it is ten (server/app.mjs `quietFor`, 2026-12-28).
+    quiet: presence?.quiet?.[family.id] || 0,
+    summary: familySummary(family.people),
     // "stopped the guided start at step 4", "resumed the guided start: on step 4 of 10" (sim/lesson.mjs `lessonHostWords`):
     // said quietly under the family's name, and empty for every family whose student did neither.
     guided: family.guided || '',

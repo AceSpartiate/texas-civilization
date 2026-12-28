@@ -17,6 +17,7 @@ import { mountStudentPanel } from '/student-panel.js';
 import { qrSvg } from '/qr.js';
 import { asksTheWay, mountGoing } from '/going.js';
 import { asksForAJob, mountAutoAsk } from '/auto-ask.js';
+import { mountFightWords } from '/fight-words.js';
 import {drawBexarGround,bexarDrawables} from '/bexar-art.js';
 import {alamoOnMap,bexarToSite} from '/bexar-layout.js';
 import {plotArt} from '/field-art.js';
@@ -43,6 +44,7 @@ import { bindEnding, renderEnding, setEndingReader } from '/ending.js';
 import { bindFlashback, renderFlashback } from '/flashback.js';
 import { createCourtship } from '/courtship.js';
 import { createRiderScene } from '/rider-scene.js';
+import { createRoadScene } from '/road-scene.js';
 import { bindNeighbours, openNeighbours, renderNeighbours } from '/neighbours.js';
 import { bindLooks, renderLooks } from '/appearance.js';
 import { avatarBinding, avatarVariant, drawAvatar, drawAvatarPortrait } from '/avatar-art.js';
@@ -103,6 +105,8 @@ const cinemaFor = world => world?.role === 'host' ? hostCinema : studentCinema;
 // Up here with the battle's renderer, above the page's first `connect`, for the same TDZ guard.
 const chaseView = createChaseView({ animated: (...args) => animated(...args), miniPerson: (...args) => miniPerson(...args), clipReady: name => clipReady(name) });
 let routeDraft = null, routePicking = false, routeEditorKey = '';
+// The picture over the road card's words (public/road-scene.js).
+const roadScene = createRoadScene();
 // The page's sound (public/audio.js, docs/AUDIO.md): told every snapshot and every frame, and given its button beside the
 // Journal. Fetched alongside the page rather than before it, so it never delays the first picture; until it has come the
 // page is simply silent. Up here with the battle's renderer, above the page's first `connect`, for the same TDZ guard.
@@ -291,6 +295,8 @@ const goingPopup = mountGoing({
   send: input => api('/api/command', { ...input, id: crypto.randomUUID?.() || `cmd-${Date.now()}-${Math.random().toString(36).slice(2)}` }),
 });
 // Auto pressed for somebody with no work to repeat asks which work first (public/auto-ask.js).
+// What is happening in the fight, along the bottom of the map (docs/BATTLES.md §18).
+const fightWords = mountFightWords({ $, host: hostPage });
 const autoAsk = mountAutoAsk({
   $, element, api, say,
   send: input => api('/api/command', { ...input, id: crypto.randomUUID?.() || `cmd-${Date.now()}-${Math.random().toString(36).slice(2)}` }),
@@ -1976,12 +1982,6 @@ function entityAt(point) { return nearestSpot(drawnNow(drawnAt), point); }
 // Formation soldiers are visual samples of aggregate state, never duplicate person entities; they are drawn by
 // public/battle-view.js since 2026-09-25, which replaced `drawFormations` here.
 /**
- * What is happening in the fight, in words, over the top of the map while it is fought: the phase's name and the server's
- * caption for it (sim/battles/<id>.mjs). Drawn on the canvas, under every panel, so it never covers a control; a student
- * who has only watched still has the sentence that says what they are watching (owner: "players should walk away
- * understanding what happened").
- */
-/**
  * Where on the canvas a speech bubble can be read, at a given height: between whatever stands down the left (the status lines,
  * the family's column, a land chooser) and down the right (the teacher's or Play Solo's controls, the guided start, the
  * messages, the meeting, the call's menu, a town scene, packing the wagon). `drawSpeech` slides a bubble into it (the overlap
@@ -2021,51 +2021,7 @@ function speechRoom(canvas) {
   };
   return room;
 }
-function drawBattleCaption(ctx, battle, canvas) {
-  const text = battle.caption || '', title = battle.title || '';
-  if (!text) return;
-  ctx.save();
-  // Between the two sides of the screen, not under them: the family's column or the Host's class down the left, the
-  // teacher's controls and the messages down the right (the overlap proof, owner 2026-09-28: at 1024x768 the Host's class
-  // panel stood over 40% of it). Only what stands in the caption's band near the top counts.
-  const frame = canvas.getBoundingClientRect(), scale = canvas.height / (frame.height || 1);
-  let fromX = frame.left + 12, toX = frame.right - 12;
-  for (const one of document.querySelectorAll('#family-panel, #host-live, #hud-left > *, #hud-right > *, #military-notice')) {
-    if (one.hidden) continue;
-    const at = one.getBoundingClientRect();
-    if (!at.width || !at.height || at.top > frame.top + 260 || at.bottom < frame.top + 50) continue;
-    if (at.left + at.width / 2 < frame.left + frame.width / 2) fromX = Math.max(fromX, at.right + 12); else toX = Math.min(toX, at.left - 12);
-  }
-  const between = toX - fromX >= 240;
-  const room = between ? (toX - fromX) * scale : canvas.width - 40;
-  const width = Math.min(560, canvas.width - 40, room);
-  const middle = between ? ((fromX + toX) / 2 - frame.left) * scale : canvas.width / 2;
-  ctx.font = '14px Georgia';
-  const words = text.split(/\s+/), lines = [];
-  let line = '';
-  for (const word of words) { const next = line ? `${line} ${word}` : word; if (line && ctx.measureText(next).width > width - 24) { lines.push(line); line = word; } else line = next; }
-  if (line) lines.push(line);
-  const height = 16 + (title ? 20 : 0) + lines.length * 18;
-  // Under whatever the page has at the top middle - the Host's spotlight banner, the guided start - never behind it.
-  const box = canvas.getBoundingClientRect(), k = canvas.height / (box.height || 1);
-  let top = 58;
-  for (const selector of ['#host-spotlight', '#lesson', '#lesson-resume']) {
-    const element = $(selector);
-    if (!element || element.hidden) continue;
-    const at = element.getBoundingClientRect();
-    // Only what stands at the top: the Host's banner has stood at the bottom since 2026-09-28.
-    if (at.height && at.top < box.top + box.height / 3 && at.left < box.left + (middle + width / 2) / k && at.right > box.left + (middle - width / 2) / k) top = Math.max(top, (at.bottom - box.top) * k + 8);
-  }
-  const left = middle - width / 2;
-  ctx.fillStyle = 'rgba(251,246,234,.9)'; ctx.strokeStyle = '#8a7a58'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(left, top, width, height, 7) : ctx.rect(left, top, width, height); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#2f2a1f'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  if (title) { ctx.font = 'bold 14px Georgia'; ctx.fillText(title, left + 12, top + 8); }
-  ctx.font = '14px Georgia';
-  lines.forEach((one, index) => ctx.fillText(one, left + 12, top + 8 + (title ? 20 : 0) + index * 18));
-  ctx.restore();
-  window.__battleCaption = { title, text, top, height, left, width };
-}export function visibleEntityIds(world, siteId = null) {
+export function visibleEntityIds(world, siteId = null) {
   return entitiesOf(world).filter(entity => !siteId || entity.location?.siteId === siteId).map(entity => entity.id);
 }
 // One map, one camera. The view follows the student's own household and widens when
@@ -3976,6 +3932,8 @@ function cinemaInput(world, canvas) {
   const fight = world.battle?.sides ? world.battle : null, host = world.role === 'host';
   const field = fight ? autoView(world, canvas, { kind: 'battle', title: fight.name || 'The fight', points: fieldFrame(battlePoints(world)) }) : null;
   const liftPx = host ? canvas.height * 0.08 : 0;
+  // The Alamo opens on the fort and not on the ring of columns round it: its defenders' place, twice as near.
+  const fort = fight?.id === 'alamo' && field ? fight.sides.find(side => side.side === 'texian') : null;
   const own = new Set(entitiesOf(world).map(entity => entity.id));
   const people = new Map([...entitiesOf(world), ...observedOf(world)].map(entity => [entity.id, entity]));
   const now = performance.now();
@@ -3988,7 +3946,7 @@ function cinemaInput(world, canvas) {
     // matter to the players"; sim/battle-stage.mjs `filmedAs`). A student's: while Watch is on.
     focus: host ? Boolean(world.host?.film) && Boolean(fight) : Boolean(fight && fieldWatch && manualView === fieldWatch.view),
     // On the Host the fight is framed a little above the middle, clear of the spotlight's banner at the foot of the map.
-    battleId: fight?.id || null, field: field && { cx: field.cx, cy: field.cy + liftPx / field.scale, scale: field.scale }, members, live: Boolean(fight?.live && !fight.over), liftPx,
+    battleId: fight?.id || null, field: field && { cx: field.cx, cy: field.cy + liftPx / field.scale, scale: field.scale }, open: fort ? { cx: fort.x, cy: fort.y + liftPx / (field.scale * 2), scale: field.scale * 2 } : null, members, live: Boolean(fight?.live && !fight.over), liftPx,
     firing: Boolean(fight && [...fight.sides, ...(fight.groups || [])].some(body => body.fire && body.fire !== 'none' && body.action !== 'gone')),
     running: world.status === 'running', ended: world.status === 'ended' || Boolean(world.endSequence), reduced: reducedMotion.matches,
     current: drawnCamera ? { cx: drawnCamera.cx, cy: drawnCamera.cy, scale: drawnCamera.scale } : null,
@@ -5080,9 +5038,10 @@ function drawWorldNow(world) {
     camera, time: animationTime, now: frameNow, tickMs: window.__snapshot?.tickMs ?? 1000, wind: fightWind,
     reducedMotion: reducedMotion.matches, paused: world.status !== 'running', bounds: { width: canvas.width, height: canvas.height }, named: camera.named,
     // The class's own men in it as drawn this frame: the smoke is thinned round them so they are seen (public/battle-view.js `clearings`).
+    smokeShare: cinemaFor(world).driving ? cinemaFor(world).smoke(frameNow) : 1,
     clear: (fight?.members || []).map(id => drawnAt.get(id)).filter(Boolean).map(one => ({ x: one.x, y: one.y })),
   });
-  if (fight) drawBattleCaption(ctx, fight, canvas);
+  fightWords.show(fight, canvas, frameNow);
   // A gun fired on the screen this frame: the film's camera jolts (public/battle-cinema.js `thump`).
   if (battleSeen?.thumps?.length) { const film = cinemaFor(world), last = Math.max(...battleSeen.thumps); if (last > (drawWorldNow.lastThump || 0)) { drawWorldNow.lastThump = last; film.thump(last); } }
   // Mexican troops after a family (public/chase-view.js): the student's own family's, and every one on the Host's map.
@@ -5781,7 +5740,8 @@ function renderFlight(world, chosen, running) {
     const canTimber = chase?.phase === 'seen' && chase.timber && flight.status === 'fled' && !flight.bog;
     const said = JSON.stringify([where, road, routeWords, seenWords, chaseWords, canTimber, flight.ask?.openedMinute ?? null, (flight.ask?.options || []).map(option => [option.id, option.can]), running, Boolean(routeDraft), stepped]);
     if (wrap.dataset.said !== said) {
-      wrap.replaceChildren(element('p', where, 'ask-text'));
+      // The road as a picture first (public/road-scene.js), then the words.
+      wrap.replaceChildren(roadScene.canvas, element('p', where, 'ask-text'));
       if (stepped) wrap.append(element('p', stepped, 'work-note flight-stepped-up'));
       if (road) wrap.append(element('p', road, 'work-note'));
       if (routeWords) wrap.append(element('p', routeWords, 'work-note flight-route-words'));
@@ -5811,6 +5771,7 @@ function renderFlight(world, chosen, running) {
       }
       wrap.dataset.said = said;
     }
+    roadScene.show(flight);
     flightFormKey = '';
     renderRouteEditor(world, chosen, running);
     return;
@@ -6543,6 +6504,8 @@ function fitColumn() {
  * The spotlight moves the camera once, the tick it is lit; the teacher can pan away or press Whole class and it stays away.
  */
 let hostLiveKeys = { families: null, rumours: null, spotlight: null };
+/** The families whose people the teacher has opened on the class panel. */
+const hostOpen = new Set();
 function renderHostLive(snapshot, host) {
   const panel = $('#host-live'), banner = $('#host-spotlight');
   if (!panel) return;
@@ -6565,6 +6528,7 @@ function renderHostLive(snapshot, host) {
       if (row.ready) { const ready = element('span', 'ready', 'host-ready'); ready.title = 'Rolled, named and packed'; head.append(ready); }
       const presence = element('span', PRESENCE_LABELS[row.presence] || row.presence, 'host-presence'); presence.dataset.presence = row.presence;
       head.append(presence);
+      if (row.quiet) { const quiet = element('span', `no orders for ${row.quiet} min`, 'host-quiet'); quiet.title = 'This student is here and has given no order for this long'; head.append(quiet); }
       if (row.waiting) { const waiting = element('span', `${row.waiting} waiting`, 'host-waiting'); waiting.title = `${row.waiting} thing${row.waiting === 1 ? '' : 's'} wait${row.waiting === 1 ? 's' : ''} unanswered on this family`; head.append(waiting); }
       const people = element('ul', '', 'host-people');
       people.append(...row.people.map(person => { const line = element('li', ''); line.append(element('span', `${person.name} `), element('span', person.where)); return line; }));
@@ -6575,7 +6539,18 @@ function renderHostLive(snapshot, host) {
       const children = n => (n === 1 ? 'A child' : `${n} children`);
       const sickLost = (row.lost || 0) - (row.lostHunger || 0);
       const lost = [...(sickLost > 0 ? [element('p', `${children(sickLost)} of this family died of sickness.`, 'host-lost')] : []), ...(row.lostHunger ? [element('p', `${children(row.lostHunger)} of this family died of hunger.`, 'host-lost')] : [])];
-      item.append(head, ...(row.guided ? [element('p', row.guided, 'host-guided')] : []), people, ...lost);
+      // One line a family, opened by a press (2026-12-28, the game review): the people behind it, and open stays open.
+      const open = hostOpen.has(row.id), toggle = element('button', '', 'host-family-toggle');
+      toggle.type = 'button'; toggle.setAttribute('aria-expanded', String(open));
+      toggle.append(head, element('span', row.summary, 'host-summary'));
+      const inside = element('div', '', 'host-family-inside'); inside.hidden = !open;
+      inside.append(people);
+      toggle.addEventListener('click', () => {
+        const now = !hostOpen.has(row.id);
+        if (now) hostOpen.add(row.id); else hostOpen.delete(row.id);
+        toggle.setAttribute('aria-expanded', String(now)); inside.hidden = !now;
+      });
+      item.append(toggle, ...(row.guided ? [element('p', row.guided, 'host-guided')] : []), ...lost, inside);
       return item;
     }));
   }
@@ -8419,7 +8394,9 @@ function renderSite(world) {
   const panel = $('#site-choose');
   if (!panel) return;
   const choosing = world.land?.choosingSite;
-  panel.hidden = !choosing || world.role === 'host';
+  // Not while the family is on the road east: there is nobody on the land to choose (2026-12-28).
+  panel.hidden = !choosing || Boolean(choosing.away) || world.role === 'host';
+  if (choosing?.away) houseCard({ shown: false });
   if (panel.hidden) { sitePick = null; delete $('#site-suggested').dataset.key; return; }
   // The house waits for its site, and these words say so: its card comes when the place is chosen (`houseCard`).
   houseCard({ shown: false });

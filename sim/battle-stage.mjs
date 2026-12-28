@@ -30,6 +30,7 @@ import { GRASS_FIGHT } from './battles/grass-fight.mjs';
 import { COLETO } from './battles/coleto.mjs';
 import { GOLIAD_MASSACRE } from './battles/goliad-massacre.mjs';
 import { PEOPLE, PERSON_POSES, FATE_KINDS } from './people.mjs';
+import { FIGHT_SOURCES, STAGING_NOTE, briefOf } from './battle-brief.mjs';
 
 /** How a side stands and moves (docs/BATTLES.md §2.4). The renderer lays figures out by these and nothing else. */
 // `square` (2026-09-25, Coleto; docs/battle-research/staging.md §9): four faces of three ranks facing outward, carts inside.
@@ -790,7 +791,7 @@ export function projectBattle(world, id, { members = [], legacyPhase = null, uni
   });
   const view = {
     ...(id==='bexar-storming' ? {bexarDarkness:bexarDarknessAtHour(dateOf(world,world.minute).getUTCHours()+dateOf(world,world.minute).getUTCMinutes()/60)} : {}),
-    id, name: def.name, phase: phase.id, title: phase.title || null, legacyPhase, caption: phase.caption, claimId: phase.claimId,
+    id, name: def.name, phase: phase.id, title: phase.title || null, legacyPhase, caption: phase.caption, brief: briefOf(def.id, phase), sources: FIGHT_SOURCES[def.id] || null, staging: STAGING_NOTE, claimId: phase.claimId,
     minute: world.minute, phaseMinute: into, live: state.live, over: state.over, contact: state.live && world.minute >= state.contact,
     step: phase.step || null, sides,
     lines: state.over ? [] : linesSaid(state, world.minute),
