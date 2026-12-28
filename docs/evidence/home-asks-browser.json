@@ -1,0 +1,20 @@
+{
+  "proof": "home-asks",
+  "date": "2026-12-28",
+  "environment": "same computer, headless Chrome 1366x633",
+  "pass": [
+    "\"Volunteers at the gate\" comes up as a message, whole on a Chromebook's screen",
+    "its 3 answers stand on the screen with their prices",
+    "\"Give them supper\" was taken, and the question is gone",
+    "\"Land for soldiers\" comes up as a message, whole on a Chromebook's screen",
+    "its 3 answers stand on the screen with their prices",
+    "\"Nobody goes\" was taken, and the question is gone",
+    "no page errors"
+  ],
+  "shots": [
+    "docs/evidence/home-asks/volunteers-message.png",
+    "docs/evidence/home-asks/volunteers-answers.png",
+    "docs/evidence/home-asks/land-message.png",
+    "docs/evidence/home-asks/land-answers.png"
+  ]
+}

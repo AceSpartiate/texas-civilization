@@ -115,6 +115,12 @@ page already had, and tells the family nothing its words do not. The scenes: doc
 A family on the road is no longer asked where its house will stand: the *Pick a house* card stood over the Scrape for a family that had
 not built (sim/homesite.mjs `awayEast`). It is asked again when it is home.
 
+### 3c. The wagon stuck again (2026-12-28)
+
+The game review counted a family asked about the bogged wagon fourteen times in one Scrape. It is asked **twice on a stretch of road**
+(`BOG_ASKS`, `FIC-GONZ-1244`); after that the family does as it did the last time, and its journal says so. If that can no longer be done
+it waits for the ground to dry. Setting out again from a refuge is a new stretch, and asks again.
+
 ## 4. Proof
 
 - `tests/road.test.mjs` (8): the bog, the hold, digging out and the spent ox; waiting and leaving the wagon; the hunt from

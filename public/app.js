@@ -6753,7 +6753,7 @@ function openNeed(id, kind = null) {
     // The conversation itself, not its first question: the questions are drawn again every tick, and a focused one would be
     // replaced under the keyboard.
     target = $('#encounter');
-  } else if (need.kind === 'call' && !['supply', 'muster'].includes(world.request?.kind)) {
+  } else if (need.kind === 'call' && !['supply', 'muster', 'ask'].includes(world.request?.kind)) {
     // (The army's request for supplies is answered on the person's card, below: what to send, not who goes.)
     // One menu for the whole family's call, whichever "!" was pressed (docs/FAMILY_PANEL.md §11.2).
     callMenuFor = { id, requestId: world.request?.id, checked: new Set(), key: null };
@@ -7479,9 +7479,12 @@ function positionSelection(world, chosen = selectedEntity(world)) {
   if (panel.hidden || !chosen) { releaseCrowding(); return; }
   // Beside the person on a wide screen; docked on a phone, where a floating card would
   // simply cover the family it is describing.
-  const canvas = $('#world-map'), spot = drawnAt.get(chosen.id);
+  const canvas = $('#world-map');
   const { rect, panelWidth, panelHeight, family: familyBox, controls, overhead, beside, aside } = placementBoxes();
-  const docked = rect.width < 760 || !spot;
+  const docked = rect.width < 760;
+  // Somebody not drawn - indoors, or away from what the map shows: the card stands by the middle of the map. It was docked across the
+  // whole width until 2026-12-28, over the family's own column (npm run test:home-asks).
+  const spot = drawnAt.get(chosen.id) || { x: canvas.width / 2, y: canvas.height * .4, size: 0 };
   if (docked !== placement.docked) {
     placement.docked = docked; placement.left = null; placement.top = null;
     if (docked) { panel.dataset.docked = 'true'; panel.style.left = ''; panel.style.top = ''; panel.style.maxHeight = ''; panel.style.width = ''; placement.cap = placement.width = null; } else { delete panel.dataset.docked; panel.style.bottom = ''; }
@@ -8979,7 +8982,8 @@ $('#military-go')?.addEventListener('click', async () => {
   goToPerson(notice.entityId);
   if (notice.kind === 'siege' || notice.kind === 'account') $('#selection-close')?.focus();
   // A sighting's button takes the shot through the same door as its "!" (`openNeed`): the field opens to aim across (owner, 2026-10-02).
-  else openNeed(notice.entityId, notice.kind === 'sighting' ? 'sighting' : null);
+  // A request's opens the request, though a rider has come since and is waiting to be listened to (2026-12-28).
+  else openNeed(notice.entityId, ['sighting', 'call'].includes(notice.kind) ? notice.kind : null);
 });
 /**
  * Tips at first meeting (owner, 2026-09-28: "Short tips at first meeting"; public/tips.js, sim/tips.mjs, docs/LESSON.md §9).
@@ -9646,6 +9650,9 @@ function renderSlice(world) {
       : request.kind === 'call'
       // A played family's call lapses after its minutes (sim/decision-budget.mjs `CALL_BUDGET_MS`): the server's words for it.
       ? { open: `Your family can choose how to respond.${request.pressing ? ' The call will not stand much longer.' : ''}${request.lapses ? ` ${request.lapses}` : ''}`, accepted: 'Somebody from your family went with the volunteers.', refused: 'Your family stayed home.', expired: request.lapsed ? 'Nobody answered in time, and the call lapsed: nobody from your family turned out.' : 'Nobody from your family answered.' }
+      // What the family is asked at home (sim/home-asks.mjs): its answers are on the card of whoever may give them.
+      : request.kind === 'ask'
+      ? { open: `Your family can choose.${request.pressing ? ' There is not much time left.' : ''}${request.lapses ? ` ${request.lapses}` : ''}` }
       : request.kind === 'supply'
       ? { open: `Your family can choose what to send, or keep everything.${request.pressing ? ' The request will not stand much longer.' : ''}${request.lapses ? ` ${request.lapses}` : ''}` }
       // The muster (sim/muster.mjs): answered on each man's card; nobody answering is joining.

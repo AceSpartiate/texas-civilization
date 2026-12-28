@@ -152,6 +152,10 @@ const EVENT_NAMES = Object.freeze({
   // What the army before Béxar asked of the families at home (sim/supplies.mjs, owner 2026-09-29, D5).
   'supply-autumn': 'the army before Béxar, when it asked the settlements in October',
   'supply-flour': 'the army before Béxar, when its flour ran out in November',
+  // What the family was asked at home (sim/home-asks.mjs, 2026-12-28).
+  'ask-travis-letter': 'the men gathering at Gonzales to go in to the Alamo',
+  'ask-runaway-child': 'a family running from the west in the rain',
+  'ask-river-camp': 'the families camped at the flooded river',
 });
 const PART_WORDS = Object.freeze({
   supplied: 'carried supplies for',

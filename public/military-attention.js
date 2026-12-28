@@ -59,7 +59,7 @@ export function militaryNotices(world) {
   // into a fight, and held the card back until the fight had passed. The card goes up over it; the request stays among the
   // messages, behind the card (`rank`), to be answered, and its minutes do not run while the fight's card is up
   // (sim/decision-budget.mjs `fightUp`). The call to arms, the rider, the road and ¡Alto! still hold it back.
-  const asking = world.request?.status === 'open' && world.request.kind !== 'supply';
+  const asking = world.request?.status === 'open' && !['supply', 'ask'].includes(world.request.kind);
   const deciding = !world.watching && (notices.some(notice => notice.kind !== 'siege') || asking || meeting?.status === 'open' || roadAsking);
   // The family's other big moments, in the same card (owner, 2026-09-29: "use that same style as the alert for when a family member
   // is going through a major event"): ¡Alto!, the road's question, the order to leave, the settlement's call to arms and somebody
@@ -96,7 +96,7 @@ export function militaryNotices(world) {
   // not wait: ¡Alto!, then the road and the order to leave, then the call to arms - as the "!"s are ranked (`byUrgency`); a very sick
   // person after the fight, before its account.
   // The army's request for supplies comes after the fight's card, which goes up over it (owner, 2026-09-30).
-  const rank = notice => (notice.kind === 'call' && world.request?.kind === 'supply' ? SUPPLY_ORDER : ORDER[notice.kind]);
+  const rank = notice => (notice.kind === 'call' && ['supply', 'ask'].includes(world.request?.kind) ? SUPPLY_ORDER : ORDER[notice.kind]);
   return notices.sort((a, b) => rank(a) - rank(b));
 }
 /**
@@ -139,8 +139,8 @@ export const MOMENTS = Object.freeze({
   flight: { title: () => 'Told to leave for the east', action: () => 'Choose what to do' },
   // The settlement's call to turn out is a call to arms; the food wanted in Gonzales, the march upriver and the rumour are asked too.
   // What the army before Béxar asks of the family at home (sim/supplies.mjs, owner 2026-09-29, D5) is put up the same way.
-  call: { title: (person, world) => (world?.request?.kind === 'call' ? 'A call to arms' : world?.request?.kind === 'march' ? 'The march upriver' : world?.request?.kind === 'supply' ? 'The army asks for supplies' : world?.request?.kind === 'muster' ? 'The army is made' : 'Your family is being asked'),
-    action: (person, world) => (world?.request?.kind === 'call' ? 'Choose who goes' : world?.request?.kind === 'supply' ? 'Choose what to send' : world?.request?.kind === 'muster' ? 'Choose for him' : 'Choose who answers') },
+  call: { title: (person, world) => (world?.request?.kind === 'ask' ? world.request.title : world?.request?.kind === 'call' ? 'A call to arms' : world?.request?.kind === 'march' ? 'The march upriver' : world?.request?.kind === 'supply' ? 'The army asks for supplies' : world?.request?.kind === 'muster' ? 'The army is made' : 'Your family is being asked'),
+    action: (person, world) => (world?.request?.kind === 'ask' ? world.request.button : world?.request?.kind === 'call' ? 'Choose who goes' : world?.request?.kind === 'supply' ? 'Choose what to send' : world?.request?.kind === 'muster' ? 'Choose for him' : 'Choose who answers') },
   sick: { title: person => `${first(person)} is very sick`, action: person => `Go to ${first(person)}` },
   // Somebody starving (sim/hunger.mjs, owner 2026-09-30): the story card's alarm, in as few words as the "!".
   hunger: { title: person => `${first(person)} is starving`, action: person => `Go to ${first(person)}` },

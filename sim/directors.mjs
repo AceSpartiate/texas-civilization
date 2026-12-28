@@ -40,6 +40,7 @@ import { advanceSouth, grantRides, southProjection, tellSouthAccount } from './s
 import { MODES } from './travel.mjs';
 import { questionWaits } from './encounters.mjs';
 import { supplyOptions, supplyProjection } from './supplies.mjs';
+import { homeAnswerers, homeAskProjection, homeOptions } from './home-asks.mjs';
 
 /**
  * What the gathering, the organisation of the army and the march for Béxar rest on.
@@ -1864,15 +1865,22 @@ export function directorProjection(world, householdId, role, { seen = [] } = {})
   const supply = householdId ? supplyProjection(world, householdId) : null;
   // The muster's question (sim/muster.mjs, owner 2026-10-06): whether each of the family's men at Gonzales joins the army.
   const muster = householdId ? musterProjection(world, householdId) : null;
-  const asked = (march && march.status === 'open' ? march : null) || muster || supply || call || (householdId && world.requests[householdId]) || (rumor && rumor.status !== 'overtaken' ? rumor : null);
+  // What the family is asked at home, while it is open (sim/home-asks.mjs, 2026-12-28).
+  const home = householdId ? homeAskProjection(world, householdId) : null;
+  const asked = (march && march.status === 'open' ? march : null) || muster || supply || home || call || (householdId && world.requests[householdId]) || (rumor && rumor.status !== 'overtaken' ? rumor : null);
   // Put while a rider is still talking with the family, it waits until he has gone (sim/encounters.mjs `questionWaits`, owner
   // 2026-09-29, `FIC-GONZ-909`): the rider's meeting says one more thing is waiting, and this comes up when it ends.
   const request = asked && questionWaits(world, householdId, asked) ? null : asked;
-  const shown = request ? { id: request.id, text: request.text, status: request.status, kind: request === march ? 'march' : request === muster ? 'muster' : request === supply ? 'supply' : request === call ? 'call' : request === rumor ? 'rumor' : 'supplies' } : null;
+  const shown = request ? { id: request.id, text: request.text, status: request.status, kind: request === march ? 'march' : request === muster ? 'muster' : request === supply ? 'supply' : request === home ? 'ask' : request === call ? 'call' : request === rumor ? 'rumor' : 'supplies' } : null;
   // The army's request lapses after the call's five real minutes, counted from when it is shown (sim/decision-budget.mjs).
   if (shown?.kind === 'supply' && world.households[householdId]?.played) {
     const clock = world.decisionClock?.[`call:supply:${householdId}:${supply.askId}`];
     shown.lapses = 'If nobody answers within a few minutes, the request lapses and nothing is sent. The minutes do not run while the class is paused.';
+    if (clock) { shown.leftMs = Math.max(0, Math.round(clock.of - clock.spent)); if (clock.spent >= clock.of * (2 / 3)) shown.pressing = true; }
+  }
+  if (shown?.kind === 'ask') {
+    Object.assign(shown, { askId: home.askId, title: home.title, button: home.button, lapses: 'No answer in a few minutes, and nothing is done.' });
+    const clock = world.decisionClock?.[`call:ask:${householdId}:${home.askId}`];
     if (clock) { shown.leftMs = Math.max(0, Math.round(clock.of - clock.spent)); if (clock.spent >= clock.of * (2 / 3)) shown.pressing = true; }
   }
   // The muster's question: five real minutes, and then he joins the army (sim/decision-budget.mjs).
@@ -1903,12 +1911,12 @@ export function directorProjection(world, householdId, role, { seen = [] } = {})
     // who carried the food. `options` stays as the principal's, or the march's person's.
     const household = world.households[householdId];
     // The army's request is answered by somebody at home, who hands it over: nobody away is shown it.
-    const home = id => world.entities[id]?.location?.siteId === household.homeSiteId && !world.entities[id].travel && !['dead', 'captured'].includes(world.entities[id].health?.condition);
-    const people = shown.kind === 'march' ? [march.actorId] : shown.kind === 'muster' ? muster.people : household.members.filter(id => canAnswerCalls(world.entities[id]) && (shown.kind !== 'supply' || home(id)));
+    const isHome = id => world.entities[id]?.location?.siteId === household.homeSiteId && !world.entities[id].travel && !['dead', 'captured'].includes(world.entities[id].health?.condition);
+    const people = shown.kind === 'march' ? [march.actorId] : shown.kind === 'muster' ? muster.people : shown.kind === 'ask' ? homeAnswerers(world, householdId, home.askId) : household.members.filter(id => canAnswerCalls(world.entities[id]) && (shown.kind !== 'supply' || isHome(id)));
     // A settlement's call answered after the army has marched says, honestly, when the man would catch it up (sim/army.mjs
     // `armyArrivalWords`, staging.md §1.6 fix 5): the offer stands either way.
     const honest = (options, entity) => options.map(option => option.id === 'turn-out' ? { ...option, note: `${option.note}${armyArrivalWords(world, entity, call.gather, momentOf(world, 'detachment-out'))}` } : option);
-    shown.answerers = Object.fromEntries(people.map(id => [id, shown.kind === 'call' ? honest(callOptions(world, householdId, call, world.entities[id]), world.entities[id]) : shown.kind === 'supply' ? supplyOptions(world, householdId, world.entities[id]) : shown.kind === 'muster' ? musterOptions(world, householdId, world.entities[id]) : requestOptions(world, householdId, shown, shown.kind, world.entities[id])]));
+    shown.answerers = Object.fromEntries(people.map(id => [id, shown.kind === 'call' ? honest(callOptions(world, householdId, call, world.entities[id]), world.entities[id]) : shown.kind === 'ask' ? homeOptions(world, householdId, world.entities[id], home.askId) : shown.kind === 'supply' ? supplyOptions(world, householdId, world.entities[id]) : shown.kind === 'muster' ? musterOptions(world, householdId, world.entities[id]) : requestOptions(world, householdId, shown, shown.kind, world.entities[id])]));
     shown.options = shown.answerers[shown.actorId || household.principalId] || Object.values(shown.answerers)[0] || [];
   }
   // San Jacinto (sim/san-jacinto.mjs): the same four things, for the spring's battle, from its own director.

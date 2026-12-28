@@ -1,0 +1,223 @@
+{
+  "record": "home-asks-injections",
+  "date": "2026-12-28",
+  "files": [
+    "tests/home-asks.test.mjs",
+    "tests/farm-sale.test.mjs",
+    "tests/road.test.mjs"
+  ],
+  "caught": 23,
+  "of": 23,
+  "injections": [
+    {
+      "name": "the volunteers come a week early",
+      "file": "sim/home-asks.mjs",
+      "expected": "volunteers stop at the gate",
+      "caught": true,
+      "failed": [
+        "volunteers stop at the gate in mid-October: a question on the card, the \"!\" and the message, with its prices"
+      ]
+    },
+    {
+      "name": "the question has no title of its own",
+      "file": "sim/directors.mjs",
+      "expected": "volunteers stop at the gate",
+      "caught": true,
+      "failed": [
+        "volunteers stop at the gate in mid-October: a question on the card, the \"!\" and the message, with its prices"
+      ]
+    },
+    {
+      "name": "food the family has not got is given",
+      "file": "sim/home-asks.mjs",
+      "expected": "an answer costs what it says",
+      "caught": true,
+      "failed": [
+        "an answer costs what it says, once; supper given comes back in December, and supper sold does not"
+      ]
+    },
+    {
+      "name": "an answer costs no food",
+      "file": "sim/home-asks.mjs",
+      "expected": "an answer costs what it says",
+      "caught": true,
+      "failed": [
+        "an answer costs what it says, once; supper given comes back in December, and supper sold does not",
+        "Travis's letter asks for men and provisions: food goes, counts once and flat, and nobody has to ride"
+      ]
+    },
+    {
+      "name": "what was given never comes back",
+      "file": "sim/home-asks.mjs",
+      "expected": "an answer costs what it says",
+      "caught": true,
+      "failed": [
+        "an answer costs what it says, once; supper given comes back in December, and supper sold does not"
+      ]
+    },
+    {
+      "name": "supper sold brings no coin",
+      "file": "sim/home-asks.mjs",
+      "expected": "an answer costs what it says",
+      "caught": true,
+      "failed": [
+        "an answer costs what it says, once; supper given comes back in December, and supper sold does not"
+      ]
+    },
+    {
+      "name": "its minutes run while a rider talks",
+      "file": "sim/decision-budget.mjs",
+      "expected": "a question waits behind a rider",
+      "caught": true,
+      "failed": [
+        "a question waits behind a rider with its minutes, and lapses after five real minutes with nothing done"
+      ]
+    },
+    {
+      "name": "it never lapses",
+      "file": "sim/home-asks.mjs",
+      "expected": "a question waits behind a rider",
+      "caught": true,
+      "failed": [
+        "a question waits behind a rider with its minutes, and lapses after five real minutes with nothing done"
+      ]
+    },
+    {
+      "name": "a family whose student has gone is asked",
+      "file": "sim/home-asks.mjs",
+      "expected": "nobody is asked who is not there",
+      "caught": true,
+      "failed": [
+        "nobody is asked who is not there to answer: a family nobody plays, one whose student has gone"
+      ]
+    },
+    {
+      "name": "a family nobody plays is asked",
+      "file": "sim/home-asks.mjs",
+      "expected": "nobody is asked who is not there",
+      "caught": true,
+      "failed": [
+        "nobody is asked who is not there to answer: a family nobody plays, one whose student has gone"
+      ]
+    },
+    {
+      "name": "land is offered before the call is heard",
+      "file": "sim/winter.mjs",
+      "expected": "Houston's offer is put",
+      "caught": true,
+      "failed": [
+        "Houston's offer is put to a family once it has heard the call, on the men who may go, and the answer sends him to enlist"
+      ]
+    },
+    {
+      "name": "the answer sends nobody to enlist",
+      "file": "sim/world.mjs",
+      "expected": "Houston's offer is put",
+      "caught": true,
+      "failed": [
+        "Houston's offer is put to a family once it has heard the call, on the men who may go, and the answer sends him to enlist",
+        "the election is put to the men who may vote and nobody else, over an offer of land still unanswered, and voting takes him to town"
+      ]
+    },
+    {
+      "name": "the land offer holds back the election",
+      "file": "sim/home-asks.mjs",
+      "expected": "the election is put to the men",
+      "caught": true,
+      "failed": [
+        "the election is put to the men who may vote and nobody else, over an offer of land still unanswered, and voting takes him to town"
+      ]
+    },
+    {
+      "name": "the election is put to everybody at home",
+      "file": "sim/home-asks.mjs",
+      "expected": "the election is put to the men",
+      "caught": true,
+      "failed": [
+        "Houston's offer is put to a family once it has heard the call, on the men who may go, and the answer sends him to enlist",
+        "the election is put to the men who may vote and nobody else, over an offer of land still unanswered, and voting takes him to town"
+      ]
+    },
+    {
+      "name": "Travis's letter is asked about before it comes",
+      "file": "sim/home-asks.mjs",
+      "expected": "Travis's letter asks",
+      "caught": true,
+      "failed": [
+        "Travis's letter asks for men and provisions: food goes, counts once and flat, and nobody has to ride"
+      ]
+    },
+    {
+      "name": "food for Gonzales is counted by the miles",
+      "file": "sim/home-asks.mjs",
+      "expected": "Travis's letter asks",
+      "caught": true,
+      "failed": [
+        "Travis's letter asks for men and provisions: food goes, counts once and flat, and nobody has to ride"
+      ]
+    },
+    {
+      "name": "a sick child in the house is no danger",
+      "file": "sim/home-asks.mjs",
+      "expected": "a family on the run",
+      "caught": true,
+      "failed": [
+        "a family on the run: taking them in counts more than food for the road, and may bring the measles into the house"
+      ]
+    },
+    {
+      "name": "taking a family in counts as food does",
+      "file": "sim/home-asks.mjs",
+      "expected": "a family on the run",
+      "caught": true,
+      "failed": [
+        "a family on the run: taking them in counts more than food for the road, and may bring the measles into the house"
+      ]
+    },
+    {
+      "name": "a price is not said",
+      "file": "sim/home-asks.mjs",
+      "expected": "every question is short",
+      "caught": true,
+      "failed": [
+        "every question is short enough to read, has a \"none\" answer, and says each price"
+      ]
+    },
+    {
+      "name": "a home family is counted forty for a burned farm",
+      "file": "sim/farm-sale.mjs",
+      "expected": "a burned farm counts little",
+      "caught": true,
+      "failed": [
+        "a burned farm counts little for a family that stayed home, and the full amount for one that went to the war"
+      ]
+    },
+    {
+      "name": "a family that fought is counted as one that stayed home",
+      "file": "sim/farm-sale.mjs",
+      "expected": "a burned farm counts little",
+      "caught": true,
+      "failed": [
+        "a burned farm counts little for a family that stayed home, and the full amount for one that went to the war"
+      ]
+    },
+    {
+      "name": "the wagon is asked about every time",
+      "file": "sim/road.mjs",
+      "expected": "the wagon stuck again",
+      "caught": true,
+      "failed": [
+        "the wagon stuck again and again is asked about twice on a stretch, and then the family does as it did before; a new stretch asks again"
+      ]
+    },
+    {
+      "name": "the family forgets what it chose",
+      "file": "sim/road.mjs",
+      "expected": "the wagon stuck again",
+      "caught": true,
+      "failed": [
+        "the wagon stuck again and again is asked about twice on a stretch, and then the family does as it did before; a new stretch asks again"
+      ]
+    }
+  ]
+}

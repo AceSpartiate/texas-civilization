@@ -84,6 +84,7 @@ import { STARTS_RULE, namingOf, startProjection, startsInvalid } from './starts.
 import { advanceStarts, startStoryInvalid } from './start-story.mjs';
 import { tejanoInvalid } from './tejano.mjs';
 import { advanceAges, agesInvalid } from './ages.mjs';
+import { HOME_ANSWERS, advanceHomeAsks, answerHomeAsk, homeAnswerChore, homeAsksInvalid } from './home-asks.mjs';
 import { SUPPLY_ANSWERS, advanceSupplies, answerSupply, suppliesInvalid } from './supplies.mjs';
 // The carreta a family makes at home (owner, 2026-09-25): its chore registers itself into the one table (sim/chores.mjs).
 import './carreta.mjs';
@@ -831,6 +832,8 @@ export function stepWorld(world, { realMs = null, decisionBudgetMs, callBudgetMs
   advanceStarts(world);
   // What the army before Béxar asks of the families at home (owner, 2026-09-29, D5: "Supply request"; sim/supplies.mjs).
   advanceSupplies(world);
+  // The winter's news put as questions, and one in each long quiet stretch at home (sim/home-asks.mjs, 2026-12-28).
+  advanceHomeAsks(world);
   // Whatever somebody rode to the army marches with them (sim/keeping.mjs), once the army has moved.
   keepWithRiders(world);
   // Whoever went to the war with the rifle and is home again, or is dead or taken, has let it go (sim/keeping.mjs).
@@ -1225,7 +1228,7 @@ function applyOneAction(world, householdId, input, { now = Date.now(), resumeWin
   // The historical calls are answered by whichever parent or grown child the family sends
   // (docs/FAMILY_CREATION.md step 4). Each handler checks who may answer; travelling, the
   // yard and resting are the main person's (`mainPersonId`: the student's choice, the principal until one is made).
-  const answering = ['go-upriver', 'stay-in-town', 'go-see', 'stay-home', 'help', 'stay', 'turn-out', 'stay-put', 'send-for', 'detachment-go', 'detachment-stay', 'army-answer', 'join-army', ...SUPPLY_ANSWERS, ...MUSTER_ANSWERS].includes(input.action);
+  const answering = ['go-upriver', 'stay-in-town', 'go-see', 'stay-home', 'help', 'stay', 'turn-out', 'stay-put', 'send-for', 'detachment-go', 'detachment-stay', 'army-answer', 'join-army', ...SUPPLY_ANSWERS, ...HOME_ANSWERS, ...MUSTER_ANSWERS].includes(input.action);
   if (!answering && entity.id !== mainPersonId(world, household)) throw new Error('Only your main person can be asked that. Choose them with the star on their row.');
   if (['go-upriver', 'stay-in-town'].includes(input.action)) {
     // Going upriver abandons whatever work was in hand, for the same reason answering
@@ -1271,6 +1274,16 @@ function applyOneAction(world, householdId, input, { now = Date.now(), resumeWin
     const why = callHomeRefusal(world, householdId, entity);
     if (why) throw new Error(why);
     callHome(world, householdId, entity, { beginTravel });
+  }
+  else if (HOME_ANSWERS.includes(input.action)) {
+    // What the family is asked at home (sim/home-asks.mjs). An answer that sends somebody begins the work the list has, by the
+    // quickest way that can, and he leaves what he was doing for it, as for a call to arms.
+    const chore = homeAnswerChore(world, householdId, entity, input.action);
+    if (chore) {
+      if (entity.chore) abandonChore(world, household, entity);
+      beginChore(world, household, entity, chore, { beginTravel, modeAvailability }, input.mode || orderMode(world, household, entity, { action: 'chore', chore }));
+    }
+    answerHomeAsk(world, householdId, entity, input.action);
   }
   else if (SUPPLY_ANSWERS.includes(input.action)) {
     // What the army before Béxar asks for (sim/supplies.mjs): sent from home by whoever answers, so nobody's work is broken off.
@@ -1915,7 +1928,7 @@ export function validateWorld(world) {
   }
   const badExpress = expressesInvalid(world);
   if (badExpress) throw new Error(badExpress);
-  const badCall = callsInvalid(world) || suppliesInvalid(world) || agesInvalid(world);
+  const badCall = callsInvalid(world) || suppliesInvalid(world) || homeAsksInvalid(world) || agesInvalid(world);
   if (badCall) throw new Error(badCall);
   const badShops = shopsInvalid(world) || errandsInvalid(world) || marketsInvalid(world);
   if (badShops) throw new Error(badShops);

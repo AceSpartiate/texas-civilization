@@ -27,6 +27,7 @@ import { decideCampQuestionFor } from './camp.mjs';
 import { answeredFor } from './lapse.mjs';
 import { lapseCall } from './calls.mjs';
 import { lapseSupply, supplyAskFor } from './supplies.mjs';
+import { homeAskFor, lapseHomeAsk } from './home-asks.mjs';
 import { lapseMuster, musterAskFor } from './muster.mjs';
 import { questionWaits, sendOnFrom } from './encounters.mjs';
 import { actingId } from './acting.mjs';
@@ -97,6 +98,15 @@ export function openDecisions(world, { heldFor, fightUp } = {}) {
     if (!ask || !household?.played || household.absent) continue;
     const personId = Object.keys(ask.asks).find(id => ask.asks[id] === 'open' && world.entities[id]) || household.principalId;
     open.push({ key: `call:muster:${householdId}`, personId, call: true, held: Boolean(heldFor?.(household)) || questionWaits(world, householdId, ask) || Boolean(fightUp?.(household)), expire: () => lapseMuster(world, householdId) });
+  }
+  // What the family is asked at home (sim/home-asks.mjs, 2026-12-28), on the same clock and by the same rules: held behind a rider,
+  // in the guided start, and while the family's own fight is on its page.
+  for (const householdId of Object.keys(world.homeAsks || {})) {
+    const household = world.households?.[householdId], ask = homeAskFor(world, householdId);
+    if (!ask || !household?.played || household.absent) continue;
+    const personId = [household.mainId, household.principalId, ...(household.members || [])].find(id => world.entities[id]);
+    if (!personId) continue;
+    open.push({ key: `call:ask:${householdId}:${ask.askId}`, personId, call: true, held: Boolean(heldFor?.(household)) || questionWaits(world, householdId, ask) || Boolean(fightUp?.(household)), expire: () => lapseHomeAsk(world, householdId) });
   }
   return open;
 }

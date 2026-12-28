@@ -1,5 +1,22 @@
 # Claude handoff — Astra foundation
 
+## Game review, group 5: more to decide — 2026-12-28 (branch `fix5-1228`)
+
+Fifth of the six groups (*"Do 1-6 in order."*). docs/HOME_QUESTIONS.md. Same computer only: no Chromebook, projector, LAN or classroom.
+
+- **The winter asks three questions**: Houston's land, the February 1 vote and Travis's letter, each once the family has heard the word.
+- **Four questions at home**, on the days nothing was asked: volunteers at the gate, a neighbour in need, a family on the run with a sick
+  child, and the camp at the river. Autumn's help comes back in December. `world.homeAsks` is new and absent on older classes; `saveVersion`
+  did not move.
+- **The bogged wagon asks twice on a stretch**, then the family does as it did before (docs/ROAD_EAST.md §3c).
+- **A burned farm counts 2 glory, not 40, for a family that stayed home** (docs/BALANCE.md §25).
+- **Two faults the page showed**: the card of somebody indoors was laid across the whole screen, over the family's column; and a request's
+  message opened a waiting rider in place of the request. Both older than this group (public/app.js).
+- **Not done, and the owner's to say**: shorter waits at the rivers for a family that leaves early.
+
+**Tests.** tests/home-asks.test.mjs (9), tests/road.test.mjs (+1), tests/farm-sale.test.mjs (+1), 23 injections
+(`npm run test:home-asks-injections`); `npm run test:home-asks` in a browser.
+
 ## Game review, group 4: teach more and show learning — 2026-12-28 (branch `fix4-1228`)
 
 Fourth of the six groups (*"Do 1-6 in order."*). All of it is docs/TEACHING.md. Same computer only: no Chromebook, projector, LAN or classroom.

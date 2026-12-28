@@ -59,6 +59,16 @@ export const HERD_WITH_FARM = true;
  * the glory that moves the median burned family's final number by as much as the median intact family's farm sale moves its own.
  */
 export const BURNED_FARM_GLORY = 40;
+/**
+ * And for a family that sent nobody to the war (the review of 2026-12-28; docs/BALANCE.md §25, `FIC-GONZ-1245`). Forty was matched to
+ * the middle family, whose own glory is in the hundreds; on a family with two or three it multiplied everything it held by ten, so that
+ * losing the farm took the typical home family from 948 to 4,576. Two brings its median (540) just under what the same families would
+ * have had with their farms saved and sold (572): a burned farm is made up for, and never worth more than a saved one to the middle family.
+ */
+export const HOME_BURNED_FARM_GLORY = 2;
+/** The parts somebody takes by going to the war. A family with none of them stayed home, whatever it sent, gave or voted. */
+const WAR_PARTS = Object.freeze(['fought', 'present', 'willing', 'enlisted', 'served', 'forward']);
+const wentToWar = (world, household) => Object.values(world.glory?.[household.id]?.awards || {}).some(award => WAR_PARTS.includes(award.role));
 
 const HOUSE_NAMES = Object.freeze({ jacal: 'the jacal', 'round-log': 'the round-log cabin', 'hewn-log': 'the hewn-log cabin', 'dog-run': 'the dog-run house' });
 const reales = amount => `${amount} ${amount === 1 ? 'real' : 'reales'}`;
@@ -92,8 +102,9 @@ function housesOf(household) {
 export function farmReckoning(world, household, { left = true } = {}) {
   if (!household || !left) return { kind: 'none' };
   if (farmBurned(household)) {
-    return { kind: 'burned', glory: BURNED_FARM_GLORY, minute: household.flight?.burned ?? null,
-      words: `The farm was burned, so there was nothing left to sell. A burned farm counts ${BURNED_FARM_GLORY} glory.` };
+    const glory = wentToWar(world, household) ? BURNED_FARM_GLORY : HOME_BURNED_FARM_GLORY;
+    return { kind: 'burned', glory, minute: household.flight?.burned ?? null,
+      words: `The farm was burned, so there was nothing left to sell. A burned farm counts ${glory} glory${glory === BURNED_FARM_GLORY ? '' : ' for a family that sent nobody to the war'}.` };
   }
   const holding = holdingOf(world, household);
   const labor = Math.min(holding.acres, Math.round(LABOR_ACRES));

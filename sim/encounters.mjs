@@ -33,6 +33,7 @@ import { QUEUED_QUESTION_MS, limitLeft, limitOut, riderLimitKey, riderOnLimit } 
 import { STUDY_TICK_MS } from './crops.mjs';
 import { RIDER_SPEED } from './travel.mjs';
 import { supplyAskFor } from './supplies.mjs';
+import { homeAskFor } from './home-asks.mjs';
 import { sceneFor, sceneInvalid, sceneView } from './rider-scene.mjs';
 import { askerFor, awayOf, expressScript, kinLine, plainScript, react } from './rider-talk.mjs';
 
@@ -386,7 +387,7 @@ export function questionWaits(world, householdId, question) {
 export function riderMustGo(world, encounter) {
   if (encounter.status !== 'open' || encounter.kind) return false;
   const householdId = encounter.householdId;
-  const closes = [world.marches, world.calls, world.requests, world.rumors].map(table => table?.[householdId])
+  const closes = [...[world.marches, world.calls, world.requests, world.rumors].map(table => table?.[householdId]), homeAskFor(world, householdId)]
     .filter(question => questionWaits(world, householdId, question) && Number.isFinite(question.closes)).map(question => question.closes);
   if (!closes.length) return false;
   const clock = world.decisionClock || {};
@@ -398,7 +399,7 @@ export function riderMustGo(world, encounter) {
 function waitingBehind(world, encounter) {
   const householdId = encounter.householdId;
   // With what the army before Béxar asks (sim/supplies.mjs, owner 2026-09-29), which waits behind a rider as the call does.
-  const questions = [...[world.marches, world.calls, world.requests, world.rumors].map(table => table?.[householdId]), supplyAskFor(world, householdId)].filter(question => questionWaits(world, householdId, question));
+  const questions = [...[world.marches, world.calls, world.requests, world.rumors].map(table => table?.[householdId]), supplyAskFor(world, householdId), homeAskFor(world, householdId)].filter(question => questionWaits(world, householdId, question));
   const home = world.households[householdId]?.homeSiteId;
   const riders = Object.values(world.entities).filter(one => one.id !== encounter.carrierId && one.report?.inPerson && one.report.audience === householdId
     && !one.travel && one.location?.siteId === home && wouldLearn(world, householdId, one.report.topicId, one.report.status));

@@ -1725,4 +1725,28 @@ families ever hungry, mean days hungry, median field harvest, median final - twe
 `ceiling:` twelve families a shape; deaths are still a few families. The director calls off only clearing and the lane, which give nothing
 to eat and can go on for weeks; the house, a fence, the well and the felling are left to finish.
 
+## 25. A burned farm for a family that stayed home (2026-12-28)
 
+The game review of that day played 98 classes (1,699 families with somebody left and a student giving orders). For the 813 that sent nobody to
+the war, losing the farm **raised** the middle family's final number from 948 to 4,576; among those growing cotton to sell, from 1,260 to
+11,528. The 40 glory of `BURNED_FARM_GLORY` was matched (§17) to the middle of all families, whose glory is in the hundreds. A home family has
+about 3, so 40 multiplied all it held by ten.
+
+The home families whose farms burned held 174 reales and 3 glory in the middle. The farm they lost would have sold for about 70.
+
+| Glory for the burned farm | Middle final number | Better off than with the farm saved |
+| --- | --- | --- |
+| 0 | 335 | none |
+| 1 | 420 | 31% |
+| **2** | **540** | 56% |
+| 3 | 655 | 63% |
+| 5 | 869 | 68% |
+| 40 (before) | 4,576 | 95% |
+| *the farm saved and sold* | *572* | |
+
+**2** (`HOME_BURNED_FARM_GLORY`) is the last that leaves the middle family no better off for the fire. A family that sent somebody to the war
+is unchanged at 40: its middle number is 35,544 burned against 62,384 for the same families with their farms saved.
+
+`ceiling:` one amount for every home family. One with a great deal of coin still gains a little by the fire, and one with little loses; an amount
+worked out from what the farm would have sold for is the way out. This is only the burned farm. How a family that does not fight can win is
+the owner's to design.

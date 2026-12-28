@@ -412,6 +412,9 @@ the median *relative* gain instead would give 48). Families: 53% burned, 47% int
 burned, 15 intact, the same for any compensation from 0 to 80 glory - the winners' glory is in the hundreds, so neither the sale nor the
 compensation decides who finishes first; it moves the middle of the table.
 
+**Amended 2026-12-28**: a family that sent nobody to the war counts **2** glory for a burned farm, not 40, which had made the fire worth ten times
+the farm to it (docs/BALANCE.md §25, `FIC-GONZ-1245`). The review put this to the owner as its suggestion, and *"Do 1-6 in order"* took it.
+
 ### 5b. Household goods brought home through the Scrape — owner decision, 2026-09-30 (not released)
 
 **The owner, 2026-09-30, by multiple choice: "A little glory"** (the fourth question left by docs/SCRAPE.md §18, which put the tools,

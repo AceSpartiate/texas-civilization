@@ -19,7 +19,7 @@ import { battleMinutes } from '../sim/military-pacing.mjs';
 import { CHORES } from '../sim/chores.mjs';
 import { WAGON_SPEED, WALK_SPEED } from '../sim/travel.mjs';
 import { share } from '../sim/scrape.mjs';
-import { BOG_SHARE, ROAD_FISH_FOOD, DIG_MILES, LEFT_FOOD_DAYS, PRISONER_SHARE, SPENT_PACE, WARNING_MILES, columnHead, columns, dayOf, pursuit, weatherOf } from '../sim/road.mjs';
+import { BOG_ASKS, BOG_SHARE, ROAD_FISH_FOOD, DIG_MILES, LEFT_FOOD_DAYS, PRISONER_SHARE, SPENT_PACE, WARNING_MILES, columnHead, columns, dayOf, pursuit, weatherOf } from '../sim/road.mjs';
 import { eatenADay } from '../sim/family.mjs';
 import { clockOf } from '../sim/advance.mjs';
 import { WATER_HIGH, WATER_SHUT, waterAt } from '../sim/weather.mjs';
@@ -137,6 +137,29 @@ test('a road question nobody answers lapses with nothing chosen: the wagon stays
   assert.equal(household.flight.bog, undefined, 'the family was left in the mud for ever');
   assert.ok(world.events.some(event => event.householdId === household.id && /The ground has dried enough; the ox drew the wagon out/.test(event.text)), 'the wagon did not come out of the mud when the ground dried');
   assert.equal(household.flight.oxSpentUntil, undefined, 'nobody dug, and the ox was spent');
+  validateWorld(world);
+});
+
+test('the wagon stuck again and again is asked about twice on a stretch, and then the family does as it did before; a new stretch asks again', () => {
+  const world = spring(), household = Object.values(world.households)[0];
+  household.played = true;
+  until(world, () => household.flight?.status === 'ordered', 4000);
+  if (household.flight.status === 'ordered') applyAction(world, household.id, { action: 'flee', entityId: main(world, household).id, take: {}, refuge: 'san-felipe' });
+  const stick = () => { household.flight.bogDay = null; delete household.flight.bog; delete household.flight.ask; delete household.flight.danger; };
+  // Every day is a rain day that bogs: the share is met by trying the days the class deals until one does.
+  const bogged = () => { stick(); until(world, () => household.flight.bog, 400); assert.ok(household.flight.bog, 'the wagon never bogged'); };
+  const asks = () => world.events.filter(event => event.householdId === household.id && /The family is asked what it will do/.test(event.text) && /sank to its axles/.test(event.text)).length;
+  for (let n = 1; n <= BOG_ASKS; n++) {
+    bogged();
+    assert.equal(household.flight.ask?.id, 'bog', `not asked the ${n}. time`);
+    applyAction(world, household.id, { action: 'road-answer', entityId: main(world, household).id, option: 'dig' });
+  }
+  const before = asks();
+  bogged();
+  assert.equal(household.flight.ask, undefined, 'asked a third time');
+  assert.equal(asks(), before);
+  assert.ok(household.flight.bog.freeing, 'the family did not do as it did before');
+  assert.ok(world.events.some(event => event.householdId === household.id && /did as it did before: unload/i.test(event.text)));
   validateWorld(world);
 });
 

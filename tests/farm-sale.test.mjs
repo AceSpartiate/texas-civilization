@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
-import { BURNED_FARM_GLORY, CLEARED_PLOT_REALES, FARM_ACRES_PER_REAL, FENCED_PLOT_REALES, GRAZING_ACRES_PER_REAL, HOUSE_REALES, WELL_REALES, farmAtEnd } from '../sim/farm-sale.mjs';
+import { HOME_BURNED_FARM_GLORY, BURNED_FARM_GLORY, CLEARED_PLOT_REALES, FARM_ACRES_PER_REAL, FENCED_PLOT_REALES, GRAZING_ACRES_PER_REAL, HOUSE_REALES, WELL_REALES, farmAtEnd } from '../sim/farm-sale.mjs';
 import { familyEnding, finalNumber, hostEnding } from '../sim/ending.mjs';
 import { LABOR_ACRES } from '../sim/grants.mjs';
 
@@ -84,6 +84,19 @@ test('a burned farm has nothing to sell and counts glory instead, by whichever a
   // Burned, whatever the house: a farm burned before any house stood is still a burned farm.
   household.improvements = { ...household.improvements, cabin: 'none' };
   assert.equal(farmAtEnd(world, household).kind, 'burned');
+});
+
+test('a burned farm counts little for a family that stayed home, and the full amount for one that went to the war', () => {
+  const { world, household } = farm('farm-sale-home');
+  household.flight = { status: 'returning', orderedMinute: 100, burned: 400 };
+  household.improvements = { ...household.improvements, cabin: 'ruined' };
+  const awards = role => { world.glory['hh-1'] = { total: 3, awards: { one: { event: 'gonzales', personId: household.principalId, role, miles: 0, times: 1, points: 3, minute: 10 } } }; return farmAtEnd(world, household).glory; };
+  for (const role of ['supplied', 'voted', 'helped', 'sheltered']) assert.equal(awards(role), HOME_BURNED_FARM_GLORY, `a family that only ${role} was counted as one at the war`);
+  for (const role of ['fought', 'present', 'enlisted', 'served']) assert.equal(awards(role), BURNED_FARM_GLORY, `a family that ${role} was counted as one that stayed home`);
+  delete world.glory['hh-1'];
+  assert.equal(farmAtEnd(world, household).glory, HOME_BURNED_FARM_GLORY);
+  // The middle home family measured (docs/BALANCE.md §25): 174 reales and 3 glory. Burned, no better off than saved and sold for 70.
+  assert.ok(finalNumber(174, 3 + HOME_BURNED_FARM_GLORY) <= finalNumber(174 + 70, 3) * 1.1, 'losing the farm pays the family that stayed home');
 });
 
 test('nothing is counted while the class runs, between periods, on the invented Gonzales country, or for a family nobody is left of; and no goods are priced', () => {

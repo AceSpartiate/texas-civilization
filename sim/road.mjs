@@ -336,6 +336,22 @@ export function roadAutoAnswer(world, household) {
   return shown.fallback.find(id => shown.options.some(option => option.id === id && option.can)) || shown.options.find(option => option.can)?.id || null;
 }
 
+/**
+ * How often on one stretch of the road the family is asked about the wagon in the mud. The review of 2026-12-28 counted a family
+ * asked fourteen times in one Scrape, the same three answers each time. After this many the family does as it did the last time,
+ * and says so; a new stretch, from a refuge on, asks again (`moveOn`). docs/ROAD_EAST.md §3c, `FIC-GONZ-1244`.
+ */
+export const BOG_ASKS = 2;
+/** The wagon stuck again: what the family chose last time, if it still can, and otherwise waiting for the ground to dry. */
+function bogAsBefore(world, household, stuck) {
+  const flight = household.flight;
+  flight.ask = { id: 'bog', openedMinute: world.minute, openedTick: world.tick };
+  const again = flight.bogAnswer && !roadAnswerRefusal(world, household, flight.bogAnswer) ? flight.bogAnswer : 'wait';
+  tell(world, household, stuck, { importance: 1 });
+  if (roadAnswerRefusal(world, household, again)) { delete flight.ask; flight.bog.waiting = true; return; }
+  answerRoad(world, household, again, 'again');
+}
+
 function openAsk(world, household, id, text) {
   household.flight.ask = { id, openedMinute: world.minute, openedTick: world.tick };
   record(world, 'pressure', { householdId: household.id, importance: 3, claimId: 'FIC-GONZ-049', text: `${text} The family is asked what it will do.` });
@@ -358,12 +374,14 @@ export function answerRoad(world, household, option, how = 'answered') {
   const chosen = ROAD_ASKS[ask.id].options(world, household).find(one => one.id === option);
   delete flight.ask;
   record(world, 'choice', {
-    householdId: household.id, decision: `road-${ask.id}-${option}`, importance: how === 'auto' ? 1 : 2, claimId: 'FIC-GONZ-049',
+    householdId: household.id, decision: `road-${ask.id}-${option}`, importance: ['auto', 'again'].includes(how) ? 1 : 2, claimId: how === 'again' ? 'FIC-GONZ-1244' : 'FIC-GONZ-049',
     text: how === 'silence' ? `Nobody answered for the family. It did what most did: ${chosen.label.toLowerCase()}.`
+      : how === 'again' ? `The wagon stuck again, and the family did as it did before: ${chosen.label.toLowerCase()}.`
       : how === 'auto' ? `The family, deciding for itself, chose: ${chosen.label.toLowerCase()}.`
       : `The family will ${chosen.label.toLowerCase()}.`,
   });
   if (ask.id === 'bog') {
+    flight.bogAnswer = option;
     if (option === 'dig') { flight.bog.freeing = { until: world.minute + digHours(household) * 60, hours: digHours(household) }; tell(world, household, 'The wagon is unloaded and everybody grown is at the wheels and the ox.', { importance: 1 }); }
     else if (option === 'wait') { flight.bog.waiting = true; tell(world, household, 'The family waits by the wagon for the ground to dry.', { importance: 1 }); }
     else if (option === 'abandon') abandonWagon(world, household);
@@ -423,7 +441,7 @@ export function moveOn(world, household, refuge) {
   }
   // The refuge left is a crossing town; it is not waited at again on the way out of it.
   Object.assign(flight, { status: 'fled', refuge, mode, crossed: [at], leftMinute: world.minute });
-  delete flight.arrivedMinute; delete flight.danger; delete flight.oxSpentUntil;
+  delete flight.arrivedMinute; delete flight.danger; delete flight.oxSpentUntil; delete flight.bogAsked;
   // Who rides and who walks, for what the family has at its refuge now (`reseat`).
   reseat(world, household);
   // On foot with the milk cow, at her pace (sim/flight-work.mjs `cowPace`).
@@ -576,7 +594,11 @@ export function advanceRoad(world, household) {
     flight.bogDay = day;
     if (share(world, household.id, `bog:${day}`) < BOG_SHARE) {
       flight.bog = { minute: world.minute, day };
-      openAsk(world, household, 'bog', 'It rained, and on the soft ground the wagon sank to its axles and stuck fast; the ox could not move it.');
+      const stuck = 'It rained, and on the soft ground the wagon sank to its axles and stuck fast; the ox could not move it.';
+      if ((flight.bogAsked || 0) < BOG_ASKS) {
+        flight.bogAsked = (flight.bogAsked || 0) + 1;
+        openAsk(world, household, 'bog', stuck);
+      } else bogAsBefore(world, household, stuck);
     }
   }
   // The ox rested.
