@@ -28,7 +28,7 @@ Third of the six groups (*"Do 1-6 in order."*). Same computer only: no Chromeboo
 
 Second of the six groups (*"Do 1-6 in order."*). Same computer only: no Chromebook, projector, LAN or classroom.
 
-- **The view opens close on the family and stays with them** (public/app.js `familyFrame`). It was 13 miles wide with people 7 px high. Now the wagon fills the screen, the view follows where the family is *drawn* (a traveller fades out between towns), and zooming keeps following. While a place is chosen it shows the whole of the family's land.
+- **The view opens close on the family and stays with them** (public/app.js `familyFrame`). It was 13 miles wide with people 7 px high. Now the wagon fills the screen, the view follows where the family is *drawn* (a traveller fades out between towns), and zooming keeps following. While a place is chosen it shows the whole of the family's land. On the road east and home again it stands back to where the family is drawn the whole way (`flightFrame`): close by they were out of sight between towns and nobody could be made the main person with soldiers coming, which `test:scrape-pursuit` found.
 - **Auto asks what they should keep doing** and stays off until a job is given (docs/FAMILY_PANEL.md, amendment 2026-12-28).
 - **House first, then its place, in one choice** (docs/WOODS_AND_BUILDING.md §6.2, amendment). Each house shows its logs, days and beds. The preview stands on the land before anything is sent, and only places the picked house can stand are suggested.
 - **Two lit works at most** on a bar, and the other ways to food behind "More" (`litWorks`, public/short-bar.js).

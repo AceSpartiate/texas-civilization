@@ -39,7 +39,9 @@ const WRITE = process.env.PROOF_NO_WRITE ? null : 'docs/evidence/movement-browse
 const pass = [];
 const ok = (label, condition = true) => { assert.ok(condition, label); pass.push(label); console.log('PASS', label); };
 
-async function run({ label, interrupt, zoom = 0, tickMs = TICK_MS }) {
+/** How wide the wide run looks, in pixels a mile: far enough off that the Study pace is no faster than a figure at its least height walks. */
+const WIDE_SCALE = 85;
+async function run({ label, interrupt, zoom = 0, wide = false, tickMs = TICK_MS }) {
   const worldFactory = (seed, count) => {
     const world = keepFoundingFamilies(createSettledWorld(seed, count));
     return world;
@@ -73,6 +75,13 @@ async function run({ label, interrupt, zoom = 0, tickMs = TICK_MS }) {
     for (let i = 3; i <= 5; i++) await post('/api/join', { name: `Reader ${i}`, code: app.state.sessionCode });
     await post('/api/command', { id: `proof-start-${crypto.randomUUID()}`, action: 'start' }, hostCookie);
     await page.waitForFunction(() => window.__snapshot?.world.status === 'running');
+    await page.mouse.move(700, 400);
+    if (wide) {
+      // The student's own view opens close since 2026-12-28 and a zoom goes on following: out to the country the wide frame used to show,
+      // and a small drag, so the camera stands still.
+      for (let i = 0; i < 40 && await page.evaluate(limit => window.__camera.scale > limit, WIDE_SCALE); i++) { await page.mouse.wheel(0, 100); await page.waitForTimeout(60); }
+      await page.waitForTimeout(400); await page.mouse.move(900, 250); await page.mouse.down(); await page.mouse.move(880, 250, { steps: 3 }); await page.mouse.up();
+    }
     await page.evaluate(async () => {
       await fetch('/api/command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: `walk-${crypto.randomUUID()}`, action: 'travel', entityId: 'hh-1-thomas', destination: 'gonzales', mode: 'foot' }) });
     });
@@ -84,7 +93,7 @@ async function run({ label, interrupt, zoom = 0, tickMs = TICK_MS }) {
       return { x: rect.left + at.x * rect.width / canvas.width, y: rect.top + at.y * rect.height / canvas.height };
     });
     await page.mouse.move(spot.x, spot.y);
-    for (let i = 0; i < Math.max(1, zoom); i++) await page.mouse.wheel(0, zoom ? -100 : 100);
+    if (!wide) for (let i = 0; i < Math.max(1, zoom); i++) await page.mouse.wheel(0, zoom ? -100 : 100);
     // Let the zoom settle: while the wheel turns the page moves its last drawing rather than redrawing the walkers, and draws
     // them again 250 ms after the last notch (docs/PERFORMANCE_NAVIGATION.md). The walk is measured with the camera still.
     await page.waitForTimeout(600);
@@ -151,7 +160,7 @@ function analyse(samples) {
 const runs = {
   quietClose: await run({ label: 'quiet', interrupt: false, zoom: 8 }),
   busyClose: await run({ label: 'busy', interrupt: true, zoom: 8 }),
-  busyWide: await run({ label: 'wide', interrupt: true, zoom: 2, tickMs: WIDE_TICK_MS }),
+  busyWide: await run({ label: 'wide', interrupt: true, wide: true, tickMs: WIDE_TICK_MS }),
 };
 const result = Object.fromEntries(Object.entries(runs).map(([name, r]) => [name, analyse(r.samples)]));
 console.log(JSON.stringify(result));
