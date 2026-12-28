@@ -166,6 +166,8 @@ try {
     const mark = row?.querySelector('.panel-attention');
     return row?.dataset.waiting === 'true' && mark && !mark.hidden && mark.dataset.need === 'rider' ? encounter.listenerId : null;
   }, null, { timeout: 120000, polling: 100 }).then(handle => handle.jsonValue());
+  // The clock slowed while his mark is read and pressed: at 350 ms a tick he had ridden on as the page was still being asked (2026-12-28).
+  app.setPace(4000);
   const others = await page.evaluate(id => [...document.querySelectorAll('.panel-row')].filter(row => row.dataset.entityId !== id && row.querySelector('.panel-attention')?.dataset.need === 'rider' && !row.querySelector('.panel-attention').hidden).length, listener);
   assert.equal(others, 0, 'a rider who stopped for one person marks somebody else');
   await page.locator('#map-nav [data-view=gonzales]').click();
@@ -193,6 +195,7 @@ try {
   await shot(page, 'rider-opened');
   ok(`a rider stopped for ${listener}: an "!" on that row alone ("${riderLabel}"); pressing it took the camera to them (${riderOpened.miles.toFixed(3)} mi) and opened the conversation, the keyboard on "${riderOpened.focused}"`);
   await page.locator('#encounter .ask-leave').click();
+  app.setPace(350);
   await page.waitForFunction(id => document.querySelector(`.panel-row[data-entity-id="${id}"] .panel-attention`)?.hidden || document.querySelector(`.panel-row[data-entity-id="${id}"] .panel-attention`)?.dataset.need !== 'rider', listener, { timeout: 15000 });
   // Whatever was waiting behind him may come up as he goes, or he may already have ridden on by himself ("Rider leaves at
   // dawn"), so a card still up is put away if it can be; the "!" cleared above is what this step proves.
