@@ -4,10 +4,10 @@ import { drawArmy } from '/army-view.js';
 import { drawFamous, famousArt } from '/famous-view.js';
 import { ProjectionMotion, GaitClock, clipGait, STRIDE, entityClip, drawnClipName, travelHeading, travelDirection, figureScale, carryingInfantClip, mountedInfantClip, carriedWithRider, mountOf, seatOf, teamDrivenBy, wagonTeams, seatedClip, seatLayout, wagonRigClip, openCoverClip, OPEN_WAGON, rigReach, DrawnHeading, passengersOf, bedLayout, passengerClip, SEAT, walksBeside, drawnAlone, mounted, MOUNTED_HEIGHT, figureOf, alongRoute, drawnHeightsPerSecond, drawnMilesASecond, fadeToward, FADE_STALE_MS, GAIT_CEILING, landRuns, paceMilesASecond, travelMilesATick, travelSight, passBegin, passRide, passStep, sameRoad, PASS_BEFORE_MILES, routeIndexAfter, sameJourney, gaitMilesASecond, trailHolds, walkToward, roundCorners } from '/motion.js';
 import { emptyPauseWords, familyRows, PRESENCE_LABELS, sicknessView, storyView, spotlightBanner } from '/live-page.js';
-import { portraitSetsMain, herdMarkOf, actingOf, iconPress, takenInWords, autoLabel, autoLine, callMenu, callPlan, columnRoom, drawIcon, drawMark, drawPortrait, focusFor, isIdle, leftWords, lifeLine, lifeWord, meetingFor, nameToSave, needsOf, panelActions, panelOrder, rankNeeds, requestFor, rowReason, scrollToShow, sickLine, standing, travellingLine, awayLine, armyAwayWords, RENAME_PAUSE_MS, barPerson, lightLoad, loadSpace, larderLevel, larderFill, larderLabel, larderWorse, hungerOf, HUNGER_WORDS, feedsNow, barIcons, nextSteps, goalRoom, WANT_NAMES, plotStage, plotJobFor, plotWorkFor, plotHand, plotHands, keepList, pressHold } from '/family-panel.js';
+import { portraitSetsMain, herdMarkOf, actingOf, iconPress, takenInWords, autoLabel, autoLine, callMenu, callPlan, columnRoom, drawIcon, drawMark, drawPortrait, focusFor, isIdle, leftWords, lifeLine, lifeWord, meetingFor, nameToSave, needsOf, storyLines, panelActions, panelOrder, rankNeeds, requestFor, rowReason, scrollToShow, sickLine, standing, travellingLine, awayLine, armyAwayWords, RENAME_PAUSE_MS, barPerson, lightLoad, loadSpace, larderLevel, larderFill, larderLabel, larderWorse, hungerOf, HUNGER_WORDS, feedsNow, barIcons, nextSteps, goalRoom, WANT_NAMES, plotStage, plotJobFor, plotWorkFor, plotHand, plotHands, keepList, pressHold } from '/family-panel.js';
 import { allowsIcon, lessonAnnouncement, lessonLocks, lessonShowing, lessonWords, lockedNote, pointedKey } from '/lesson.js';
 import { TIPS, TIP_GAP_MS, tipToShow, tipsToReread } from '/tips.js';
-import { drawMoreIcon, moreLabel, moreMemory, namedKeys, shortBar } from '/short-bar.js';
+import { drawMoreIcon, litWorks, moreLabel, moreMemory, namedKeys, shortBar } from '/short-bar.js';
 import { CUE_MARKS, paintMarks } from '/painted-marks.js';
 import { rosterLine } from '/roster-line.js';
 import { mountErrand } from '/errand.js';
@@ -34,7 +34,7 @@ import {groundPattern,paveWay} from '/ground-texture.js';
 import { GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawWeatherAir, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
 /** The weather with the day fully up, for everything drawn into the kept ground (public/weather-art.js `weatherMix`). */
 const STEADY = Object.freeze({ fade: false });
-import { drawHousePlot, houseFootprint, plotCell, plotted, renderHousePlot } from '/house-plot.js';
+import { drawHousePlot, houseCardLines, houseCardPicture, houseFootprint, plotCell, plotted, renderHousePlot } from '/house-plot.js';
 import { CABIN_PEOPLE, PERSON_MILES, YARD_PICTURES, houseOnGround, spacingRefusal, standingAt } from '/sim/house-footprint.mjs';
 import { drawWoodsCover, ensureWoods, stumpsVisible, timberAt, treesNear, treesVisible, woodsLayersFor, woodsShown } from '/woods-view.js';
 import { clearLaid, figureBox, inFront, paintInFront, redrawn } from '/trees-front.js';
@@ -2379,7 +2379,9 @@ function familyFrame(world, canvas, now) {
   const about = [home, at, ...own.map(drawn).filter(point => near(point, home, across * .75))];
   const minX = Math.min(...about.map(p => p.x)), maxX = Math.max(...about.map(p => p.x)), minY = Math.min(...about.map(p => p.y)), maxY = Math.max(...about.map(p => p.y));
   const room = 4 * PERSON_MILES;
-  return { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, scale: Math.max(landScale, Math.min(close, canvas.width * .6 / (maxX - minX + room), canvas.height * .6 / (maxY - minY + room))) };
+  // On the most of them, not halfway to the one who is off fetching water.
+  const mean = key => about.reduce((sum, p) => sum + p[key], 0) / about.length;
+  return { cx: mean('x'), cy: mean('y'), scale: Math.max(landScale, Math.min(close, canvas.width * .6 / (maxX - minX + room), canvas.height * .6 / (maxY - minY + room))) };
 }
 /** `familyFrame`, as close as the student has set it. */
 function familyView(world, canvas, now) {
@@ -3793,6 +3795,9 @@ function drawSitePick(ctx, world, camera) {
     ctx.restore();
     fieldShown = { left: Math.round(a.x), top: Math.round(a.y), right: Math.round(b.x), bottom: Math.round(b.y) };
   }
+  // The house itself, half seen, where it would stand: green ground where it may, red where it may not.
+  const plan = plotCatalogue?.plans.find(each => each.id === housePicked(world));
+  if (plan) drawPlacedHouse(ctx, camera, { placement: { ...sitePick.point, rotation: 0 }, pieces: plan.pieces.map(([type, x, y]) => [type, x, y, plotCatalogue.pieces.find(p => p.id === type).stageCount, 0]) }, .7, sitePick.facts && !sitePick.facts.can ? sitePick.facts.why : null);
   ctx.save();
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,248,226,.9)';
   ctx.beginPath(); ctx.moveTo(at.x, at.y); ctx.lineTo(at.x, at.y - size * 1.6); ctx.stroke();
@@ -5462,7 +5467,7 @@ function renderHousehold(world) {
   const lines = [...ground, ...cargo, ...furnished, ...property.map(entity => ({ key: `entity:${entity.id}`, data: { entityId: entity.id }, text: `${entity.name}: ${entity.kind} at ${placeName(world, entity.location?.siteId)}` }))];
   keepList($('#property'), lines, { key: line => line.key, make: () => element('li', ''), update: (li, line) => { setText(li, line.text); for (const [name, value] of Object.entries(line.data)) setData(li, name, value); } });
   const memory = world.events || [];
-  keepList($('#event-log'), memory.slice(-12).reverse(), { key: event => event.id, make: () => element('li', ''), update: (li, event) => { setText(li, `${event.text || event.type} (${timeLabel(event.minute ?? 0)} into the story)`); setData(li, 'eventId', String(event.id)); } });
+  keepList($('#event-log'), storyLines(memory), { key: event => event.id, make: () => element('li', ''), update: (li, event) => { setText(li, `${event.text || event.type} (${timeLabel(event.minute ?? 0)} into the story${event.times > 1 ? `, ${event.times} times lately` : ''})`); setData(li, 'eventId', String(event.id)); } });
   renderFamilyPanel(world);
   renderCallMenu(world);
   errandPopup.render(world);
@@ -6363,7 +6368,9 @@ function renderFamilyPanel(world) {
     // rest wait behind one "More" that opens the full bar in place, remembered per person for the session. Never behind it: what
     // the person is doing, what glows, and what the tip, the house's card or the refusal line on the screen names.
     const named = bar ? screenNamed(visibleIcons) : new Set();
-    const split = shortBar(visibleIcons, { named, glows: icon => feedsNow(icon.key, larderWas), pointed });
+    // Lit: the one or two works that matter most for this person now, never every way to food at once (`litWorks`).
+    const lit = litWorks(visibleIcons, { pointed, level: larderWas, feeds: feedsNow });
+    const split = shortBar(visibleIcons.map(icon => (icon.cue && !lit.has(icon.key) ? { ...icon, cue: false } : icon)), { named, glows: icon => lit.has(icon.key), pointed });
     const moreOpen = barMore.isOpen(id);
     const barShown = split.more.length && !moreOpen ? split.shown : visibleIcons;
     // Every key the bar holds, behind "More" or not: a goal's way on may press one that waits there (`#panel-tip-ways`).
@@ -6373,7 +6380,7 @@ function renderFamilyPanel(world) {
     seen.at(-1).more = row.moreKeys;
     seen.at(-1).moreOpen = Boolean(split.more.length && moreOpen);
     // The food gauge's level too: the ways to food glow on it (`feedsNow`), so a change of level redescribes the icons.
-    const key = JSON.stringify([visibleReason, travelling, visibleIcons, shutting ? [lesson.step, lesson.allow, lesson.shut, pointed] : null, makeMain, Boolean(homeIcon), larderWas, row.moreKeys, moreOpen]);
+    const key = JSON.stringify([visibleReason, travelling, visibleIcons, shutting ? [lesson.step, lesson.allow, lesson.shut, pointed] : null, makeMain, Boolean(homeIcon), [...lit], row.moreKeys, moreOpen]);
     if (row.iconsKey !== key) {
       row.iconsKey = key;
       row.icons.setAttribute('aria-label', `What ${entity.name} can do`);
@@ -6386,7 +6393,7 @@ function renderFamilyPanel(world) {
       const wanted = shownIcons.length ? shownIcons.map(icon => {
         let button = row.made.get(icon.key);
         if (!button) { button = panelIcon(id, icon); row.made.set(icon.key, button); }
-        describeIcon(button, icon, icon === homeIcon ? null : lessonFor(icon.key));
+        describeIcon(button, icon, icon === homeIcon ? null : lessonFor(icon.key), lit.has(icon.key));
         return button;
       }) : [];
       if (!visibleIcons.length) {
@@ -7086,7 +7093,7 @@ function panelIcon(entityId, icon) {
  * on the one the step is asking for. A shut icon is shut the way a refused one is - dimmed, still focusable, still able
  * to say why - because the student is meant to read it, and because the server refuses it in words either way.
  */
-function describeIcon(button, icon, lesson = null) {
+function describeIcon(button, icon, lesson = null, lit = false) {
   button.dataset.name = icon.name;
   const label = button.querySelector('.panel-action-name');
   if (button.dataset.confirming !== 'true') setText(label, `${icon.active ? 'Now: ' : ''}${icon.name}`);
@@ -7105,9 +7112,9 @@ function describeIcon(button, icon, lesson = null) {
   // Help, not lead (owner, 2026-10-04): the helping-hands badge on work open only to join somebody of its custom at it.
   setData(button, 'help', icon.help ? 'true' : '');
   // The house's work wanting doing, on the idle person the server points at (sim/housework.mjs `houseCue`): it glows, with no words.
-  setData(button, 'cue', icon.cue ? 'true' : '');
-  // A way to food glows while the food is low (owner, 2026-10-02; public/family-panel.js `feedsNow`): the gauge's own level.
-  setData(button, 'feeds', feedsNow(icon.key, larderWas) ? 'true' : '');
+  setData(button, 'cue', icon.cue && lit ? 'true' : '');
+  // A way to food glows while the food is low (owner, 2026-10-02; public/family-panel.js `feedsNow`), the best one or two (`litWorks`).
+  setData(button, 'feeds', lit && !icon.cue && feedsNow(icon.key, larderWas) ? 'true' : '');
   button.dataset.active = String(icon.active);
   if (icon.active) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current');
   // A goal refused only for what the family has not got (docs/FAMILY_PANEL.md §23): greyed like any refusal, and a strip along its
@@ -8150,13 +8157,18 @@ $('#house-options')?.addEventListener('click', async event => {
 // Where the house stands (sim/homesite.mjs). The family taps its own land, the server says what the place is like and
 // lays the lane it would have, and the family sets the house there or looks somewhere else. The server decides.
 let sitePick = null, siteLookPending = false, siteSetPending = false;
+// The house picked before its place (the game review, 2026-12-28), sent with the place when the student sets it there.
+let siteHouse = null, siteHousesShown = '';
+/** The house whose place is being chosen: the one picked here, or the one the family planned already; null while none is, or none can be. */
+const housePicked = world => world?.land?.house?.plan || siteHouse;
+const picksHouse = world => Boolean(plotted(world, plotCatalogue) && world.land.choosingSite?.can && !world.land.house && world.land.choices);
 const siteLooking = () => Boolean(window.__snapshot?.world?.land?.choosingSite?.can);
 async function lookAtSite(point) {
   if (siteLookPending) return;
   siteLookPending = true; sitePick = { point, facts: null }; $('#site-note').textContent = '';
   if (window.__snapshot) render(window.__snapshot);
   try {
-    const result = await api(`/api/site?x=${point.x.toFixed(3)}&y=${point.y.toFixed(3)}`);
+    const result = await api(`/api/site?x=${point.x.toFixed(3)}&y=${point.y.toFixed(3)}${siteHouse ? `&layout=${siteHouse}` : ''}`);
     if (sitePick?.point === point) sitePick.facts = result.facts;
   } catch (error) { $('#site-note').textContent = error.message; }
   finally { siteLookPending = false; if (window.__snapshot) render(window.__snapshot); }
@@ -8358,13 +8370,15 @@ async function askSuggested(job, key) {
   if (window.__snapshot) render(window.__snapshot);
 }
 /** The map's middle on a place, at the zoom it has, as a student panning there would leave it. */
-function centreMapOn(point) {
+function centreMapOn(point, closest = 0) {
   const snapshot = window.__snapshot; if (!snapshot) return;
   const view = cameraFor(snapshot.world, $('#world-map'));
   stopWatching();
-  manualView = { cx: point.x, cy: point.y, scale: view.scale };
+  manualView = { cx: point.x, cy: point.y, scale: Math.max(view.scale, closest) };
   requestMapDraw();
 }
+/** How close the map comes to a suggested place for the house, in pixels to the mile: a house about a hundred pixels high. */
+const HOUSE_LOOK_SCALE = 1700;
 function renderSuggested(root, job, key, picked, look) {
   if (!root) return;
   if (!SUGGESTED_JOBS.has(job)) { root.hidden = true; suggestedFocus = false; return; }
@@ -8379,7 +8393,7 @@ function renderSuggested(root, job, key, picked, look) {
       const button = element('button', place.label);
       button.type = 'button'; button.dataset.index = String(index);
       if (place.words) button.title = place.words;
-      button.addEventListener('click', () => { centreMapOn(place); look({ x: place.x, y: place.y }); });
+      button.addEventListener('click', () => { centreMapOn(place, job === 'site' ? HOUSE_LOOK_SCALE : 0); look({ x: place.x, y: place.y }); });
       return button;
     }), element('p', 'Or move the map with the arrow keys and press Enter for the spot in its middle.', 'suggested-label'));
     if (focused !== null) root.querySelector(`button[data-index="${focused}"]`)?.focus();
@@ -8402,16 +8416,54 @@ function renderSite(world) {
   if (panel.hidden) { sitePick = null; delete $('#site-suggested').dataset.key; return; }
   // The house waits for its site, and these words say so: its card comes when the place is chosen (`houseCard`).
   houseCard({ shown: false });
-  const facts = sitePick?.facts;
+  const facts = sitePick?.facts, picking = picksHouse(world), plan = plotCatalogue?.plans.find(each => each.id === housePicked(world));
+  if (!picking) siteHouse = null;
+  setData(panel, 'picking', String(picking && !siteHouse));
+  renderSiteHouses(world, picking && !siteHouse);
+  $('#site-choose-title').textContent = picking && !siteHouse ? 'Pick your house' : plan ? `Where the ${plan.name.toLowerCase()} stands` : 'Where the house stands';
+  $('#site-house-change').hidden = !(picking && siteHouse);
   $('#site-text').textContent = !choosing.can ? choosing.why
-    : !sitePick ? 'Tap a place on your land, inside the dashed line, to look it over. Once the place is chosen, you choose the house.'
+    : picking && !siteHouse ? 'Pick a house first. Then you choose where on your land it stands.'
+    : !sitePick ? `Tap a place inside the dashed line, or press a suggested one, to look it over.${picking ? '' : ' Once the place is chosen, you choose the house.'}`
     : !facts ? 'Looking the place over…'
     : facts.can ? facts.words : facts.why;
-  $('#site-build').hidden = !facts?.can;
+  $('#site-build').hidden = !facts?.can || (picking && !siteHouse);
+  if (plan) $('#site-build').textContent = 'Build it here';
   $('#site-build').disabled = siteSetPending;
-  if (choosing.can) renderSuggested($('#site-suggested'), 'site', `site:${window.__snapshot?.sessionId}:${window.__snapshot?.mapRevision || 0}`, sitePick?.point, lookAtSite);
+  if (choosing.can && !(picking && !siteHouse)) renderSuggested($('#site-suggested'), 'site', `site:${window.__snapshot?.sessionId}:${window.__snapshot?.mapRevision || 0}`, sitePick?.point, lookAtSite);
   else $('#site-suggested').hidden = true;
 }
+/** The houses to pick from, each with its picture, its logs, its days and its beds. Built again only when what they say changes. */
+function renderSiteHouses(world, open) {
+  const list = $('#site-houses');
+  list.hidden = !open;
+  if (!open) { siteHousesShown = ''; return; }
+  const people = world.household?.members?.length || 0, shape = JSON.stringify([world.land.choices, people]);
+  if (shape === siteHousesShown) { for (const canvas of list.querySelectorAll('canvas:not([data-drawn=true])')) drawHouseChoice(canvas); return; }
+  siteHousesShown = shape;
+  list.replaceChildren(...world.land.choices.map(choice => {
+    const plan = plotCatalogue.plans.find(each => each.id === choice.id), li = element('li', ''), button = element('button', '', 'site-house'), canvas = element('canvas', '');
+    button.type = 'button'; button.dataset.siteHouse = choice.id; button.disabled = !choice.can;
+    canvas.width = 220; canvas.height = 92; canvas.dataset.siteHouse = choice.id; canvas.setAttribute('aria-hidden', 'true');
+    const words = element('span', '', 'site-house-words');
+    words.append(element('strong', plan.name), ...(choice.can ? houseCardLines(plan, people) : [choice.why]).map(line => element('span', line)));
+    button.append(canvas, words); li.append(button);
+    drawHouseChoice(canvas);
+    return li;
+  }));
+}
+function drawHouseChoice(canvas) {
+  houseCardPicture(canvas, plotCatalogue.plans.find(each => each.id === canvas.dataset.siteHouse), plotCatalogue, drawSprite, spriteFrame);
+  canvas.dataset.drawn = String(spriteReady('house-round-log'));
+}
+$('#site-houses')?.addEventListener('click', event => {
+  const button = event.target.closest('button[data-site-house]');
+  if (!button || button.disabled) return;
+  siteHouse = button.dataset.siteHouse; suggestedFocus = true;
+  // A place already looked at is looked at again for this house.
+  if (sitePick) lookAtSite(sitePick.point); else if (window.__snapshot) render(window.__snapshot);
+});
+$('#site-house-change')?.addEventListener('click', () => { siteHouse = null; if (window.__snapshot) render(window.__snapshot); $('#site-houses button:not([disabled])')?.focus(); });
 /**
  * The house site's chooser folded while the family's land is off the screen, and open again once it is back (the gonzales-town
  * proof, 2026-09-30). It opens by itself as the wagon comes in, wherever the student is looking; since the suggested places
@@ -8422,7 +8474,8 @@ function renderSite(world) {
 function foldSiteChooser(world, camera, canvas) {
   const panel = $('#site-choose');
   if (!panel || panel.hidden) return;
-  const mark = world.land?.choosingSite?.mark;
+  // Nothing to go back for until the wagon is in: the chooser says that instead (2026-12-28).
+  const mark = world.land?.choosingSite?.can && world.land.choosingSite.mark;
   const at = mark && camera.toScreen(mark);
   const away = String(Boolean(at) && (at.x < 0 || at.y < 0 || at.x > canvas.width || at.y > canvas.height));
   if (panel.dataset.away !== away) panel.dataset.away = away;
@@ -8432,8 +8485,10 @@ $('#site-build')?.addEventListener('click', async () => {
   if (!sitePick?.facts?.can || siteSetPending) return;
   siteSetPending = true; $('#site-note').textContent = '';
   try {
-    await api('/api/command', { id: `cmd-${Math.random().toString(36).slice(2)}${Date.now()}`, action: 'choose-site', x: +sitePick.point.x.toFixed(3), y: +sitePick.point.y.toFixed(3) });
-    sitePick = null;
+    await api('/api/command', { id: `cmd-${Math.random().toString(36).slice(2)}${Date.now()}`, action: 'choose-site', x: +sitePick.point.x.toFixed(3), y: +sitePick.point.y.toFixed(3), ...(siteHouse && { layout: siteHouse }) });
+    sitePick = null; siteHouse = null;
+    // Back to the family, who set out for it now.
+    manualView = null; followScale = null;
   } catch (error) { $('#site-note').textContent = error.message; }
   finally { siteSetPending = false; if (window.__snapshot) render(window.__snapshot); }
 });

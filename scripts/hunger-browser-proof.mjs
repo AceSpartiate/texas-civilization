@@ -130,6 +130,8 @@ try {
   // The ways to food glow on the bar while the food is low (owner, 2026-10-02; public/family-panel.js `feedsNow`), and not before.
   assert.deepEqual(observed.levels.plenty.feeds, [], `food works glowed while there was plenty: ${observed.levels.plenty.feeds}`);
   for (const level of ['low', 'empty', 'starving']) assert.ok(observed.levels[level].feeds.length, `no food work glowed at ${level}`);
+  // One or two at most, the best of them (the game review, 2026-12-28; public/short-bar.js `litWorks`): six lit pointed at nothing.
+  for (const level of ['low', 'empty', 'starving']) assert.ok(observed.levels[level].feeds.length <= 2, `${observed.levels[level].feeds.length} food works glowed at ${level}`);
   ok(`the ways to food glowed on the bar from low on (${observed.levels.empty.feeds.join(', ')}), and not while there was plenty`);
   assert.ok(observed.levels.plenty.fillWidth > observed.levels.low.fillWidth && observed.levels.low.fillWidth > observed.levels.short.fillWidth, 'the gauge does not empty as the food goes');
   assert.notEqual(observed.levels.weak.shadow, 'none', 'the weak level does not glow');

@@ -116,6 +116,9 @@ export function ate(world, household, eaters, need, had, days) {
 // ------------------------------------------------------------------------------------------------ the tick
 
 const tell = (world, person, text, extra = {}) => record(world, 'consequence', { actorId: person.id, householdId: person.householdId, importance: 2, classification: 'FICTIONAL FOR GAMEPLAY', claimId: CLAIMS.stages, text, ...extra });
+/** The whole name of one, or the first names of several: "Ana, Ben and Lucy". */
+const together = people => (people.length === 1 ? people[0].name : `${people.slice(0, -1).map(givenOf).join(', ')} and ${givenOf(people.at(-1))}`);
+const givenOf = person => person.given || person.name.split(' ')[0];
 const placeName = (world, siteId) => world.map?.sites?.[siteId]?.name || null;
 
 /** The key of one person's minute on the real clock (sim/decision-budget.mjs): forgotten when they are no longer starving. */
@@ -137,16 +140,19 @@ export function advanceHunger(world) {
     let changed = false;
     const ran = people.some(person => stageIn(person) !== 'fed') && !people.some(person => told[person.id]);
     if (ran) record(world, 'consequence', { householdId: household.id, importance: 2, classification: 'FICTIONAL FOR GAMEPLAY', claimId: CLAIMS.stages, text: 'The family has eaten the last of its food.' });
+    // Everybody whose hunger got worse in one meal is one line of the story, not one apiece (the game review, 2026-12-28).
+    const worseNow = { weak: [], starving: [] };
     for (const person of people) {
       const stage = stageIn(person), before = told[person.id] || 'fed';
       if (stage === before) continue;
       const worse = STAGES.indexOf(stage) > STAGES.indexOf(before);
-      if (worse && stage === 'weak') tell(world, person, `${person.name} is weak with hunger.`);
-      if (worse && stage === 'starving') tell(world, person, `${person.name} is starving.`, { importance: 3 });
+      if (worse) worseNow[stage]?.push(person);
       if (!worse && stage === 'fed' && STAGES.indexOf(before) >= STAGES.indexOf('weak')) tell(world, person, `${person.name} has eaten, and is getting ${sexOf(person) === 'female' ? 'her' : 'his'} strength back.`, { importance: 1 });
       if (stage === 'fed') delete told[person.id]; else told[person.id] = stage;
       changed = true;
     }
+    if (worseNow.weak.length) tell(world, worseNow.weak[0], `${together(worseNow.weak)} ${worseNow.weak.length > 1 ? 'are' : 'is'} weak with hunger.`);
+    if (worseNow.starving.length) tell(world, worseNow.starving[0], `${together(worseNow.starving)} ${worseNow.starving.length > 1 ? 'are' : 'is'} starving.`, { importance: 3 });
     for (const id of Object.keys(told)) if (!people.some(person => person.id === id)) { delete told[id]; changed = true; }
     if (changed || household.hungerTold) { if (Object.keys(told).length) household.hungerTold = told; else delete household.hungerTold; }
     if (!watchedFamily(household)) continue;

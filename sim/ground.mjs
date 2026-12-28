@@ -424,7 +424,7 @@ export function siteFacts(point, bounds, rule = 'rivers') {
 export function siteWords(facts, laneMiles) {
   const ground = { timber: 'in the timber', brush: 'on broken ground grown up in brush', open: 'on open ground' }[facts.ground];
   const parts = [`The house will stand ${ground}`];
-  if (facts.nearest) parts[0] += `, ${facts.aboveFeet} feet above ${facts.nearest}`;
+  if (facts.nearest) parts[0] += `, ${facts.aboveFeet} ${facts.aboveFeet === 1 ? 'foot' : 'feet'} above ${facts.nearest}`;
   parts[0] += '.';
   if (facts.water) parts.push(facts.needsWell ? `Water that runs all year is ${facts.waterMiles} miles off at ${facts.water}: too far to carry, until there is a well.` : `Water that runs all year is close by at ${facts.water}.`);
   else parts.push('There is no water that runs all year within three miles: the family will want a well.');

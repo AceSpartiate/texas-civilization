@@ -1,6 +1,6 @@
 {
   "record": "Hunger, in a browser: docs/HUNGER.md",
-  "date": "2026-10-04",
+  "date": "2026-12-28",
   "verdict": "PASS",
   "note": "Same computer only, headless Chrome at 1366x768, 1024x600 and 400x800. The real land with rolled families, played in process to the campaign of October 1835; the first family set to rest with twenty-four days of its eating in the store before it was served, and drained by the rules. No LAN, Chromebook or classroom claim.",
   "cast": {
@@ -18,13 +18,13 @@
     "minute": 27480
   },
   "checks": [
-    "the ways to food glowed on the bar from low on (hunt-land, take-small-game, fish-the-water, work-garden), and not while there was plenty",
+    "the ways to food glowed on the bar from low on (hunt-land, take-small-game), and not while there was plenty",
     "the gauge changed colour at every level: plenty rgba(57, 49, 33, 0.91)/rgb(169, 200, 116); fair rgba(57, 49, 33, 0.91)/rgb(220, 192, 99); low rgba(57, 49, 33, 0.91)/rgb(240, 167, 58); short rgba(112, 46, 20, 0.93)/rgb(240, 122, 60); empty rgba(138, 42, 28, 0.94)/rgb(255, 122, 92); weak rgba(122, 29, 20, 0.95)/rgb(255, 106, 74); starving rgba(110, 16, 12, 0.96)/rgb(255, 90, 68)",
     "the portraits were marked hungry (1), weak (1) and starving (1) with a ring and a bowl; none while there was plenty",
-    "the starving person's \"!\" says \"Polly Proofwright is starving. About 1 min left. And 1 more. Go to Polly Proofwright and answer.\" with 60 s left, and the story card is up in its own red",
+    "the starving person's \"!\" says \"Polly Proofwright is starving. About 1 min left. And 2 more. Go to Polly Proofwright and answer.\" with 60 s left, and the story card is up in its own red",
     "with reduced motion the starving box stands still (none) and keeps its ring",
     "the food box is on the screen and on nothing else at 1366x768, 1024x600 and a phone of 400x800 (the page itself does not scroll sideways)",
-    "the first death by hunger came 60 s after the family was first starving: \"Polly Proofwright died of hunger at home, and was buried there.\"",
+    "the first death by hunger came 61 s after the family was first starving: \"Polly Proofwright died of hunger at home, and was buried there.\"",
     "no page errors"
   ],
   "observed": {
@@ -57,7 +57,7 @@
         "shadow": "none",
         "animation": "larder-flash",
         "tone": "rgb(220, 192, 99)",
-        "fillWidth": 48,
+        "fillWidth": 47,
         "text": "Food 4.9",
         "label": "Food 4.9, about 13 days",
         "flash": true,
@@ -91,10 +91,7 @@
           }
         ],
         "feeds": [
-          "hunt-land",
-          "take-small-game",
-          "fish-the-water",
-          "work-garden"
+          "hunt-land"
         ]
       },
       "short": {
@@ -117,10 +114,7 @@
           }
         ],
         "feeds": [
-          "hunt-land",
-          "take-small-game",
-          "fish-the-water",
-          "work-garden"
+          "hunt-land"
         ]
       },
       "empty": {
@@ -144,9 +138,7 @@
         ],
         "feeds": [
           "hunt-land",
-          "take-small-game",
-          "fish-the-water",
-          "work-garden"
+          "take-small-game"
         ]
       },
       "weak": {
@@ -170,9 +162,7 @@
         ],
         "feeds": [
           "hunt-land",
-          "take-small-game",
-          "fish-the-water",
-          "work-garden"
+          "take-small-game"
         ]
       },
       "starving": {
@@ -191,19 +181,17 @@
             "id": "hh-1-parent-1",
             "hunger": "starving",
             "mark": true,
-            "ring": "rgb(254, 74, 54) 0px 0px 0px 3.97324px inset, rgba(216, 38, 28, 0.863) 0px 0px 15.893px 5.94648px inset"
+            "ring": "rgb(255, 74, 54) 0px 0px 0px 3.9747px inset, rgba(216, 38, 28, 0.863) 0px 0px 15.8988px 5.94941px inset"
           }
         ],
         "feeds": [
           "hunt-land",
-          "take-small-game",
-          "fish-the-water",
-          "work-garden"
+          "take-small-game"
         ]
       }
     },
     "starving": "hh-1-parent-1",
-    "need": "Polly Proofwright is starving. About 1 min left. And 1 more. Go to Polly Proofwright and answer.",
+    "need": "Polly Proofwright is starving. About 1 min left. And 2 more. Go to Polly Proofwright and answer.",
     "card": {
       "accent": "hunger",
       "text": "Keep playing · 2\nNO FOOD\nPolly is starving\n\nAbout 60s left to find food.\n\nPolly Proofwright is starving.\n\nGo to Polly Next message",
@@ -246,9 +234,9 @@
           "button.panel-icon",
           "canvas.",
           "span.panel-action-name",
-          "button.panel-icon",
-          "canvas.",
-          "span.panel-action-name"
+          "li.",
+          "button.site-house",
+          "canvas."
         ]
       }
     },
@@ -256,7 +244,7 @@
       "id": "hh-1-parent-1",
       "name": "Polly Proofwright",
       "age": 42,
-      "afterRealSeconds": 60
+      "afterRealSeconds": 61
     },
     "journal": "Polly Proofwright died of hunger at home, and was buried there."
   },

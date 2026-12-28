@@ -1,16 +1,16 @@
 {
-  "when": "2026-10-10T05:01:58.368Z",
+  "when": "2026-12-28T19:11:25.152Z",
   "pass": [
     "an empty last name says what is needed (\"Type a last name for your family first.\") and the card stays, with the keyboard in the box",
     "on arrival the house-site card is open and no tip stands over it; \"order\" waits for it to close",
     "\"Set the house here\" stands inside the site card without scrolling at 1366x768 (528 <= 529) and 1024x768 (528 <= 529), and a press reaches it",
     "the house chooser (#house-plot) holds the tip; once it closes \"child\" stands, its \"Got it\" is the one pressed, and nothing else changes",
     "after a tip is put away the screen stays clear (4 s later: none standing, \"order\" waiting)",
-    "every grown person's bar is ten tiles or fewer with \"More\", beside what they are at or what glows (Wiley 10 [work], Charity 4 [work], Ruth 10 [rest, keep-house:cue], Winnie 9 [rest], Lavinia 5); the 6-year-old's keeps her works and one play",
-    "\"More\" is reached with the keyboard and opens the full bar in place: 9 works, then 21, the focus kept on it (\"Fewer\")",
+    "every grown person's bar is ten tiles or fewer with \"More\", beside what they are at or what glows (Wiley 11 [work], Charity 4 [work], Ruth 11 [rest, keep-house:cue], Winnie 10 [rest], Lavinia 5); the 6-year-old's keeps her works and one play",
+    "\"More\" is reached with the keyboard and opens the full bar in place: 10 works, then 22, the focus kept on it (\"Fewer\")",
     "\"More\" is per person (closed on Charity), remembered for Wiley across choosing another and a reload, and closes again",
     "a work behind \"More\" (fish-the-water) that the person is set to stands on the short bar, glowing",
-    "a work behind \"More\" that the refusal line names (visit) is drawn on the short bar",
+    "a work behind \"More\" that the refusal line names (survey-plot) is drawn on the short bar",
     "a resting person with work open carries the ringed idle mark, 21px, with nothing over it",
     "a small child's portrait chooses her and shows her bar, with no \"too young to be sent\" and the main person unchanged",
     "the journal's roster reads in sentences (\"Wiley Hill is resting at home.\")",
@@ -76,9 +76,10 @@
         "id": "hh-1-parent-1",
         "age": 37,
         "name": "Wiley",
-        "tiles": 10,
+        "tiles": 11,
         "works": [
           "plant-field",
+          "build-house",
           "visit-shop",
           "fell-trees",
           "hunt-land",
@@ -134,9 +135,10 @@
         "id": "hh-1-child-1",
         "age": 13,
         "name": "Ruth",
-        "tiles": 10,
+        "tiles": 11,
         "works": [
           "plant-field",
+          "build-house",
           "visit-shop",
           "fell-trees",
           "hunt-land",
@@ -176,9 +178,10 @@
         "id": "hh-1-child-2",
         "age": 10,
         "name": "Winnie",
-        "tiles": 9,
+        "tiles": 10,
         "works": [
           "plant-field",
+          "build-house",
           "visit-shop",
           "fell-trees",
           "hunt-land",
@@ -246,9 +249,10 @@
       "before": {
         "id": "hh-1-parent-1",
         "name": "Wiley",
-        "tiles": 10,
+        "tiles": 11,
         "works": [
           "plant-field",
+          "build-house",
           "visit-shop",
           "fell-trees",
           "hunt-land",
@@ -271,12 +275,13 @@
       "full": {
         "id": "hh-1-parent-1",
         "name": "Wiley",
-        "tiles": 22,
+        "tiles": 23,
         "works": [
           "survey-plot",
           "cut-lane",
           "plant-field",
           "fence-plot",
+          "build-house",
           "visit-shop",
           "make-furniture",
           "buy-furniture",
@@ -308,10 +313,10 @@
     },
     "activeShown": "fish-the-water",
     "namedShown": {
-      "target": "visit"
+      "target": "survey-plot"
     },
     "idle": {
-      "id": "hh-1-child-1",
+      "id": "hh-1-parent-1",
       "size": 21,
       "onTop": true,
       "on": "panel-idle-mark",

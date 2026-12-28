@@ -16,7 +16,7 @@
     "Amos Proofwright sent to plant the field from the panel, then put on auto: the row says \"Auto: plant the field\"",
     "Mary Proofwright asked for a job, build-house chosen, and on auto at it",
     "Mary Proofwright on auto and given the harvest before anything is ripe: it is her task, and she waits",
-    "the field planted, grown, brought in and planted again with nobody pressing anything: bare > planted > ripe > bare > planted in 19.3 s",
+    "the field planted, grown, brought in and planted again with nobody pressing anything: bare > planted > ripe > bare > planted in 19.1 s",
     "each row said what auto was doing and, while it waited, why, in the server's words",
     "on, at 1366x768 and 1024x768: both switches read \"Auto ✓\", are pressed, and glow green; the others read \"Auto\" and do not",
     "pressed off: the line goes, and the switch reads \"Auto\" again",
@@ -194,7 +194,7 @@
       4
     ],
     "season": {
-      "seconds": 19.3,
+      "seconds": 19.1,
       "fieldStates": [
         "bare",
         "planted",
@@ -219,7 +219,7 @@
         ]
       },
       "glowSeen": {
-        "at": 0.1,
+        "at": 0.2,
         "looks": [
           {
             "id": "hh-1-parent-1",
@@ -288,7 +288,7 @@
             "shadow": "rgb(111, 191, 74) 0px 0px 0px 2px, rgba(126, 217, 87, 0.8) 0px 0px 12px 4px",
             "background": "rgb(59, 122, 42)",
             "color": "rgb(255, 255, 255)",
-            "line": "Auto: finding themself things to do, for a while. Now playing house with a corn-husk doll.",
+            "line": "Auto: finding themself things to do, for a while. Now galloping a stick horse up and down the yard.",
             "nameFits": true
           }
         ],
@@ -364,7 +364,7 @@
             "shadow": "rgb(111, 191, 74) 0px 0px 0px 2px, rgba(126, 217, 87, 0.8) 0px 0px 12px 4px",
             "background": "rgb(59, 122, 42)",
             "color": "rgb(255, 255, 255)",
-            "line": "Auto: finding themself things to do, for a while. Now playing house with a corn-husk doll.",
+            "line": "Auto: finding themself things to do, for a while. Now galloping a stick horse up and down the yard.",
             "nameFits": true
           }
         ],
@@ -436,7 +436,7 @@
             "shadow": "rgb(111, 191, 74) 0px 0px 0px 2px, rgba(126, 217, 87, 0.8) 0px 0px 12px 4px",
             "background": "rgb(59, 122, 42)",
             "color": "rgb(255, 255, 255)",
-            "line": "Auto: finding themself things to do, for a while. Now playing house with a corn-husk doll.",
+            "line": "Auto: finding themself things to do, for a while. Now galloping a stick horse up and down the yard.",
             "nameFits": true
           }
         ]

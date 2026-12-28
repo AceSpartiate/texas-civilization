@@ -109,6 +109,7 @@ try {
   ok(`on arrival the house-site card is open and no tip stands over it; "${onSite.waiting}" waits for it to close`);
 
   // "Set the house here" inside the card, without scrolling, at both sizes.
+  await page.locator('#site-houses button:not([disabled])').first().click();
   await page.locator('#site-suggested button').first().click();
   await until(page, '"Set the house here" never came', () => !document.querySelector('#site-build').hidden);
   for (const size of [{ width: 1366, height: 768 }, { width: 1024, height: 768 }]) {

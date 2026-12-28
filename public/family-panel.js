@@ -623,8 +623,32 @@ export function needsOf(world, entityId) {
   // (owner, C4: "60 s minimum") the minute in which they cannot die, counted down while it runs (`leftMs`).
   if (entity.sickness?.grave) needs.push({ kind: 'sick', text: `${name}: ${entity.sickness.line || 'very sick.'}`, ...ms(entity.sickness.leftMs) });
   // Starving (sim/hunger.mjs, owner 2026-09-30): the family must find food, and the minute in which they cannot die of it yet.
-  if (entity.hunger?.stage === 'starving') needs.push({ kind: 'hunger', text: `${name} is starving.`, ...ms(entity.hunger.leftMs) });
+  // One warning for the family, not one a person (the game review, 2026-12-28): on the row of whoever has least time, naming them all.
+  if (entity.hunger?.stage === 'starving') {
+    const starving = (world.entities || []).filter(one => one.kind === 'person' && one.householdId === entity.householdId && one.hunger?.stage === 'starving' && !gone(one));
+    const left = one => (Number.isFinite(one.hunger.leftMs) ? one.hunger.leftMs : Infinity);
+    const first = starving.reduce((least, one) => (left(one) < left(least) ? one : least), starving[0]);
+    if (!first || first.id === entityId) needs.push({ kind: 'hunger', text: `${namesTogether(starving.length ? starving : [entity])} ${starving.length > 1 ? 'are' : 'is'} starving.`, ...ms(entity.hunger.leftMs) });
+  }
   return needs.sort(byUrgency);
+}
+
+/** Names said together: "Ana Ruiz", "Ana and Ben", "Ana, Ben and 3 more". One alone has the whole name. */
+export function namesTogether(people) {
+  const first = one => one.given || String(one.name || 'Somebody').split(' ')[0];
+  if (people.length < 2) return people[0]?.name || 'Somebody';
+  if (people.length > 3) return `${people.slice(0, 2).map(first).join(', ')} and ${people.length - 2} more`;
+  return `${people.slice(0, -1).map(first).join(', ')} and ${first(people.at(-1))}`;
+}
+/** The family's story as its journal lists it: newest first, a line said again (whatever its numbers) once, with how often. */
+export function storyLines(events = [], most = 12) {
+  const lines = new Map();
+  for (const event of [...events].reverse()) {
+    const key = String(event.text || event.type).replace(/[\d.,]+/g, '#');
+    const line = lines.get(key);
+    if (line) line.times += 1; else lines.set(key, { ...event, times: 1 });
+  }
+  return [...lines.values()].slice(0, most);
 }
 
 /** Each quarry as a sighting names it (sim/hunting.mjs `GAME[...].a`, written out: this page imports no simulation). */

@@ -98,6 +98,12 @@ try {
 
   // ------------------------------------------------------------- the house site, from a suggested place
   await page.waitForFunction(() => window.__snapshot?.world.land?.choosingSite?.can && !document.querySelector('#site-choose').hidden, null, { timeout: 60000 });
+  // The house first, then its place (2026-12-28), and that with the keys too.
+  await page.evaluate(() => document.querySelector('#world-map').focus());
+  await tabTo('#site-houses button:not([disabled])');
+  const housePicked = await page.evaluate(() => document.activeElement.dataset.siteHouse);
+  await page.keyboard.press('Enter');
+  ok(`the house is picked first, with Tab and Enter: ${housePicked}`);
   await page.waitForFunction(() => !document.querySelector('#site-suggested').hidden && document.querySelectorAll('#site-suggested button').length > 0, null, { timeout: 15000 });
   const sites = await page.locator('#site-suggested button').allTextContents();
   assert.ok(sites.length >= 1 && sites.length <= 3, `one to three sites: ${JSON.stringify(sites)}`);
@@ -130,6 +136,7 @@ try {
   await page.waitForFunction(() => !window.__snapshot?.world.land?.choosingSite, null, { timeout: 15000 });
   const household = app.state.world.households['hh-1'];
   assert.ok(household.site && !household.choosingSite, 'the server set the house site');
+  assert.equal(household.house?.plan, housePicked, 'and planned the house picked for it');
   ok('Tab to "Set the house here" and Enter: the house site is chosen, with no pointer');
   const firstAcres = plotsOf(app.state.world, household).find(plot => plot.id === 'plot-1');
   assert.ok(Math.hypot(firstAcres.x - fieldDrawn.x, firstAcres.y - fieldDrawn.y) < 0.004 && Math.abs(fieldDrawn.side - PLOT_SIDE) < 0.004, `the first ten acres were drawn at ${JSON.stringify(fieldDrawn)} and laid at ${JSON.stringify(firstAcres)}`);

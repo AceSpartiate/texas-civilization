@@ -24,7 +24,7 @@ import { siteFactsFor } from '../sim/homesite.mjs';
 import { SUGGEST_JOBS, suggestPlaces } from '../sim/suggest.mjs';
 import { plotFacts } from '../sim/survey.mjs';
 import { wagonCatalogue } from '../sim/wagon.mjs';
-import { houseCatalogue } from '../sim/houses.mjs';
+import { houseCatalogue, houseSiteFacts } from '../sim/houses.mjs';
 import { plotCatalogue } from '../sim/houseplot.mjs';
 import { woodsCatalogue, woodsTile, woodsTiles } from '../sim/woods-view.mjs';
 import { huntFacts } from '../sim/hunting.mjs';
@@ -1641,7 +1641,8 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
       if (req.method === 'GET' && url.pathname === '/api/site') {
         if (!identity.householdId) return json(res, 403, { error: 'Only a family chooses where its house stands.' });
         const household = state.world.households[identity.householdId];
-        const facts = siteFactsFor(state.world, household, { x: Number(url.searchParams.get('x')), y: Number(url.searchParams.get('y')) });
+        const point = { x: Number(url.searchParams.get('x')), y: Number(url.searchParams.get('y')) }, layout = url.searchParams.get('layout');
+        const facts = layout ? houseSiteFacts(state.world, household, point, layout) : siteFactsFor(state.world, household, point);
         return json(res, 200, { mapId: mapKey(), facts });
       }
       // The errand to town, before it is sent (sim/errands.mjs, docs/TOWNS.md §4b): what the family's own town deals in, the

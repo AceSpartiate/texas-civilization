@@ -215,10 +215,10 @@ export const STEPS = Object.freeze([
     // A family of the poorest means comes in with a cart (sim/means.mjs), and the step says so.
     // A family with no vehicle walks in with its packs, and the step says that instead (owner, 2026-09-25).
     says: (world, household) => walked(household)
-      ? (household.arriving ? 'Your family is walking the track in to land of your own, the ox under its packs. Watch for them to stop.' : 'Choose a place on your own land for the house, and the family will carry its packs over to it.')
+      ? (household.arriving ? 'Your family is walking the track in to land of your own, the ox under its packs. Watch for them to stop.' : 'Choose a house, then the place on your own land where it will stand. The family will carry its packs over to it.')
       : household.arriving
         ? `Your ${haul(household)} is on the track in to land of your own. Watch for it to stop.`
-        : `Choose a place on your own land for the house, and the ${haul(household)} will be drawn over to it.`,
+        : `Choose a house, then the place on your own land where it will stand. The ${haul(household)} will be drawn over to it.`,
     allow: () => ['choose-site', 'plan-house', 'place-piece', 'remove-piece'],
     done: (world, household) => !household.arriving && !choosing(household),
     did: (world, household) => (walked(household) ? 'The family is in, its packs down. It is standing on land of its own.' : `The ${haul(household)} is in. The family is standing on land of its own.`),

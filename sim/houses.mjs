@@ -1,4 +1,5 @@
 import { checkHousePlacement } from './house-placement.mjs';
+import { chooseSite, siteFactsFor } from './homesite.mjs';
 import { layStartingPlot } from './starting-plot.mjs';
 // The house a family chooses, raises, and then lives with.
 //
@@ -308,6 +309,33 @@ export function planHouse(world, household, layout, additional = false, placemen
   // Placed: the first ten acres, while nobody has worked them, are laid again round it (owner, 2026-10-05; sim/starting-plot.mjs).
   if (position) { household.house.placement = position; layStartingPlot(world, household); }
   return household.house;
+}
+
+/** What a spot is like for this house to stand on: the place's own facts, and the whole house's ground and pictures as well. */
+export function houseSiteFacts(world, household, point, layout) {
+  const facts = siteFactsFor(world, household, point);
+  if (!facts.can || !PLANS[layout] || !plotted(world)) return facts;
+  const why = planRefusal(world, household, layout);
+  if (why) return { ...facts, can: false, why };
+  try { checkHousePlacement(world, household, { x: Math.round(point.x * 100) / 100, y: Math.round(point.y * 100) / 100, rotation: 0 }, layout); }
+  catch (error) { return { ...facts, can: false, why: error.message }; }
+  return facts;
+}
+
+/**
+ * The house chosen first, and the place it stands chosen with it (the game review, 2026-12-28): one choice for the family where
+ * there were two placings, the site and then the house on it. Nothing is changed unless both may be.
+ */
+export function chooseHouseSite(world, household, point, layout) {
+  if (!PLANS[layout] || !plotted(world)) throw new Error('That is not a kind of house anybody here builds.');
+  const facts = houseSiteFacts(world, household, point, layout);
+  if (!facts.can) throw new Error(facts.why);
+  chooseSite(world, household, point);
+  const home = world.map.sites[household.homeSiteId];
+  // The first ten acres are laid by the choosing, and laid again round the house; where they have nowhere to go the house stands
+  // on the site without a placing of its own, as every house did before there was one.
+  try { return planHouse(world, household, layout, false, { x: home.x, y: home.y, rotation: 0 }); }
+  catch { return planHouse(world, household, layout); }
 }
 
 /** Why this piece cannot be placed, or null: only on a plot, while the class runs or waits, and where the plot allows. */

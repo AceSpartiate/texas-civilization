@@ -536,5 +536,9 @@ export function plotInvalid(house) {
 export const plotCatalogue = () => ({
   columns: PLOT_COLUMNS, rows: PLOT_ROWS, twoHandedAbove: TWO_HANDED_ABOVE,
   pieces: PIECE_IDS.map(id => { const kind = PIECES[id]; return { id, name: kind.name, w: kind.w, h: kind.h, place: kind.place, pen: Boolean(kind.pen), needs: kind.needs, describe: kind.describe, does: kind.does, stageCount: kind.stages.length, ...plotNeeds([{ type: id, x: 0, y: 0, stage: 0, progress: 0 }]) }; }),
-  plans: PLAN_IDS.map(id => ({ id, name: PLANS[id].name, pieces: PLANS[id].pieces })),
+  // What each house asks and gives, for its card: logs to cut, hours of one person's work once they are cut, and how many sleep in it.
+  plans: PLAN_IDS.map(id => {
+    const pieces = PLANS[id].pieces.map(([type, x, y]) => ({ type, x, y, stage: 0, progress: 0 })), { logs, hours } = plotNeeds(pieces);
+    return { id, name: PLANS[id].name, pieces: PLANS[id].pieces, logs: logs.wall + logs.sill + logs.any, hours, room: plotShelter(pieces, { built: false }).room };
+  }),
 });

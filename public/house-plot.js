@@ -34,6 +34,27 @@ export function nextLine(house, logs) {
   return `Next: ${house.stage}. It wants ${asks ? `${logWords(wants.logs)} logs and ` : ''}about ${wants.hours <= 0.5 ? 'half an hour\u2019s' : `${wants.hours} ${wants.hours === 1 ? 'hour\u2019s' : 'hours\u2019'}`} work; ${have}.`;
 }
 
+const halfDays = hours => Math.max(1, Math.round(hours / 4));
+/** A stretch of building as days of one person's work, to the half day: "half a day", "1 day", "2\u00bd days". */
+export function daysWords(hours) {
+  const halves = halfDays(hours), whole = Math.floor(halves / 2), half = halves % 2 ? '\u00bd' : '';
+  return halves === 1 ? 'half a day' : `${whole}${half} ${halves === 2 ? 'day' : 'days'}`;
+}
+/** What a house asks and gives, for its card: the logs, the days and the beds, against how many the family is. */
+export function houseCardLines(plan, people = 0) {
+  return [
+    plan.logs ? `${plan.logs} logs to cut` : 'No logs: sticks and mud',
+    `About ${daysWords(plan.hours)} to build`,
+    `Beds for ${plan.room}${people > plan.room ? ` (you are ${people})` : ''}`,
+  ];
+}
+/** The finished house's own picture, small, for a card. */
+export function houseCardPicture(canvas, plan, catalogue, drawSprite, spriteFrame) {
+  const ctx = canvas.getContext('2d'), pieces = plan.pieces.map(([type, x, y]) => [type, x, y, catalogue.pieces.find(piece => piece.id === type)?.stageCount || 1, 0]);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawHousePlot(ctx, canvas.width / 2, canvas.height * .8, canvas.height / 2, { house: { pieces } }, catalogue, drawSprite, spriteFrame);
+}
+
 /** Whether this family plans its house on the plot. */
 export const plotted = (world, catalogue) => Boolean(catalogue && world.role !== 'host' && world.land?.plot);
 
@@ -67,9 +88,8 @@ export function renderHousePlot(world, catalogue, { open, send, rerender, drawSp
     const preview = el('canvas');
     preview.width = 280; preview.height = 130;
     preview.setAttribute('aria-hidden', 'true');
-    const finished = (plan?.pieces || []).map(([type, x, y]) => [type, x, y, catalogue.pieces.find(piece => piece.id === type)?.stageCount || 1, 0]);
-    if (drawSprite) drawHousePlot(preview.getContext('2d'), 140, 105, 65, { house: { pieces: finished } }, catalogue, drawSprite, spriteFrame);
-    button.append(preview, el('strong', plan?.name || choice.id), el('span', land.canAddHouse ? 'Build another' : house?.plan === choice.id ? 'Selected' : 'Choose this house'));
+    if (drawSprite && plan) houseCardPicture(preview, plan, catalogue, drawSprite, spriteFrame);
+    button.append(preview, el('strong', plan?.name || choice.id), ...(plan ? houseCardLines(plan, world.household?.members?.length).map(line => el('span', line, 'house-fact')) : []), el('span', land.canAddHouse ? 'Build another' : house?.plan === choice.id ? 'Selected' : 'Choose this house'));
 
     button.type = 'button'; button.dataset.plan = choice.id; button.disabled = !choice.can || pending;
     button.setAttribute('aria-pressed', String(!land.canAddHouse && house?.plan === choice.id));

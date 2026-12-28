@@ -802,6 +802,16 @@ body[data-panel=true] #house-plan,body[data-panel=true] #house-plot{z-index:13}
 #site-choose h2{font-size:19px;margin:2px 0 0;color:#4b3e28}
 #site-choose p{margin:6px 0 0;font-size:14px;line-height:1.45}
 #site-note:empty{display:none}
+#site-choose[data-picking=true] .eyebrow{display:none}
+#site-houses{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+@media (min-width:761px){body #site-choose[data-picking=true]{width:min(50rem,calc(100% - var(--place-left,12px) - 12px))!important}}
+.site-house{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;height:100%;padding:4px 6px 6px;text-align:left;font-size:13px;line-height:1.3;background:#f3ead2;color:#3f3524;border:1px solid #b09a6d;border-radius:6px}
+.site-house:hover:not(:disabled),.site-house:focus-visible{background:#fff6df;border-color:#7a4726}
+.site-house canvas{width:100%;height:auto;flex:none;background:#c9cf9f;border-radius:4px}
+.site-house-words{display:flex;flex-direction:column}
+.site-house strong{font-size:15px}
+.site-house:disabled{opacity:.62}
+#site-house-change{margin-top:8px;min-height:32px;padding:4px 10px;font-size:13px;background:#f3ead2;color:#3f3524;border-color:#b09a6d}
 /* "Set the house here" stays in sight (owner, 2026-10-09: the play-through found it below the card's fold, 33px at 1366 wide and 151px at
    1024): held to the foot of the card while the card scrolls, over the paper's own colour, so it is never scrolled out of reach. */
 #site-build{margin-top:9px;position:sticky;bottom:-13px;z-index:1;box-shadow:0 -10px 10px -4px #f0e4c6,0 13px 0 0 #f0e4c6}

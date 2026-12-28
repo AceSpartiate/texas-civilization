@@ -89,7 +89,7 @@ import { SUPPLY_ANSWERS, advanceSupplies, answerSupply, suppliesInvalid } from '
 import './carreta.mjs';
 import { seatOfTravel } from './company.mjs';
 import { defaultLoad, donePacking, householdFromLoad, loadForWagons, loadInvalid, setLoad, wagonProjection } from './wagon.mjs';
-import { editPlot, houseInvalid, houseProjection, houseSettled, noteLandSeen, planHouse, recordHelpDone } from './houses.mjs';
+import { chooseHouseSite, editPlot, houseInvalid, houseProjection, houseSettled, noteLandSeen, planHouse, recordHelpDone } from './houses.mjs';
 // The way across the family's own land, its paths and its yard (owner, 2026-10-02).
 import { advanceLandPaths, landPathsInvalid, landPathsProjection, pathOrderRefusal, walkRouteInvalid, walkedShown } from './land-paths.mjs';
 import { grantInvalid, grantProjection, layOutGrants, setStock } from './grants.mjs';
@@ -1043,7 +1043,11 @@ function applyOneAction(world, householdId, input, { now = Date.now(), resumeWin
   // arrangement: it names nobody in it and moves nothing in the world.
   if (input.action === 'place-item') { placeItem(world, household, String(input.item || ''), input.spot ? String(input.spot) : null); return; }
   // And where it stands, on the real land, once the wagon is in (sim/homesite.mjs). It refuses in the lobby itself.
-  if (input.action === 'choose-site') { chooseSite(world, household, { x: input.x, y: input.y }); return; }
+  if (input.action === 'choose-site') {
+    if (input.layout !== undefined) chooseHouseSite(world, household, { x: input.x, y: input.y }, input.layout);
+    else chooseSite(world, household, { x: input.x, y: input.y });
+    return;
+  }
   // How they go, asked before the order is sent (owner, 2026-09-24: "when sending someone to travel, the game should ask how
   // they'll travel"; sim/going.mjs) and carried by the order itself: a trip to town, the road out to the timber a chore begins
   // with, a call, the march. Checked where the journey is begun, and refused there in the holder's name. An order with no way
@@ -1487,6 +1491,9 @@ export function projectWorld(world, householdId, role, { includeMap = true, copy
     // this window, where a child going to a parent all afternoon would push out the news a family must read. The rows and the
     // bubbles say them as they happen.
     if (e.ambient) continue;
+    // Nor its day's round - who set out, went to work alongside, finished and came home (importance 1; the game review, 2026-12-28):
+    // a family writes some forty such lines a day, and they pushed out the sale, the sickness and the harvest. The rows show them.
+    if (householdId && role !== 'host' && e.importance < 2) continue;
     if ((householdId && e.householdId === householdId) || (role === 'host' && e.visibility === 'public')) visibleEvents.push(e);
   }
   visibleEvents.reverse();

@@ -47,6 +47,33 @@ export function fieldJob(icons = []) {
   return open || FIELD_JOBS.find(key => icons.some(icon => icon.key === key && icon.goal)) || null;
 }
 
+/** How many of a person's works are lit at once (the game review, 2026-12-28: a bar with six lit pointed at nothing). */
+export const LIT_AT_MOST = 2;
+/** The ways to food in the order they are lit: food already standing or walking about the place, then the surest hunt, then the slower ways. */
+export const FOOD_FIRST = Object.freeze(['harvest-field', 'butcher-hog', 'hunt-land', 'hunt-timber', 'take-small-game', 'fish-the-water', 'butcher-beef',
+  'gather-oysters', 'cut-bee-tree', 'milk-cow', 'work-garden', 'child-eggs', 'hunt-road', 'fish-road', 'milk-road', 'trade-crossing', 'plant-field']);
+/** The food gauge's levels at which food is the first thing and the second. */
+const HUNGRY_LEVELS = new Set(['empty', 'weak', 'starving']);
+
+/**
+ * The works lit on a person's bar, two at most: the step the guided start points at, the house wanting doing (`cue`), then a way to
+ * food while the food is low (`feeds`, public/family-panel.js `feedsNow`) - two ways once the family is out of food or going hungry,
+ * and none while this person is at one already. Only what can be pressed is lit, or, where no way to food can be, the first one the
+ * family is only short of a thing for. A work being done glows as it always did and is not counted: it says what is, not what to do.
+ */
+export function litWorks(icons = [], { pointed = null, level = null, feeds = () => false } = {}) {
+  const lit = new Set();
+  const add = icon => { if (icon && !icon.active && lit.size < LIT_AT_MOST) lit.add(icon.key); };
+  if (pointed) add(icons.find(icon => icon.key === pointed));
+  const food = FOOD_FIRST.map(key => icons.find(icon => icon.key === key)).filter(icon => icon && feeds(icon.key, level));
+  const atFood = icons.some(icon => icon.active && feeds(icon.key, level));
+  const open = food.filter(icon => icon.can), ways = atFood ? [] : open.length ? open : food.filter(icon => icon.goal).slice(0, 1);
+  if (HUNGRY_LEVELS.has(level)) for (const icon of ways) add(icon);
+  add(icons.find(icon => icon.cue));
+  add(ways[0]);
+  return lit;
+}
+
 /** The house's work: a goal greyed for want of a thing still stands on the bar, as the house's card names it. */
 const HOUSE_WORK = 'build-house';
 
