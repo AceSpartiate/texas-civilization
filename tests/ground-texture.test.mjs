@@ -124,7 +124,8 @@ test('every tile the roads ask for is a measured, whole, square frame of the del
     // The painted pixels with no clear padding (public/art.js `spriteImage` reads these): a padded tile draws a seam round every repeat.
     const [, , w, h] = frame.audit.sourceBounds;
     assert.deepEqual([w, h], [512, 512], `${name} is not a whole 512 tile`);
-    assert.equal(frame.audit.visiblePixels, w * h, `${name} has clear pixels inside it`);
+    // But the grass, which is a veil: strokes with the map's own colour clear between them.
+    if (name !== TEXTURES.prairie) assert.equal(frame.audit.visiblePixels, w * h, `${name} has clear pixels inside it`);
   }
 });
 
