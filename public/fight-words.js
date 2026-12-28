@@ -58,7 +58,8 @@ export function mountFightWords({ $, host = false }) {
         // Another fight closes the card; another moment of this one does not.
         if (shown && shown.id !== battle.id) close();
         shown = battle; key = next; placedAt = 0;
-        title.textContent = battle.title || ''; title.hidden = !battle.title;
+        // "Night. Night. The guns fall quiet": a line that opens with its own title says it once.
+        title.textContent = battle.title || ''; title.hidden = !battle.title || battle.brief.startsWith(`${battle.title}.`);
         line.textContent = battle.brief;
       }
       root.hidden = false;
