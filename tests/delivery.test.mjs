@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import { withoutComments } from '../server/plain-code.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -37,7 +38,9 @@ test('the page\'s scripts go gzipped to a browser that takes gzip, and a reload 
     assert.equal(zipped.status, 200);
     assert.equal(zipped.headers['content-encoding'], 'gzip', 'app.js went uncompressed to a browser that asked for gzip');
     assert.ok(zipped.bytes.length < file.length / 2, `app.js gzipped is ${zipped.bytes.length} of ${file.length} bytes`);
-    assert.deepEqual(gunzipSync(zipped.bytes), file);
+    // The file without its comments (server/plain-code.mjs, 2026-12-29).
+    const sent = Buffer.from(withoutComments(file.toString('utf8')));
+    assert.deepEqual(gunzipSync(zipped.bytes), sent);
     assert.equal(Number(zipped.headers['content-length']), zipped.bytes.length);
     assert.match(zipped.headers.vary, /Accept-Encoding/);
     // Never kept without asking, so an updated game is never run from an old copy.
@@ -49,7 +52,7 @@ test('the page\'s scripts go gzipped to a browser that takes gzip, and a reload 
     for (const headers of [{}, { 'Accept-Encoding': 'gzip;q=0, identity' }]) {
       const plain = await request(port, '/app.js', headers);
       assert.equal(plain.headers['content-encoding'], undefined, JSON.stringify(headers));
-      assert.deepEqual(plain.bytes, file);
+      assert.deepEqual(plain.bytes, sent);
       assert.notEqual(plain.headers.etag, zipped.headers.etag);
       assert.equal((await request(port, '/app.js', { ...headers, 'If-None-Match': zipped.headers.etag })).status, 200);
     }

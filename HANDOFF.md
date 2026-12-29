@@ -1,5 +1,19 @@
 # Claude handoff — Astra foundation
 
+## Game review, group 8: for the Chromebook — 2026-12-29 (branch `fix8-1229`)
+
+Owner, 2026-12-29: *"Ensure the game is optimized for its intended use via a Chromebook."* Measured on this computer, slowed six times.
+**Still needs a real Chromebook**: an hour's class on a 4 GB one, for memory, heat and frame rate; and thirty on the school's Wi-Fi.
+
+- **Pictures are let go of** (public/art.js `letSheetsGo`, docs/PERFORMANCE_LOAD.md last section): nothing ever was, and a page reached about a gigabyte.
+- **Nothing is drawn off the screen** (`plainlyOff`), where every town in reach was drawn each frame.
+- **The page's code goes without its comments** (server/plain-code.mjs), nearly half the bytes; the files are untouched, line numbers hold.
+- **A plainer map where drawing is dear** (public/map-camera.js `drawPacing().plain`): over 34 ms a draw for a while, the shadows of what stands, the light on
+  the water and the birds are left out, until a draw costs under 18.
+- **The glossary** (public/glossary.js) looks for its words when the page is idle, and marks again only when they changed.
+
+**Tests.** tests/sheets-let-go.test.mjs (3), tests/plain-code.test.mjs (3), tests/light.test.mjs (pacing); `test:solo-game` holds the memory budget. Each failed under its injection.
+
 ## Game review, group 7: light, shadow, water and motion — 2026-12-29 (branch `fix7-1229`)
 
 Owner, 2026-12-29: *"Add a #7. Review the visuals for the game and improve them. AAA game studio levels of visuals and animation. Add a #8.

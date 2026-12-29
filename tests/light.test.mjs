@@ -88,6 +88,14 @@ test('a page draws at thirty a second only while drawing is cheap, and never for
   assert.equal(pacing.smooth, true, 'a page near the line flips between the two rates');
   for (let i = 0; i < 40; i++) pacing.drew(10000 + i * 100, 25);
   assert.equal(pacing.smooth, false, 'a slow Chromebook is asked for thirty draws a second');
+  // What is only for looks goes when a draw has been dear a while, and does not come back for the little that leaving it out saved.
+  const slow = drawPacing(), run = (ms, times = 60) => { for (let i = 0; i < times; i++) slow.drew(i * 90, ms); return slow.plain; };
+  assert.equal(run(28), false, 'a machine holding twelve a second was given the plain map');
+  slow.drew(0, 400);
+  assert.equal(slow.plain, false, 'one slow draw made the map plain');
+  assert.equal(run(40), true, 'a machine that cannot hold twelve a second was asked for the shadows too');
+  assert.equal(run(30), true, 'the shadows came back as soon as leaving them out had paid, and would flicker');
+  assert.equal(run(12), false, 'the map stayed plain on a machine that had got quick');
   pacing.drew(20000, 60);
   assert.equal(pacing.due(20100, 30), false, 'two draws of 60 ms with less than 60 ms between them');
 });

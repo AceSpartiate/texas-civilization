@@ -149,15 +149,20 @@ export function nearestSpot(spots, point) {
  * `smooth` says the drawing has been cheap lately - under nine milliseconds, taken over the last several draws - so the map may be
  * drawn thirty times a second instead of twelve and still leave the page nearly three quarters of its time (2026-12-29, docs/LIGHT.md).
  *
+ * `plain` says the opposite: the drawing has been dear for a while, over thirty-four milliseconds, near where twelve a second can no longer be
+ * held (42), and what is only for looks is left out - the shadows of what stands, the light on the water, the birds - until a draw without them costs
+ * under eighteen, so that leaving them out does not by itself bring them back (2026-12-29, docs/PERFORMANCE_RENDER.md).
+ *
  * ceiling: the animation runs slower than twelve frames a second wherever a draw costs more than 42 ms; cheaper drawing
  * raises it again by itself.
  */
 export function drawPacing() {
-  let at = -Infinity, cost = 0, usual = 20, easy = false;
+  let at = -Infinity, cost = 0, usual = 20, easy = false, dear = false;
   return {
     // Up to the smooth rate under nine milliseconds and down from it over twelve, so a page near the line does not flip between them.
-    drew(began, ms) { at = began; cost = ms; usual += (Math.min(60, ms) - usual) * .12; easy = usual < (easy ? 12 : 9); },
+    drew(began, ms) { at = began; cost = ms; usual += (Math.min(60, ms) - usual) * .12; easy = usual < (easy ? 12 : 9); dear = usual > (dear ? 18 : 34); },
     get smooth() { return easy; },
+    get plain() { return dear; },
     due(now, fps = 12) { return now - at >= Math.max(1000 / fps, cost * 2); },
     get cost() { return cost; },
   };

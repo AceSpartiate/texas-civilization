@@ -49,19 +49,23 @@ function notifyReady(sheet) {
  * fallback because a sheet was not there still wants it. Before the manifests have been read nothing can be named, and the
  * answer is null: anything that arrives may be wanted.
  */
-let missing = null, manifestsRead = false;
+let missing = null, manifestsRead = false, groundNoting = null;
 export function watchMissing() {
   const noted = manifestsRead ? new Set() : null;
+  const used = groundNoting = new Set();
   missing = noted;
-  return () => { if (missing === noted) missing = null; return noted; };
+  return () => {
+    if (missing === noted) missing = null;
+    if (groundNoting === used) { groundNoting = null; groundSheets = used; }
+    return noted;
+  };
 }
 /**
  * A sheet, decoded before anything draws it (docs/PERFORMANCE_LOAD.md). Fetched as bytes and made an ImageBitmap, the
  * picture is decoded off the main thread; an <img> drawn to a canvas is decoded on the main thread at its first draw,
  * a stall of a tenth of a second or more per sheet on a Chromebook. A browser without createImageBitmap uses <img>.
  * ceiling: a bitmap holds its decoded pixels (about 6 MB a 1254-pixel sheet) for as long as the page is open, where the
- * browser may drop an <img>'s decode under memory pressure. The first view uses 13 sheets; `ImageBitmap.close()` on
- * sheets unused for minutes is the way out if a 4 GB Chromebook runs short over a whole game.
+ * browser may drop an <img>'s decode under memory pressure. `letSheetsGo` below closes the ones a page has stopped using.
  * Measured 2026-09-29 (Chrome tracing, HANDOFF.md): the accelerated canvas still prepares each bitmap on the main thread the
  * first time a canvas draws it (GpuImageDecodeCache, about 5-10 ms a large sheet), so a frame that draws a dozen new sheets
  * pays for all of them. Preparing each sheet ahead, as it arrives, was tried and not kept: it took a third off that frame but
@@ -79,6 +83,8 @@ export const SHEETS_AT_ONCE = 2;
 const WANTED_MS = 1000;
 let sheetsOnTheWire = 0;
 const waitingSheets = new Map();
+/** The sheets asked for by name (`loadArt`), which are never let go of. */
+const keptSheets = new Set();
 const nowMs = () => globalThis.performance?.now?.() ?? Date.now();
 /** Resolves when this sheet may be fetched; `leaveQueue` lets the next one in. `held`: asked for by name, so always wanted. */
 function takeTurn(name, held) {
@@ -164,6 +170,43 @@ function ensureManifests() {
   }
   return manifestPending;
 }
+/**
+ * The sheets a page has stopped drawing are let go of once it holds more than this many bytes of them (2026-12-29, docs/PERFORMANCE_LOAD.md).
+ * Every sheet drawn was kept for as long as the page was open, at about 6 MB each unpacked: over a whole game 960 MB on a student's page and 1.2 GB
+ * on the Host's, where a school Chromebook has 4 GB for everything. Longest unused first, never one drawn or asked after in the last ten seconds
+ * (`SHEET_REST_MS`; four at twice the limit), nor one the kept ground was drawn with, nor the core few. A sheet wanted again comes from the browser's own store, not
+ * over the Wi-Fi (server/delivery.mjs pins it for a year), and what it draws is missing for the moment that takes, as at its first arrival.
+ * ceiling: the limit bends to whatever the screen is using, so a battle that draws from more than this holds more than this.
+ */
+const SHEET_BYTES = 192 * 1024 * 1024, SHEET_REST_MS = 10000, SHEET_REST_PRESSED_MS = 4000;
+let groundSheets = new Set(), sheetsLetGo = 0;
+const weightOf = image => (image.width || 0) * (image.height || 0) * 4;
+/** The picture of a sheet about to be drawn from, and the note that it was. */
+function sheetFor(name) {
+  const image = art.images[name];
+  if (image) { image.usedAt = nowMs(); groundNoting?.add(name); }
+  return image;
+}
+let sweeping = null;
+function letSheetsGo(now = nowMs()) {
+  const all = Object.entries(art.images);
+  let held = all.reduce((sum, [, image]) => sum + weightOf(image), 0);
+  if (held <= SHEET_BYTES) return;
+  for (const [name, image] of all.sort((a, b) => a[1].usedAt - b[1].usedAt)) {
+    if (held <= SHEET_BYTES || now - image.usedAt < (held > SHEET_BYTES * 2 ? SHEET_REST_PRESSED_MS : SHEET_REST_MS)) break;
+    if (keptSheets.has(name) || groundSheets.has(name)) continue;
+    held -= weightOf(image); sheetsLetGo++;
+    delete art.images[name]; sheetPending.delete(name); image.close?.();
+  }
+  // Still over, with some only lately put down: looked at again when they have rested.
+  if (held > SHEET_BYTES && !sweeping) { sweeping = setTimeout(() => { sweeping = null; letSheetsGo(); }, SHEET_REST_PRESSED_MS); sweeping?.unref?.(); }
+}
+/** What is held, for the proofs. */
+export const sheetsHeld = () => {
+  const images = Object.values(art.images), now = nowMs();
+  return { sheets: images.length, bytes: images.reduce((sum, one) => sum + weightOf(one), 0), letGo: sheetsLetGo, limit: SHEET_BYTES,
+    lately: images.filter(one => now - one.usedAt < SHEET_REST_PRESSED_MS).reduce((sum, one) => sum + weightOf(one), 0) };
+};
 /** How many different sheets have been drawn at least once: the proofs' mark of a draw that used a sheet for the first time. */
 const drawnSheets = new Set();
 export const sheetsFirstDrawn = () => drawnSheets.size;
@@ -189,6 +232,7 @@ function retrySheet(name) {
 }
 function requestSheet(name, held = false) {
   if (!art.sheets[name]) return Promise.resolve(null);
+  if (held) keptSheets.add(name);
   const waiting = waitingSheets.get(name);
   if (waiting) { waiting.asked = nowMs(); if (held) waiting.held = true; }
   if (!sheetPending.has(name)) {
@@ -206,7 +250,7 @@ function requestSheet(name, held = false) {
       let image = null;
       try { image = await loadImage(`${WEBP_BASE}${sheetPath(source).replace(/\.png$/, '.webp')}${pin}`); } finally { leaveQueue(); }
       sheetsLoading--;
-      if (image) { art.images[name] = image; sheetFailures.delete(name); } else retrySheet(name);
+      if (image) { image.usedAt = nowMs(); art.images[name] = image; sheetFailures.delete(name); letSheetsGo(); } else retrySheet(name);
       art.status = Object.keys(art.images).length ? 'ready' : 'unavailable';
       notifyReady(name);
       return image;
@@ -322,7 +366,7 @@ function askIdle() {
     for (const [key, { name, appearance, small }] of colourAhead) {
       if (deadline.timeRemaining() < 4) break;
       colourAhead.delete(key);
-      const frame = art.frames[name], image = frame && art.images[frame.sheet];
+      const frame = art.frames[name], image = frame && sheetFor(frame.sheet);
       const kept = personPaletteCache.get(key);
       if (image && (!kept || (kept.small && !small))) colourFrame(image, frame, name, appearance, key, small);
     }
@@ -370,6 +414,15 @@ function offCanvas(ctx, x, y, height) {
   return px < -reach || py < -reach || px > ctx.canvas.width + reach || py > ctx.canvas.height + reach;
 }
 /**
+ * Whether a picture already here is about to be drawn where nobody can see it (2026-12-29): the same towns laid out a hundred miles off the
+ * screen were drawn there too, every frame, and kept their sheets in use. Only a point plainly off is looked at twice, so a drawing on the screen, or
+ * about a point the canvas has been moved to, costs one comparison.
+ */
+function plainlyOff(ctx, x, y, height) {
+  const canvas = ctx.canvas, reach = height * 4 + 64;
+  return Boolean(canvas) && (x < -reach || y < -reach || x > canvas.width + reach || y > canvas.height + reach) && offCanvas(ctx, x, y, height);
+}
+/**
  * The shadow everything standing throws on the ground (public/light.js `SHADOW`; owner, 2026-12-29). `castShadows` turns it on for the
  * draws that follow, off with null, and returns what it was: `{ reach, flat, alpha, foot, least, seen, flame }`. `foot` is the screen y of
  * the thing being drawn: only a picture that stands there or a little below it (a figure's feet are under its point) throws one - not
@@ -404,6 +457,7 @@ function throwShadow(ctx, name, frame, x, y, width, height, { flip = false, lean
   const ax = anchor?.[0] ?? frame.anchorX, ay = anchor?.[1] ?? frame.anchorY;
   if (height < sun.least || ay < .7 || NO_SHADOW.test(name) || (sun.foot !== null && (y < sun.foot - height * .16 || y > sun.foot + height * .6))) return;
   sun.seen?.(name, x, y, width, height);
+  if (sun.bare) return; // the lamps are noted, and nothing is laid (public/app.js, `pacing.plain`)
   const shade = shadeOf(name, frame), was = ctx.globalAlpha;
   if (!shade) return;
   ctx.globalAlpha = was * sun.alpha;
@@ -417,7 +471,8 @@ function throwShadow(ctx, name, frame, x, y, width, height, { flip = false, lean
 }
 export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, anchor, lean = 0, appearance = null, widthScale = 1 } = {}) {
   let frame = art.frames[name];
-  const image = frame && art.images[frame.sheet];
+  if (frame && art.images[frame.sheet] && height > 0 && plainlyOff(ctx, x, y, height)) return frame.w * height / (frame.logicalHeight || frame.h) * widthScale;
+  const image = frame && sheetFor(frame.sheet);
   if (!image || !(height > 0)) {
     if (frame && !image && !offCanvas(ctx, x, y, height)) { missing?.add(frame.sheet); requestSheet(frame.sheet); }
     return 0;
@@ -476,7 +531,7 @@ export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, a
  * so its arrival draws the kept ground again.
  */
 export function spriteImage(name) {
-  const frame = art.frames[name], image = frame && art.images[frame.sheet];
+  const frame = art.frames[name], image = frame && sheetFor(frame.sheet);
   if (frame && !image) { missing?.add(frame.sheet); requestSheet(frame.sheet); }
   if (!image) return null;
   drawnSheets.add(frame.sheet);
@@ -518,7 +573,8 @@ function readyWith(name, seen) {
   seen.add(name);
   const frame = art.frames[name];
   if (!frame) return false;
-  let ready = Boolean(art.images[frame.sheet]);
+  // Asked after is wanted: let go of, it would only be fetched again at once.
+  let ready = Boolean(sheetFor(frame.sheet));
   if (!ready) { missing?.add(frame.sheet); requestSheet(frame.sheet); }
   if (frame.rig) ready = readyWith(frame.rig.head, seen) && ready;
   if (frame.compound) ready = readyWith(frame.compound.patient, seen) && ready;
@@ -620,6 +676,9 @@ export function drawClip(ctx, name, x, y, height, {
   const offset = clip.loop !== false && seed !== 0 && seed !== '' && seed != null ? hashKey(seed) / 4294967296 * duration : 0;
   const sample = sampleClip(clip, timeMs + offset, paused, reducedMotion);
   if (!sample) return 0;
+  // Off the screen, the clip is not moved, turned and drawn there: its width, as if it were (`plainlyOff`).
+  const still = art.frames[sample.sprite];
+  if (still && art.images[still.sheet] && plainlyOff(ctx, x, y, height)) return still.w * height / (still.logicalHeight || still.h);
   const motion = sample.motion, shone = sun;
   // Its shadow from here, before the clip is moved and turned: thrown inside a flipped clip it would fall toward the sun.
   if (sun) {

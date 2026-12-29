@@ -99,7 +99,15 @@ try {
   await host.waitForFunction(() => window.__snapshot?.world.role === 'host' && window.__snapshot.world.status === 'running', null, { timeout: 15000 });
   ok('the solo class view opens from its Host address with the game already running');
 
-  await playWholeGame({ app, student, host, ok, measured, shot });
+  // What the pages hold in pictures over the whole game, every three seconds (public/art.js `letSheetsGo`; docs/PERFORMANCE_LOAD.md, 2026-12-29). This
+  // game runs far faster than a class, so more is in use at once here than there.
+  const held = { student: [], host: [] }, sampling = setInterval(() => {
+    for (const [who, page] of [['student', student], ['host', host]]) page.evaluate(async () => (await import('/art.js')).sheetsHeld().bytes).then(bytes => held[who].push(bytes / 1048576), () => {});
+  }, 3000);
+  try { await playWholeGame({ app, student, host, ok, measured, shot }); } finally { clearInterval(sampling); }
+  measured.picturesMB = Object.fromEntries(Object.entries(held).map(([who, all]) => { all.sort((a, b) => a - b); const at = share => Math.round(all[Math.floor((all.length - 1) * share)]); return [who, { median: at(.5), p90: at(.9), most: at(1), samples: all.length }]; }));
+  for (const [who, one] of Object.entries(measured.picturesMB)) assert.ok(one.samples > 10 && one.median <= 384 && one.p90 <= 700, `the ${who}'s page held too much in pictures: ${JSON.stringify(one)}`);
+  ok(`the pages let go of the pictures they have stopped using (median ${measured.picturesMB.student.median} MB on the student's, ${measured.picturesMB.host.median} on the Host's)`);
 
   // ------------------------------------------------------------------ a new solo game, with the old one on screen
   const ended = app.state.sessionId;

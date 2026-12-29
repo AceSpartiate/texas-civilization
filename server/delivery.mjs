@@ -9,6 +9,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { withoutComments } from './plain-code.mjs';
 
 /** Smaller than this is sent as it is: a gzip header and a CPU slice buy nothing on a one-line answer. */
 export const COMPRESS_MIN_BYTES = 1024;
@@ -67,7 +68,9 @@ export function fileFacts(path, { keep = false, info = statSync(path) } = {}) {
   const stamp = `${info.size}:${info.mtimeMs}`;
   let entry = known.get(path);
   if (!entry || entry.stamp !== stamp || (keep && !entry.content)) {
-    const content = readFileSync(path);
+    const read = readFileSync(path);
+    // The page's scripts go without their comments, and are known by what is sent, so a change to a comment alone sends nothing again.
+    const content = keep && /\.m?js$/.test(path) ? Buffer.from(withoutComments(read.toString('utf8'))) : read;
     entry = { stamp, sha256: createHash('sha256').update(content).digest('hex'), size: content.length };
     if (keep) { entry.content = content; entry.zipped = null; }
     known.set(path, entry);

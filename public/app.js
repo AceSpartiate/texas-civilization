@@ -165,6 +165,9 @@ const EFFECT_EAST = Object.freeze({ flip: false }), EFFECT_WEST = Object.freeze(
 const fellingWords = new Map(), treesFalling = new Map(), TREE_FALL_MS = 1240;
 function workEffect(ctx, name, x, y, height, flip) { return drawSprite(ctx, name, x, y, height, flip ? EFFECT_WEST : EFFECT_EAST); }
 // The painted tools in the work cycles' hands (public/work-art.js `TOOL_PARTS`): the art module lent to `drawWorkLayer`.
+/** The famous people's pictures asked for so far. Up here because a page that opens signed in draws its first snapshot before the rest of this file runs. */
+const famousAsked = new Set();
+const askFamous = (name, ask) => { if (!famousAsked.has(name)) { famousAsked.add(name); ask(name); } };
 const TOOL_ART = Object.freeze({ drawSprite, spriteFrame: name => (spriteReady(name) ? spriteFrame(name) : null) });
 /**
  * What was drawn of each traveller this frame (public/motion.js `travelSight`): how much of them was drawn (1 in view, 0
@@ -4938,7 +4941,7 @@ function drawWorldNow(world) {
   main.setTransform(1, 0, 0, 1, 0, 0); main.globalAlpha = 1; main.globalCompositeOperation = 'source-over';
   main.drawImage(mapBase.canvas, 0, 0);
   drawFloodCurrent(main,floodCurrents,animationTime,{still:reducedMotion.matches});
-  window.__glints = drawRiverGlints(main, glints, animationTime, { still: reducedMotion.matches });
+  window.__glints = drawRiverGlints(main, pacing.plain ? [] : glints, animationTime, { still: reducedMotion.matches });
   // The veil: the fog on the bottoms at the strength the hour leaves it, and the shadow a rain cloud lays on the country.
   // Here, and not at the end, on purpose. Everything a student is entitled to see - a person, a house, a marker, a name -
   // is drawn after this line and at full strength, so the fog can never hide a fact. What a family knows is the server's
@@ -4962,7 +4965,8 @@ function drawWorldNow(world) {
   standing.sort((a, b) => a.y - b.y);
   // Everything standing throws its shadow (public/art.js `castShadows`), as the ground's own trees did into the kept ground. Not zoomed
   // out, where a figure is a speck and its shadow a smudge.
-  const shadow = camera.figure > 9 ? { ...SHADOW, foot: null, least: 9, seen: null, flame: noteFire } : null;
+  // Nor on a machine that is hard put to draw at all (`pacing.plain`): there none is laid (`bare`); the lamps and fires of the night are still lit.
+  const shadow = camera.figure > 9 ? { ...SHADOW, foot: null, least: 9, bare: pacing.plain, seen: null, flame: noteFire } : null;
   for (const item of standing) { if (shadow) { shadow.foot = item.y; shadow.seen = item.lit ? noteLamp : null; castShadows(shadow); } item.draw(); }
   castShadows(null);
   // The air over it all (docs/LIGHT.md): hearth smoke, and by day in fair weather the clouds' shadows and a few birds going over.
@@ -4971,9 +4975,9 @@ function drawWorldNow(world) {
   let clouds = false, birds = 0;
   if (fair && !calm && !battleLit(world) && light.dark < .15 && camera.figure > 9) {
     if (pacing.smooth) { drawCloudShadows(ctx, camera.toScreen({ x: 0, y: 0 }), animationTime); clouds = true; }
-    birds = drawBirds(ctx, animationTime, camera.figure);
+    if (!pacing.plain) birds = drawBirds(ctx, animationTime, camera.figure);
   }
-  window.__air = { hearths, clouds, birds, smooth: pacing.smooth };
+  window.__air = { hearths, clouds, birds, smooth: pacing.smooth, plain: pacing.plain };
   // The hour, over the country and everybody in it and under every name, mark and card.
   window.__light = drawLight(ctx, light, battleLit(world) ? [] : lamps, animationTime, { still: reducedMotion.matches });
   // The names of the towns' buildings, over the towns (public/town-art.js `drawTownLabels`): never under the next roof down.
@@ -9984,8 +9988,9 @@ function render(snapshot) {
   if (snapshot.world?.role === 'host') for (const entity of snapshot.world.others || []) entity.observed = true;
   ensureMap(snapshot); ensureHomes(snapshot); ensureChores(snapshot); ensureFamily(snapshot); ensureLandLevels(mapCache);
   // The famous people this page was sent: their sheets asked for now, so the map's first frame with them is not the one that
-  // waits (public/famous-view.js `famousArt`). A sheet already here or on its way is not asked for twice (public/art.js).
-  for (const one of snapshot.world?.famous || []) { const { sprites, clips } = famousArt(one); sprites.forEach(spriteReady); clips.forEach(clipReady); }
+  // waits (public/famous-view.js `famousArt`). Each once: asked for every tick, two dozen sheets were kept for people a hundred
+  // miles off the screen (public/art.js `letSheetsGo`, 2026-12-29); one let go comes back when its person is drawn.
+  for (const one of snapshot.world?.famous || []) { const { sprites, clips } = famousArt(one); sprites.forEach(name => askFamous(name, spriteReady)); clips.forEach(name => askFamous(name, clipReady)); }
   // And the people of a fight this page is drawing: every pose of their own sheet (Astra's, or Claude's temporary one behind it),
   // so a scene reached by a jump of the clock - the burial party at noon - is drawn from the first frame it is on the field.
   for (const one of snapshot.world?.battle?.people || []) for (const name of Object.values(personArt(one.art) || {}).flat()) {

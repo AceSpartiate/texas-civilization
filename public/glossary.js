@@ -26,26 +26,45 @@ export function mountGlossary({ element }) {
   addEventListener('scroll', close, true);
 
   const marks = [];
+  /** A sentence's words, read once: the panels say the same things tick after tick. */
+  const read = new Map();
+  const wordsOf = text => {
+    let words = read.get(text);
+    if (!words) { if (read.size > 400) read.clear(); read.set(text, words = wordsIn(text)); }
+    return words;
+  };
+  const numbers = new WeakMap(); let last = 0;
+  const numberOf = node => { if (!numbers.has(node)) numbers.set(node, ++last); return numbers.get(node); };
   if (globalThis.CSS?.highlights && globalThis.Highlight) {
     const highlight = new Highlight();
     CSS.highlights.set('glossary', highlight);
-    let waiting = false;
+    let waiting = false, marked = '';
     const scan = () => {
-      waiting = false; marks.length = 0; highlight.clear();
+      waiting = false;
+      const found = [], key = [];
       for (const place of document.querySelectorAll(PLACES)) {
         if (!place.offsetParent && getComputedStyle(place).position !== 'fixed') continue;
         const seen = new Set(), walker = document.createTreeWalker(place, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           if (node.data.length < 4 || node.parentElement.closest(SKIP)) continue;
-          for (const { id, start, end } of wordsIn(node.data)) {
+          for (const { id, start, end } of wordsOf(node.data)) {
             if (seen.has(id)) continue; seen.add(id);
-            const range = new Range(); range.setStart(node, start); range.setEnd(node, end);
-            highlight.add(range); marks.push({ id, range });
+            found.push({ id, node, start, end }); key.push(numberOf(node), start, end);
           }
         }
       }
+      // The same words in the same places: what is marked stands, and nothing is made or painted again.
+      if (key.join() === marked) return;
+      marked = key.join(); marks.length = 0; highlight.clear();
+      for (const { id, node, start, end } of found) {
+        const range = new Range(); range.setStart(node, start); range.setEnd(node, end);
+        highlight.add(range); marks.push({ id, range });
+      }
     };
-    const soon = () => { if (!waiting) { waiting = true; setTimeout(scan, 250); } };
+    // When the page has nothing better to do (2026-12-29): on a timer it fell between a snapshot's changes and their layout, and made the
+    // browser lay the page out twice, every tick.
+    const idle = globalThis.requestIdleCallback ? work => requestIdleCallback(work, { timeout: 1000 }) : work => setTimeout(work, 50);
+    const soon = () => { if (!waiting) { waiting = true; setTimeout(() => idle(scan), 250); } };
     const watcher = new MutationObserver(soon);
     for (const place of document.querySelectorAll(PLACES)) watcher.observe(place, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'data-open'] });
     soon();

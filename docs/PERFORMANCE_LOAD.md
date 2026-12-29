@@ -222,3 +222,29 @@ The game review found the first load had grown back. Same computer, headless Chr
 
 `npm run test:first-load` fails if the join page passes 4 MB, the first minute 26 MB, more than two sheets come at once, or a place the
 student cannot see is fetched. ceiling: it measures bytes on this computer, not the time they take on a school's Wi-Fi.
+
+## Memory over a whole game, and the code without its comments — 2026-12-29 (game review, group 8)
+
+**The pictures a page holds.** A sheet drawn once was kept unpacked, about 6 MB, for as long as the page was open (all 469 are 3 GB). Sampled
+every three seconds through `test:solo-game` (a whole game in five minutes, so the calendar runs far faster than a class and a page meets
+a day's pictures in minutes): even with sheets let go after a minute unused, a student's page held up to **963 MB** and the Host's **1,221 MB**.
+A 4 GB Chromebook closes a page well before its memory is full. Now:
+
+| MB of pictures held, a whole game | Let go after a minute | Now |
+|---|---|---|
+| Student: median / nine times in ten / most | 426 / 963 / 963 | **261 / 415 / 739** |
+| Host: median / nine times in ten / most | 463 / 1,203 / 1,221 | **286 / 523 / 752** |
+
+(Before today nothing was let go at all, so what was live held more than the left column.) `npm run test:solo-game` holds the budget.
+
+- `letSheetsGo` (`public/art.js`): over 192 MB, sheets not drawn or asked after for ten seconds go, longest unused first; over 384 MB, for four. Never the core
+  few nor the kept ground's. One wanted again comes from the browser's own store, not the Wi-Fi.
+- What stands off the screen is no longer drawn there (`plainlyOff`): every town in reach was, each frame, and kept its sheets in use.
+- The famous people's sheets are asked for once each, not every tick for people a hundred miles away.
+
+ceiling: a battle draws from about a hundred sheets, so its peak bends the limit. Sheets kept at half size where they are only drawn small is the way out.
+
+**The page's code** (`server/plain-code.mjs`): sent without its comments, every line keeping its number. All the page's scripts: 1,358 → 740 KB gzipped.
+The files are untouched. Checked once with a real parser over 1,085 files (same tree, no comment left), and by `tests/plain-code.test.mjs` each run.
+
+Same computer, headless Chrome: bytes counted, not a Chromebook's memory measured.
