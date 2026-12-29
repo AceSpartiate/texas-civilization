@@ -159,7 +159,11 @@ export async function playWholeGame(ctx) {
     const person = world().entities[id];
     if (person?.kind !== 'person' || tooYoung(person) || ['dead', 'captured'].includes(person.health?.condition)) continue;
     await asMain(student, id);
-    const keys = await student.evaluate(id => [...document.querySelectorAll(`.panel-row[data-entity-id="${id}"] .panel-icon:not([aria-disabled="true"])[data-action="chore"]`)].map(b => b.dataset.key).filter(k => !['hunt-land', 'fell-trees', 'survey-plot'].includes(k)), id);
+    // Work that can begin now before work that must wait: for somebody on auto the server takes an order it cannot do yet, keeps it
+    // and says so on their row (sim/auto.mjs `waitForTask`, the owner, 2026-09-25), and the icon does not glow. Until 2026-12-28 the
+    // first icon was pressed whichever it was - the harvest, most often, with nothing ripe - and its glow waited for in vain.
+    // The shop is left out with the works chosen on the map: it opens the errand to fill in (docs/TOWNS.md §4b), over the panel.
+    const keys = await student.evaluate(id => [...document.querySelectorAll(`.panel-row[data-entity-id="${id}"] .panel-icon:not([aria-disabled="true"])[data-action="chore"]`)].sort((a, b) => (a.dataset.waits === 'true') - (b.dataset.waits === 'true')).map(b => b.dataset.key).filter(k => !['hunt-land', 'fell-trees', 'survey-plot', 'visit-shop'].includes(k)), id);
     // A family can starve since 2026-09-30 (owner; sim/hunger.mjs): one grown person who is not the one the call will take is set
     // to bring food in - fishing, small game, oysters or a bee tree - and keeps at it on auto, as a student who has watched the
     // food gauge would. Until then the first icon of each was pressed, and the family starved by the spring.
@@ -179,10 +183,14 @@ export async function playWholeGame(ctx) {
       // A work that is a journey asks how they go first (owner, 2026-09-24): the server's suggestion, as a student most often takes.
       await sendTheWay(student);
       took = await student.waitForFunction(({ id, key }) => document.querySelector(`.panel-row[data-entity-id="${id}"] .panel-icon[data-key="${key}"]`)?.dataset.active === 'true' || (document.querySelector('#error')?.textContent || '').trim() || null, { id, key }, { timeout: 8000 }).then(h => h.jsonValue()).catch(() => 'no answer');
+      // Remembered, and their row says what Auto will do, now or once the work in hand is done: the order was taken, and is not pressed again.
+      const order = world().entities[id]?.order;
+      if (took === 'no answer' && order?.chore === key && order.held && await student.evaluate(id => { const row = window.__familyPanel.find(one => one.id === id); return Boolean(row?.auto && row.autoSays); }, id)) { took = 'remembered'; await closeTheWay(); break; }
       await closeTheWay();
     }
     if (food && took === true) measured.fisher = { id, key: food };
-    given.push({ id, key, took });
+    // An order with no answer says what the server has of it, so a failure below can be read.
+    given.push({ id, key, took, ...(took === 'no answer' && { order: world().entities[id]?.order || null, chore: world().entities[id]?.chore?.id || null, aside: Boolean(world().entities[id]?.aside), row: await student.evaluate(id => { const row = window.__familyPanel.find(one => one.id === id); return row && { auto: row.auto, waiting: row.autoWaiting, says: row.autoSays, life: row.life }; }, id) }) });
   }
   // The one bringing food in keeps at it on auto (the switch was pressed above for everybody who has one).
   if (measured.fisher && !world().entities[measured.fisher.id]?.auto) {
@@ -194,8 +202,8 @@ export async function playWholeGame(ctx) {
   if (measured.fisher) measured.fisher.auto = Boolean(world().entities[measured.fisher.id]?.auto);
   ordersDone();
   measured.orders = given;
-  assert.ok(given.some(one => one.took === true), `no order from the panel was taken: ${JSON.stringify(given)}`);
-  ok(`${given.filter(one => one.took === true).length} orders given from the panel and taken`);
+  assert.ok(given.some(one => [true, 'remembered'].includes(one.took)), `no order from the panel was taken: ${JSON.stringify(given)}`);
+  ok(`${given.filter(one => one.took === true).length} orders given from the panel and taken up, ${given.filter(one => one.took === 'remembered').length} kept until they can be done`);
   await shot(student, 'at-work');
 
   // ------------------------------------------------------------------------------- the call, and the first period's end
