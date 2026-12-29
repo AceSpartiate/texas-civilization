@@ -1,13 +1,13 @@
 {
   "record": "home-asks-injections",
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "files": [
     "tests/home-asks.test.mjs",
     "tests/farm-sale.test.mjs",
     "tests/road.test.mjs"
   ],
-  "caught": 23,
-  "of": 23,
+  "caught": 25,
+  "of": 25,
   "injections": [
     {
       "name": "the volunteers come a week early",
@@ -70,7 +70,26 @@
       "expected": "a question waits behind a rider",
       "caught": true,
       "failed": [
-        "a question waits behind a rider with its minutes, and lapses after five real minutes with nothing done"
+        "a question waits behind a rider with its minutes, and lapses after five real minutes with nothing done",
+        "a call to arms comes before a question at home, which waits with its minutes and comes back"
+      ]
+    },
+    {
+      "name": "it hides a call to arms",
+      "file": "sim/directors.mjs",
+      "expected": "a call to arms comes before",
+      "caught": true,
+      "failed": [
+        "a call to arms comes before a question at home, which waits with its minutes and comes back"
+      ]
+    },
+    {
+      "name": "its minutes run while a call stands before it",
+      "file": "sim/decision-budget.mjs",
+      "expected": "a call to arms comes before",
+      "caught": true,
+      "failed": [
+        "a call to arms comes before a question at home, which waits with its minutes and comes back"
       ]
     },
     {

@@ -46,6 +46,11 @@ Fourth of the six groups (*"Do 1-6 in order."*). All of it is docs/TEACHING.md. 
 
 **Tests.** tests/teaching.test.mjs (7), 17 injections caught (`npm run test:teaching-injections`); `npm run test:teaching` in a browser.
 
+## Released as v2026.12.28.3 — 2026-12-28
+
+Game review, group 3 (371375ee). Unit suite and all 121 browser proofs passed on the verify tree (the battles again after the last fix; those that
+failed on a busy machine passed alone); the packaged build was unpacked and started.
+
 ## Game review, group 3: the big moments on the projector — 2026-12-28 (branch `fix3-1228`)
 
 Third of the six groups (*"Do 1-6 in order."*). Same computer only: no Chromebook, projector, LAN or classroom.
