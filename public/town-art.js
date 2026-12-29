@@ -3,39 +3,30 @@
 // The same data the server puts the shopkeepers in, so a keeper always stands at a building that is drawn. Streets and
 // squares go on the ground first; buildings are returned as drawables so they sort with the people standing among them.
 import { drawClip, drawSprite, hasSprite, spriteFrame } from '/art.js';
-import { drawStreets } from '/landscape-art.js';
-import { groundPattern } from '/ground-texture.js';
+import { drawTrodden } from '/trodden.js';
 import { FEET_PER_MILE, townDrawnHeight, townPoint, townSpread } from '/town-layouts.js';
 import { PERSON_MILES } from '/sim/house-footprint.mjs';
 
-/** Streets and public squares, under everything. `project` takes miles from the town's site point to the screen. */
-export function drawTownGround(ctx, layout, project, scale) {
+/** What stands in a town's list of buildings and is no house: nobody goes in and out of it, and the grass grows to its foot. */
+const NO_DOOR = /^(pecan|live-oak|ferry|skiff|survey|cannon|brick|alamo-wall|town-fort)/;
+/**
+ * A town's trodden ground as shapes on the screen, for public/trodden.js `drawTrodden`: its streets, its public squares, and the dirt feet
+ * have worn at each building's foot. `project` takes miles from the town's site point to the screen.
+ */
+export function townTrod(layout, project, scale) {
   // The town is drawn `townSpread` times its survey (sim/town-layouts.mjs `TOWN_SPREAD`): its streets as wide again as far apart.
-  const at = point => project(townPoint(layout, point)), pixelsPerFoot = scale / FEET_PER_MILE, spread = townSpread(layout);
-  // The painted street tile, one for the whole town (public/ground-texture.js): fifty feet of ground a tile, pinned to the
-  // town's corner so the earth stays where it lies as the map is dragged. The squares are the same trodden ground.
-  const tile = Math.max(32, pixelsPerFoot * 50), anchor = at({ x: 0, y: 0 });
-  const earth = groundPattern(ctx, 'street', tile, anchor);
-  ctx.save();
-  for (const square of layout.squares) {
-    // A square is a block (x, y, width, height), or, where the research measured an irregular one, its corner `points`.
-    // A square marked `inPlace` (a burying ground a mile out) keeps its surveyed place and size, as its buildings do.
-    const corners = square.points ? square.points.map(at) : [[0, 0], [square.width, 0], [square.width, square.height], [0, square.height]].map(([dx, dy]) => at({ x: square.x + dx, y: square.y + dy, inPlace: square.inPlace }));
-    ctx.beginPath(); corners.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
-    ctx.globalAlpha = .7; ctx.fillStyle = '#ccb985'; ctx.fill();
-    if (earth) { ctx.globalAlpha = .8; ctx.fillStyle = earth; ctx.fill(); }
-    ctx.globalAlpha = .5; ctx.strokeStyle = '#a59063'; ctx.lineWidth = Math.max(1, pixelsPerFoot * 4 * spread); ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  // A street the town platted and nobody had yet built along is drawn as a faint trace, not a road.
-  drawStreets(ctx,layout.streets.map(street => {
-    // Drawn at six tenths of the platted width: `drawRoad` edges a road half as wide again, and at full width the streets
-    // outweighed the town standing along them.
-    const points = street.points.map(at), width = Math.max(1, street.width * spread * pixelsPerFoot * .6);
-    return {points,width:street.faint?width*.6:width,faint:street.faint};
-  }), { tile, anchor });
-  ctx.restore();
+  const at = point => project(townPoint(layout, point)), pixelsPerFoot = scale / FEET_PER_MILE, spread = townSpread(layout), tall = townDrawnHeight(layout);
+  // A square is a block (x, y, width, height), or, where the research measured an irregular one, its corner `points`.
+  // A square marked `inPlace` (a burying ground a mile out) keeps its surveyed place and size, as its buildings do, and is grass worn thin.
+  const squares = layout.squares.map(square => Object.assign(square.points ? square.points.map(at) : [[0, 0], [square.width, 0], [square.width, square.height], [0, square.height]].map(([dx, dy]) => at({ x: square.x + dx, y: square.y + dy, inPlace: square.inPlace })), { faint: Boolean(square.inPlace) }));
+  // Drawn at six tenths of the platted width: the worn verge is half as wide again, and at full width the streets outweighed the town
+  // standing along them. A street the town platted and nobody had yet built along is a faint trace, not a road.
+  const ways = layout.streets.map(street => { const width = Math.max(1, street.width * spread * pixelsPerFoot * .6); return { kind: 'street', points: street.points.map(at), width: street.faint ? width * .6 : width, faint: street.faint }; });
+  const aprons = layout.buildings.filter(building => !NO_DOOR.test(building.sprite)).map(building => { const p = at(building), h = building.height * tall * pixelsPerFoot; return { x: p.x, y: p.y - h * .02, wide: h * .86, high: h * .36 }; });
+  return { ways, squares, aprons };
 }
+/** The same laid by itself, for a picture of one town; the map lays every way in view together (public/app.js). */
+export function drawTownGround(ctx, layout, project, scale) { return drawTrodden(ctx, { ...townTrod(layout, project, scale), scale, origin: project({ x: 0, y: 0 }), tile: Math.max(48, scale / FEET_PER_MILE * 50) }); }
 
 /**
  * Every building as a drawable. `labels` supplies a keeper's label and trade sprite by building id, from the map's own

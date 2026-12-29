@@ -8,7 +8,7 @@ try{
  browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE});const page=await browser.newPage({viewport:{width:1440,height:1200}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(`http://127.0.0.1:${port}`);
  const proof=await page.evaluate(async()=>{
   const {loadArt,spriteFrame}=await import('/art.js'),{TOWN_LAYOUTS,townPoint}=await import('/town-layouts.js');
-  const {drawTownGround,drawTownLabels,townDrawables}=await import('/town-art.js'),{drawStreets}=await import('/landscape-art.js');
+  const {drawTownGround,drawTownLabels,townDrawables}=await import('/town-art.js'),{turned}=await import('/trodden.js');
   const {drawGonzalesGround,gonzalesDrawables,GONZALES_BUILDINGS}=await import('/gonzales-art.js');
   const {drawBexarGround,bexarDrawables}=await import('/bexar-art.js'),{BEXAR_LAYOUT}=await import('/bexar-layout.js');
   await loadArt();const sprites=[...Object.values(TOWN_LAYOUTS).flatMap(t=>t.buildings.map(b=>b.sprite)),...GONZALES_BUILDINGS.map(b=>b.sprite),...BEXAR_LAYOUT.buildings.map(b=>b.sprite)];
@@ -23,10 +23,10 @@ try{
    const scale=Math.min(300/(maxX-minX||1),225/(maxY-minY||1)),project=p=>({x:x+180+(p.x-(maxX+minX)/2)*scale,y:y+175+(p.y-(maxY+minY)/2)*scale});
    t.draw(project,scale);ctx.restore();ctx.fillStyle='#efdfbb';ctx.fillRect(x,y,360,28);ctx.fillStyle='#493821';ctx.font='16px Georgia';ctx.fillText(t.name,x+10,y+20);
   }
-  let curves=0;const vertices=[];const fake={canvas:{width:500,height:500},globalAlpha:1,save(){},restore(){},beginPath(){},moveTo(x,y){vertices.push([x,y]);},lineTo(x,y){vertices.push([x,y]);},stroke(){},bezierCurveTo(){curves++;}};
-  drawStreets(fake,[{points:[{x:20,y:20},{x:200,y:20},{x:200,y:200}],width:3},{points:[{x:100,y:100},{x:200,y:100}],width:3}]);
-  return {towns:towns.map(t=>t.id),curves,exactJunction:vertices.some(([x,y])=>x===200&&y===100)};
+  // A street keeps its surveyed line: every point of it lies on the survey but at a corner, which is turned within its own width.
+  const street=[{x:20,y:20},{x:200,y:20},{x:200,y:200}],off=Math.max(...turned(street,3).map(p=>Math.min(Math.abs(p.y-20)+Math.max(0,p.x-200),Math.abs(p.x-200)+Math.max(0,20-p.y))));
+  return {towns:towns.map(t=>t.id),offSurvey:+off.toFixed(2)};
  });
- assert.equal(proof.curves,0);assert.ok(proof.exactJunction);assert.deepEqual(errors,[]);mkdirSync('docs/evidence',{recursive:true});await page.locator('#streets-proof').screenshot({path:'docs/evidence/town-streets.png'});
- writeFileSync('docs/evidence/town-streets.json',JSON.stringify({verdict:'PASS',...proof,errors},null,2));console.log(`PASS: ${proof.towns.length} town views; exact street vertices, no curve overshoot`);
+ assert.ok(proof.offSurvey<2,`a street is ${proof.offSurvey} px off its survey`);assert.deepEqual(errors,[]);mkdirSync('docs/evidence',{recursive:true});await page.locator('#streets-proof').screenshot({path:'docs/evidence/town-streets.png'});
+ writeFileSync('docs/evidence/town-streets.json',JSON.stringify({verdict:'PASS',...proof,errors},null,2));console.log(`PASS: ${proof.towns.length} town views; streets on their surveyed lines`);
 }finally{await browser?.close();await app.close();}

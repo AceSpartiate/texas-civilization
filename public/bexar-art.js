@@ -1,5 +1,6 @@
 import {drawSprite,spriteFrame} from '/art.js';
-import {drawStreets,drawWater} from '/landscape-art.js';
+import {drawWater} from '/landscape-art.js';
+import {drawTrodden} from '/trodden.js';
 import {DRAWN_HEIGHT} from '/town-layouts.js';
 import {BEXAR_LAYOUT as town,alamoToBexar} from '/bexar-layout.js';
 import {alamoMassing} from '/alamo-layout.js';
@@ -7,11 +8,13 @@ import {ALAMO_FACES,STOREYS,blockFace,openingFace,wallFace} from '/alamo-faces.j
 
 const corners=r=>[{x:r.x,y:r.y},{x:r.x+r.width,y:r.y},{x:r.x+r.width,y:r.y+r.height},{x:r.x,y:r.y+r.height}];
 function polygon(ctx,points,fill,stroke,width=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}}
+/** Béxar's streets, its plazas and the worn ground at its doors, for public/trodden.js `drawTrodden`. */
+export function bexarTrod(project,pixelsPerFoot){return {ways:town.roads.map(road=>({kind:'street',points:road.points.map(project),width:Math.max(1,road.widthFeet*pixelsPerFoot)})),squares:town.plazas.map(plaza=>corners(plaza).map(project)),
+  aprons:town.buildings.map(b=>{const p=project(b),h=b.heightFeet*pixelsPerFoot;return {x:p.x,y:p.y-h*.02,wide:h*.95,high:h*.36};})};}
 // Shared scenery renderer: no people, hidden events, clock or second simulation.
 export function drawBexarGround(ctx,project,pixelsPerFoot,{river=true}={}){
   if(river)drawWater(ctx,town.river.points.map(project),Math.max(1,town.river.widthFeet*pixelsPerFoot));
-  drawStreets(ctx,town.roads.map(road=>({points:road.points.map(project),width:Math.max(1,road.widthFeet*pixelsPerFoot)})),{tile:Math.max(32,pixelsPerFoot*50),anchor:project({x:0,y:0})});
-  for(const plaza of town.plazas)polygon(ctx,corners(plaza).map(project),'#ccb985','#a59063');
+  drawTrodden(ctx,{...bexarTrod(project,pixelsPerFoot),scale:pixelsPerFoot*5280,origin:project({x:0,y:0}),tile:Math.max(48,pixelsPerFoot*50)});
 }
 
 /*

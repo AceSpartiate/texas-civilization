@@ -47,12 +47,18 @@ rider, smoke or something lying down. The trees' are laid into the kept ground, 
   (`youngGrowth`, `edgeReach`), and where little grows the wood's own trees step down to the grass (`sideHeight`). At the middle distance the green wash is bent by
   the same kind of wander (`bendPicture`) and filled with the crowns of trees (`canopyPattern`, a tile made once from the library's own trees).
   None of the young growth stands in water, on a town's lot, in a cleared field or by a house. ceiling: nobody can fell it; it is drawn low enough to read as brush.
+- **Every road, lane, street and plaza is one trodden ground** (public/trodden.js, `drawTrodden`; owner, 2026-12-29, the second and third of the five passes).
+  Each way was laid over the last in strokes of its own with a tile turned to each piece: ruts broke at bends, streets crossed like sticks, a dead end ran out in a
+  spike, and plazas were blank ruled squares. Now their shapes are filled together in the one dirt, with a soft worn verge that is a blur of the same shape. Ruts
+  are drawn along the way itself and stop where another crosses (`clearOf`); of a road and a street on the same line only the first has them. A surveyed street
+  keeps its line, its corners turned (`turned`). A street that simply ends goes out into the grass. A plaza's edge is worn a few feet either way (`wornRing`).
+  At each building's foot the ground is bare, with a footway to a street close by, never across water. Close enough for this, a town's old pale ruled wash is
+  not drawn. Roads under `THREAD` pixels wide are three plain strokes.
 - **Light carried downstream** (`riverGlints`) over the rivers each frame. A town's own river (Béxar's) and the invented country still use `drawWater`.
 - Redrawing the ground costs what it did by a pond, less along the coast, and up to half as much again over a bay in flood; a frame that only moves people is
   unchanged. ceiling: the waves stand still between redraws; the glints are the movement.
 - **A norther** drives soft tan dust and dead leaves. Never thin threads: tried, and they read as rain, which the record rules out.
 - **Ground** (`drawGroundTone`, `clump`): great soft patches of dry and damp grass, and tufts that grow in drifts with open ground between.
-- **Streets** that simply end run out into the grass.
 - **Air**: a few birds about once a minute, and the shadows of clouds, by day in fair weather. The clouds only where drawing is cheap.
 - **Rain** strikes the ground in small rings, close in only (`drawSplashes`, public/weather-art.js), and only under the rain.
 
@@ -69,7 +75,7 @@ up to nine seconds for it (`drawLines`, public/battle-view.js). The Alamo's assa
 
 ## 6. Checks
 
-tests/wood-edge.test.mjs, tests/open-water.test.mjs (4), the assault's bubbles in tests/battle-alamo-view.test.mjs, each seen to fail with its fault put in;
+tests/wood-edge.test.mjs, tests/trodden.test.mjs, tests/open-water.test.mjs (4), the assault's bubbles in tests/battle-alamo-view.test.mjs, each seen to fail with its fault put in;
 tests/light.test.mjs, with `npm run test:light-injections` (15 faults, all caught). `node scripts/look-shots.mjs --out <dir> --hours 12,18,22` takes
 pictures of one family's land and town at the hours asked for. Costs: docs/PERFORMANCE_RENDER.md. Same computer only: no Chromebook or projector.
 

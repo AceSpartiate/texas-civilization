@@ -159,6 +159,7 @@ const files = new Map([
   ['/open-water.js', ['../public/open-water.js', 'text/javascript']],
   // The weather, drawn: rain, a norther, a storm, fog and high water (docs/WEATHER.md, public/weather-art.js).
   ['/weather-art.js', ['../public/weather-art.js', 'text/javascript']],
+  ['/trodden.js', ['../public/trodden.js', 'text/javascript']],
   ['/wood-edge.js', ['../public/wood-edge.js', 'text/javascript']],
   ['/woods-view.js', ['../public/woods-view.js', 'text/javascript']],
   // Which of the ground's trees are drawn again over somebody walking among them (public/app.js `treesInFront`, 2026-10-05).

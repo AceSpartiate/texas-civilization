@@ -24,7 +24,7 @@ import { clipFor, figureOf } from '/cutscene.js';
 // Which videos to make next: the class's alone, then families two at a time (owner, 2026-09-30: "make two at once").
 import { toStart } from '/making-plan.js';
 import { drawArmy } from '/army-view.js';
-import { drawRoad } from '/landscape-art.js';
+import { drawTrodden } from '/trodden.js';
 import { placeSprite } from '/place-art.js';
 import { createBattleView } from '/battle-view.js';
 
@@ -82,12 +82,14 @@ function cameraOf(beat, script, world) {
 
 /** The roads and the places' own pictures and names, over the ground: what a family would know the country by. */
 function drawCountry(ctx, world, camera) {
+  const ways = [];
   for (const route of Object.values(world.map?.routes || {})) {
     const points = (route.points || []).filter(Boolean).map(camera.toScreen);
     if (points.length < 2) continue;
     const width = Math.max(2, Math.min(46, camera.scale * .012 * (route.kind === 'track' ? .55 : 1) + camera.figure * .22));
-    drawRoad(ctx, points, width);
+    ways.push({ kind: 'road', points, width });
   }
+  drawTrodden(ctx, { ways, scale: camera.scale, origin: camera.toScreen({ x: 0, y: 0 }) });
   for (const site of Object.values(world.map?.sites || {})) {
     if (!['town', 'village', 'landing', 'ferry', 'farmstead', 'distant', 'field', 'camp'].includes(site.kind)) continue;
     const q = camera.toScreen(site);

@@ -15,7 +15,7 @@ export const WATER_TONES = Object.freeze({ deep: '#3f7686', shallow: '#72a3a0', 
 
 const hash = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
 /** Smooth noise over the plane, -1 to 1, the same everywhere for ever. */
-function noise(x, y) {
+export function noise(x, y) {
   const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v);
   return 2 * ((hash(i, j) * (1 - s) + hash(i + 1, j) * s) * (1 - t) + (hash(i, j + 1) * (1 - s) + hash(i + 1, j + 1) * s) * t) - 1;
 }
@@ -137,22 +137,23 @@ function waveTile() {
   ctx.putImageData(image, 0, 0); return waves;
 }
 
-const PAD = 64, SMALL = 4, layers = [];
-function layer(i, width, height) {
+export const SMALL = 4;
+const PAD = 64, layers = [];
+export function layer(i, width, height) {
   const canvas = layers[i] ||= document.createElement('canvas');
   if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
   const ctx = canvas.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.clearRect(0, 0, width, height);
   return ctx;
 }
 /** `from` blurred by `r` pixels of the screen onto a small layer; both small. */
-function blurred(i, from, r) {
+export function blurred(i, from, r) {
   const ctx = layer(i, from.width, from.height);
   if ('filter' in ctx) { ctx.filter = `blur(${Math.max(.3, r / SMALL).toFixed(2)}px)`; ctx.drawImage(from, 0, 0); ctx.filter = 'none'; }
   else { const s = Math.max(1, r / SMALL * 1.6), w = Math.max(1, Math.round(from.width / s)), h = Math.max(1, Math.round(from.height / s)), half = layer(7, w, h); half.drawImage(from, 0, 0, w, h); ctx.drawImage(half.canvas, 0, 0, from.width, from.height); }
   return ctx;
 }
 /** The whole layer in one colour, by how much of `shape` is there (or, `out`, is not). */
-function tinted(ctx, colour, out = false) {
+export function tinted(ctx, colour, out = false) {
   ctx.globalCompositeOperation = out ? 'source-out' : 'source-in'; ctx.fillStyle = colour; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.globalCompositeOperation = 'source-over'; return ctx.canvas;
 }
 

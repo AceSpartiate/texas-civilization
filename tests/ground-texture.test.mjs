@@ -38,19 +38,19 @@ test('while the sheet is missing nothing is laid in tiles, and the caller draws 
   assert.equal(strokes.length, 0, 'something was drawn without the tiles');
 });
 
-test('a road is laid in its tiles once they are here: the flat verge and the rutted dirt, widest first', () => {
+test('a path is laid in its tiles once they are here: the flat verge and the trodden line, widest first', () => {
   loaded();
   const { ctx, strokes } = recorder();
   const points = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 80 }];
-  assert.equal(paveWay(ctx, 'road', points, 20, { tile: 64, anchor: { x: 0, y: 0 } }), true);
+  assert.equal(paveWay(ctx, 'path', points, 20, { tile: 64, anchor: { x: 0, y: 0 } }), true);
   const flat = strokes.filter(s => !s.pattern || s.transform?.b === 0);
   assert.ok(strokes.some(s => s.pattern), 'no tile was laid');
   // The flat layers in their order, then a piece of rutted dirt for each piece of the road.
-  const layers = LAYERS.road.filter(([what]) => what !== 'road');
+  const layers = LAYERS.path.filter(([what]) => what !== 'path');
   assert.deepEqual(strokes.slice(0, layers.length).map(s => s.width), layers.map(([, share]) => 20 * share));
   const along = strokes.slice(layers.length);
   assert.equal(along.length, points.length - 1, 'the rutted dirt is not laid piece by piece');
-  assert.ok(along.every(s => s.alpha === 1 && s.width === 20 * LAYERS.road.at(-1)[1]), 'a piece of the road is see-through or the wrong width');
+  assert.ok(along.every(s => s.alpha === 1 && s.width === 20 * LAYERS.path.at(-1)[1]), 'a piece of the road is see-through or the wrong width');
   assert.ok(flat.length >= layers.length);
 });
 
@@ -58,7 +58,7 @@ test('the rutted dirt runs along each piece, centred on it, and carries on from 
   loaded();
   const { ctx, strokes } = recorder();
   const width = 20, across = width * ALONG_TILE, points = [{ x: 10, y: 10 }, { x: 117, y: 10 }, { x: 117, y: 90 }];
-  paveWay(ctx, 'road', points, width, { tile: 64 });
+  paveWay(ctx, 'path', points, width, { tile: 64 });
   const pieces = strokes.slice(-2).map(s => s.transform);
   // Where a point of the tile (u across, v along, in the tile's own pixels) is drawn on the screen.
   const at = (m, u, v) => ({ x: m.a * u + m.c * v + m.e, y: m.b * u + m.d * v + m.f });
@@ -102,17 +102,12 @@ test('each size of a tile is made once, halving down from the painted 512', () =
 // public/landscape-art.js imports the browser's `/art.js` and cannot be loaded here (tests/ferry-art.test.mjs): its callers
 // are read instead, for the one thing that matters - each lays the tiles and falls back to its old flat strokes without them.
 test('the road, the streets and a family\'s paths are laid in the tiles, and drawn as before without them', () => {
-  const art = readFileSync(new URL('../public/landscape-art.js', import.meta.url), 'utf8');
-  const road = art.slice(art.indexOf('export function drawRoad'), art.indexOf('export function drawStreets'));
-  assert.match(road, /const painted=paveWay\(ctx,'road',/);
-  assert.match(road, /if\(!painted\)\{stroke\(ctx,points,'#ac9f71'/, 'drawRoad does not fall back to its flat strokes');
-  const streets = art.slice(art.indexOf('export function drawStreets'), art.indexOf('export function crossingAngle'));
-  assert.match(streets, /wayLayers\(ctx,'street',tile,anchor\)/);
-  assert.match(streets, /else for\(const layer of \[\['#ac9f71',1\.55\],\['#c2ac7d',1\.2\],\['#d1bc8f',1\]\]/, 'drawStreets does not fall back to its flat colours');
+  const trod = readFileSync(new URL('../public/trodden.js', import.meta.url), 'utf8');
+  assert.match(trod, /const pattern = groundPattern\(ctx, 'street', tile, origin\); ctx\.fillStyle = pattern \|\| TROD\.dirt;/, 'the roads do not fall back to their flat colour');
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   const paths = app.slice(app.indexOf('function drawLandPaths('), app.indexOf('function drawYardFence('));
   assert.match(paths, /textured = paveWay\(ctx, 'path', line, width, \{ tile, anchor \}\);\s*if \(!textured\) \{/, 'drawLandPaths does not fall back to its flat strokes');
-  assert.match(app, /drawRoad\(ctx,worn,width,\{tile:roadTile,anchor:worldOrigin\}\)/, 'the map\'s roads are not pinned to the world');
+  assert.match(app, /drawTrodden\(ground, \{ \.\.\.trod, scale: camera\.scale, origin: worldOrigin, tile: roadTile/, 'the map\'s roads are not pinned to the world');
 });
 
 test('every tile the roads ask for is a measured, whole, square frame of the delivered sheet', () => {

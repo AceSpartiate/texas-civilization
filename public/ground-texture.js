@@ -18,23 +18,20 @@
 import { curveSegment, curveThrough } from './curve.js';
 
 /** The sheet's tiles, by what they are laid on. */
-export const TEXTURES = Object.freeze({ road: 'road-tile-wagon', street: 'road-tile-street', path: 'road-tile-path', verge: 'road-tile-verge', prairie: 'ground-prairie' });
+export const TEXTURES = Object.freeze({ street: 'road-tile-street', path: 'road-tile-path', verge: 'road-tile-verge', prairie: 'ground-prairie' });
 /** The prairie's tile: how much country it covers, in miles (about 450 feet), and the sizes on the screen between which it comes in. */
 export const PRAIRIE = Object.freeze({ miles: 0.085, from: 60, whole: 150, strength: 0.65 });
 /** The tiles laid along a way rather than flat. */
-export const ALONG = Object.freeze(new Set(['road', 'path']));
+export const ALONG = Object.freeze(new Set(['path']));
 
 /**
  * What each kind of way is laid in once its tiles are here, widest first: a tile's name (a key of `TEXTURES`) or a flat colour,
  * the stroke's width as a share of the way's width, and its alpha. The widest strokes stay the flat colours each way was
  * already edged in, thinned, so the painted ground goes soft into the grass instead of stopping at a kerb. A tile laid along is
- * always whole (alpha 1): its pieces overlap at the bends, and a see-through piece would darken every bend. A street is one
- * painted layer over its flat edges: a town's streets cover much of the screen close in, and a second painted layer there
- * doubled the cost of drawing them (scripts/road-tiles-cost.mjs).
+ * always whole (alpha 1): its pieces overlap at the bends, and a see-through piece would darken every bend. The roads and streets are
+ * laid in the street's tile too, but as one shape and not in layers (public/trodden.js, 2026-12-29).
  */
 export const LAYERS = Object.freeze({
-  road: [['#ac9f71', 1.55, 0.5], ['verge', 1.4, 0.8], ['#c2ac7d', 1.2, 0.55], ['road', 1.08, 1]],
-  street: [['#ac9f71', 1.55, 0.85], ['#c2ac7d', 1.2, 0.9], ['street', 1, 1]],
   path: [['verge', 1.4, 0.45], ['#a08056', 1.15, 0.3], ['path', 1, 1]],
 });
 /** How wide a tile laid along is across the way, as a share of the way's width: a little wider than the stroke, so its edges lie outside it. */

@@ -21,7 +21,9 @@ try {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   await page.goto(`http://127.0.0.1:${port}/landscape-art.js`);
   const png = await page.evaluate(async ({ sheets, ground }) => {
-    const { drawRoad, drawStreets } = await import('/landscape-art.js');
+    await import('/landscape-art.js');
+    const { drawTrodden } = await import('/trodden.js');
+    const drawStreets = (ctx, streets, { tile }) => drawTrodden(ctx, { ways: streets.map(way => ({ kind: 'street', ...way })), scale: 1200, tile }), drawRoad = (ctx, points, width, { tile }) => drawTrodden(ctx, { ways: [{ kind: 'road', points, width }], scale: 1200, tile });
     const { useTextureSource, paveWay, TEXTURES } = await import('/ground-texture.js');
     const atlas = await (await fetch('/assets/frontier-v1/atlas.json')).json();
     const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });

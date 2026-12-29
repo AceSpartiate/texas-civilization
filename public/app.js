@@ -19,21 +19,22 @@ import { qrSvg } from '/qr.js';
 import { asksTheWay, mountGoing } from '/going.js';
 import { asksForAJob, mountAutoAsk } from '/auto-ask.js';
 import { mountFightWords } from '/fight-words.js';
-import {drawBexarGround,bexarDrawables} from '/bexar-art.js';
+import {bexarTrod,bexarDrawables} from '/bexar-art.js';
 import {alamoOnMap,bexarToSite} from '/bexar-layout.js';
 import {plotArt} from '/field-art.js';
 import { drawFieldSurface } from '/field-surface.js';
-import {drawGonzalesGround,gonzalesDrawables,GONZALES_ART_BOUNDS} from '/gonzales-art.js';
+import {gonzalesTrod,gonzalesDrawables,GONZALES_ART_BOUNDS} from '/gonzales-art.js';
 import { TOWN_WALK, TownWalker, drawTownSpeech, renderSceneCard, townSceneAt, townSceneDrawables } from '/town-scenes.js';
 import { drawSpeech, speechLayout } from '/speech.js';
 import { ambientGround, campMan, crowdDrawables, drawAmbientSpeech, propItem } from '/ambient.js';
-import { beginTownLabels, queueTownLabel, drawTownGround, drawTownLabels, townDrawables, townLabelsDrawn, townLots } from '/town-art.js';
+import { beginTownLabels, queueTownLabel, drawTownLabels, townDrawables, townTrod, townLabelsDrawn, townLots } from '/town-art.js';
 import { placeSprite } from '/place-art.js';
 import { renderInterior, clearInteriorChoice } from '/interior.js';
 import { TOWN_LAYOUTS, townPoint } from '/town-layouts.js';
 import { SHORE_MILES, clipToLand, waterTest } from '/open-water.js';
 import { drawWaterBody, naturalShore } from '/water-body.js';
-import {drawWater,drawRoad,drawCrossing,drawFerry,crossingAngle} from '/landscape-art.js';
+import {drawTrodden} from '/trodden.js';
+import {drawWater,drawCrossing,drawFerry,crossingAngle} from '/landscape-art.js';
 import {groundPattern,layPrairie,paveWay} from '/ground-texture.js';
 import {visibleSegments} from '/curve.js';
 import { WATER_HIGH, GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawRiverGlints, riverGlints, drawWeatherAir, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
@@ -3191,10 +3192,13 @@ function insidePolygon(x, y, points) {
  * share of cells, and fading in between these scales. Tuned so a view draws about as many things as the old scatter did.
  */
 const SCATTER_ACROSS = 48, SCATTER_CHANCE = .105;
+/** Whether a place, in miles, is water as the ground was last drawn, or null with none in view: no footway of a town crosses it. */
+let groundWet = null;
 const groundDetailOpacity = scale => ramp(scale, 28, 40);
 function drawGroundDetail(ctx, world, camera, kept = null) {
   // Fades in as the camera comes down to a few miles across, rather than appearing whole at one scale.
   const detail = groundDetailOpacity(camera.scale);
+  groundWet = null;
   if (detail <= 0) { window.__galeDrawn = null; return; }
   const galeWas = galeDrawn;
   const canvas = ctx.canvas;
@@ -3285,6 +3289,7 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
   // `off` keeps a thing that far clear of a channel's bank, in miles: the bank wanders a little either side of its line.
   const inWater = (x, y, off = 0) => (bays.length > 0 && onBay(x, y)) || channels.some(course =>
     x >= course.minX - off && x <= course.maxX + off && y >= course.minY - off && y <= course.maxY + off && distanceToSegments({ x, y }, course.points, course.near) < course.half + off);
+  groundWet = wet ? inWater : null;
   const timberWater = water.map(course => ({ points: course.points, near: segmentsNear(course.points, viewBox, INVENTED_TIMBER_MILES + reach) }));
   const inWoods = landWoods
     ? (x, y) => timberAt(x, y, woodsCatalogue.tiles.patches) === true
@@ -3435,7 +3440,8 @@ function drawTerrain(ctx, world, camera) {
   const real = levelsOf(world); let courses = [];
   const lay = () => { for (const { points, width, shown } of courses) { const was = ctx.globalAlpha; ctx.globalAlpha = was * shown; drawWater(ctx, points, width); ctx.globalAlpha = was; } courses = []; };
   for (const feature of world.map?.terrain || []) {
-    if(feature.id==='town-commons'&&camera.scale>=200)continue; // Detailed Gonzales yards replace the old rectangular wash.
+    // Close enough for a town's own streets, squares and worn doorways (public/trodden.js), they are its ground, not the ruled pale wash.
+    if(feature.kind==='town'&&camera.scale>=200&&Object.values(world.map?.sites||{}).some(site=>(TOWN_LAYOUTS[site.id]||site.id==='gonzales'||site.id==='bexar')&&feature.points?.length>2&&insidePolygon(site.x,site.y,feature.points)))continue;
     const style = TERRAIN_STYLE[feature.kind]; if (!style) continue;
     // The family's own field is the plots it has cleared, drawn where they are (drawPlots), not the block on the map.
     if (feature.kind === 'field' && world.land?.plots && feature.ownerHouseholdId === world.household?.id) continue;
@@ -4445,6 +4451,8 @@ function drawWorldNow(world) {
   if (ground && !audit) window.__wadesDrawn = [];
   // Worn dirt, not a drafting line: a soft verge with a packed track down the middle.
   const worldOrigin = camera.toScreen({ x: 0, y: 0 }), roadTile = Math.max(40, Math.min(46, camera.scale * .012 + camera.figure * .22) * 2.6);
+  // Every way in view is gathered and laid as one trodden ground (public/trodden.js), the towns' streets and squares with the roads.
+  const trod = { ways: [], squares: [], aprons: [] }, crossings = [];
   if (ground) for (const route of Object.values(world.map?.routes || {})) {
     const ctx = ground;
     const points = (route.points || []).filter(Boolean).map(camera.toScreen); if (points.length < 2) continue;
@@ -4466,7 +4474,7 @@ function drawWorldNow(world) {
     if (worn.length > 1) {
       // The painted road tile (public/ground-texture.js), one size for a road and a track at this zoom so the two meet as one
       // ground, pinned to the world's origin so the dirt stays where it lies as the map is dragged.
-      drawRoad(ctx,worn,width,{tile:roadTile,anchor:worldOrigin});
+      trod.ways.push({ kind: 'road', points: worn, width });
     }
     // A family's lane wades the smaller water between its house and the road (sim/colonies-region.mjs), as the roads do;
     // a road's wade is a ford of the map's, and a lane's is drawn as the same ford, where the lane meets the water as it
@@ -4486,10 +4494,22 @@ function drawWorldNow(world) {
         const across = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
         const water = creek ? waterWidth(WATER.creek.miles, camera.scale, WATER.creek.floor) : waterWidth(WATER.river.miles, camera.scale, WATER.river.floor);
         const length = world.map?.source ? Math.max(creek ? 8 : 12, creek ? water * 2.2 : camera.scale * .065) : Math.max(12, camera.figure * 1.8);
-        drawCrossing(ctx, at.x, at.y, length, across);
+        crossings.push(() => drawCrossing(ctx, at.x, at.y, length, across));
         if (!audit) (window.__wadesDrawn ||= []).push({ routeId: route.id, water: wade.name, kind: wade.kind, x: Math.round(at.x), y: Math.round(at.y) });
       }
     }
+  }
+  if (ground) {
+    if (camera.scale >= 200) for (const site of Object.values(world.map?.sites || {})) {
+      const layout = TOWN_LAYOUTS[site.id]; if (!layout && site.id !== 'gonzales' && site.id !== 'bexar') continue;
+      const q = camera.toScreen(site), far = 3 * camera.scale; if (q.x < -far || q.y < -far || q.x > ground.canvas.width + far || q.y > ground.canvas.height + far) continue;
+      const project = p => camera.toScreen({ x: site.x + p.x, y: site.y + p.y });
+      const town = layout ? townTrod(layout, project, camera.scale) : site.id === 'gonzales' ? gonzalesTrod(project, camera.scale) : bexarTrod(p => project(bexarToSite(p)), camera.scale / 5280);
+      for (const part of ['ways', 'squares', 'aprons']) trod[part].push(...town[part]);
+    }
+    const laid = drawTrodden(ground, { ...trod, scale: camera.scale, origin: worldOrigin, tile: roadTile, wet: groundWet && (p => { const at = camera.toWorld(p); return groundWet(at.x, at.y, .006); }) });
+    if (!audit) window.__trodDrawn = { ways: trod.ways.length, squares: trod.squares.length, aprons: trod.aprons.length, painted: laid };
+    for (const draw of crossings) draw();
   }
   window.__laneDrawn = world.land?.lane ? { miles: world.land.lane.miles, cut: world.land.lane.cut } : null;
   const homeId = homeOf(world);
@@ -4563,7 +4583,7 @@ function drawWorldNow(world) {
       const view = settlement ? null : theirs ? theirs.view : ownLand && world.land ? ownLandView(world.land) : (world.household?.seenLand?.[site.id] || (world.arrivalClass ? { shelter: 'camp' } : { shelter: 'house' }));
       if (theirs) hostLandsDrawn[site.id] = { householdId: theirs.householdId, ...view };
       if(site.id==='gonzales'&&camera.scale>=200){
-        const project=p=>camera.toScreen({x:site.x+p.x,y:site.y+p.y});if(ground)drawGonzalesGround(ground,project,camera.scale);standing.push(...gonzalesDrawables(ctx,project,camera.scale,Object.fromEntries((world.map?.shops?.gonzales||[]).filter(shop=>shop.building).map(shop=>[shop.building,shop.label]))));
+        const project=p=>camera.toScreen({x:site.x+p.x,y:site.y+p.y});standing.push(...gonzalesDrawables(ctx,project,camera.scale,Object.fromEntries((world.map?.shops?.gonzales||[]).filter(shop=>shop.building).map(shop=>[shop.building,shop.label]))));
         window.__shopsDrawn={gonzales:(world.map?.shops?.gonzales||[]).length};
         // Gonzales before the fight: the town's people at what the days had them doing (sim/town-scenes.mjs), sent only to a
         // page with somebody standing here, and to the Host.
@@ -4571,7 +4591,6 @@ function drawWorldNow(world) {
       }else if(TOWN_LAYOUTS[site.id]&&camera.scale>=200){
         // A town of the colonies from its research sketch (sim/town-layouts.mjs, docs/TOWNS.md §5b), its keepers' buildings named.
         const layout=TOWN_LAYOUTS[site.id],project=p=>camera.toScreen({x:site.x+p.x,y:site.y+p.y});
-        if(ground)drawTownGround(ground,layout,project,camera.scale);
         standing.push(...townDrawables(ctx,layout,project,camera.scale,Object.fromEntries((world.map?.shops?.[site.id]||[]).filter(shop=>shop.building).map(shop=>[shop.building,{ label: shop.label, sprite: shop.sprite }]))));
         window.__townsDrawn={...(window.__townsDrawn||{}),[site.id]:layout.buildings.length};
       }else if(site.id==='bexar'&&camera.scale>=200){
@@ -4579,7 +4598,6 @@ function drawWorldNow(world) {
         // reconstruction's own frame (public/bexar-layout.js `BEXAR_FRAME`); the map's river through the town is the
         // reconstruction's 1836 river (scripts/build-colonies-map.mjs), so it is not drawn twice and its bank trees stand on it.
         const project=p=>{const o=bexarToSite(p);return camera.toScreen({x:site.x+o.x,y:site.y+o.y});};
-        if(ground)drawBexarGround(ground,project,camera.scale/5280,{river:false});
         standing.push(...bexarDrawables(ctx,project,camera.scale/5280,{alamoProject:p=>{const o=alamoOnMap(p);return camera.toScreen({x:site.x+o.x,y:site.y+o.y});}}));
         // Béxar in the days before February 23 (sim/town-scenes.mjs `BEXAR_BEATS`): the town's signs, sent only to a page with
         // somebody there, and to the Host.

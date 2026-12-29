@@ -11,6 +11,7 @@
 // `public/app.js` cannot be imported here (a browser module that touches `document`); the helpers it draws with can, and
 // are driven with the map a class is actually sent. That the page wires them in is the browser proof's
 // (`window.__wadesDrawn`, `window.__weatherGround`).
+import { TROD } from '../public/trodden.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -190,8 +191,8 @@ function deltaE([L1, a1, b1], [L2, a2, b2]) {
 const rgbOf = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 const toHex = rgb => `#${rgb.map(c => Math.round(c).toString(16).padStart(2, '0')).join('')}`;
 
-// What a road, a lane or a trail is drawn in. Its surface is the band a reader takes for a road: `drawRoad`'s three strokes
-// (every road, lane, timber track and town street, public/landscape-art.js), a ford's trodden ground (`drawCrossing`), and
+// What a road, a lane or a trail is drawn in. Its surface is the band a reader takes for a road: the verge, the shoulder
+// and the dirt of every road, lane, timber track and town street (public/trodden.js), a ford's trodden ground (`drawCrossing`), and
 // the old line styles (public/app.js `TERRAIN_STYLE.road`, the province's roads). Its marks are thin: the ruts, and a lane's
 // uncut stakes (public/app.js).
 const ROAD_SURFACE = { '#ac9f71': "a road's verge", '#c2ac7d': "a road's shoulder", '#d1bc8f': "a road's track", '#c5bc90': "a ford's trodden ground", '#c3b189': "the terrain style's road", '#b9a97f': "the province's roads" };
@@ -217,9 +218,8 @@ const seen = strokes => toHex(strokes.reduce((rgb, s) => rgb.map((c, i) => c * (
 
 test('a river in flood reads as water, never as a road: far from the roads\' colours in hue and in value, and not the ordinary river', () => {
   // The roads are still drawn in what the flood is held apart from.
-  const art = readFileSync(new URL('../public/landscape-art.js', import.meta.url), 'utf8');
-  const roadColours = [...art.slice(art.indexOf('export function drawRoad'), art.indexOf('export function crossingAngle')).matchAll(/stroke\(ctx,points,'(#[0-9a-f]{6})'/g)].map(m => m[1]);
-  assert.deepEqual(roadColours, ['#ac9f71', '#c2ac7d', '#d1bc8f'], 'drawRoad is drawn in other colours now: hold the flood apart from those');
+  const roadColours = [TROD.verge, TROD.edge, TROD.dirt, TROD.rut];
+  assert.deepEqual(roadColours, ['#ac9f71', '#c2ac7d', '#d1bc8f', '#806d49'], 'the roads are drawn in other colours now: hold the flood apart from those');
   const width = 28;
   for (const water of [0.25, 0.4, 0.6, 0.85, 1]) {
     const { ctx, strokes } = styled();

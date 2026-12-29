@@ -21,14 +21,15 @@ try {
   const result = await page.evaluate(async () => {
     const { loadArt, spriteImage } = await import('/art.js');
     await loadArt({ sheets: ['ground-roads', 'ground-prairie'] });
-    const { drawRoad, drawStreets } = await import('/landscape-art.js');
+    await import('/landscape-art.js');
+    const { drawTrodden } = await import('/trodden.js'), lay = (ways, tile) => drawTrodden(ctx, { ways, tile, scale: 1200, origin: { x: 3.4, y: 7.7 } });
     const { useTextureSource, layPrairie } = await import('/ground-texture.js');
     const canvas = document.createElement('canvas'); canvas.width = 1366; canvas.height = 768;
     const ctx = canvas.getContext('2d');
     // A road winding right across the screen and back, 300 points, and a grid of twelve streets 60 px wide covering most of the
     // screen (a worst case).
     const road = Array.from({ length: 300 }, (_, i) => ({ x: (i % 150) * 9.4 + Math.sin(i / 7) * 20, y: 120 + Math.floor(i / 150) * 400 + Math.sin(i / 11) * 60 }));
-    const streets = Array.from({ length: 12 }, (_, i) => ({ points: i < 6 ? [{ x: 80, y: 80 + i * 110 }, { x: 1300, y: 80 + i * 110 }] : [{ x: 120 + (i - 6) * 220, y: 40 }, { x: 120 + (i - 6) * 220, y: 740 }], width: 60 }));
+    const streets = Array.from({ length: 12 }, (_, i) => ({ points: i < 6 ? [{ x: 80, y: 80 + i * 110 }, { x: 1300, y: 80 + i * 110 }] : [{ x: 120 + (i - 6) * 220, y: 40 }, { x: 120 + (i - 6) * 220, y: 740 }], width: 60, kind: 'street' }));
     // A town as the close view draws one: the same grid at the width San Felipe's streets are drawn (about 24 px).
     const town = streets.map(street => ({ ...street, width: 24 }));
     const time = (draw, runs = 20) => { draw(); const t = performance.now(); for (let i = 0; i < runs; i++) draw(); ctx.getImageData(0, 0, 1, 1); return (performance.now() - t) / runs; };
@@ -36,11 +37,11 @@ try {
     for (const [label, source] of [['tiles', spriteImage], ['flat', () => null]]) {
       useTextureSource(source);
       out[label] = {
-        road20: +time(() => drawRoad(ctx, road, 20, { tile: 52, anchor: { x: 0, y: 0 } })).toFixed(2),
-        road46: +time(() => drawRoad(ctx, road, 46, { tile: 120, anchor: { x: 0, y: 0 } })).toFixed(2),
-        streets: +time(() => drawStreets(ctx, streets, { tile: 200, anchor: { x: 3.4, y: 7.7 } })).toFixed(2),
-        townStreets: +time(() => drawStreets(ctx, town, { tile: 200, anchor: { x: 3.4, y: 7.7 } })).toFixed(2),
-        painted: drawRoad(ctx, road, 20),
+        road20: +time(() => lay([{ kind: 'road', points: road, width: 20 }], 52)).toFixed(2),
+        road46: +time(() => lay([{ kind: 'road', points: road, width: 46 }], 120)).toFixed(2),
+        streets: +time(() => lay(streets, 200)).toFixed(2),
+        townStreets: +time(() => lay(town, 200)).toFixed(2),
+        painted: lay([{ kind: 'road', points: road, width: 20 }], 52),
         // The painted grass over the whole canvas, at the scale a class opens on (2026-12-28).
         prairie: +time(() => layPrairie(ctx, 2421, { x: 3.4, y: 7.7 })).toFixed(2), prairieLaid: layPrairie(ctx, 2421, { x: 0, y: 0 }),
       };
