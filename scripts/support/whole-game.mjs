@@ -189,7 +189,8 @@ export async function playWholeGame(ctx) {
       if (took === 'no answer' && order?.chore === key && order.held && await student.evaluate(id => { const row = window.__familyPanel.find(one => one.id === id); return Boolean(row?.auto && row.autoSays); }, id)) { took = 'remembered'; await closeTheWay(); break; }
       await closeTheWay();
     }
-    if (food && took === true) measured.fisher = { id, key: food };
+    // Kept by the server for the morning is given too: the person goes to it when it can be done.
+    if (food && [true, 'remembered'].includes(took)) measured.fisher = { id, key: food };
     // An order with no answer says what the server has of it, so a failure below can be read.
     given.push({ id, key, took, ...(took === 'no answer' && { order: world().entities[id]?.order || null, chore: world().entities[id]?.chore?.id || null, aside: Boolean(world().entities[id]?.aside), row: await student.evaluate(id => { const row = window.__familyPanel.find(one => one.id === id); return row && { auto: row.auto, waiting: row.autoWaiting, says: row.autoSays, life: row.life }; }, id) }) });
   }
@@ -314,7 +315,7 @@ export async function playWholeGame(ctx) {
   // Nobody of the family starved through the autumn and the winter: one of them was set to bring food in (above).
   const starved = household().members.map(id => world().entities[id]).filter(one => one?.health?.starved).map(one => one.name);
   measured.starved = starved;
-  assert.deepEqual(starved, [], `the family starved with ${measured.fisher ? `${world().entities[measured.fisher.id]?.name} on ${measured.fisher.key}` : 'nobody set to bring food in'}`);
+  assert.deepEqual(starved, [], `the family starved with ${measured.fisher ? `${world().entities[measured.fisher.id]?.name} on ${measured.fisher.key}` : 'nobody set to bring food in'}; ${JSON.stringify({ people: household().members.length, food: household().resources?.food, foodJobs, given: given.map(({ id, key, took }) => [id, key, took]), now: household().members.map(id => world().entities[id]).filter(one => one?.kind === 'person').map(one => [one.id, one.age, one.auto, one.chore?.id, one.order?.chore, one.health?.condition]) })}`);
   ok(`nobody of the family starved by the spring${measured.fisher ? `, ${world().entities[measured.fisher.id]?.name} bringing food in on ${measured.fisher.key}` : ''}`);
   // Told to leave: by hand, from the "!", so the card is pressed once in a whole game. Whoever answers for the family is taken off
   // auto first, or auto answers the order the tick it comes: since 2026-09-28 that is the one with the family (sim/acting.mjs) -

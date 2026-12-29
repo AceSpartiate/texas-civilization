@@ -1,5 +1,21 @@
 # Claude handoff — Astra foundation
 
+## Game review, group 7: light, shadow, water and motion — 2026-12-29 (branch `fix7-1229`)
+
+Owner, 2026-12-29: *"Add a #7. Review the visuals for the game and improve them. AAA game studio levels of visuals and animation. Add a #8.
+Ensure the game is optimized for its intended use via a Chromebook."* docs/LIGHT.md. Same computer only: no Chromebook, projector, LAN or classroom.
+
+- **The light of the hour** (public/light.js): gold evenings, blue nights, lamps in homes the page already knows somebody is in, fires that glow.
+- **Everything standing casts a shadow** the way the hour's sun throws it (public/art.js `castShadows`), and by firelight at night.
+- **Water, ground and air**: banks, foam, depth and glints; mottled ground and clumped grass; hearth smoke, birds, cloud shadows, rain rings.
+- **30 frames a second where the machine can, 12 where it cannot**, by its own measured frame time (public/map-camera.js `drawPacing().smooth`).
+- **Faults found on the way**: morning fog stood six hours late; a flood stopped short of its river or lay beside it (`weatherCourses`); town names
+  were written over one another; the Host's table said of a family that had all died that it was "still on the road east" (`springWords`).
+- `server/app.mjs` serves only the public files it lists: `/light.js` was added there, and any new module must be.
+
+**Tests.** tests/light.test.mjs (8), tests/ending-debrief.test.mjs (+1 case), 13 injections (`npm run test:light-injections`);
+`node scripts/look-shots.mjs` takes the same places at any hours, for the eye.
+
 ## Game review, group 6: the new tools — 2026-12-28 (branch `fix6-1228`)
 
 Last of the six groups (*"Do 1-6 in order."*). Same computer only: no Chromebook, projector, LAN or classroom, and nobody has listened.

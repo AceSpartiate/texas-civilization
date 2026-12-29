@@ -258,13 +258,16 @@ async function prove(fight) {
       }
     }
     for (const one of moments) assert.equal(one.camera, 'battle', `at ${one.minute} Watch no longer framed the fight`);
-    for (let i = 1; i < moments.length; i++) {
-      if (moments[i].phase !== moments[i - 1].phase) continue;
-      const was = moments[i - 1].view.shotsBy?.texian || 0, now = moments[i].view.shotsBy?.texian || 0;
-      assert.ok(now > was, `no shot was fired between two moments of the ${moments[i].phase} by the Texians (${was} -> ${now})`);
+    // From a phase's first moment to its last, not between every two of them (2026-12-29): Bowie's few horsemen fire one volley and then a
+    // man here and there as he has loaded, so two moments two seconds apart now and then had no shot between them. The same check
+    // failed one time in two on the release before, with nothing wrong in the fight.
+    for (const phase of new Set(moments.map(one => one.phase))) {
+      const shots = moments.filter(one => one.phase === phase).map(one => one.view.shotsBy?.texian || 0);
+      assert.ok(shots.every((n, i) => !i || n >= shots[i - 1]), `the shots of the ${phase} went backwards (${shots})`);
+      if (shots.length > 1) assert.ok(shots.at(-1) > shots[0], `the Texians fired no shot through the ${phase} (${shots})`);
     }
     for (const one of moments) assert.ok(one.view.smokeInView >= 3, `no smoke on screen at ${one.minute} in the ${one.phase}: ${one.view.smokeInView}`);
-    ok(`fire and smoke on the screen at every one of ${moments.length} sampled moments (smoke in view ${Math.min(...moments.map(one => one.view.smokeInView))}-${Math.max(...moments.map(one => one.view.smokeInView))} puffs; the Texians firing again between every two moments of a phase)`);
+    ok(`fire and smoke on the screen at every one of ${moments.length} sampled moments (smoke in view ${Math.min(...moments.map(one => one.view.smokeInView))}-${Math.max(...moments.map(one => one.view.smokeInView))} puffs; the Texians firing through every phase)`);
     if (fight === 'concepcion') {
       const foggy = moments.find(one => one.phase === 'ringed');
       assert.ok(foggy.view.fog > 0.5, `no fog over the field in the ringed phase: ${foggy.view.fog}`);

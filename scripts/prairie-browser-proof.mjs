@@ -29,7 +29,6 @@ try {
     await page.goto(url); await page.locator('[name=name]').fill(drawn ? 'With' : 'Without'); await page.locator('[name=code]').fill(app.state.sessionCode);
     await page.getByRole('button', { name: 'Join', exact: true }).click(); await page.waitForFunction(() => window.__snapshot?.world.householdId, null, { timeout: 20000 });
     await meetFamily(page); if (await page.locator('#wagon-done').isVisible().catch(() => false)) await page.locator('#wagon-done').click();
-    await page.locator('#sheet').getByRole('button', { name: 'Skip', exact: true }).click({ timeout: 8000 });
     await page.waitForTimeout(3000);
     const views = {};
     for (const [name, wheel] of [['opening', 0], ['wider', 500], ['far', 3000]]) {

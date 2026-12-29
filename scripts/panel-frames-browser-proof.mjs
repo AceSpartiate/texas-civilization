@@ -39,7 +39,7 @@ try {
   const page = await open(url);
   await page.locator('[name=name]').fill('Frames'); await page.locator('[name=code]').fill(app.state.sessionCode);
   await page.getByRole('button', { name: 'Join', exact: true }).click(); await page.waitForFunction(() => window.__snapshot?.world.householdId, null, { timeout: 20000 });
-  await meetFamily(page); if (await page.locator('#wagon-done').isVisible().catch(() => false)) await page.locator('#wagon-done').click();
+  await meetFamily(page, undefined, { cards: true }); if (await page.locator('#wagon-done').isVisible().catch(() => false)) await page.locator('#wagon-done').click();
   await page.locator('#sheet').waitFor({ timeout: 8000 });
   measured.sheet = await compare(page, ['#sheet']); steady(measured.sheet, ['#sheet'], 'opening card');
   await page.screenshot({ path: 'docs/evidence/panel-frames/opening-card.png' });
