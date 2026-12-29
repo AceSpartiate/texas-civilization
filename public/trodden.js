@@ -7,11 +7,17 @@
 // ceiling: the inner corners of a crossing are rounded by the soft verge and not by the shape; fillets as the water's mouths have are the way out.
 import { curveThrough, visibleSegments } from './curve.js';
 import { curvePoints } from './weather-art.js';
-import { SMALL, blurred, layer, noise, tinted } from './water-body.js';
+import { SMALL, blurred, layer, tinted } from './water-body.js';
 import { groundPattern } from './ground-texture.js';
 
 export const TROD = Object.freeze({ verge: '#ac9f71', edge: '#c2ac7d', dirt: '#d1bc8f', rut: '#806d49', light: '#ecdcb4', grass: '#8c9a5b' });
 const hash = (a, b) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
+/** Smooth noise over the plane, -1 to 1, the same everywhere for ever. In whole numbers and not by sines: a view of roads asks it ten thousand times. */
+const corner = (i, j) => { let n = Math.imul(i, 0x165667b1) ^ Math.imul(j, 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 15), 0x297a2d39); return ((n ^ (n >>> 13)) >>> 0) / 2147483647.5 - 1; };
+function noise(x, y) {
+  const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v);
+  return (corner(i, j) * (1 - s) + corner(i + 1, j) * s) * (1 - t) + (corner(i, j + 1) * (1 - s) + corner(i + 1, j + 1) * s) * t;
+}
 
 /** A surveyed street's line with its corners turned over `round` pixels, and nothing else of it moved. */
 export function turned(points, round) {
@@ -64,8 +70,9 @@ export function sides(run, width, place, share = 1) {
   const left = [], right = [];
   run.forEach((p, i) => {
     const a = run[Math.max(0, i - 1)], b = run[Math.min(run.length - 1, i + 1)], turn = Math.atan2(a.tx * b.ty - a.ty * b.tx, a.tx * b.tx + a.ty * b.ty), bend = Math.abs(turn) > 1e-4 ? Math.hypot(b.x - a.x, b.y - a.y) / Math.abs(turn) * .95 : Infinity, q = place(p);
-    const wander = salt => .5 * share * (1 + .16 * noise(q.x / .019 + salt, q.y / .019) + .12 * noise(q.x / .007, q.y / .007 + salt));
-    const l = Math.min(turn > 0 ? bend : Infinity, width * wander(0)), r = Math.min(turn < 0 ? bend : Infinity, width * wander(53));
+    // Kept with the point: a way is outlined three times, each its own share wider.
+    const wander = salt => 1 + .16 * noise(q.x / .019 + salt, q.y / .019) + (width > 9 ? .12 * noise(q.x / .007, q.y / .007 + salt) : 0), [a0, a1] = p.wander ||= [wander(0), wander(53)];
+    const l = Math.min(turn > 0 ? bend : Infinity, width * .5 * share * a0), r = Math.min(turn < 0 ? bend : Infinity, width * .5 * share * a1);
     left.push({ x: p.x - p.ty * l, y: p.y + p.tx * l }); right.push({ x: p.x + p.ty * r, y: p.y - p.tx * r });
   });
   return [left, right];
@@ -128,7 +135,10 @@ export function drawTrodden(ctx, { ways, squares = [], aprons = [], scale, origi
   const place = p => ({ x: (p.x - origin.x) / scale, y: (p.y - origin.y) / scale }), laid = [];
   for (const way of ways) {
     if (!(way.points?.length > 1) || !(way.width > 0)) continue;
-    const line = way.kind === 'street' ? turned(way.points, way.width * 1.1) : curvePoints(way.points, 12), runs = stretches(line, Math.max(3, way.width * .32), W, H, way.width * 1.5 + 12);
+    // Not looked at closer where no part of it can be on the screen: most of a colony's roads are not. A curve stays within its points' own box, near enough.
+    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity; for (const p of way.points) { left = Math.min(left, p.x); right = Math.max(right, p.x); top = Math.min(top, p.y); bottom = Math.max(bottom, p.y); }
+    const room = way.width * 1.5 + 12 + Math.max(right - left, bottom - top) * .1; if (right < -room || left > W + room || bottom < -room || top > H + room) continue;
+    const line = way.kind === 'street' ? turned(way.points, way.width * 1.1) : curvePoints(way.points, 12), runs = stretches(line, Math.max(5, way.width * .32), W, H, way.width * 1.5 + 12);
     if (runs.length) laid.push({ ...way, line, runs, near: pieces(runs) });
   }
   const rings = squares.filter(ring => { const xs = ring.map(p => p.x), ys = ring.map(p => p.y); return Math.max(...xs) > -20 && Math.min(...xs) < W + 20 && Math.max(...ys) > -20 && Math.min(...ys) < H + 20; });
@@ -184,7 +194,7 @@ export function drawTrodden(ctx, { ways, squares = [], aprons = [], scale, origi
     const shown = Math.min(1, (way.width - 5) / 5) * (way.kind === 'street' ? .62 : 1); if (way.faint || !(shown > 0)) continue;
     const w = way.width, runs = [];
     for (const { run, strength } of way.parts) { if (strength < .5) continue; let open = null, free = true; for (let i = 0; i < run.length; i++) { const p = run[i]; if (i % 2 === 0) free = clearOf(p, way, laid, rings) > w * .1; if (free) { if (!open) runs.push(open = []); open.push(p); } else open = null; } }
-    const trace = (run, side, cut, shift = 0) => { if (run.length <= cut * 2 + 1) return; for (let i = cut; i < run.length - cut; i++) { const p = run[i], q = place(p), off = side * w * (.235 + .05 * noise(q.x / .03 + side, q.y / .03)) + shift; const x = p.x - p.ty * off, y = p.y + p.tx * off; i === cut ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } };
+    const trace = (run, side, cut, shift = 0) => { if (run.length <= cut * 2 + 1) return; for (let i = cut; i < run.length - cut; i++) { const p = run[i], n = side < 0 ? 0 : 1; p.rut ||= [-1, 1].map(which => { const q = place(p); return which * (.235 + .05 * noise(q.x / .03 + which, q.y / .03)); }); const off = w * p.rut[n] + shift; const x = p.x - p.ty * off, y = p.y + p.tx * off; i === cut ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } };
     for (const [colour, alpha, wide, cut, shift] of [[TROD.rut, .16, .17, 0, 0], [TROD.rut, .24, .085, 2, 0], [TROD.rut, .22, .04, 4, 0], [TROD.light, .4, .035, 3, w * .075]]) {
       ctx.globalAlpha = base * alpha * shown; ctx.strokeStyle = colour; ctx.lineWidth = Math.max(.6, w * wide); ctx.beginPath(); for (const run of runs) for (const side of [-1, 1]) trace(run, side, cut, shift); ctx.stroke();
     }

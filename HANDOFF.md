@@ -1,5 +1,20 @@
 # Claude handoff — Astra foundation
 
+## Five passes over the ground — 2026-12-29 (branch `ground-1229`)
+
+Owner, of the water: *"Looks much better. Anything else like this, but with other stuff that could benefit from a pass like this?"*, and of the five named:
+*"Go through all 5 intelligently and carefully."* The woods' edges (public/wood-edge.js), the roads and the towns' streets and plazas (public/trodden.js), the
+fields (public/field-surface.js) and the open prairie (public/sward.js, `FIC-GONZ-1248`); each has its entry in docs/LIGHT.md §4. **Drawing only**: timber,
+surveys, roads, acres and grazing are unchanged. Redrawing the ground costs a tenth to a fifth more than before (docs/LIGHT.md §4). For the eye:
+`node scripts/water-look.mjs --out <dir> --places victoria:260,san-felipe:900 --water 0 --day 200`. The famous people's proof no longer counts the small
+stand-in drawn in the first second, before their pictures have landed: that race failed it now and then on versions nothing was wrong with.
+
+## Released as v2026.12.29.3 — 2026-12-29
+
+The water as one body (f9cf3540). Unit suite: 2 timing failures beside the browser proofs (save-retry, battle-floor), both pass alone. Browser proofs: 124 of 127
+first time, navigation and lone-parent on a second run, and the famous people's on a later one (the first-second race described above; its fix is in the branch
+above). The packaged game was started from its zip before it was published. Same computer only: no Chromebook, projector or classroom network.
+
 ## The water is one body — 2026-12-29 (branch `river-1229`)
 
 Owner, with a picture of April 20 at San Jacinto: *"Do you see how the river doesn't seem to flow naturally from/through the lakes and ponds?"*, and of a first

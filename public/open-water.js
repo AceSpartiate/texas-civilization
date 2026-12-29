@@ -23,6 +23,19 @@ export function tracePath(ctx, rings, { longest = Infinity, shore = false } = {}
   }
 }
 
+/**
+ * A ring without the stretches of it that lie wholly past one side of a box, `a` its top left and `b` its bottom right in the ring's own units: a
+ * bay's shore is thousands of points and a view shows a few of them. A run past the left goes to the points at its two ends, still past the left,
+ * so nothing in the box is moved.
+ */
+export function inSight(ring, a, b) {
+  const side = p => (p.x < a.x ? 1 : 0) | (p.x > b.x ? 2 : 0) | (p.y < a.y ? 4 : 0) | (p.y > b.y ? 8 : 0), n = ring.length, kept = [ring[0]];
+  // The one side the whole of a run is past, from the last point kept: a run that goes round a corner of the box keeps the point it turns at.
+  let past = side(ring[0]), here = side(ring[1 % n]);
+  for (let i = 1; i < n; i++) { const next = side(ring[(i + 1) % n]), all = past & here & next; if (all) past = all; else { kept.push(ring[i]); past = here; } here = next; }
+  return kept.length > 2 ? kept : ring;
+}
+
 /** Keep what is drawn next off the open water: `waters` are its pieces, each its rings on the screen. The caller saves and restores. */
 export function clipToLand(ctx, waters, { longest = Infinity } = {}) {
   const { width, height } = ctx.canvas;

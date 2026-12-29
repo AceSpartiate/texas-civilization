@@ -61,6 +61,8 @@ export function windowsLit(world, site, peopled) {
   if (peopled.has(site.id)) return true;
   return (site.kind === 'town' || site.id === 'gonzales') && dayMinute(world) + (world?.arrivalClass ? 0 : 1440) < TOWNS_DARK_MINUTE;
 }
+/** The class's minutes from midnight on the first of March 1836, before it below nothing: for what the spring brings on (public/sward.js). */
+export const springMinute = world => dayMinute(world) + (world?.arrivalClass ? 0 : 1440) - (Date.parse('1836-03-01T00:00:00Z') - Date.parse('1835-09-28T00:00:00Z')) / 60000;
 export const isDay = light => light.r > 253 && light.g > 253 && light.b > 253;
 
 let lampSprite = null;

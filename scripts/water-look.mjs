@@ -2,7 +2,7 @@
 // (docs/LIGHT.md): the same places, fair and in flood, at a Chromebook's 1366 x 768. Writes to a folder given. 
 // With --check (npm run test:water-mouths) it looks at the pond below the San Jacinto itself: the river leaves no stripe
 // across it, fair or in flood, and the river on the land is the same water as the pond. Same computer only.
-//   node scripts/water-look.mjs --out <dir> [--root <tree>] [--places field,bay] [--water 0,0.6,0.95]
+//   node scripts/water-look.mjs --out <dir> [--root <tree>] [--places field,bay] [--water 0,0.6,0.95] [--day 40]
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -33,7 +33,7 @@ try {
   const at = await page.evaluate(() => { const sites = window.__snapshot.world.map.sites; const s = Array.isArray(sites) ? sites.find(s => s.id === 'lynchburg') : sites.lynchburg; return s && { x: s.x, y: s.y }; }) || site;
   console.log('lynchburg', JSON.stringify(at));
   for (const water of arg('water', CHECK ? '0,0.6' : '0,0.6,0.95').split(',').map(Number)) {
-    await holdWeather(page, stubWeather('fair', { water }), 40 * 1440 + 360);
+    await holdWeather(page, stubWeather('fair', { water }), Number(arg('day', 40)) * 1440 + 360);
     for (const name of arg('places', CHECK ? 'pond' : 'pond,field,bay,county,coast').split(',')) {
       const [id, zoom] = name.split(':'), site = zoom && await page.evaluate(id => { const s = Object.values(window.__snapshot.world.map.sites).find(s => s.id === id || (s.name || '').toLowerCase().includes(id)); return s && { x: s.x, y: s.y }; }, id);
       if (zoom && !site) { console.log('no such place', id); continue; }

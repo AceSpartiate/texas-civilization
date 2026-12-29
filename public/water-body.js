@@ -191,8 +191,10 @@ export function drawWaterBody(ctx, { waters, courses, scale, origin, figure = 0,
   // The bank: the grass darker where it is damp, then the sand, neither of one width nor with an edge.
   const was = ctx.globalAlpha; ctx.save();
   if (scale > 10) {
-    lay(ctx, tinted(blurred(2, shape.canvas, 5 + 15 * near), T.damp), was * .62 * Math.min(1, (scale - 10) / 40), -PAD, -PAD);
-    const sand = tinted(blurred(2, shape.canvas, 2 + 5 * near), T.sand); lay(ctx, sand, was * near, -PAD, -PAD); lay(ctx, sand, was * .8 * near, -PAD, -PAD);
+    // Put together small and stretched over the screen once.
+    const bank = layer(8, w, h); bank.globalAlpha = .62 * Math.min(1, (scale - 10) / 40); bank.drawImage(tinted(blurred(2, shape.canvas, 5 + 15 * near), T.damp), 0, 0);
+    const sand = tinted(blurred(2, shape.canvas, 2 + 5 * near), T.sand); for (const alpha of [near, .8 * near]) { bank.globalAlpha = alpha; bank.drawImage(sand, 0, 0); }
+    lay(ctx, bank.canvas, was, -PAD, -PAD);
   }
   // The water's colours on a small layer: the deep everywhere, and the shallows laid back over it by how much land is near. All of it is
   // soft, so it is laid into the shape once, whole; only the shape's own edge is sharp.

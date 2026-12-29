@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { inOpenWater, tracePath, waterTest, SHORE_MILES } from '../public/open-water.js';
+import { inSight, inOpenWater, tracePath, waterTest, SHORE_MILES } from '../public/open-water.js';
 import { courseOutline, floodOf, mouthCorners, naturalShore, SHORE_WANDER } from '../public/water-body.js';
 import { decodeProvince } from '../public/land-levels.js';
 
@@ -79,4 +79,14 @@ test('a river rises, widens and muddies with its level, and not on a fair day', 
   assert.deepEqual(floodOf(.1), { wide: 1, silt: 0, over: 0 });
   let was = floodOf(.24); for (const water of [.4, .6, .8, .95]) { const now = floodOf(water); assert.ok(now.wide > was.wide && now.silt >= was.silt, `at ${water}`); was = now; }
   assert.ok(was.over > .9 && was.wide > 2);
+});
+
+test('a shore is lighter by what is off the screen, and the same water on it', () => {
+  for (let k = 0; k < 40; k++) {
+    // A ragged bay of six hundred points, many times the screen, in a different place each time.
+    const cx = (k * 397 % 3000) - 1000, cy = (k * 211 % 2200) - 700, ring = Array.from({ length: 600 }, (_, i) => { const turn = i / 600 * Math.PI * 2, r = 1500 + 420 * Math.sin(turn * 7 + k) + 130 * Math.sin(turn * 31); return { x: cx + Math.cos(turn) * r, y: cy + Math.sin(turn) * r }; });
+    const light = inSight(ring, { x: -200, y: -200 }, { x: 1566, y: 968 }); assert.ok(light.length < ring.length * .7, `${light.length} of 600 points kept`);
+    for (let x = -60; x <= 1426; x += 74) for (let y = -60; y <= 828; y += 74) assert.equal(inOpenWater(x, y, [light]), inOpenWater(x, y, [ring]), `at ${x},${y} in ${k}`);
+    const kept = new Set(light); assert.ok(ring.every(p => kept.has(p) || p.x < -200 || p.x > 1566 || p.y < -200 || p.y > 968), 'a point in view was left out');
+  }
 });

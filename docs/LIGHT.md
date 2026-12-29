@@ -57,9 +57,13 @@ rider, smoke or something lying down. The trees' are laid into the kept ground, 
 - **A field is worn into the grass, not cut out of it** (public/field-surface.js; owner, 2026-12-29, the fourth of the five passes). Its sides wander on a slow wave of the plot's own and thin
   into broken ground and weeds, with no line round it; its rows bend one way together; its plants stand at uneven steps, small where the ground is poor and missing where they never came up; and
   nothing is planted in a road that crosses it (`roadsThrough`, `inRoad`). The survey, the acres, the fence and what a click finds are unchanged.
+- **The prairie stands in drifts** (public/sward.js, `drawSward`; owner, 2026-12-29, the last of the five passes). It was one green with the same tufts dotted evenly over it. One slow
+  noise over the land now says where the grass is tall and tawny and where it is thin with the soil showing, and the map's own tufts gather and thin by it (`thickness`). From 1 March 1836
+  it comes into flower over twenty-four days, blue, red or yellow each in its own country (`inFlower`, in quarters, so the kept ground is drawn again only four times for it; `FIC-GONZ-1248`).
+  Less grows on sand, in fields and in marsh, by the ground's own class (`SWARD`). Nothing the game reads: grazing, hunting and the crop are unchanged.
 - **Light carried downstream** (`riverGlints`) over the rivers each frame. A town's own river (Béxar's) and the invented country still use `drawWater`.
-- Redrawing the ground costs what it did by a pond, less along the coast, and up to half as much again over a bay in flood; a frame that only moves people is
-  unchanged. ceiling: the waves stand still between redraws; the glints are the movement.
+- Redrawing the ground after the five passes costs a tenth to a fifth more than before them (2026-12-29, this computer slowed six times, turn about: 125 to 138 ms
+  at Victoria, 137 to 159 at San Felipe, 125 to 148 at Gonzales); a frame that only moves people is unchanged. ceiling: the waves stand still between redraws; the glints are the movement.
 - **A norther** drives soft tan dust and dead leaves. Never thin threads: tried, and they read as rain, which the record rules out.
 - **Ground** (`drawGroundTone`, `clump`): great soft patches of dry and damp grass, and tufts that grow in drifts with open ground between.
 - **Air**: a few birds about once a minute, and the shadows of clouds, by day in fair weather. The clouds only where drawing is cheap.

@@ -1,5 +1,6 @@
 // Renderers consume the server's permitted projection. They never advance simulation state.
-import { DAYLIGHT, SHADOW, clump, dayMinute, drawBirds, drawCloudShadows, drawGroundTone, drawHearths, drawLight, lightClock, windowsLit } from '/light.js';
+import { DAYLIGHT, SHADOW, clump, dayMinute, drawBirds, drawCloudShadows, drawGroundTone, drawHearths, drawLight, lightClock, springMinute, windowsLit } from '/light.js';
+import { SWARD, drawSward, inFlower, thickness } from '/sward.js';
 import { castShadows, drawSprite, drawClip, clipHere, clipInfo, clipKnown, clipReady, hasSprite, loadArt, onArtReady, pickSprite, sheetsFirstDrawn, spriteFrame, spriteReady, watchMissing } from '/art.js';
 import { drawArmy } from '/army-view.js';
 import { drawFamous, famousArt } from '/famous-view.js';
@@ -31,7 +32,7 @@ import { beginTownLabels, queueTownLabel, drawTownLabels, townDrawables, townTro
 import { placeSprite } from '/place-art.js';
 import { renderInterior, clearInteriorChoice } from '/interior.js';
 import { TOWN_LAYOUTS, townPoint } from '/town-layouts.js';
-import { SHORE_MILES, clipToLand, waterTest } from '/open-water.js';
+import { SHORE_MILES, clipToLand, inSight, waterTest } from '/open-water.js';
 import { drawWaterBody, naturalShore } from '/water-body.js';
 import {drawTrodden} from '/trodden.js';
 import {drawWater,drawCrossing,drawFerry,crossingAngle} from '/landscape-art.js';
@@ -2930,7 +2931,7 @@ function openWaters(levels, camera, canvas) {
   const waters = [levels.outside?.province.sea[band], levels.province.sea[band]].map(sea => (sea || [])
     .filter(ring => { const box = lineBox(ring); return ring.length > 2 && box.maxX >= a.x && box.minX <= b.x && box.maxY >= a.y && box.minY <= b.y; })
     // Close in each shore wanders as a real one does; from where a wander is less than a pixel it is the survey's own.
-    .map(ring => (camera.scale >= 30 ? naturalShore(ring) : ring).map(camera.toScreen))).filter(rings => rings.length);
+    .map(ring => inSight(camera.scale >= 30 ? naturalShore(ring) : ring, camera.toWorld({ x: -200, y: -200 }), camera.toWorld({ x: canvas.width + 200, y: canvas.height + 200 })).map(camera.toScreen))).filter(rings => rings.length);
   watersOf.set(camera, { levels, width: canvas.width, height: canvas.height, waters });
   return waters;
 }
@@ -3008,6 +3009,14 @@ function drawProvinceLines(ctx, world, camera) {
 // as a block of the wrong colour floating in open prairie. Fade it with distance: by the
 // time the whole country is on screen, the province's continuous relief is all that is
 // left, and there is no seam to see.
+/** The open country's grass as the ground was last drawn (public/sward.js `swardField`), for the scatter that stands on it. */
+let sward = null;
+/** How much grass the ground carries about a place in the world, the mean of what is round it within `far` miles or a cell; null without classes. */
+function swardOf(world) {
+  const land = levelsOf(world), grid = (land?.outside ? land.outside.boxGrids[0] : land?.land?.[0]) || null, outside = land?.outside?.grids[0] || null; if (!grid?.cells) return null;
+  const one = (x, y) => { const own = groundClassAt(grid, x, y); return SWARD[outside && own === DEFAULT_GROUND ? groundClassAt(outside, x, y) : own] ?? SWARD.prairie; };
+  return ({ x, y }, far) => { const by = Math.max(far * .5, grid.cellMiles * .45); let sum = 0; for (const dx of [-by, 0, by]) for (const dy of [-by, 0, by]) sum += one(x + dx, y + dy); return sum / 9; };
+}
 export const HOME_RELIEF_GONE = 7, HOME_RELIEF_FULL = 18;
 export const homeReliefOpacity = scale =>
   Math.max(0, Math.min(1, (scale - HOME_RELIEF_GONE) / (HOME_RELIEF_FULL - HOME_RELIEF_GONE)));
@@ -3033,6 +3042,8 @@ function drawRelief(ctx, world, camera) {
   window.__prairieDrawn = layPrairie(ctx, camera.scale, camera.toScreen({ x: 0, y: 0 }));
   // The country's own light and dark patches over the painted grass (public/light.js).
   window.__toneDrawn = drawGroundTone(ctx, camera, ctx.canvas.width, ctx.canvas.height);
+  // And its grass over those, in drifts, with the thin ground between and the flowers in spring (public/sward.js).
+  sward = drawSward(ctx, camera, { shown: ramp(camera.scale, 40, 110), flowers: inFlower(springMinute(world)), grown: swardOf(world) });
   // On the real land its own lines go over everything, at the band the zoom draws. The invented province's sketch lines
   // were painted under the colony's relief and showed through it only as it faded: kept so for that country.
   const landHere = levelsOf(world);
@@ -3307,8 +3318,10 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
         const item = scatterItem(level, cx, cy);
         // In drifts, not evenly: thick here and next to none there (public/light.js `clump`), about as many in all.
         const wx = (cx + item.jx) * cell, wy = (cy + item.jy) * cell;
-        if (item.roll > SCATTER_CHANCE * clump(wx, wy, cell)) continue;
+        if (item.roll > SCATTER_CHANCE * 2.2 * clump(wx, wy, cell)) continue;
         const sx = (wx - topLeft.x) * camera.scale, sy = (wy - topLeft.y) * camera.scale;
+        // Thick in the tall grass and thin on the poor ground, as the grass itself is laid (public/sward.js).
+        if (sward && item.roll > SCATTER_CHANCE * clump(wx, wy, cell) * thickness(sward, sx, sy)) continue;
         if (sx < -margin || sy < -margin || sx > canvas.width + margin || sy > canvas.height + margin * 2) continue;
         if (cleared.length && inCleared(wx, wy)) continue;
         if (wet && inWater(wx, wy)) continue;
@@ -3384,7 +3397,7 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
     // Delivered ground-cover gale poses are drawn straight in the kept ground: the artwork
     // already contains the wind deformation (public/weather-art.js `GALE_POSES`).
     if (gale && GALE_POSES[mark.sprite] && drawSprite(ctx, GALE_POSES[mark.sprite], point.x, point.y, figure * mark.size)) { galeDrawn++; return; }
-    if (mark.sprite && drawSprite(ctx, mark.sprite, point.x, point.y, figure * mark.size, { lean })) return;
+    if (mark.sprite && drawSprite(ctx, mark.sprite, point.x, point.y, figure * mark.size * (.72 + (share * 97 % 1) * .6), { lean })) return;
     if (mark.fallback === 'rock') {
       ctx.fillStyle = '#b9b7a4';
       ctx.beginPath(); ctx.ellipse(point.x, point.y, figure * .17, figure * .12, 0, 0, Math.PI * 2); ctx.fill();
@@ -3541,8 +3554,14 @@ function fieldPatch(ctx, camera, { left, top, right, bottom }, growing, fence, i
 }
 /** How wide a road or a track is drawn. A cart road is a few rods wide; drawn at a sixteenth of a mile it was wider than the house beside it. */
 const wayWidth = (route, camera) => Math.max(2, Math.min(46, camera.scale * .012 * (route.kind === 'track' ? .55 : 1) + camera.figure * .22));
+/** Whether any of a way can be in view: most of a colony's cannot, and are not looked at point by point. Drawn as a curve, it may bow a little outside its own points. */
+function wayShows(route, camera, canvas, width) {
+  if (!(route.points?.length > 1)) return false;
+  const box = lineBox(route.points), a = camera.toWorld({ x: 0, y: 0 }), b = camera.toWorld({ x: canvas.width, y: canvas.height }), room = (width * 2 + 24) / camera.scale + Math.max(box.maxX - box.minX, box.maxY - box.minY) * .1;
+  return box.maxX >= a.x - room && box.minX <= b.x + room && box.maxY >= a.y - room && box.minY <= b.y + room;
+}
 /** The roads and lanes as `{ points, width }` on the screen, for the fields they run through. */
-const waysOnScreen = (world, camera) => Object.values(world.map?.routes || {}).filter(route => route.points?.length > 1).map(route => ({ points: route.points.filter(Boolean).map(camera.toScreen), width: wayWidth(route, camera) }));
+const waysOnScreen = (world, camera, canvas) => Object.values(world.map?.routes || {}).filter(route => wayShows(route, camera, canvas, 46)).map(route => ({ points: route.points.filter(Boolean).map(camera.toScreen), width: wayWidth(route, camera) }));
 /**
  * The family's plots on its own map (docs/LAND_GRANTS.md §4-5): cleared ones as field, with the crop on those that were
  * sown and rails round those that are fenced; staked ones as a square with posts, the clearing done so far turned earth
@@ -3584,7 +3603,7 @@ function drawPlots(ctx, world, camera) {
     if (plot.state === 'cleared') {
       // Each plot its own crop and stage (owner, 2026-09-30; sim/crops.mjs): a server of before sends the family's one field state.
       const growing = !plot.sown ? null : plot.crop ? { crop: plot.crop, state: plot.ripe ? 'ripe' : 'planted' } : field && field.state !== 'bare' ? field : null;
-      const corners = fieldPatch(ctx, camera, rectOf(plot), growing, plot.fence, `${householdId}:${plot.id}`, roads ||= waysOnScreen(world, camera));
+      const corners = fieldPatch(ctx, camera, rectOf(plot), growing, plot.fence, `${householdId}:${plot.id}`, growing ? roads ||= waysOnScreen(world, camera, ctx.canvas) : []);
       drawn.push({ id: plot.id, ...whose, state: plot.state, ground: plot.ground, sown: Boolean(growing), ...(growing && { crop: growing.crop, stage: growing.state }), fence: plot.fence || 'none', corners });
       continue;
     }
@@ -3936,7 +3955,7 @@ function drawHolding(ctx, world, camera) {
  */
 // `missing`: the sheets the kept ground was last drawn without (public/art.js `watchMissing`); null when that is not known.
 const mapBase = { canvas: null, key: null, state: null, time: 0, audited: null, missing: null };
-const GROUND_KEY_PARTS = ['art or tiles', 'land', 'pick', 'weather', 'map', 'width', 'height', 'camera', 'camera', 'zoom'];
+const GROUND_KEY_PARTS = ['art or tiles', 'land', 'pick', 'weather', 'map', 'width', 'height', 'camera', 'camera', 'zoom', 'flowers'];
 /** The ground audit's comparison: how much of the ground drawn afresh differs from the kept one (`window.__groundAudit`). */
 function auditGround(fresh, kept, world) {
   const a = fresh.getContext('2d').getImageData(0, 0, fresh.width, fresh.height).data, b = kept.getContext('2d').getImageData(0, 0, kept.width, kept.height).data;
@@ -4385,7 +4404,7 @@ function drawWorldNow(world) {
   const weatherSteady = weather
     ? weatherSpans(weather, world.minute, camera.toWorld({ x: 0, y: 0 }).x, camera.toWorld({ x: canvas.width, y: 0 }).x, canvas.width, 12, STEADY)
     : null;
-  const baseKey =[mapBaseEpoch, groundInputs(world), pick, weather ? weatherGroundKey(weather) : '', world.map, canvas.width, canvas.height, camera.cx, camera.cy, camera.scale];
+  const baseKey =[mapBaseEpoch, groundInputs(world), pick, weather ? weatherGroundKey(weather) : '', world.map, canvas.width, canvas.height, camera.cx, camera.cy, camera.scale, inFlower(springMinute(world))];
   // `ground` is the context the ground is drawn into this frame, or null when the kept ground is still right.
   let ground = null, audit = null;
   if (!sameLayerKey(mapBase.key, baseKey)) {
@@ -4460,15 +4479,14 @@ function drawWorldNow(world) {
   // Every way in view is gathered and laid as one trodden ground (public/trodden.js), the towns' streets and squares with the roads.
   const trod = { ways: [], squares: [], aprons: [] }, crossings = [];
   if (ground) for (const route of Object.values(world.map?.routes || {})) {
-    const ctx = ground;
-    const points = (route.points || []).filter(Boolean).map(camera.toScreen); if (points.length < 2) continue;
-    const width = wayWidth(route, camera);
+    const ctx = ground, width = wayWidth(route, camera), shows = wayShows(route, camera, ctx.canvas, width);
+    const points = shows ? route.points.filter(Boolean).map(camera.toScreen) : [];
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     // The family's own lane, marked but not all cut (sim/homesite.mjs): the uncut stretch is a line of stakes through the
     // grass, and the cut stretch from the house outward is track. Only its own: how far a neighbour has cut is theirs.
     const lane = hostView(world) ? landBySite.get(route.to)?.lane : route.to === world.household?.homeSiteId && world.land?.lane;
     const uncutMiles = lane ? Math.max(0, lane.miles - lane.cut) : 0;
-    const [marked, worn] = uncutMiles > 0 ? splitAlong(route.points, uncutMiles).map(part => part.map(camera.toScreen)) : [[], points];
+    const [marked, worn] = shows && uncutMiles > 0 ? splitAlong(route.points, uncutMiles).map(part => part.map(camera.toScreen)) : [[], points];
     if (marked.length > 1) {
       ctx.save(); ctx.setLineDash([Math.max(3, width * .5), Math.max(4, width * .9)]);
       ctx.beginPath(); marked.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
