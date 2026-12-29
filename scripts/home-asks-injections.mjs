@@ -16,7 +16,7 @@ const INJECTIONS = [
   { name: 'an answer costs no food', file: ASKS, from: '  if (answer.food) resources.food = r4((resources.food ?? 0) - answer.food);\n', to: '', expect: T.cost },
   { name: 'what was given never comes back', file: ASKS, from: '  bringBack(world);\n', to: '', expect: T.cost },
   { name: 'supper sold brings no coin', file: ASKS, from: '  if (answer.money) resources.money = r4((resources.money ?? 0) + answer.money);\n', to: '', expect: T.cost },
-  { name: 'its minutes run while a rider talks', file: 'sim/decision-budget.mjs', from: 'questionWaits(world, householdId, ask) || Boolean(fightUp?.(household)), expire: () => lapseHomeAsk', to: 'Boolean(fightUp?.(household)), expire: () => lapseHomeAsk', expect: T.waits },
+  { name: 'its minutes run while a rider talks', file: 'sim/decision-budget.mjs', from: 'questionWaits(world, householdId, ask) || homeAskWaits(world, householdId) || Boolean(fightUp?.(household)), expire: () => lapseHomeAsk', to: 'Boolean(fightUp?.(household)), expire: () => lapseHomeAsk', expect: T.waits },
   { name: 'it hides a call to arms', file: 'sim/directors.mjs', from: 'const home = householdId && !homeAskWaits(world, householdId) ?', to: 'const home = householdId ?', expect: T.call },
   { name: 'its minutes run while a call stands before it', file: 'sim/decision-budget.mjs', from: ' || homeAskWaits(world, householdId)', to: '', expect: T.call },
   { name: 'it never lapses', file: ASKS, from: 'if (open) closeAsk(world, world.households[householdId], open.askId);', to: '', expect: T.waits },
