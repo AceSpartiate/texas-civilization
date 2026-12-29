@@ -41,6 +41,18 @@ Fifth of the six groups (*"Do 1-6 in order."*). docs/HOME_QUESTIONS.md. Same com
 **Tests.** tests/home-asks.test.mjs (10), tests/road.test.mjs (+1), tests/farm-sale.test.mjs (+1), 25 injections
 (`npm run test:home-asks-injections`); `npm run test:home-asks` in a browser.
 
+## Released as v2026.12.28.5 — 2026-12-28
+
+Game review, group 5 (2ec8d263). Unit suite 2,568 pass, 0 fail; 120 of 123 browser proofs passed on the verify tree, the other three after
+their scripts were corrected (no game code changed):
+
+- **camp**: the family's questions at home send a rider on, so the one with the word of Goliad now reaches the father in the camp and comes
+  before the army's question. After him the page opens what waited behind him (`moveOn`), which can be the mother's row.
+- **solo-game, whole-game**: an order for somebody on auto that cannot be done yet is kept, not begun (`waitForTask`). The proof waited for
+  the icon to glow. It failed now and then since group 3.
+- **travel-drawn**: about half the deals have the walker out of sight before the portrait is pressed, and an unseen traveller cannot be
+  watched. Another family is dealt.
+
 ## Released as v2026.12.28.4 — 2026-12-28
 
 Game review, group 4 (2b3478d5). Unit suite and all 122 browser proofs passed on the verify tree. Three of them (family-twenty, overlap,
