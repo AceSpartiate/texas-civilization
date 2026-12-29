@@ -1,5 +1,11 @@
 # Claude handoff — Astra foundation
 
+## Released as v2026.12.29.2 — 2026-12-29
+
+Game review, group 8 (3cf8e88a), the last of the eight. Unit suite 2,599 pass, 0 fail; all 126 browser proofs passed first time. The packaged game was
+started from its zip before it was published. In `test:solo-game` the student's page held a median of 376 MB of pictures against a budget of 384, so that
+proof has little room: a failure there by a few MB is a longer or busier game before it is a leak. Same computer only: **no real Chromebook yet**.
+
 ## Game review, group 8: for the Chromebook — 2026-12-29 (branch `fix8-1229`)
 
 Owner, 2026-12-29: *"Ensure the game is optimized for its intended use via a Chromebook."* Measured on this computer, slowed six times.
