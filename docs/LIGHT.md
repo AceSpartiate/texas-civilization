@@ -41,6 +41,12 @@ rider, smoke or something lying down. The trees' are laid into the kept ground, 
   tree stands in the water as it is drawn. Reeds and stones grow along the edge, close in.
 - **A river in flood** widens and runs muddy, and its silt spreads from its mouth into the lake in a cloud. It is laid once more over the roads and the
   fords it has shut, on the land only; drift floats on it over its banks. No glints on it: short white lines down a dark band read as a paved road.
+- **A wood has an edge, not a side** (public/wood-edge.js; owner, 2026-12-29, the first of five passes). Timber is true to squares of 330 feet
+  (docs/WOODS_AND_BUILDING.md §4.1), so close in a wood was a ruled block of trees and further out a blurred green square. Where the timber stands, what can be
+  felled and where the game hides are **unchanged**; only the drawing is. Close in, young trees and brush reach out from the sides by a distance that wanders
+  (`youngGrowth`, `edgeReach`), and where little grows the wood's own trees step down to the grass (`sideHeight`). At the middle distance the green wash is bent by
+  the same kind of wander (`bendPicture`) and filled with the crowns of trees (`canopyPattern`, a tile made once from the library's own trees).
+  None of the young growth stands in water, on a town's lot, in a cleared field or by a house. ceiling: nobody can fell it; it is drawn low enough to read as brush.
 - **Light carried downstream** (`riverGlints`) over the rivers each frame. A town's own river (Béxar's) and the invented country still use `drawWater`.
 - Redrawing the ground costs what it did by a pond, less along the coast, and up to half as much again over a bay in flood; a frame that only moves people is
   unchanged. ceiling: the waves stand still between redraws; the glints are the movement.
@@ -63,7 +69,7 @@ up to nine seconds for it (`drawLines`, public/battle-view.js). The Alamo's assa
 
 ## 6. Checks
 
-tests/open-water.test.mjs (4), the assault's bubbles in tests/battle-alamo-view.test.mjs, each seen to fail with its fault put in;
+tests/wood-edge.test.mjs, tests/open-water.test.mjs (4), the assault's bubbles in tests/battle-alamo-view.test.mjs, each seen to fail with its fault put in;
 tests/light.test.mjs, with `npm run test:light-injections` (15 faults, all caught). `node scripts/look-shots.mjs --out <dir> --hours 12,18,22` takes
 pictures of one family's land and town at the hours asked for. Costs: docs/PERFORMANCE_RENDER.md. Same computer only: no Chromebook or projector.
 

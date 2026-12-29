@@ -59,7 +59,7 @@ const person = (at, feet = at) => {
 };
 /** A tree a little in front of and below somebody standing at (10, 10): its trunk nearer the viewer, its crown over them. */
 const ahead = { x: 10.002, y: 10.006, kind, size: 1 };
-const groundOf = (...items) => new Map(items.map(([tree, item]) => [`${tree.x},${tree.y}`, { alpha: 1, lean: 0, gale: false, seed: 7, ...item }]));
+const groundOf = (...items) => new Map(items.map(([tree, item]) => [`${tree.x},${tree.y}`, { alpha: 1, height: 40, lean: 0, gale: false, seed: 7, ...item }]));
 
 test('a tree the ground drew in front of somebody is drawn again over them, as the ground drew it, and kept to the figure', () => {
   const { painted, shown } = runTreesInFront({ trees: [ahead], drawn: groundOf([ahead, { lean: 0.3, gale: false, seed: 99 }]), ...person({ x: 10, y: 10 }) });

@@ -41,7 +41,7 @@ import { WATER_HIGH, GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, draw
 const STEADY = Object.freeze({ fade: false });
 import { drawHousePlot, houseCardLine, houseCardPicture, houseFootprint, plotCell, plotted, renderHousePlot } from '/house-plot.js';
 import { CABIN_PEOPLE, PERSON_MILES, YARD_PICTURES, houseOnGround, spacingRefusal, standingAt } from '/sim/house-footprint.mjs';
-import { drawWoodsCover, ensureWoods, stumpsVisible, timberAt, treesNear, treesVisible, woodsLayersFor, woodsShown } from '/woods-view.js';
+import { drawWoodsCover, ensureWoods, stumpsVisible, timberAt, treesNear, woodsLayersFor, woodsShown, woodsStanding } from '/woods-view.js';
 import { clearLaid, figureBox, inFront, paintInFront, redrawn } from '/trees-front.js';
 import { CAMP_GOODS } from '/yard-art.js';
 import { bindEnding, renderEnding, setEndingReader } from '/ending.js';
@@ -58,7 +58,7 @@ import { bindLooks, renderLooks } from '/appearance.js';
 import { avatarBinding, avatarVariant, drawAvatar, drawAvatarPortrait } from '/avatar-art.js';
 import { decodeAppearance } from '/look-vocabulary.js';
 import { bindCreation, creationStep, metFamily, renderCreation, showTitle } from '/creation.js';
-import { aroundHole, groundInputs, applyDrawState, canvasRatio, creekOpacity, distanceToSegments, ramp, readDrawState, sameLayerKey, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, landPictureData, landUpscale, away, wadesOf } from '/map-base.js';
+import { aroundHole, groundInputs, applyDrawState, canvasRatio, cellHash, creekOpacity, distanceToSegments, ramp, readDrawState, sameLayerKey, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, landPictureData, landUpscale, away, wadesOf } from '/map-base.js';
 import { canSmoothOffThread, smoothOffThread, toBitmap } from '/smooth-worker.js';
 import { DEFAULT_GROUND, groundClass, groundClassAt, markFor } from '/ground-classes.js';
 import { decodeLand, decodeOutside, decodeProvince, emptyMiddle, landWeights, lineBand, tileGrid, withoutClaims } from '/land-levels.js';
@@ -3282,8 +3282,9 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
   const bays = landHere ? openWaters(landHere, camera, ctx.canvas) : [], inBay = waterTest(bays);
   const wet = channels.length > 0 || bays.length > 0;
   const onBay = (x, y) => { const q = camera.toScreen({ x, y }); return inBay(q.x, q.y); };
-  const inWater = (x, y) => (bays.length > 0 && onBay(x, y)) || channels.some(course =>
-    x >= course.minX && x <= course.maxX && y >= course.minY && y <= course.maxY && distanceToSegments({ x, y }, course.points, course.near) < course.half);
+  // `off` keeps a thing that far clear of a channel's bank, in miles: the bank wanders a little either side of its line.
+  const inWater = (x, y, off = 0) => (bays.length > 0 && onBay(x, y)) || channels.some(course =>
+    x >= course.minX - off && x <= course.maxX + off && y >= course.minY - off && y <= course.maxY + off && distanceToSegments({ x, y }, course.points, course.near) < course.half + off);
   const timberWater = water.map(course => ({ points: course.points, near: segmentsNear(course.points, viewBox, INVENTED_TIMBER_MILES + reach) }));
   const inWoods = landWoods
     ? (x, y) => timberAt(x, y, woodsCatalogue.tiles.patches) === true
@@ -3325,16 +3326,19 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
     }
   }
   if (treesShown > 0) {
-    for (const tree of treesVisible(camera, canvas, woodsCatalogue)) {
+    // The wood's own trees, and what grows out from its sides (public/wood-edge.js); none of the young growth by a house or a camp.
+    const places = Object.values(world.map?.sites || {}).filter(site => site.x > topLeft.x - .1 && site.x < bottomRight.x + .1 && site.y > topLeft.y - .1 && site.y < bottomRight.y + .1);
+    for (const tree of woodsStanding(camera, canvas, woodsCatalogue)) {
+      if (tree.young && places.some(site => Math.abs(site.x - tree.x) < .045 && Math.abs(site.y - tree.y) < .045)) continue;
       if (cleared.length && inCleared(tree.x, tree.y)) continue;
       if (lots.length && onLot(tree.x, tree.y)) continue;
-      if (wet && inWater(tree.x, tree.y)) continue;
-      const point = camera.toScreen(tree), look = treeLook(tree, figure);
+      if (wet && inWater(tree.x, tree.y, tree.young ? .008 : 0)) continue;
+      const point = camera.toScreen(tree), look = tree.look ||= treeLook(tree, 1);
       const mix = windAt ? windAt(tree.x) : null;
-      const item = { ...look, point, seed: Math.round(tree.x * 1e5), alpha: treesShown, lean: mix ? windLean(mix) : 0, gale: mix ? inGale(mix) : false };
+      const item = { tree: look.tree, standIn: look.standIn, height: look.height * figure * tree.stands, point, seed: Math.round(tree.x * 1e5), alpha: treesShown, lean: mix ? windLean(mix) : 0, gale: mix ? inGale(mix) : false };
       scattered.push(item);
       // Kept for the trees drawn again in front of somebody (`treesInFront`): only a tree the ground drew, drawn as it drew it.
-      kept?.set(`${tree.x},${tree.y}`, item);
+      if (!tree.young) kept?.set(`${tree.x},${tree.y}`, item);
     }
     // What the family has felled: a stump, and a log lying beside it while any are left to haul (sim/felling.mjs). The
     // trunk is `log-fallen-hardwood` (trees-colonies-2, 2026-09-21) where a hardwood was cut and the softer `log-fallen`
@@ -3697,6 +3701,27 @@ function treeLook(tree, figure) {
   const picture = tree.kind.pictures?.[tree.size] || (deliveredSizes ? `${tree.kind.picture}-${sizeName}` : tree.kind.picture);
   return { tree: tree.kind.own ? `${tree.kind.own}-${sizeName}` : picture, standIn: tree.kind.own ? picture : null, height };
 }
+/** A tile of tree crowns seen from the middle distance, at each of two heights, made once their pictures are here. */
+const canopyTiles = new Map();
+const CANOPY_TILE = 384, CANOPY_TREES = ['post-oak-log', 'pecan-log', 'elm-log', 'hackberry-log', 'post-oak-large'];
+function canopyPattern(ctx, camera) {
+  const wanted = camera.figure * SIZE.timberTree * .92, high = wanted > 21 ? 34 : 17;
+  let tile = canopyTiles.get(high);
+  if (!tile) {
+    tile = document.createElement('canvas'); tile.width = tile.height = CANOPY_TILE;
+    const to = tile.getContext('2d'), across = high * .52, down = high * .34, columns = Math.round(CANOPY_TILE / across), rows = Math.round(CANOPY_TILE / down);
+    to.fillStyle = '#4c5c2c'; to.fillRect(0, 0, CANOPY_TILE, CANOPY_TILE);
+    // Back to front, each drawn again over the opposite edge where it hangs across one, so the tile meets itself.
+    for (let row = 0; row < rows + Math.ceil(1.2 * high / down); row++) for (let column = 0; column < columns; column++) {
+      const r = row % rows, n = cellHash(1, column, r, 5), x = (column + .5 * (r % 2) + (n - .5) * .8) * CANOPY_TILE / columns, y = (row + (cellHash(1, column, r, 6) - .5) * .9) * CANOPY_TILE / rows, size = high * (.8 + .4 * cellHash(1, column, r, 7));
+      for (const over of [-CANOPY_TILE, 0, CANOPY_TILE]) if (x + over > -high && x + over < CANOPY_TILE + high && !drawSprite(to, CANOPY_TREES[Math.floor(cellHash(1, column, r, 8) * CANOPY_TREES.length)], x + over, y, size)) return null;
+    }
+    canopyTiles.set(high, tile);
+  }
+  const pattern = ctx.createPattern(tile, 'repeat'), scale = wanted / high, at = camera.toScreen({ x: 0, y: 0 });
+  // Pinned to the ground: its corner is the world's own, whole tiles taken off so the numbers stay small.
+  pattern.setTransform(new DOMMatrix([scale, 0, 0, scale, at.x % (CANOPY_TILE * scale), at.y % (CANOPY_TILE * scale)])); return pattern;
+}
 /** The layers a tree drawn again over somebody is weathered in, and what of them is laid this frame (`paintInFront`), made once and kept the page's size. */
 const frontLayer = [];
 function frontLayers(width, height) {
@@ -3740,7 +3765,7 @@ function treesInFront(ctx, world, camera, canvas, people, standing, weather = nu
     if (!same) for (const tree of treesNear(at, reach, woodsCatalogue)) {
       const item = redrawn(groundTrees, tree);
       if (!item) continue;
-      const point = camera.toScreen(tree), look = treeLook(tree, figure);
+      const point = camera.toScreen(tree), look = { ...treeLook(tree, figure), height: item.height };
       if (point.y - look.height >= person.point.y + figure * 2.5) continue;
       near.push({ tree, item, point, look });
     }
@@ -4390,7 +4415,7 @@ function drawWorldNow(world) {
     ground.fillStyle = '#9fbe73'; ground.fillRect(0, 0, canvas.width, canvas.height);
     window.__relief = drawRelief(ground, world, camera);
     if (woodsShown(world) && woodsCatalogue) {
-      drawWoodsCover(ground, camera, canvas, woodsCatalogue);
+      drawWoodsCover(ground, camera, canvas, woodsCatalogue, layer => canopyPattern(layer, camera));
     }
     // The water over the woods' green, which lies on the land and not on the rivers and the bays.
     laidWater = levelsOf(world) ? layWater(ground, world, camera, weather) : null;

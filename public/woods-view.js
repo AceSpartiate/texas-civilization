@@ -6,6 +6,7 @@
 // woods from the land gets 404s it never asks for: `woodsShown` is false and the map draws as it always has.
 
 import { smoothCover } from './map-base.js';
+import { bendPicture, sideHeight, youngGrowth } from './wood-edge.js';
 import { canSmoothOffThread, smoothOffThread, toBitmap } from './smooth-worker.js';
 
 /** Fetched tiles by class and key, and those on their way. */
@@ -145,6 +146,32 @@ export function treesVisible(camera, canvas, catalogue) {
 }
 
 /**
+ * What stands in view as the ground draws it: every tree of `treesVisible` with `stands`, its height as a share of its own, and the young
+ * growth round the woods' sides among them, marked `young` (public/wood-edge.js). Worked out once a tile and kept with it, the same
+ * objects each time; again while any timber round it is still to come. In no order: the ground sorts all it draws.
+ */
+const growing = new WeakMap();
+export function woodsStanding(camera, canvas, catalogue) {
+  const view = viewOf(camera, canvas, 0.05), found = [];
+  for (const { key } of keysFor('trees', catalogue.tiles.trees, view)) {
+    const tile = tiles.get(key);
+    if (!tile?.trees?.length) continue;
+    let grown = growing.get(tile);
+    if (!grown) {
+      let whole = true;
+      const timber = (x, y) => { const here = timberAt(x, y, catalogue.tiles.patches); if (here === null) whole = false; return here; };
+      const own = tile.trees.map(([x, y, kind, size]) => ({ x, y, kind: catalogue.kinds[kind], size }));
+      const young = youngGrowth(own, timber).map(tree => ({ ...tree, stands: tree.young }));
+      for (const tree of own) tree.stands = sideHeight(tree, timber);
+      grown = [...own, ...young];
+      if (whole) growing.set(tile, grown);
+    }
+    for (const tree of grown) if (tree.x >= view.minX && tree.x <= view.maxX && tree.y >= view.minY && tree.y <= view.maxY) found.push(tree);
+  }
+  return found;
+}
+
+/**
  * Every tree fetched within `reach` miles of a place, as `{ x, y, kind, size }`: only the tiles under that square are read, so
  * asking it for each person on the land each frame costs a few hundred comparisons (public/app.js `treesInFront`).
  */
@@ -166,9 +193,10 @@ export function treesNear(at, reach, catalogue) {
  * Each is laid down as one small picture of its cells, a pixel a cell, scaled up smoothly. The patches and the shade were
  * squares filled edge to edge, and a square of 330 feet or a mile drawn hard-edged is a checkerboard, not a wood; smoothed,
  * a stand has soft edges that stay put as the camera moves (owner, 2026-09-17).
+ * `canopy(ctx)` gives the pattern of tree crowns laid in the timber, or null while its pictures are on their way (public/app.js `canopyPattern`).
  * ceiling: a tile that has not arrived is bare until it does, and then appears; fading tiles in as they land is the way out.
  */
-export function drawWoodsCover(ctx, camera, canvas, catalogue) {
+export function drawWoodsCover(ctx, camera, canvas, catalogue, canopy = null) {
   const view = viewOf(camera, canvas), layers = woodsLayers(view.wide, view.area);
   const box = viewOf(camera, canvas, 0.05);
   if (layers.patches > 0.01) {
@@ -177,6 +205,12 @@ export function drawWoodsCover(ctx, camera, canvas, catalogue) {
     const size = catalogue.tiles.patches;
     const cover = coverRaster('patches', size, box, tile => Math.round(Math.sqrt(tile.cells.length)), (tile, across, column, row) => colours[tile.cells[row * across + column]]);
     if (cover) layRaster(ctx, camera, cover, size, layers.patches);
+    // The crowns themselves, from where the trees are too small to be drawn one by one to where each is.
+    const crowned = layers.patches * (1 - layers.trees);
+    if (canopy && crowned > .02) {
+      const mask = coverRaster('patches', size, box, tile => Math.round(Math.sqrt(tile.cells.length)), (tile, across, column, row) => tile.cells[row * across + column] === 't' ? [0, 0, 0, 1] : null, 'canopy', true);
+      if (mask) layCanopy(ctx, camera, mask, size, crowned, canopy);
+    }
   }
   if (layers.shade > 0.01) {
     const size = catalogue.tiles.shade;
@@ -195,15 +229,17 @@ const arrivals = {};
 const rasters = new Map();
 /**
  * The cells of every tile of a level in a box, a pixel each, as a canvas: `{ canvas, tx, ty, across }`. Made again only when
- * the tiles in the box or the tiles on hand change, so zooming within a box costs a scaled draw and nothing else.
+ * the tiles in the box or the tiles on hand change (`name` keeps two pictures of one level apart), so zooming within a box costs a scaled draw and nothing else.
  */
-function coverRaster(level, size, box, acrossOf, colourOf) {
+function coverRaster(level, size, box, acrossOf, colourOf, name = level, crisp = false) {
   const tx0 = Math.floor(box.minX / size), tx1 = Math.floor(box.maxX / size), ty0 = Math.floor(box.minY / size), ty1 = Math.floor(box.maxY / size);
   const key = `${classId}:${tx0}:${ty0}:${tx1}:${ty1}:${arrivals[level] || 0}`;
-  const kept = rasters.get(level);
+  const kept = rasters.get(name);
   if (kept?.key === key) return kept.cover;
   let across = 0;
   for (let ty = ty0; ty <= ty1 && !across; ty++) for (let tx = tx0; tx <= tx1 && !across; tx++) { const tile = tiles.get(`${level}:${tx}:${ty}`); if (tile?.cells) across = acrossOf(tile); }
+  // Bent as a wood's edge wanders, by the cell of the whole map its corner is (public/wood-edge.js `bendPicture`).
+  const bend = { column: tx0 * across, row: ty0 * across, crisp };
   // Off the main thread where the page can (public/smooth-worker.js): the picture on screen stays until the new one lands, then
   // the ground is drawn again. On a Chromebook-slow CPU smoothing it here was a task of about a third of a second each time.
   if (across && canSmoothOffThread()) {
@@ -216,13 +252,13 @@ function coverRaster(level, size, box, acrossOf, colourOf) {
       const colour = tile?.cells && acrossOf(tile) === across ? colourOf(tile, across, column % across, row % across) : null;
       if (colour) colours.set(colour, (row * columns + column) * 4);
     }
-    rasters.set(level, { key: kept?.key, cover: kept?.cover || null, making: key });
+    rasters.set(name, { key: kept?.key, cover: kept?.cover || null, making: key });
     const asked = classId;
-    smoothOffThread({ kind: 'cover', columns, rows, colours, upscale }, [colours.buffer]).then(async ({ picture }) => {
+    smoothOffThread({ kind: 'cover', columns, rows, colours, upscale, bend }, [colours.buffer]).then(async ({ picture }) => {
       const bitmap = await toBitmap(picture);
-      if (asked !== classId || rasters.get(level)?.making !== key) { bitmap?.close?.(); return; }
-      rasters.get(level)?.cover?.canvas?.close?.();
-      rasters.set(level, { key, cover: { canvas: bitmap, tx: tx0, ty: ty0, across: across * upscale } });
+      if (asked !== classId || rasters.get(name)?.making !== key) { bitmap?.close?.(); return; }
+      rasters.get(name)?.cover?.canvas?.close?.();
+      rasters.set(name, { key, cover: { canvas: bitmap, tx: tx0, ty: ty0, across: across * upscale } });
       coverLanded?.();
     });
     return kept?.cover || null;
@@ -232,16 +268,16 @@ function coverRaster(level, size, box, acrossOf, colourOf) {
     const columns = (tx1 - tx0 + 1) * across, rows = (ty1 - ty0 + 1) * across;
     // Four pixels a cell, smoothed about a cell wide; two for a wide view, so the picture stays under a million pixels.
     const upscale = columns * rows * 16 <= 1e6 ? 4 : 2;
-    const smooth = smoothCover(columns, rows, (column, row) => {
+    const smooth = bendPicture(smoothCover(columns, rows, (column, row) => {
       const tile = tiles.get(`${level}:${tx0 + Math.floor(column / across)}:${ty0 + Math.floor(row / across)}`);
       return tile?.cells && acrossOf(tile) === across ? colourOf(tile, across, column % across, row % across) : null;
-    }, { upscale });
+    }, { upscale }), { upscale, ...bend });
     const canvas = kept?.cover?.canvas || document.createElement('canvas');
     canvas.width = smooth.width; canvas.height = smooth.height;
     canvas.getContext('2d').putImageData(new ImageData(smooth.data, smooth.width, smooth.height), 0, 0);
     cover = { canvas, tx: tx0, ty: ty0, across: across * upscale };
   }
-  rasters.set(level, { key, cover });
+  rasters.set(name, { key, cover });
   return cover;
 }
 
@@ -254,6 +290,18 @@ function layRaster(ctx, camera, { canvas, tx, ty, across }, size, alpha) {
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(canvas, a.x, a.y, b.x - a.x, b.y - a.y);
   ctx.restore();
+}
+
+let canopyLayer = null;
+/** The crowns, a pattern across the screen, kept to the timber by its own bent picture. */
+function layCanopy(ctx, camera, mask, size, alpha, canopy) {
+  canopyLayer ??= document.createElement('canvas');
+  const { width, height } = ctx.canvas; if (canopyLayer.width !== width || canopyLayer.height !== height) { canopyLayer.width = width; canopyLayer.height = height; }
+  const layer = canopyLayer.getContext('2d'); layer.setTransform(1, 0, 0, 1, 0, 0); layer.globalAlpha = 1; layer.globalCompositeOperation = 'source-over'; layer.clearRect(0, 0, width, height);
+  const pattern = canopy(layer); if (!pattern) return;
+  layRaster(layer, camera, mask, size, 1);
+  layer.globalCompositeOperation = 'source-in'; layer.fillStyle = pattern; layer.fillRect(0, 0, width, height);
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.drawImage(canopyLayer, 0, 0); ctx.restore();
 }
 
 /** Every stump in view, with the logs still lying at it, as `{ x, y, kind, left }`. */
