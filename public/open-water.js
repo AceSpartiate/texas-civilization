@@ -1,6 +1,6 @@
 // Bays, lakes and the Gulf (owner, 2026-12-29; docs/LIGHT.md §4). The land's own outline of them follows the cells of the survey it was
 // cut from, a quarter mile to a step, so close in a bay was a blue diamond with ruled sides. Its shore is rounded here, in the drawing
-// only, and given a bank, shallows and a line of foam as the rivers have. No DOM: tested in node (tests/open-water.test.mjs).
+// only, and its bank, its shallows and its deep are public/water-body.js's, one with the rivers'. No DOM: tested in node (tests/open-water.test.mjs).
 
 /** A side longer than this, in miles, is not a shore but the edge of the surveyed box, and keeps its corners. */
 export const SHORE_MILES = 4;
@@ -29,26 +29,6 @@ export function clipToLand(ctx, waters, { longest = Infinity } = {}) {
   for (const rings of waters) { ctx.beginPath(); ctx.rect(-10, -10, width + 20, height + 20); tracePath(ctx, rings, { longest }); ctx.clip('evenodd'); }
 }
 
-/** How much of a river is left, by how far into the open water it has come: each step is a stroke along the shore, none finer than can be seen. */
-const fadeSteps = depth => Math.max(2, Math.min(8, Math.round(depth / 4)));
-/**
- * The open water alone, all there `depth` pixels from the shore and nothing at it, onto an empty layer. Laid over a river it is lost
- * in the lake a little way in (owner, 2026-12-29: "the river doesn't seem to flow naturally from/through the lakes and ponds"), and
- * taken out of a layer (`destination-out`) it does the same to whatever is on it. An edge of the surveyed box is not a shore.
- */
-export function drawOpenWaterOver(ctx, waters, scale, depth) {
-  const longest = SHORE_MILES * scale, steps = fadeSteps(depth);
-  for (const rings of waters) {
-    ctx.save(); ctx.beginPath(); tracePath(ctx, rings, { longest }); ctx.clip('evenodd');
-    drawOpenWater(ctx, rings, scale);
-    ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.beginPath(); tracePath(ctx, rings, { longest, shore: true });
-    // Widest first: what is left after the strokes over a place goes evenly from all of it at `depth` to none at the shore.
-    for (let i = steps; i > 0; i--) { ctx.globalAlpha = 1 / i; ctx.lineWidth = 2 * depth * i / steps; ctx.stroke(); }
-    ctx.restore();
-  }
-}
-
 /** Whether a point is in the water these rings bound: an island is a ring within a ring. Every ring in the point's own units. */
 export function inOpenWater(x, y, rings) {
   let inside = false;
@@ -59,25 +39,27 @@ export function inOpenWater(x, y, rings) {
   return inside;
 }
 
+const tests = new WeakMap(), BAND = 16, REACH = 2000;
 /**
- * One piece of open water, its rings already on the screen. `scale` is pixels a mile: far out it is a flat shape in the colour it always
- * was, and the bank and the shallows come up as it nears. Into the kept ground, so it costs nothing a frame.
+ * The same question asked many times of the pieces in view, `waters`, their rings on the screen: `(x, y) => boolean`. The sides are sorted
+ * once by the rows they cross, so a point is held against the few on its own row and not a whole coast. Further than `REACH` pixels
+ * above or below the screen nothing is asked, and nothing is water.
  */
-export function drawOpenWater(ctx, rings, scale) {
-  const near = Math.max(0, Math.min(1, (scale - 24) / 60)), longest = near > 0 ? SHORE_MILES * scale : Infinity;
-  const path = (shore = false) => { ctx.beginPath(); tracePath(ctx, rings, { longest, shore }); };
-  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
-  const edge = (colour, width, alpha) => { ctx.globalAlpha = alpha * near; ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.stroke(); };
-  const reach = Math.min(1, scale / 300);
-  if (near > 0) { path(true); edge('#5c6a42', 34 * reach, .3); edge('#798666', 22 * reach, 1); edge('#b6aa7d', 13 * reach, 1); }
-  ctx.globalAlpha = 1; ctx.fillStyle = '#8fb0bd'; path(); ctx.fill('evenodd');
-  if (near > 0) {
-    // The deep in the middle, then the shallows laid back over it from the shore, each stroke's outer half cut off by the water's own shape.
-    ctx.globalAlpha = near; ctx.fillStyle = '#5a93a0'; ctx.fill('evenodd');
-    ctx.save(); ctx.clip('evenodd'); path(true);
-    for (const [colour, width] of [['#629aa3', 150], ['#6da3a6', 104], ['#7bada9', 66], ['#8fb9a8', 34]]) edge(colour, width * reach, .55);
-    edge('#e3efdc', 5 * reach, .5);
-    ctx.restore();
-  }
-  ctx.restore();
+export function waterTest(waters) {
+  let test = tests.get(waters); if (test) return test;
+  const rows = waters.map(rings => {
+    const row = new Map();
+    for (const ring of rings) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const a = ring[i], b = ring[j], low = Math.floor(Math.max(-REACH, Math.min(a.y, b.y)) / BAND), high = Math.floor(Math.min(REACH, Math.max(a.y, b.y)) / BAND);
+      if (a.y !== b.y) for (let k = low; k <= high; k++) { const at = row.get(k); if (at) at.push(a, b); else row.set(k, [a, b]); }
+    }
+    return row;
+  });
+  test = (x, y) => rows.some(row => {
+    const sides = row.get(Math.floor(y / BAND)); if (!sides || Math.abs(y) > REACH) return false;
+    let inside = false;
+    for (let i = 0; i < sides.length; i += 2) { const a = sides[i], b = sides[i + 1]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) inside = !inside; }
+    return inside;
+  });
+  tests.set(waters, test); return test;
 }

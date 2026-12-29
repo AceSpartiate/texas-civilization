@@ -155,6 +155,7 @@ const files = new Map([
   // Ambient life (sim/ambient.mjs, docs/AMBIENT.md): the activities of the idle, the camps' men, a refuge's crowd and their talk.
   ['/ambient.js', ['../public/ambient.js', 'text/javascript']],
   ['/landscape-art.js', ['../public/landscape-art.js', 'text/javascript']],
+  ['/water-body.js', ['../public/water-body.js', 'text/javascript']],
   ['/open-water.js', ['../public/open-water.js', 'text/javascript']],
   // The weather, drawn: rain, a norther, a storm, fog and high water (docs/WEATHER.md, public/weather-art.js).
   ['/weather-art.js', ['../public/weather-art.js', 'text/javascript']],

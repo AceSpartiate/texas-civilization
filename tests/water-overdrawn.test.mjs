@@ -17,6 +17,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { curveThrough } from '../public/curve.js';
 import { drawFogShape, drawHighWater } from '../public/weather-art.js';
+import { WATER_TONES, floodOf } from '../public/water-body.js';
 import { decodeProvince } from '../public/land-levels.js';
 import { wadesOf } from '../public/map-base.js';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
@@ -250,5 +251,23 @@ test('a river in flood reads as water, never as a road: far from the roads\' col
     }
     const ordinary = deltaE(lab(places[0][1]), lab(RIVER_CORE));
     assert.ok(ordinary >= NOT_ORDINARY, `at water ${water} the flood (${places[0][1]}) is ΔE ${ordinary.toFixed(1)} from the ordinary river: its blue shows through`);
+  }
+});
+
+// The real land's flood is laid as one with the rest of the water (public/water-body.js), its silt over whatever depth is there.
+test('the flood of the real land reads as water too: its silt over the deep and over the shallows, against every road', () => {
+  const over = (under, silt) => toHex(rgbOf(under).map((c, i) => c * (1 - .86 * silt) + rgbOf(WATER_TONES.silt)[i] * .86 * silt));
+  // A river's middle is three quarters shallows where it is narrow: `drawWaterBody` never lays them whole over the deep.
+  const narrow = toHex(rgbOf(WATER_TONES.deep).map((c, i) => c * .25 + rgbOf(WATER_TONES.shallow)[i] * .75));
+  for (const water of [0.25, 0.4, 0.6, 0.85, 1]) for (const [where, under] of [['the deep', WATER_TONES.deep], ['the shallows', narrow]]) {
+    const colour = over(under, floodOf(water).silt);
+    for (const [road, what] of Object.entries(ROAD_SURFACE)) {
+      const apart = deltaE(lab(colour), lab(road)), darker = lab(road)[0] - lab(colour)[0];
+      assert.ok(apart >= SURFACE_APART, `at water ${water}, silt over ${where} (${colour}) is ΔE ${apart.toFixed(1)} from ${what} (${road}): it reads as a road`);
+      // Ten and not the older flood's fifteen: that one was a dark green near the grass's own, and this is blue-green beside a road's tan.
+      assert.ok(darker >= 10, `at water ${water}, silt over ${where} (${colour}) is only ${darker.toFixed(1)} L* darker than ${what} (${road})`);
+    }
+    // How high a river is, is read on the river; a lake is only clouded. At a glance where it shuts the ford, and plain to see before.
+    if (water >= .4 && under === narrow) { const ordinary = deltaE(lab(colour), lab(under)); assert.ok(ordinary >= (water >= .85 ? NOT_ORDINARY : 10), `at water ${water} the flood over ${where} (${colour}) is ΔE ${ordinary.toFixed(1)} from the ordinary water`); }
   }
 });

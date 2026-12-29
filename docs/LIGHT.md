@@ -31,19 +31,19 @@ rider, smoke or something lying down. The trees' are laid into the kept ground, 
 
 ## 4. Water, ground and air
 
-- **Rivers** (`drawWater`): damp grass, sand, a bed that goes from the shallows down to the dark of the channel, the near bank's shade, foam and
-  ripples along the river's own curve; and light carried downstream over it each frame (`riverGlints`). A flood now lies the length of its river:
-  close in it used to stop short of the screen's edge, or lie beside the river (`weatherCourses`).
-- **Bays, lakes and the Gulf** (public/open-water.js): the map's outline of them goes a quarter mile to a step, so close in a bay was a blue
-  diamond with ruled sides and oaks standing in it. The drawing rounds the shore (the data is unchanged) and gives it a bank, shallows and foam;
-  no scatter or tree stands in it. The surveyed box's own edge keeps its corners and has no bank.
-- **A river runs into its lakes** (owner, 2026-12-29: *"the river doesn't seem to flow naturally from/through the lakes and ponds"*, of the pond
-  below the San Jacinto). It was laid over them as a road is, banks and all, and a flood ended in the bay with a blunt end. Now its banks stop at
-  the shore, and the open water is laid once more over its end, thinning out to the shore (`drawOpenWaterOver`), so the river is lost a little way in;
-  creeks, the flood and the woods' green go the same way. A river in flood carries a cloud of silt out at each mouth (`riverMouths`, `drawSilt`). No
-  glints or current of the river's own inside open water. Redrawing the ground costs about 5 to 35 ms more where open water is in view, slowed six
-  times; a frame that only moves people costs what it did. ceiling: the pond itself is still the map's quarter-mile outline, rounded.
-- **A river in flood** is murky green with broken, uneven edges. No glints on it: short white lines down a dark band read as a paved road.
+- **All the water is one body** (public/water-body.js, `layWater` in app.js; owner, 2026-12-29: *"the river doesn't seem to flow naturally from/through
+  the lakes and ponds"*, and of a first answer that only blended the two, *"Looks better, but not good enough"*). Rivers, creeks, bays, lakes, ponds and the
+  flood were each drawn with an outline and colours of their own. Now they are laid down as one shape, and the damp bank, the sand, the shallows, the deep and
+  the near bank's shade are worked out from how far a place is from that shape's edge (a blur of it at a quarter of the size). The two banks of a river are
+  rounded off into the shore where it meets a lake (`mouthCorners`); its width wanders a little; small waves lie on all of it alike.
+- **A shore wanders** (`naturalShore`): the map's outline goes a quarter mile to a step, so a pond was a ruled diamond. The drawing rounds it and moves it
+  by under `SHORE_WANDER` miles, by the place and never by the camera; the data is unchanged. The surveyed box's own edge keeps its corners. No scatter or
+  tree stands in the water as it is drawn. Reeds and stones grow along the edge, close in.
+- **A river in flood** widens and runs muddy, and its silt spreads from its mouth into the lake in a cloud. It is laid once more over the roads and the
+  fords it has shut, on the land only; drift floats on it over its banks. No glints on it: short white lines down a dark band read as a paved road.
+- **Light carried downstream** (`riverGlints`) over the rivers each frame. A town's own river (Béxar's) and the invented country still use `drawWater`.
+- Redrawing the ground costs what it did by a pond, less along the coast, and up to half as much again over a bay in flood; a frame that only moves people is
+  unchanged. ceiling: the waves stand still between redraws; the glints are the movement.
 - **A norther** drives soft tan dust and dead leaves. Never thin threads: tried, and they read as rain, which the record rules out.
 - **Ground** (`drawGroundTone`, `clump`): great soft patches of dry and damp grass, and tufts that grow in drifts with open ground between.
 - **Streets** that simply end run out into the grass.

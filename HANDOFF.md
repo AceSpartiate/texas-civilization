@@ -1,11 +1,12 @@
 # Claude handoff — Astra foundation
 
-## Rivers run into their lakes — 2026-12-29 (branch `river-1229`)
+## The water is one body — 2026-12-29 (branch `river-1229`)
 
-Owner, with a picture of April 20 at San Jacinto: *"Do you see how the river doesn't seem to flow naturally from/through the lakes and ponds?"* The river,
-its banks and its flood were laid over the open water. docs/LIGHT.md §4. Banks stop at the shore, the river fades into the water, and a flood spreads silt.
-`npm run test:water-mouths` looks at the pond itself (fails on v2026.12.29.2, both fair and in flood); tests/open-water.test.mjs +2, each failed under its
-injection. `node scripts/water-look.mjs --out <dir>` photographs the river mouths, for the eye.
+Owner, with a picture of April 20 at San Jacinto: *"Do you see how the river doesn't seem to flow naturally from/through the lakes and ponds?"*, and of a first
+answer (64131288, never released) *"Looks better, but not good enough."* Rivers, creeks, bays, ponds and floods are now one shape with one bank and one depth
+(public/water-body.js, docs/LIGHT.md §4). `npm run test:water-mouths` looks at the pond itself: the river leaves no stripe across it, fair or in flood (6 to 10,
+where v2026.12.29.2 gives 52 and 75). tests/open-water.test.mjs, each new test failed under its injection. For the eye: `node scripts/water-look.mjs --out <dir>
+--places pond,gonzales:500 --water 0,0.6,0.95`.
 
 ## Released as v2026.12.29.2 — 2026-12-29
 

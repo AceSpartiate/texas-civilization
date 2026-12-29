@@ -31,11 +31,12 @@ import { beginTownLabels, queueTownLabel, drawTownGround, drawTownLabels, townDr
 import { placeSprite } from '/place-art.js';
 import { renderInterior, clearInteriorChoice } from '/interior.js';
 import { TOWN_LAYOUTS, townPoint } from '/town-layouts.js';
-import { SHORE_MILES, clipToLand, drawOpenWater, drawOpenWaterOver, inOpenWater, tracePath } from '/open-water.js';
+import { SHORE_MILES, clipToLand, waterTest } from '/open-water.js';
+import { drawWaterBody, naturalShore } from '/water-body.js';
 import {drawWater,drawRoad,drawCrossing,drawFerry,crossingAngle} from '/landscape-art.js';
 import {groundPattern,layPrairie,paveWay} from '/ground-texture.js';
 import {visibleSegments} from '/curve.js';
-import { WATER_HIGH, GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawRiverGlints, riverGlints, drawSilt, riverMouths, drawWeatherAir, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
+import { WATER_HIGH, GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawRiverGlints, riverGlints, drawWeatherAir, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
 /** The weather with the day fully up, for everything drawn into the kept ground (public/weather-art.js `weatherMix`). */
 const STEADY = Object.freeze({ fade: false });
 import { drawHousePlot, houseCardLine, houseCardPicture, houseFootprint, plotCell, plotted, renderHousePlot } from '/house-plot.js';
@@ -2927,40 +2928,20 @@ function openWaters(levels, camera, canvas) {
   const band = lineBand(levels.province.bands, camera.scale), a = camera.toWorld({ x: 0, y: 0 }), b = camera.toWorld({ x: canvas.width, y: canvas.height });
   const waters = [levels.outside?.province.sea[band], levels.province.sea[band]].map(sea => (sea || [])
     .filter(ring => { const box = lineBox(ring); return ring.length > 2 && box.maxX >= a.x && box.minX <= b.x && box.maxY >= a.y && box.minY <= b.y; })
-    .map(ring => ring.map(camera.toScreen))).filter(rings => rings.length);
+    // Close in each shore wanders as a real one does; from where a wander is less than a pixel it is the survey's own.
+    .map(ring => (camera.scale >= 30 ? naturalShore(ring) : ring).map(camera.toScreen))).filter(rings => rings.length);
   watersOf.set(camera, { levels, width: canvas.width, height: canvas.height, waters });
   return waters;
 }
-/** Two layers the size of the map, kept: the open water as it lies over a river's end, and what is drawn to be lost in it. */
-const waterLayers = [];
-function waterLayer(i, canvas) {
-  const layer = waterLayers[i] ||= document.createElement('canvas');
-  if (layer.width !== canvas.width || layer.height !== canvas.height) { layer.width = canvas.width; layer.height = canvas.height; }
-  const ctx = layer.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, layer.width, layer.height);
-  return ctx;
-}
-/** The open water in view thinning out to its shore (public/open-water.js `drawOpenWaterOver`), drawn once a camera; null with none. */
-let waterOverFor = null;
-function openWaterOver(levels, camera, canvas) {
-  const waters = openWaters(levels, camera, canvas); if (!waters.length) return null;
-  if (waterOverFor !== waters) { drawOpenWaterOver(waterLayer(0, canvas), waters, camera.scale, Math.max(2, waterWidth(WATER.river.miles, camera.scale, WATER.river.floor))); waterOverFor = waters; }
-  return waterLayers[0];
-}
-/** Draw what runs into the bays, lakes and ponds in view so that it is lost in them a little way from the shore, not laid over them as a road is. */
-function intoOpenWater(ctx, over, draw) {
-  if (!over) return draw(ctx);
-  const layer = waterLayer(1, ctx.canvas), drawn = draw(layer);
-  layer.save(); layer.globalAlpha = 1; layer.globalCompositeOperation = 'destination-out'; layer.drawImage(over, 0, 0); layer.restore();
-  ctx.drawImage(layer.canvas, 0, 0);
-  return drawn;
-}
-/** Rivers or creeks, `{ points, width, shown }` on the screen: the banks of all of them as far as the shore, then their water. */
-function drawCourses(ctx, courses, waters, camera, water = draw => draw(ctx)) {
-  if (!courses.length) return;
-  const each = (to, parts) => { for (const { points, width, shown = 1 } of courses) { const was = to.globalAlpha; to.globalAlpha = was * shown; drawWater(to, points, width, parts); to.globalAlpha = was; } };
-  if (!waters.length) return each(ctx);
-  ctx.save(); clipToLand(ctx, waters, { longest: SHORE_MILES * camera.scale }); each(ctx, { water: false }); ctx.restore();
-  water(to => each(to, { bank: false }));
+/** The water laid down when the ground was last drawn (public/water-body.js), and what each course's level was then. */
+let laidWater = null;
+/** The level where a course runs, read at its own middle: a river crossing a region boundary takes what it meets. Of the fade-free weather, as the ground's. */
+const levelAt = (weather, world, camera) => course => weather ? weatherMix(weather, camera.toWorld(course.points[Math.floor(course.points.length / 2)]).x, world.minute, STEADY).water : 0;
+/** Every river, creek, bay, lake and pond of the real land in view, as one body of water (public/water-body.js). */
+function layWater(ctx, world, camera, weather) {
+  const level = levelAt(weather, world, camera), shown = weatherCourses(world, camera, ctx.canvas).filter(course => course.shown > .02);
+  return drawWaterBody(ctx, { waters: openWaters(levelsOf(world), camera, ctx.canvas), courses: shown.map(course => ({ ...course, width: course.drawn, water: level(course) })), scale: camera.scale, origin: camera.toScreen({ x: 0, y: 0 }), figure: camera.figure,
+    plant: (name, x, y, tall, flip) => drawSprite(ctx, name, x, y, tall, { flip }) });
 }
 /**
  * The real land's lines from its levels: the sea, the escarpment and every river, each at the band this zoom draws. A band
@@ -2972,8 +2953,6 @@ function drawLevelLines(ctx, levels, camera) {
   const inView = (points, pad) => { const box = lineBox(points); return !(box.maxX < topLeft.x - pad || box.minX > bottomRight.x + pad || box.maxY < topLeft.y - pad || box.minY > bottomRight.y + pad); };
   // The sea outside the box is filled on its own, under the box's: it runs a little under the box's edge so no hairline of
   // land shows between them, and filled in one even-odd path with the box's the overlap would cancel out.
-  const waters = openWaters(levels, camera, ctx.canvas);
-  for (const rings of waters) drawOpenWater(ctx, rings, camera.scale);
   const escarpments = [levels.province.escarpment[band], ...(levels.outside?.province.escarpment[band] || [])];
   for (const escarpment of escarpments) {
     if (!(escarpment?.length > 1) || !inView(escarpment, 1)) continue;
@@ -2982,9 +2961,6 @@ function drawLevelLines(ctx, levels, camera) {
     ctx.beginPath(); escarpment.forEach((p, i) => { const q = camera.toScreen(p); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.stroke();
     ctx.restore();
   }
-  drawCourses(ctx, levelRivers(levels, camera).map(river => ({ points: river.points, width: waterWidth(river.miles, camera.scale, river.floor) }))
-    .filter(river => inView(river.points, (river.width + 60) / camera.scale)).map(river => ({ ...river, points: river.points.map(camera.toScreen) })), waters, camera);
-  const over = openWaterOver(levels, camera, ctx.canvas); if (over) ctx.drawImage(over, 0, 0);
 }
 function drawProvinceLines(ctx, world, camera) {
   const province = world.map?.province;
@@ -3302,10 +3278,11 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
     // a cell beyond the view's edge, so the view is grown by a cell. A river across the colonies is thousands of points.
     .map(course => ({ ...course, near: segmentsNear(course.points, viewBox, course.half + reach) }))
     .filter(course => course.near.length);
-  // Nor in a bay or a lake: oaks and tufts stood in the water at San Jacinto (2026-12-29). A ring across the view is enough to ask.
-  const bays = landHere ? [landHere.outside?.province.sea[0], landHere.province.sea[0]].filter(Boolean).map(rings => rings.filter(ring => { const box = lineBox(ring); return box.maxX >= viewBox.minX - reach && box.minX <= viewBox.maxX + reach && box.maxY >= viewBox.minY - reach && box.minY <= viewBox.maxY + reach; })).filter(rings => rings.length) : [];
+  // Nor in a bay or a lake: oaks and tufts stood in the water at San Jacinto (2026-12-29). By the shore as it is drawn.
+  const bays = landHere ? openWaters(landHere, camera, ctx.canvas) : [], inBay = waterTest(bays);
   const wet = channels.length > 0 || bays.length > 0;
-  const inWater = (x, y) => bays.some(rings => inOpenWater(x, y, rings)) || channels.some(course =>
+  const onBay = (x, y) => { const q = camera.toScreen({ x, y }); return inBay(q.x, q.y); };
+  const inWater = (x, y) => (bays.length > 0 && onBay(x, y)) || channels.some(course =>
     x >= course.minX && x <= course.maxX && y >= course.minY && y <= course.maxY && distanceToSegments({ x, y }, course.points, course.near) < course.half);
   const timberWater = water.map(course => ({ points: course.points, near: segmentsNear(course.points, viewBox, INVENTED_TIMBER_MILES + reach) }));
   const inWoods = landWoods
@@ -3451,8 +3428,8 @@ function drawTerrain(ctx, world, camera) {
   const figure = camera.figure;
   const topLeft = camera.toWorld({ x: 0, y: 0 }), bottomRight = camera.toWorld({ x: ctx.canvas.width, y: ctx.canvas.height });
   // The water met since the last thing that is not water, laid down together before it, so the order is the map's own.
-  const waters = openWaters(levelsOf(world), camera, ctx.canvas); let courses = [];
-  const lay = () => { drawCourses(ctx, courses, waters, camera, draw => intoOpenWater(ctx, openWaterOver(levelsOf(world), camera, ctx.canvas), draw)); courses = []; };
+  const real = levelsOf(world); let courses = [];
+  const lay = () => { for (const { points, width, shown } of courses) { const was = ctx.globalAlpha; ctx.globalAlpha = was * shown; drawWater(ctx, points, width); ctx.globalAlpha = was; } courses = []; };
   for (const feature of world.map?.terrain || []) {
     if(feature.id==='town-commons'&&camera.scale>=200)continue; // Detailed Gonzales yards replace the old rectangular wash.
     const style = TERRAIN_STYLE[feature.kind]; if (!style) continue;
@@ -3460,8 +3437,8 @@ function drawTerrain(ctx, world, camera) {
     if (feature.kind === 'field' && world.land?.plots && feature.ownerHouseholdId === world.household?.id) continue;
     // And on the Host's map every family's field is its plots.
     if (feature.kind === 'field' && world.overview?.lands?.[feature.ownerHouseholdId]?.plots) continue;
-    // On the real land a river is drawn from the land's levels (`drawLevelLines`), which hold the same courses at every band.
-    if (feature.kind === 'river' && levelsOf(world)) continue;
+    // On the real land the rivers and the creeks are laid down with the bays and ponds they run into (`layWater`).
+    if (real && (feature.kind === 'river' || feature.kind === 'creek')) continue;
     const water = !style.fill && WATER[feature.kind];
     const width = water ? waterWidth(water.miles, camera.scale, water.floor) : 0;
     // Creeks fade in as the camera comes down to a colony (`creekOpacity`); rivers are always the map.
@@ -3952,12 +3929,12 @@ function weatherCourses(world, camera, canvas) {
   const landHere = levelsOf(world);
   const courses = [
     ...(world.map?.terrain || []).filter(feature => (feature.kind === 'creek' || (feature.kind === 'river' && !landHere)) && feature.points?.length > 1)
-      .map(feature => ({ points: feature.points, ...WATER[feature.kind] })),
+      .map(feature => ({ points: feature.points, ...WATER[feature.kind], shown: feature.kind === 'creek' ? creekOpacity(camera.scale) : 1 })),
     ...(landHere ? levelRivers(landHere, camera) : []),
   ];
   const out = [];
   for (const course of courses) {
-    const width = Math.max(2, waterWidth(course.miles, camera.scale, course.floor));
+    const drawn = waterWidth(course.miles, camera.scale, course.floor), width = Math.max(2, drawn);
     // How far off the screen a point may lie and still matter: the widest wash laid along it (the fog's nine times the
     // channel) reaches back in from that far.
     const pad = width * 10 + 60;
@@ -3974,7 +3951,7 @@ function weatherCourses(world, camera, canvas) {
       const to = Math.min(screen.length - 1, i + 2), piece = [];
       let last = null;
       for (let n = from; n <= to; n++) { const q = screen[n]; if (last && n !== to && Math.abs(q.x - last.x) + Math.abs(q.y - last.y) < COURSE_STEP) continue; piece.push(q); last = q; }
-      if (piece.length > 1) out.push({ points: piece, width });
+      if (piece.length > 1) out.push({ points: piece, width, drawn, shown: course.shown ?? 1 });
     }
   }
   return out;
@@ -4414,9 +4391,9 @@ function drawWorldNow(world) {
     window.__relief = drawRelief(ground, world, camera);
     if (woodsShown(world) && woodsCatalogue) {
       drawWoodsCover(ground, camera, canvas, woodsCatalogue);
-      // The woods' green lies on the land and not on the bays.
-      const over = openWaterOver(levelsOf(world), camera, canvas); if (over) ground.drawImage(over, 0, 0);
     }
+    // The water over the woods' green, which lies on the land and not on the rivers and the bays.
+    laidWater = levelsOf(world) ? layWater(ground, world, camera, weather) : null;
     // The family's paths and its yard's swept earth, under the trees and the grass (owner, 2026-10-02).
     try { drawLandPaths(ground, world, camera); } catch { /* the ground without its paths */ }
     // The trees it draws kept by where they stand (`groundTrees`), but not by the audit's second drawing aside.
@@ -4963,16 +4940,16 @@ function drawWorldNow(world) {
     const courses = weatherCourses(world, camera, canvas);
     // The level where this course runs, read at its own middle: a river crossing a region boundary takes what it meets.
     const level = course => weatherMix(weather, camera.toWorld(course.points[Math.floor(course.points.length / 2)]).x, world.minute, STEADY).water;
-    // A flood runs into the bays and ponds as the river does, further in, and its silt spreads out through them ahead of it.
-    const waters = openWaters(levelsOf(world), camera, canvas), widest = Math.max(0, ...courses.map(course => level(course) > WATER_HIGH * .75 ? course.width : 0));
-    if (widest) for (const rings of waters) {
-      const mouths = courses.flatMap(course => riverMouths([course], (x, y) => inOpenWater(x, y, rings), canvas).map(mouth => ({ ...mouth, water: level(course) })));
-      if (!mouths.length) continue;
-      ground.save(); ground.beginPath(); tracePath(ground, rings, { longest: SHORE_MILES * camera.scale }); ground.clip('evenodd'); drawSilt(ground, mouths); ground.restore();
-    }
-    const drawn = intoOpenWater(ground, widest ? openWaterOver(levelsOf(world), camera, canvas) : null, layer => drawHighWater(layer, courses, level));
+    // On the real land the water has been laid already, high and muddy, and goes over the roads and the fords it has shut; only what
+    // floats on it is left to draw, and only on the land: in the bays and ponds the current is lost.
+    const waters = openWaters(levelsOf(world), camera, canvas); let drawn;
+    if (laidWater) {
+      ground.save(); clipToLand(ground, waters, { longest: SHORE_MILES * camera.scale });
+      if (courses.some(course => level(course) > WATER_HIGH * .75)) ground.drawImage(laidWater.canvas, laidWater.x, laidWater.y);
+      drawn = drawHighWater(ground, courses, level, { body: false }); ground.restore();
+    } else drawn = drawHighWater(ground, courses, level);
     if (!audit) {
-      floodCurrents = floodCurrentMarks(courses, level, canvas).filter(mark => !waters.some(rings => inOpenWater(mark.x, mark.y, rings)));
+      floodCurrents = floodCurrentMarks(courses, level, canvas).filter(mark => !waterTest(waters)(mark.x, mark.y));
       // The fog's shape into a layer of its own, so the veil is one drawImage a frame at the morning's own strength and
       // the ground beneath it is not redrawn every time the hour moves.
       fogBase.canvas ??= document.createElement('canvas');
@@ -4982,7 +4959,7 @@ function drawWorldNow(world) {
     }
   } else if (ground && !audit) { fogBase.shapes = 0; floodCurrents=[]; window.__weatherGround = null; }
   // A river in flood has its own current drawn on it, and no glints: short white lines down a dark band are a paved road's (seen 2026-12-29).
-  if (ground && !audit) glints = floodCurrents.length ? [] : riverGlints(weatherCourses(world, camera, canvas), canvas).filter(mark => !openWaters(levelsOf(world), camera, canvas).some(rings => inOpenWater(mark.x, mark.y, rings)));
+  if (ground && !audit) glints = floodCurrents.length ? [] : riverGlints(weatherCourses(world, camera, canvas), canvas).filter(mark => !waterTest(openWaters(levelsOf(world), camera, canvas))(mark.x, mark.y));
   // The ground goes down whole, and the drawing state it ended in is carried over, as when it was drawn on this canvas.
   if (ground && !audit) mapBase.state = readDrawState(ground);
   if (groundMissing) mapBase.missing = groundMissing();

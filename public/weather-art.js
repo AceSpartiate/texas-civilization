@@ -594,7 +594,7 @@ export const FLOOD = Object.freeze({ bank: '#3f5d3c', body: '#526d47', sheen: '#
  * The curve `curveThrough` lays through these points, as a dense line of points: the ripples and the drift are placed on
  * the water as it is drawn, not on the chords between its points, which cut the bends (the first fault of 2026-09-24).
  */
-function curvePoints(points, per = 8) {
+export function curvePoints(points, per = 8) {
   const out = [];
   let at = null;
   const sample = { beginPath() {}, lineTo(x, y) { at = { x, y }; out.push(at); }, moveTo(x, y) { at = { x, y }; out.push(at); },
@@ -625,7 +625,7 @@ function alongCourse(points, spacing, width, height, visit, cap = 1600) {
     travelled += length;
   }
 }
-export function drawHighWater(ctx, courses, waterAt) {
+export function drawHighWater(ctx, courses, waterAt, { body = true } = {}) {
   let drawn = 0, shut = 0;
   for (const course of courses) {
     const water = waterAt(course);
@@ -646,9 +646,12 @@ export function drawHighWater(ctx, courses, waterAt) {
     const was = ctx.globalAlpha;
     // The bottoms: a wide, soft, dark band of soaked ground either side of the channel, and wider again once the river
     // is out of them - Gray's approach to the Trinity, "a boggy, miry, nasty prairie... subject to overflow".
-    ctx.globalAlpha = was * (0.12 + 0.1 * over) * rise;
-    ctx.strokeStyle = '#5c6446'; ctx.lineWidth = course.width * (1.8 + rise * .6 + over * 2.3);
-    line(); ctx.stroke();
+    // Not where the page has laid the water down as one body already (`body` false, public/water-body.js): only what floats on it.
+    if (body) {
+      ctx.globalAlpha = was * (0.12 + 0.1 * over) * rise;
+      ctx.strokeStyle = '#5c6446'; ctx.lineWidth = course.width * (1.8 + rise * .6 + over * 2.3);
+      line(); ctx.stroke();
+    }
     // The water itself, run fuller and thick with what it is carrying. Wider than the channel was drawn, always: a stroke
     // narrower than the water left a blue core showing through a river in flood (seen 2026-09-20), and a flooded river
     // that shows the ordinary river's blue reads as an ordinary river.
@@ -667,7 +670,7 @@ export function drawHighWater(ctx, courses, waterAt) {
     // perfectly parallel road stripe. These continuous margins remain attached to
     // this river; no new watercourse or passability decision is invented here.
     // Whenever it is high, not only over its banks (2026-12-29): a river merely full was one width from end to end, and read as a paved road.
-    if (rise > .05 && typeof ctx.fill === 'function' && typeof ctx.closePath === 'function') {
+    if (body && rise > .05 && typeof ctx.fill === 'function' && typeof ctx.closePath === 'function') {
       const left=[],right=[];let travelled=0;
       for(let i=0;i<bed.length;i++) {
         const p=bed[i],a=bed[Math.max(0,i-1)],b=bed[Math.min(bed.length-1,i+1)];
@@ -682,7 +685,7 @@ export function drawHighWater(ctx, courses, waterAt) {
       ctx.globalAlpha=was*Math.max(over,Math.min(1,rise*2.4))*.72;ctx.fillStyle=FLOOD.body;ctx.beginPath();
       outline.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill();
     }
-    for (const [color, share, alpha] of [[FLOOD.bank, 1.25, 0.45], [FLOOD.body, 1.08, 0.6], [FLOOD.body, 0.8, 0.72 + 0.2 * rise], [FLOOD.sheen, 0.5, 0.3], [FLOOD.sheen, 0.26, 0.3]]) {
+    if (body) for (const [color, share, alpha] of [[FLOOD.bank, 1.25, 0.45], [FLOOD.body, 1.08, 0.6], [FLOOD.body, 0.8, 0.72 + 0.2 * rise], [FLOOD.sheen, 0.5, 0.3], [FLOOD.sheen, 0.26, 0.3]]) {
       ctx.globalAlpha = was * alpha;
       ctx.strokeStyle = color; ctx.lineWidth = flood * share;
       line(); ctx.stroke();
@@ -697,14 +700,14 @@ export function drawHighWater(ctx, courses, waterAt) {
     ctx.strokeStyle = FLOOD.ripple; ctx.lineWidth = Math.max(0.7, flood * 0.03);
     if (shows > 0.02) alongCourse(bed, Math.max(9, flood * 0.32), canvas.width, canvas.height, p => {
       const across = Math.sin(p.index * 2.399) * flood * 0.3, x = p.x - p.ty * across, y = p.y + p.tx * across;
-      ctx.globalAlpha = was * shows * (0.28 + 0.12 * Math.abs(Math.sin(p.index * 1.7)));
+      ctx.globalAlpha = was * shows * (body ? 1 : .55) * (0.28 + 0.12 * Math.abs(Math.sin(p.index * 1.7)));
       ctx.beginPath(); ctx.moveTo(x - p.tx * ripple, y - p.ty * ripple);
       ctx.quadraticCurveTo(x + p.ty * ripple * 0.45, y - p.tx * ripple * 0.45, x + p.tx * ripple, y + p.ty * ripple);
       ctx.stroke();
     });
     // Foam and broken water along both edges, never two pieces in line: a road's edge is ruled, a river's is not.
     ctx.strokeStyle = FLOOD.foam; ctx.lineWidth = Math.max(0.7, Math.min(2.4, flood * 0.026));
-    if (shows > 0.02) alongCourse(bed, Math.max(11, flood * 0.24), canvas.width, canvas.height, p => {
+    if (body && shows > 0.02) alongCourse(bed, Math.max(11, flood * 0.24), canvas.width, canvas.height, p => {
       const n = Math.abs(Math.sin(p.index * 12.9898) * 43758.5453) % 1, side = p.index % 2 ? 1 : -1, across = flood * (0.44 + 0.13 * n) * side, long = flood * (0.05 + 0.1 * n);
       const x = p.x - p.ty * across, y = p.y + p.tx * across;
       ctx.globalAlpha = was * shows * (0.22 + 0.3 * n);
@@ -728,41 +731,6 @@ export function drawHighWater(ctx, courses, waterAt) {
     drawn++;
   }
   return { drawn, shut };
-}
-
-/**
- * Where these courses come to the shore of open water, in or out, each with the water's width there: `inside(x, y)` says what is open
- * water. Only on the screen, and none for a course too narrow to see a mouth on.
- */
-export function riverMouths(courses, inside, bounds) {
-  const mouths = [];
-  for (const course of courses) {
-    if (!(course.width >= 6) || !(course.points?.length > 1)) continue;
-    const off = course.width * 14; let was = null;
-    for (const p of curvePoints(course.points)) {
-      if (p.x < -off || p.y < -off || p.x > bounds.width + off || p.y > bounds.height + off) { was = null; continue; }
-      const now = inside(p.x, p.y);
-      if (was !== null && now !== was) mouths.push({ x: p.x, y: p.y, width: course.width });
-      was = now;
-    }
-  }
-  return mouths;
-}
-/**
- * The silt a river in flood carries out into the bay, lake or pond it runs through: a cloud of it at each mouth (`riverMouths`, with the
- * level there as `water`), thinning as it goes, so the muddy water is in the pond and not a strip across it (owner, 2026-12-29).
- * The caller clips to the open water.
- */
-export function drawSilt(ctx, mouths) {
-  let drawn = 0;
-  for (const { x, y, width, water } of mouths) {
-    if (!(water > WATER_HIGH * 0.75)) continue;
-    const rise = smoothStep(WATER_HIGH * 0.75, 1, water), over = smoothStep(WATER_SHUT - 0.08, Math.min(1, WATER_SHUT + 0.1), water);
-    const reach = width * (1.08 + rise * 0.45 + over * 1.6) * (6.5 - 2.5 * over), cloud = ctx.createRadialGradient(x, y, 0, x, y, reach), [r, g, b] = [1, 3, 5].map(i => parseInt(FLOOD.body.slice(i, i + 2), 16));
-    for (const [at, alpha] of [[0, .9], [.16, .8], [.32, .58], [.5, .34], [.7, .14], [.86, .04], [1, 0]]) cloud.addColorStop(at, `rgba(${r},${g},${b},${alpha * (.55 + .45 * smoothStep(0, .4, rise))})`);
-    ctx.fillStyle = cloud; ctx.fillRect(x - reach, y - reach, reach * 2, reach * 2); drawn++;
-  }
-  return drawn;
 }
 
 /** Small, bounded screen-space current marks, prepared only when the ground changes.

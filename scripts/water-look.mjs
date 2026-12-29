@@ -1,7 +1,7 @@
 // Pictures of the places where the map's rivers and creeks run into its bays, lakes and ponds, for looking at the drawing
 // (docs/LIGHT.md): the same places, fair and in flood, at a Chromebook's 1366 x 768. Writes to a folder given. 
-// With --check (npm run test:water-mouths) it looks at the pond below the San Jacinto itself: where the river's line crosses it the water
-// is the pond's, fair and in flood, and the river is still there on the land. Same computer only.
+// With --check (npm run test:water-mouths) it looks at the pond below the San Jacinto itself: the river leaves no stripe
+// across it, fair or in flood, and the river on the land is the same water as the pond. Same computer only.
 //   node scripts/water-look.mjs --out <dir> [--root <tree>] [--places field,bay] [--water 0,0.6,0.95]
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -18,6 +18,7 @@ const app = createClassroom({ seed: 'water-look', playerCount: 5, solo: true, ti
 const site = app.state?.world?.map?.sites?.lynchburg;
 const CHECK = process.argv.includes('--check'), failed = [];
 const PLACES = { field: { dx: -.6, dy: .4, scale: 420 }, near: { dx: -.6, dy: .4, scale: 900 }, bay: { dx: 0, dy: 0, scale: 160 }, county: { dx: 0, dy: 0, scale: 50 }, pond: { dx: -1.35, dy: 1.15, scale: 520 }, coast: { dx: 0, dy: 15, scale: 14 } };
+// And any place of the map's own by its id and a scale: `--places gonzales:300`.
 const port = await app.listen(0, '127.0.0.1'), url = `http://127.0.0.1:${port}`;
 const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_EXECUTABLE && { executablePath: process.env.BROWSER_EXECUTABLE }) });
 try {
@@ -34,16 +35,18 @@ try {
   for (const water of arg('water', CHECK ? '0,0.6' : '0,0.6,0.95').split(',').map(Number)) {
     await holdWeather(page, stubWeather('fair', { water }), 40 * 1440 + 360);
     for (const name of arg('places', CHECK ? 'pond' : 'pond,field,bay,county,coast').split(',')) {
-      const { dx, dy, scale } = PLACES[name];
-      await page.evaluate(view => window.__stand(view), { cx: at.x + dx, cy: at.y + dy, scale });
+      const [id, zoom] = name.split(':'), site = zoom && await page.evaluate(id => { const s = Object.values(window.__snapshot.world.map.sites).find(s => s.id === id || (s.name || '').toLowerCase().includes(id)); return s && { x: s.x, y: s.y }; }, id);
+      if (zoom && !site) { console.log('no such place', id); continue; }
+      const { dx, dy, scale } = zoom ? { dx: 0, dy: 0, scale: Number(zoom) } : PLACES[name], from = site || at;
+      await page.evaluate(view => window.__stand(view), { cx: from.x + dx, cy: from.y + dy, scale });
       await page.waitForTimeout(1500);
       const url = await page.evaluate(() => document.querySelector('#world-map').toDataURL('image/png'));
-      const { writeFileSync } = await import('node:fs'); writeFileSync(`${OUT}/${name}-${water}.png`, Buffer.from(url.split(',')[1], 'base64'));
+      const { writeFileSync } = await import('node:fs'); writeFileSync(`${OUT}/${name.replace(':', '_')}-${water}.png`, Buffer.from(url.split(',')[1], 'base64'));
       if (CHECK) {
-        // On the river's line in the middle of the pond, and on the river between the pond and the bay.
-        const [on, land] = await page.evaluate(points => { const c = document.querySelector('#world-map').getContext('2d'); return points.map(([x, y]) => { const d = c.getImageData(x - 2, y - 2, 5, 5).data, sum = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let n = 0; n < 3; n++) sum[n] += d[i + n] / 25; return sum; }); }, [[555, 540], [690, 430]]);
-        const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), river = apart(on, land), good = river > 32;
-        console.log(`${good ? 'PASS' : 'FAIL'} the pond at water ${water}: where the river's line crosses it, it is ${river.toFixed(1)} from the river's own colour on the land (32 wanted)`);
+        // In the middle of the pond on the river's line, in the pond beside it, and on the river between the pond and the bay.
+        const [on, beside, land] = await page.evaluate(points => { const c = document.querySelector('#world-map').getContext('2d'); return points.map(([x, y, w, h]) => { const d = c.getImageData(x - w, y - h, w * 2 + 1, h * 2 + 1).data, sum = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let n = 0; n < 3; n++) sum[n] += d[i + n] / (d.length / 4); return sum; }); }, [[555, 540, 12, 9], [503, 520, 12, 9], [700, 410, 4, 4]]);
+        const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), stripe = apart(on, beside), river = apart(on, land), good = stripe < 15 && river < 35;
+        console.log(`${good ? 'PASS' : 'FAIL'} the pond at water ${water}: the river's line across it is ${stripe.toFixed(1)} from the water beside it (under 15 wanted), and the river on the land ${river.toFixed(1)} from the pond (under 35)`);
         if (!good) failed.push(water);
       }
       console.log(name, water, JSON.stringify(await page.evaluate(() => ({ camera: window.__camera && { x: window.__camera.cx, y: window.__camera.cy, s: window.__camera.scale }, ground: window.__weatherGround?.flooded, draw: window.__animation?.drawMs }))));
