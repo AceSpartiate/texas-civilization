@@ -5,8 +5,13 @@
 /**
  * Walk the steps that are on the screen, within `timeout` ms of each. Returns the last name given, or null when nothing was
  * asked. Safe on a page whose family is already made: it waits, sees nothing, and returns.
+ *
+ * The *How we got here* cards (public/teaching.js) come up over the lobby once the wagon is packed, and stand there until the student
+ * is through them or the class starts. They are marked as already read, so a proof about something else is not measured with them on top;
+ * `cards: true` leaves them to come, for the proof of the cards themselves (scripts/teaching-browser-proof.mjs).
  */
-export async function meetFamily(page, surname = 'Proofwright', { timeout = 8000 } = {}) {
+export async function meetFamily(page, surname = 'Proofwright', { timeout = 8000, cards = false } = {}) {
+  if (!cards) await page.evaluate(() => { const id = window.__snapshot?.sessionId; if (id) sessionStorage.setItem(`teach:${id}:cards`, '1'); });
   const shown = async (selector, wait) => {
     try { await page.locator(selector).waitFor({ state: 'visible', timeout: wait }); return true; } catch (error) {
       if (!/Timeout/i.test(error.name + error.message)) throw error;
