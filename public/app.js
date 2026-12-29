@@ -1630,13 +1630,23 @@ function caption(ctx, text, x, y) {
  * the application.
  */
 const LABEL_STEPS = 3;
+/** How wide a name is in the font set, measured once: the same dozen names were measured afresh every frame. */
+const nameWidths = new Map();
+function nameWidth(ctx, name, font) {
+  const key = `${font}|${name}`;
+  let width = nameWidths.get(key);
+  if (width === undefined) { if (nameWidths.size > 600) nameWidths.clear(); nameWidths.set(key, width = ctx.measureText(name).width); }
+  return width;
+}
 function layOutCaptions(ctx, labels, placeFont) {
   const placed = [];
   const drawn = [], dropped = [];
+  let set = null, line = 13;
   for (const label of labels) {
-    ctx.font = label.font || placeFont;
-    const line = Math.max(11, Number.parseInt(ctx.font, 10) || 13);
-    const half = ctx.measureText(label.name).width / 2 + 3;
+    // Set only when it changes, and never read back: a canvas parses a font each time it is told one and writes it out each time it is asked.
+    const font = label.font || placeFont;
+    if (font !== set) { ctx.font = set = font; line = Math.max(11, Number.parseInt(ctx.font, 10) || 13); }
+    const half = nameWidth(ctx, label.name, font) / 2 + 3;
     let box = null;
     for (let step = 0; step <= LABEL_STEPS && !box; step++) {
       const y = label.y + step * (line + 2);
@@ -3678,6 +3688,8 @@ function frontLayers(width, height) {
 }
 /** The ground's trees as it last drew them, by where they stand (`drawGroundDetail`): what `treesInFront` may draw again. */
 const groundTrees = new Map();
+/** The ground's trees round each person, kept while they and the camera stand still and the ground is not drawn again (`treesInFront`). */
+const treesNearBy = new Map();
 // Presentation evidence for the proofs (scripts/trees-front-browser-proof.mjs), read by nothing in the application.
 window.__groundTrees = groundTrees;
 /**
@@ -3702,13 +3714,19 @@ function treesInFront(ctx, world, camera, canvas, people, standing, weather = nu
   // The person's separation from the others carries them a figure or two off their point (`stableOffset`, `workSlot`).
   const figure = camera.figure, reach = figure * (SIZE.timberTree * 1.2 + 2.5) / camera.scale;
   for (const person of people) {
-    const at = camera.toWorld(person.point), near = [];
-    for (const tree of treesNear(at, reach, woodsCatalogue)) {
+    const at = camera.toWorld(person.point), kept = treesNearBy.get(person.id);
+    const same = kept && kept.x === person.point.x && kept.y === person.point.y && kept.atX === at.x && kept.atY === at.y && kept.scale === camera.scale;
+    const near = same ? kept.near : [];
+    if (!same) for (const tree of treesNear(at, reach, woodsCatalogue)) {
       const item = redrawn(groundTrees, tree);
       if (!item) continue;
       const point = camera.toScreen(tree), look = treeLook(tree, figure);
       if (point.y - look.height >= person.point.y + figure * 2.5) continue;
       near.push({ tree, item, point, look });
+    }
+    if (!same) {
+      near.sort((a, b) => a.point.y - b.point.y);
+      treesNearBy.set(person.id, { x: person.point.x, y: person.point.y, atX: at.x, atY: at.y, scale: camera.scale, near });
     }
     if (!near.length) continue;
     // All the trees in front of one person drawn together, back to front, and thinned once: thinned one by one, five crowns
@@ -3717,7 +3735,6 @@ function treesInFront(ctx, world, camera, canvas, people, standing, weather = nu
     // ceiling: the group goes down at its frontmost tree's place, so anything standing between the person and that tree is
     // covered, thinned, inside the person's box by the trees behind it too; a group for each run of trees between two standing
     // things is the way out if it is ever seen.
-    near.sort((a, b) => a.point.y - b.point.y);
     standing.push({ y: Math.max(near[near.length - 1].point.y, person.point.y + 0.01), draw: () => {
       const spot = drawnAt.get(person.id);
       if (!spot) return;
@@ -4356,7 +4373,7 @@ function drawWorldNow(world) {
     // The family's paths and its yard's swept earth, under the trees and the grass (owner, 2026-10-02).
     try { drawLandPaths(ground, world, camera); } catch { /* the ground without its paths */ }
     // The trees it draws kept by where they stand (`groundTrees`), but not by the audit's second drawing aside.
-    if (!audit) groundTrees.clear();
+    if (!audit) { groundTrees.clear(); treesNearBy.clear(); }
     // The trees' shadows are laid in the ground with them; the grass and the small things throw none.
     castShadows(camera.figure > 9 ? { ...SHADOW, foot: null, least: camera.figure * 1.1, seen: null } : null);
     try { drawGroundDetail(ground, world, camera, audit ? null : groundTrees); } finally { castShadows(null); }

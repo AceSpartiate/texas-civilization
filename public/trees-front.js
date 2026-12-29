@@ -105,15 +105,20 @@ export function paintInFront(ctx, box, paint, weather, layers) {
     const mark = laid.getContext('2d');
     mark.setTransform(1, 0, 0, 1, 0, 0); mark.globalAlpha = 1; mark.globalCompositeOperation = 'source-over';
     mark.drawImage(trees, x, y, w, h, x, y, w, h);
+    (laid.boxes ??= []).push([x, y, w, h]);
   }
   return Boolean(weather);
 }
 
-/** Forgets what the trees drawn again laid on the page (`paintInFront`'s `laid`): once a frame, before the first is laid. */
+/**
+ * Forgets what the trees drawn again laid on the page (`paintInFront`'s `laid`): once a frame, before the first is laid. Only the boxes
+ * laid are cleared (2026-12-29): the whole of a hidden page wiped every frame cost as much as drawing everybody on it.
+ */
 export function clearLaid(layers, width, height) {
   const laid = layers(width, height)[2];
-  if (!laid) return;
+  if (!laid?.boxes?.length) return;
   const mark = laid.getContext('2d');
   mark.setTransform(1, 0, 0, 1, 0, 0);
-  mark.clearRect(0, 0, width, height);
+  for (const box of laid.boxes) mark.clearRect(...box);
+  laid.boxes.length = 0;
 }

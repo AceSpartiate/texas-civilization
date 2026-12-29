@@ -29,14 +29,14 @@ const kind = { id: 'post-oak', picture: 'post-oak', sized: true, scale: 1 };
  * The page's `treesInFront`, run over `trees` (what the tiles hold near the person), with `drawn` the trees the ground drew (by
  * `x,y`) and `drawnAt` where the person's figure was drawn. Returns the trees painted again, with how each was painted.
  */
-function runTreesInFront({ trees, drawn, person, drawnAt, weather = null }) {
+function runTreesInFront({ trees, drawn, person, drawnAt, weather = null, kept = new Map() }) {
   const painted = [], standing = [], window = {};
   const ctx = recorder('page', layerLog);
-  const treesInFront = new Function('woodsShown', 'woodsCatalogue', 'groundTrees', 'treesNear', 'redrawn', 'treeLook', 'inFront', 'figureBox', 'paintInFront', 'clearLaid', 'frontLayers', 'drawnAt', 'paintTree', 'SIZE', 'window',
+  const treesInFront = new Function('woodsShown', 'woodsCatalogue', 'groundTrees', 'treesNear', 'redrawn', 'treeLook', 'inFront', 'figureBox', 'paintInFront', 'clearLaid', 'frontLayers', 'drawnAt', 'paintTree', 'SIZE', 'window', 'treesNearBy', 'castShadows',
     `${declaration('function treesInFront(', '\n}\n')}\nreturn treesInFront;`,
   )(() => true, { tiles: {} }, drawn, () => trees, redrawn, tree => ({ tree: `${tree.kind.picture}-log`, standIn: null, height: camera.figure * 1.6 }), inFront, figureBox,
     paintInFront, clearLaid, () => [layerCanvas('layer'), layerCanvas('shape')],
-    new Map(Object.entries(drawnAt)), (on, item) => painted.push({ ...item, on: on.name, clip: on.clipped, strength: on.globalAlpha }), { timberTree: 1.6 }, window);
+    new Map(Object.entries(drawnAt)), (on, item) => painted.push({ ...item, on: on.name, clip: on.clipped, strength: on.globalAlpha }), { timberTree: 1.6 }, window, kept, () => {});
   treesInFront(ctx, {}, camera, canvas, [person], standing, weather);
   for (const each of standing.sort((a, b) => a.y - b.y)) each.draw();
   return { painted, shown: window.__treesInFront };
@@ -77,6 +77,18 @@ test('a tree the ground left out - in cleared ground, in a river - is never draw
   const drawnElsewhere = { x: 9.99, y: 9.99, kind, size: 1 };
   const { painted } = runTreesInFront({ trees: [ahead, drawnElsewhere], drawn: groundOf([drawnElsewhere, {}]), ...person({ x: 10, y: 10 }) });
   assert.equal(painted.length, 0, 'a tree the ground did not draw came along with them');
+});
+
+test('the trees round somebody standing still are remembered, and looked for again the moment they move', () => {
+  const kept = new Map(), drawn = groundOf([ahead, {}]), here = person({ x: 10, y: 10 });
+  assert.equal(runTreesInFront({ trees: [ahead], drawn, ...here, kept }).painted.length, 1);
+  // Standing still, the tiles are not asked again: the same tree comes, though the tiles now have none to give.
+  assert.equal(runTreesInFront({ trees: [], drawn, ...here, kept }).painted.length, 1, 'the tiles were read again for somebody who had not moved');
+  // A step on, still behind where that tree stood: the tiles are asked, and what was round them before is not carried along.
+  assert.equal(runTreesInFront({ trees: [], drawn, ...person({ x: 10.0004, y: 10 }), kept }).painted.length, 0, 'a tree came along with them');
+  // And forgotten whenever the ground, and so the trees in it, is drawn afresh.
+  const page = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(page, /if \(!audit\) \{ groundTrees\.clear\(\); treesNearBy\.clear\(\); \}/);
 });
 
 test('while the trees fade in with the zoom, none is drawn again: one over itself would read darker and walk with them', () => {

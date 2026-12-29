@@ -11,6 +11,7 @@ Ensure the game is optimized for its intended use via a Chromebook."* docs/LIGHT
 - **30 frames a second where the machine can, 12 where it cannot**, by its own measured frame time (public/map-camera.js `drawPacing().smooth`).
 - **Battles and weather, looked at on the screen**: bubbles in a fight are laid out and wait their turn; bays have shores (public/open-water.js);
   a norther blows dust, not squiggles; a river in flood is murky green with uneven edges.
+- **Speed** (docs/PERFORMANCE_RENDER.md, last section): as fast as group 6 on three views of four, a town 6 ms a frame slower; desktop throttled 6x.
 - **Faults found on the way**: morning fog stood six hours late; a flood stopped short of its river or lay beside it (`weatherCourses`); town names
   were written over one another; the Host's table said of a family that had all died that it was "still on the road east" (`springWords`).
 - `server/app.mjs` serves only the public files it lists: `/light.js` and `/open-water.js` were added there, and any new module must be.

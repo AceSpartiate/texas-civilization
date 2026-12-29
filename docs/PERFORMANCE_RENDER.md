@@ -503,3 +503,26 @@ was loaded by other sessions (a snapshot cost 270–340 ms, against 50–70 ms o
 depends on one draw happening to be slow. *Before* stalled hard only on `land` this time. In three earlier unmended runs that
 day it held `land`, `town` and `whole` at 1–3 fps, and a fourth did not stall at all. The tests are the proof. The runs show
 that the mended page keeps animating on every view.
+
+## Light, shadows and shores, and what paid for them — 2026-12-29 (game review, group 7)
+
+`light-before` is group 6 (265b43cc) by `--root`; `light-after` is group 7. One run each, 15 s a view, the machine otherwise quiet, CPU
+throttled 6x. **A desktop slowed down, not a Chromebook.**
+
+| View | ms a frame, mean / p95 | ms a snapshot | Long tasks a minute | Most heap, MB |
+|---|---|---|---|---|
+| default | 28.3 / 37.5 → 29.3 / 38.8 | 66.6 → 67.5 | 108 → 99 | 53 → 48 |
+| land | 37.2 / 45.4 → 36.3 / 45.3 | 72.9 → 68.0 | 111 → 103 | 65 → 51 |
+| town | 22.1 / 28.3 → **28.4 / 36.1** | 57.8 → 60.3 | 64 → 71 | 41 → 59 |
+| whole | 12.4 / 16.9 → 12.9 / 17.3 | 51.4 → 55.2 | 20 → 16 | 49 → 46 |
+
+As first written it cost 7 to 9 ms a frame more on the three near views, nearly all of it shadows, and on `land` pushed the ordinary frame past
+the 50 ms that makes a long task (111 → 414 a minute). Paid for by work that changed nothing on the screen:
+
+- `clearLaid` wiped a hidden canvas the size of the page every frame; it clears only the boxes that were laid (45 ms a second on `land`).
+- `treesInFront` looked up the trees round everybody every frame; they are kept while the person and the camera stand still (36 on `default`).
+- `layOutCaptions` measured the same names every frame and set the font for each; both once.
+- A shadow is one transform there and one back, not three each.
+
+**Towns still cost 6 ms a frame more** (a shadow under every house), inside the 42 ms that twelve frames a second leaves.
+Still to do, for group 8: `offsetParent` and the glossary's scan on every snapshot, and a plainer tier for a machine that cannot hold twelve.

@@ -407,12 +407,12 @@ function throwShadow(ctx, name, frame, x, y, width, height, { flip = false, lean
   const shade = shadeOf(name, frame), was = ctx.globalAlpha;
   if (!shade) return;
   ctx.globalAlpha = was * sun.alpha;
-  ctx.translate(x, y); ctx.transform(1, 0, -(sun.reach + lean), sun.flat, 0, 0);
-  if (flip) ctx.scale(-1, 1);
+  // One step there and one back, where it was three: there are a hundred of these a frame.
+  const side = flip ? -1 : 1, k = sun.reach + lean, up = 1 / sun.flat;
+  ctx.transform(side, 0, -k, sun.flat, x, y);
   const px = width / shade.w, py = height / shade.h;
   ctx.drawImage(shade.canvas, -width * ax - shade.side * px, -height * ay - shade.top * py, shade.canvas.width * px, shade.canvas.height * py);
-  if (flip) ctx.scale(-1, 1);
-  ctx.transform(1, 0, (sun.reach + lean) / sun.flat, 1 / sun.flat, 0, 0); ctx.translate(-x, -y);
+  ctx.transform(side, 0, side * k * up, up, -side * (x + k * y * up), -y * up);
   ctx.globalAlpha = was;
 }
 export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, anchor, lean = 0, appearance = null, widthScale = 1 } = {}) {
