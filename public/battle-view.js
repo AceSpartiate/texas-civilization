@@ -1872,7 +1872,7 @@ export function createBattleView(art) {
     const near = (camera.scale || 0) * 0.019, far = near < NAMES_CLOSE, sheltering = ({ person }) => ['sick', 'seated', 'hide', 'fire-hidden'].includes(person.pose);
     const clash = (x, w, top) => boxes.some(b => x - w / 2 < b.x + b.w && b.x < x + w / 2 && top < b.y + b.h && b.y < top + font + 3);
     for (const { person, x, y } of near < NAMES_ALL ? [...labels].sort((a, b) => sheltering(a) - sheltering(b)) : labels) {
-      const steps = near >= NAMES_ALL ? 10 : far ? 1 : sheltering({ person }) ? 2 : 10;
+      const steps = far ? 1 : 10;
       if (bounds && (x < -20 || y < -20 || x > bounds.width + 20 || y > bounds.height + figurePx)) continue;
       const text = person.name, w = ctx.measureText(text).width + 6;
       let top = y + 3;
