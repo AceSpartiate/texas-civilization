@@ -8,9 +8,12 @@ Owner, 2026-09-28:
 This is the design as built on 2026-09-28 (worktree branch, **not released**). The licences are in
 [AUDIO_LICENSES.md](AUDIO_LICENSES.md). The questions still open for the owner are in §9.
 
-## 1. The licensing answer: the page makes every sound itself
+## 1. The licensing answer: the page makes every sound itself, but for three recordings
 
-Every sound effect and every note of music is **made by the browser from code in this repository** (the Web Audio API):
+**Since 2026-12-28 the Host's page alone also plays three recordings** made for the game on the owner's own computer (§3b). All else in
+this section still holds, and no student's page downloads any audio but read-aloud.
+
+Every other sound effect and note of music is **made by the browser from code in this repository** (the Web Audio API):
 noise, oscillators, filters and envelopes for the effects; written-out notes played by the page's own small instruments
 (fiddle, fife, flute, a plucked guitar, a reed organ, a side drum) for the music. **No recording, sample, score scan or
 published arrangement is used, downloaded or shipped.**
@@ -93,6 +96,26 @@ missed. A change of moment crossfades over two and a half seconds.
 
 **Music is never louder than the effects:** its bus is held at 45% of its slider (`MUSIC_CEILING`), and it ducks to 40%
 of itself while a cannon, a volley, thunder, the bell or ¡Alto! sounds.
+
+## 3b. The Host's three recordings (2026-12-28)
+
+Owner, after hearing three trial pieces: *"I like the three trial pieces"*. This amends §1's "no recording" for the Host's page only.
+
+| Recording | Plays on the Host's page | Instead of | Asked for |
+|---|---|---|---|
+| **farm-morning** | farming days (before October 1, 1835, and after the Scrape's dates end) | Brazos Morning | fiddle, guitar, flute, cello |
+| **road-east** | March 11 to April 22, 1836 | The Long Road East | cello, fiddle, sparse guitar |
+| **after-the-war** | the ending | New Britain, Auld Lang Syne | horn, strings, flute |
+
+- **Made with** ACE-Step 1.5 XL SFT (MIT; its page says the music may be used commercially) from the briefs in `scripts/music/cues.json`;
+  each is one take of four, picked by measurement and then approved by the owner's ear. Licences: docs/AUDIO_LICENSES.md.
+- **Played** by `MusicPlayer.startRecording`: fetched when its moment comes, 75 seconds, forty seconds of quiet, then again. It ducks and
+  answers to the Music slider and mute like the tunes, and sits between the quietest and the loudest of them (measured in the proof).
+- **If a file will not come, the moment's tune plays**, so the room is never silent because of a download.
+- **Students and solo players keep the page's own tunes**: thirty Chromebooks each fetching 1.8 MB for the same music would be the class's
+  slowest load, and the projector already plays it to the room.
+- `ceiling:` one take each, so a long farm stretch hears the same 75 seconds; more takes in the list if a class tires of it. War, battles,
+  the title and the wedding still play the tunes.
 
 ## 4. How it is wired
 

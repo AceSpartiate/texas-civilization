@@ -1,6 +1,6 @@
 {
   "record": "audio-injections",
-  "date": "2026-09-28",
+  "date": "2026-12-29",
   "verdict": "PASS",
   "injections": [
     {
@@ -180,6 +180,36 @@
       "expected": "the player plays ahead of the clock, once per note, and a page that slept does not play everything it missed",
       "failed": [
         "the player plays ahead of the clock, once per note, and a page that slept does not play everything it missed"
+      ],
+      "verdict": "only the named test failed"
+    },
+    {
+      "injection": "a recording starts after its moment has passed",
+      "file": "public/audio-music.js",
+      "test": "tests/audio-music.test.mjs",
+      "expected": "a recording that comes after its moment has passed is not played",
+      "failed": [
+        "a recording that comes after its moment has passed is not played"
+      ],
+      "verdict": "only the named test failed"
+    },
+    {
+      "injection": "a recording plays once and never again",
+      "file": "public/audio-music.js",
+      "test": "tests/audio-music.test.mjs",
+      "expected": "the Host hears its recording for the moment, a rest, and the recording again",
+      "failed": [
+        "the Host hears its recording for the moment, a rest, and the recording again"
+      ],
+      "verdict": "only the named test failed"
+    },
+    {
+      "injection": "a missing recording leaves the room in silence",
+      "file": "public/audio-music.js",
+      "test": "tests/audio-music.test.mjs",
+      "expected": "when a recording will not come, the tune for the moment plays instead",
+      "failed": [
+        "when a recording will not come, the tune for the moment plays instead"
       ],
       "verdict": "only the named test failed"
     },

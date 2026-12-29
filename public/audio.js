@@ -2,14 +2,14 @@
 // snapshot (`observe`), every drawn frame with what the battle and a chase drew (`frame`), and where to put its control
 // (`mount`). Everything else is here and in its three helpers: public/audio-mix.js (what may sound and how loud),
 // public/audio-cues.js (what the game's events sound like), public/audio-synth.js and public/audio-music.js (the sounds
-// and the music, made by the page - nothing is downloaded).
+// and the music, made by the page). Only the Host's page downloads any: its three recordings (docs/AUDIO.md §3).
 //
 // A page makes no AudioContext until it has both a gesture (browsers refuse sound before one) and a setting that is not
 // muted, so a muted student Chromebook spends nothing on sound at all.
 import { BEDS, DUCK_TO, Mixer, SOUNDS, audioRole, busLevels, loadSettings, placeSound, saveSettings, settingsFor } from './audio-mix.js';
 import { createCueState, frameCues, moodFor, snapshotCues } from './audio-cues.js';
 import { RECIPES, crackle, drop, makeBed, makeNoise } from './audio-synth.js';
-import { MusicPlayer } from './audio-music.js';
+import { MusicPlayer, RECORDINGS } from './audio-music.js';
 
 const AMBIENT_MS = 250;
 const TICK_MS = 250;
@@ -44,7 +44,8 @@ export function createSoundscape({ hostPage = false, win = globalThis.window, do
     buses = { music: ctx.createGain(), fx: ctx.createGain(), ui: ctx.createGain() };
     for (const bus of Object.values(buses)) { bus.gain.value = 0; bus.connect(master); }
     master.gain.value = 1;
-    music = new MusicPlayer(ctx, buses.music, noise);
+    // The projector plays the class's music, so the Host's page alone fetches the recordings.
+    music = new MusicPlayer(ctx, buses.music, noise, { recordings: hostPage ? RECORDINGS : {} });
     evidence.context = true;
     applyLevels();
     timer = win.setInterval(tick, TICK_MS);
@@ -123,6 +124,7 @@ export function createSoundscape({ hostPage = false, win = globalThis.window, do
   function tick() {
     if (!ctx || settings.muted || ctx.state !== 'running') return;
     music?.tick();
+    evidence.playing = music?.current?.recording?.id || music?.current?.piece?.id || null;
     const t = ctx.currentTime;
     const fire = beds.get('fire'), rain = beds.get('rain');
     if (fire?.level > 0.02) for (let i = 0; i < 3; i++) if (Math.random() < fire.level * 2.5) crackle(ctx, buses.fx, t + Math.random() * 0.25, noise, fire.level * 1.5);

@@ -1,4 +1,4 @@
-// The game's music (docs/AUDIO.md §3), played by the page from written notes - no recording is shipped. Each piece is
+// The game's music (docs/AUDIO.md §3), played by the page from written notes; the Host's page alone has three recordings (`RECORDINGS`). Each piece is
 // either a public-domain tune (the composition's date is in its `source`) rendered by this page, or a piece written for
 // this game, and the parts that play it (fiddle, fife, a plucked guitar, a reed organ, a side drum) are recipes of the
 // page's own. The licence manifest (public/assets/audio/licenses.json) lists every piece, and tests/audio-licenses.test.mjs
@@ -81,6 +81,17 @@ export const TUNES = Object.freeze({
 export const MOODS = Object.freeze({
   title: ['folia'], farm: ['brazos-morning'], war: ['muster'], battle: ['before-the-guns'], scrape: ['long-road-east'], ending: ['new-britain', 'auld-lang-syne'],
   wedding: ['bond-at-the-cabin'],
+});
+
+/**
+ * The Host's three recordings (owner, 2026-12-28: *"I like the three trial pieces"*): the projector plays the room's music, so
+ * only its page fetches them, one at a time, when its moment comes. Every other page, and the Host's when a file will not come,
+ * plays the tune written above for the same moment. `level` sets each beside the tunes; `rest` is the quiet between two playings.
+ */
+export const RECORDINGS = Object.freeze({
+  farm: Object.freeze({ id: 'farm-morning', url: '/assets/audio/music/farm-morning.mp3', level: 0.9, rest: 40 }),
+  scrape: Object.freeze({ id: 'road-east', url: '/assets/audio/music/road-east.mp3', level: 1.2, rest: 40 }),
+  ending: Object.freeze({ id: 'after-the-war', url: '/assets/audio/music/after-the-war.mp3', level: 0.9, rest: 40 }),
 });
 
 const NAMES = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
@@ -236,8 +247,9 @@ export function playNote(ctx, out, noise, event, t, seconds, level) {
  * it), and crossfades to another mood's when told. It is driven by `tick()`, which public/audio.js calls on a timer.
  */
 export class MusicPlayer {
-  constructor(ctx, out, noise, { lookahead = 1.5 } = {}) {
+  constructor(ctx, out, noise, { lookahead = 1.5, recordings = {}, fetchFile = null } = {}) {
     this.ctx = ctx; this.out = out; this.noise = noise; this.lookahead = lookahead;
+    this.recordings = recordings; this.fetchFile = fetchFile || (async url => { const res = await fetch(url); if (!res.ok) throw new Error(`${url}: ${res.status}`); return res.arrayBuffer(); });
     this.mood = null; this.current = null; this.queue = []; this.turn = 0;
   }
   /** Change what is played. The same mood again changes nothing; null fades to silence. */
@@ -248,12 +260,29 @@ export class MusicPlayer {
     if (this.current) {
       const g = this.current.gain.gain;
       g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(0, now + 2.5);
-      const old = this.current.gain; const later = setTimeout(() => { try { old.disconnect(); } catch { /* gone */ } }, 4500); later?.unref?.();
+      const { gain: old, source } = this.current; const later = setTimeout(() => { try { source?.stop(); } catch { /* ended */ } try { old.disconnect(); } catch { /* gone */ } }, 4500); later?.unref?.();
       this.current = null;
     }
     this.queue = tunesFor(mood); this.turn = 0;
-    if (this.queue.length) this.start(now + 0.6);
+    const recording = this.recordings[mood];
+    if (recording) this.startRecording(mood, recording);
+    else if (this.queue.length) this.start(now + 0.6);
     return true;
+  }
+  /** Fetch a recording and play it; the moment may have passed before it comes, and if it will not come its tune plays. */
+  async startRecording(mood, recording) {
+    const asked = this.asked = {};
+    let buffer = null;
+    try { buffer = await this.ctx.decodeAudioData(await this.fetchFile(recording.url)); } catch (error) { console.warn('music', recording.id, error); }
+    if (this.asked !== asked || this.mood !== mood) return;
+    if (buffer) this.current = this.playRecording(recording, buffer, this.ctx.currentTime + 0.3, 0);
+    else if (this.queue.length) this.start(this.ctx.currentTime + 0.3);
+  }
+  playRecording(recording, buffer, at, passes) {
+    const gain = this.ctx.createGain(), source = this.ctx.createBufferSource();
+    gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(recording.level, at + 1);
+    source.buffer = buffer; source.connect(gain); gain.connect(this.out); source.start(at);
+    return { recording, buffer, gain, source, startAt: at, passes };
   }
   start(at) {
     const id = this.queue[this.turn % this.queue.length];
@@ -267,6 +296,13 @@ export class MusicPlayer {
     const now = this.ctx.currentTime;
     const current = this.current;
     if (!current) return 0;
+    if (current.recording) {
+      const { recording, buffer, startAt, passes } = current;
+      if (now < startAt + buffer.duration + recording.rest) return 0;
+      try { current.gain.disconnect(); } catch { /* gone */ }
+      this.current = this.playRecording(recording, buffer, now + 0.1, passes + 1);
+      return 1;
+    }
     const { piece } = current;
     let played = 0;
     // A page that was asleep (a closed lid, a hidden tab) does not play everything it missed at once.

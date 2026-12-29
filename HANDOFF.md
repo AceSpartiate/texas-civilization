@@ -11,10 +11,11 @@ Last of the six groups (*"Do 1-6 in order."*). Same computer only: no Chromebook
 - **Walnut boards and a brass-cornered frame on the panels** (docs/PANEL_FRAMES.md): Blender geometry and CC0 scans, 19 KB; no panel moves.
 - **The title painting moves on the Host's page before Start** (public/host-title.js, docs/CREATION_TITLE_ART.md): silent, gone at Start or when
   the Host turns to the map; never sent to a student.
-- **Not done, and the owner's to say**: recorded music on the Host's page. Three pieces are made for comparing and are not in the game.
+- **The Host's page has three recordings** (farm days, the road east, the ending; docs/AUDIO.md §3b). Owner: *"I like the three trial pieces"*.
+  Made with ACE-Step 1.5 XL (MIT). Students and solo players keep the page's own tunes; so does the Host if a file will not come.
 
-**Tests.** tests/read-aloud-text.test.mjs (+2), tests/ground-texture.test.mjs (+1), tests/panel-frames.test.mjs (2), tests/webp.test.mjs (+1);
-`npm run test:prairie`, `test:frames`, `test:host-title` in a browser.
+**Tests.** tests/read-aloud-text.test.mjs (+2), tests/ground-texture.test.mjs (+1), tests/panel-frames.test.mjs (2), tests/webp.test.mjs (+1), tests/audio-music.test.mjs (+3);
+`npm run test:audio`, `test:prairie`, `test:frames`, `test:host-title` in a browser.
 
 ## Game review, group 5: more to decide — 2026-12-28 (branch `fix5-1228`)
 

@@ -87,6 +87,14 @@ as the owner's own choice of it.
 The fixed sentences are spoken at package time on the developer's machine, so for most of what a student hears no GPL program
 runs on the teacher's laptop at all; it runs there only for sentences with a family's names in them.
 
+## The Host's three recordings (2026-12-28)
+
+`public/assets/audio/music/{farm-morning,road-east,after-the-war}.mp3`, made on the owner's own computer with **ACE-Step 1.5 XL SFT**
+(**MIT**; the model's page, huggingface.co/ACE-Step/acestep-v15-xl-sft, read 2026-12-28: "Generated music can be used for commercial
+purposes."). No existing tune, performer or recording was named or given to it. The owner may sell the game with them. What the
+licence does not settle: music a model made may not be protected by copyright in the United States, so somebody else might be able to
+copy these three; the page's own tunes are not affected.
+
 ## Adding a recorded sound later (owner question AU3)
 
 1. Take it only from a source whose licence is stated on the item and is CC0 (Kenney.nl's audio packs are published as
@@ -95,5 +103,5 @@ runs on the teacher's laptop at all; it runs there only for sentences with a fam
 2. Convert to Ogg Opus (mono, 48-64 kbps for effects), under `public/assets/audio/`; `.gitattributes` already keeps it binary.
 3. Add a manifest entry with `file` (path under `public/`), `source` (the item's https URL), `author`, `licence`, `checked`
    (the date you read the licence), and `attribution` if CC-BY. `npm test` fails until it is there.
-4. Serving: `server/app.mjs` `assetTypes` serves only png, webp and json today; add `ogg: 'audio/ogg'` with the first file.
+4. Serving: `server/app.mjs` `assetTypes` serves mp3 (and not ogg; add `ogg: 'audio/ogg'` with the first such file).
    (Read-aloud's speech is served by its own route, `/voice/<key>.opus`, not as an asset.)

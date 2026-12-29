@@ -52,7 +52,9 @@ test('every audio file shipped under public/ is in the manifest', () => {
   const built = existsSync(join(voiceDir, 'manifest.json')) ? JSON.parse(readFileSync(join(voiceDir, 'manifest.json'), 'utf8')) : { lines: {} };
   const spokenIn = new Set(manifest.entries.filter(entry => entry.kind === 'speech').map(entry => entry.id.replace(/^voice-/, '')));
   const speech = manifest.entries.find(entry => entry.kind === 'speech')?.directory;
-  const shipped = walk(join(root, 'public')).filter(path => AUDIO.test(path)).map(path => relative(join(root, 'public'), path).split('\\').join('/'))
+  // A film with no sound in it (the title painting, moving) is a picture, not a sound.
+  const silentFilm = path => /\.webm$/i.test(path) && !/A_(OPUS|VORBIS)/.test(readFileSync(path, 'latin1'));
+  const shipped = walk(join(root, 'public')).filter(path => AUDIO.test(path) && !silentFilm(path)).map(path => relative(join(root, 'public'), path).split('\\').join('/'))
     .filter(file => !(speech && file.startsWith(speech) && spokenIn.has(built.lines[file.slice(speech.length).replace(/\.opus$/, '')]?.voice)));
   const listed = new Set(manifest.entries.map(entry => entry.file).filter(Boolean));
   const missing = shipped.filter(file => !listed.has(file));

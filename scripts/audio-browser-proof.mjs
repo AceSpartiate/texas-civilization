@@ -41,6 +41,7 @@ async function pageFor(viewport) {
   const page = await context.newPage();
   page.setDefaultTimeout(30000);
   page.on('pageerror', error => errors.push(error.message));
+  page.recordings = []; page.on('response', res => { if (/\.mp3/.test(res.url())) page.recordings.push(`${res.status()} ${new URL(res.url()).pathname}`); });
   return page;
 }
 // The page's sound is fetched after the page (public/app.js), so every read waits for it to have come.
@@ -116,8 +117,11 @@ try {
   const hostOn = await audioOf(host);
   assert.equal(hostOn.mock.contexts, 1, 'the Host page made no AudioContext after pressing Start');
   assert.ok(['farm', 'war', 'title'].includes(hostOn.mood), `the Host plays ${hostOn.mood}`);
-  assert.ok(hostOn.mock.starts > 10, `the Host's music started ${hostOn.mock.starts} sources in 1.5 s`);
-  evidence.host = { mood: hostOn.mood, sourcesStartedIn1500ms: hostOn.mock.starts };
+  if (hostOn.mood === 'farm') {
+    assert.equal(hostOn.playing, 'farm-morning', `the Host's farm music is ${hostOn.playing}`);
+    assert.deepEqual(host.recordings, ['200 /assets/audio/music/farm-morning.mp3'], 'the Host fetched its recording once, and only the one for the moment');
+  } else assert.ok(hostOn.mock.starts > 10, `the Host's music started ${hostOn.mock.starts} sources in 1.5 s`);
+  evidence.host = { mood: hostOn.mood, playing: hostOn.playing, recordings: host.recordings, sourcesStartedIn1500ms: hostOn.mock.starts };
   ok(`the Host's press of Start unlocked sound: one AudioContext, "${hostOn.mood}" music playing (${hostOn.mock.starts} sources started)`);
   await host.locator('#host-controls [data-action=pause]').click();
   await host.waitForFunction(() => window.__snapshot.world.status === 'paused');
@@ -246,9 +250,18 @@ try {
       for (const event of piece.events) { const at = event.beat * piece.secondsPerBeat; if (at < 7.5) playNote(ctx, gain, noise, event, at + 0.01, event.beats * piece.secondsPerBeat, event.level); }
       out.music[id] = measure((await ctx.startRendering()).getChannelData(0));
     }
+    // The Host's recordings, decoded by this browser and set at the level they play at, beside the tunes.
+    out.recordings = {};
+    const { RECORDINGS } = await import('/audio-music.js');
+    for (const one of Object.values(RECORDINGS)) {
+      const buffer = await new OfflineAudioContext(2, 48000, 48000).decodeAudioData(await (await fetch(one.url)).arrayBuffer());
+      out.recordings[one.id] = { seconds: +buffer.duration.toFixed(1), ...measure(buffer.getChannelData(0).map(v => v * one.level)) };
+    }
     return out;
   });
-  for (const [id, one] of Object.entries({ ...measured.effects, ...measured.music })) {
+  const loud = Object.values(measured.music).map(one => one.rms), [quietest, loudest] = [Math.min(...loud), Math.max(...loud)];
+  for (const [id, one] of Object.entries(measured.recordings)) assert.ok(one.seconds > 60 && one.rms >= quietest && one.rms <= loudest, `${id} is not as loud as the tunes round it (${quietest}-${loudest}): ${JSON.stringify(one)}`);
+  for (const [id, one] of Object.entries({ ...measured.effects, ...measured.music, ...measured.recordings })) {
     assert.ok(one.finite, `${id} rendered a non-number`);
     assert.ok(one.peak > 0.02, `${id} is silent: ${JSON.stringify(one)}`);
     assert.ok(one.peak < 3, `${id} is far too loud: ${JSON.stringify(one)}`);
@@ -257,6 +270,8 @@ try {
   ok(`every effect (${Object.keys(measured.effects).length}) and a stretch of every piece (${Object.keys(measured.music).length}) rendered in Chrome's own Web Audio engine: all make sound, none out of proportion`);
   await bench.close();
 
+  assert.deepEqual([listener, quiet].flatMap(page => page.recordings), [], 'a student page fetched a recording');
+  ok(`only the Host's page fetched a recording (${host.recordings.join(', ')}); each is as loud as the tunes round it: ${JSON.stringify(measured.recordings)}`);
   assert.deepEqual(errors, [], `page errors: ${errors.join(' | ')}`);
   ok('no page error on any page');
   evidence.listener = { played: (await audioOf(listener)).played.length, contexts: (await audioOf(listener)).mock.contexts, sourcesStarted: (await audioOf(listener)).mock.starts };

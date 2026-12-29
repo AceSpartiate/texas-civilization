@@ -211,12 +211,12 @@ const files = new Map([
   ['/art-catalog.css', ['../public/art-catalog.css', 'text/css']],
 ]);
 const assetsRoot = fileURLToPath(new URL('../public/assets/', import.meta.url));
-const assetTypes = { png: 'image/png', webp: 'image/webp', webm: 'video/webm', json: 'application/json; charset=utf-8' };
+const assetTypes = { png: 'image/png', webp: 'image/webp', webm: 'video/webm', mp3: 'audio/mpeg', json: 'application/json; charset=utf-8' };
 const inside = (root, path) => { const child = relative(root, path); return child !== '' && child !== '..' && !child.startsWith(`..${sep}`) && !isAbsolute(child); };
 function serveAsset(req, res, rawPath) {
   // Atlas names are deliberately ASCII. Reject encoded separators, Windows paths,
   // dot segments, hidden files, and unsupported types before resolving any file.
-  if (!/^\/assets\/(?:[A-Za-z0-9][A-Za-z0-9_-]*\/)*[A-Za-z0-9][A-Za-z0-9_.-]*\.(png|webp|webm|json)$/.test(rawPath)) return json(res, 404, { error: 'Not found' });
+  if (!/^\/assets\/(?:[A-Za-z0-9][A-Za-z0-9_-]*\/)*[A-Za-z0-9][A-Za-z0-9_.-]*\.(png|webp|webm|mp3|json)$/.test(rawPath)) return json(res, 404, { error: 'Not found' });
   try {
     const root = realpathSync(assetsRoot);
     // Resolve links as well as the lexical path so a link cannot expose a save.
@@ -227,8 +227,8 @@ function serveAsset(req, res, rawPath) {
       } catch (error) { if (['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM', 'ELOOP'].includes(error.code)) return null; throw error; }
     };
     const rel = rawPath.slice('/assets/'.length);
-    // A picture may be answered by its WebP or its PNG (triage D14, server/delivery.mjs `pictureFor`); a manifest or a film is itself.
-    const extensionOf = rel.slice(rel.lastIndexOf('.') + 1), itself = extensionOf === 'json' || extensionOf === 'webm', manifest = itself ? find(rel) : null;
+    // A picture may be answered by its WebP or its PNG (triage D14, server/delivery.mjs `pictureFor`); a manifest, a film or a recording is itself.
+    const extensionOf = rel.slice(rel.lastIndexOf('.') + 1), itself = ['json', 'webm', 'mp3'].includes(extensionOf), manifest = itself ? find(rel) : null;
     const picked = itself ? manifest && { path: manifest, extension: extensionOf, pins: [] } : pictureFor(rel, find);
     if (!picked) return json(res, 404, { error: 'Not found' });
     const { path, extension, pins } = picked;

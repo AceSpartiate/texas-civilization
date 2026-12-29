@@ -34,6 +34,7 @@ export function installMockAudio(target) {
     createOscillator() { const n = new Source(this); n.type = 'sine'; n.frequency = new Param(440); n.detune = new Param(0); return n; }
     createBufferSource() { const n = new Source(this); n.buffer = null; n.loop = false; n.playbackRate = new Param(1); return n; }
     createBuffer(channels, length, rate) { const data = new Float32Array(length); return { length, sampleRate: rate, numberOfChannels: channels, getChannelData: () => data }; }
+    decodeAudioData(bytes) { return Promise.resolve({ duration: 75, bytes, numberOfChannels: 2 }); }
     resume() { log.resumed++; this.state = 'running'; return Promise.resolve(); }
     suspend() { this.state = 'suspended'; return Promise.resolve(); }
     close() { this.state = 'closed'; return Promise.resolve(); }

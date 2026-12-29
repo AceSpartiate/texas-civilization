@@ -56,6 +56,12 @@ const INJECTIONS = [
     file: 'public/audio-music.js', apply: swap("    title: 'Before the Guns',", "    title: 'El Degüello',") },
   { name: 'a page that slept plays everything it missed at once', test: MUSIC, expect: 'the player plays ahead of the clock, once per note, and a page that slept does not play everything it missed',
     file: 'public/audio-music.js', apply: swap('      if (at >= now - 0.05) { playNote(', '      if (true) { playNote(') },
+  { name: 'a recording starts after its moment has passed', test: MUSIC, expect: 'a recording that comes after its moment has passed is not played',
+    file: 'public/audio-music.js', apply: swap('    if (this.asked !== asked || this.mood !== mood) return;\n', '') },
+  { name: 'a recording plays once and never again', test: MUSIC, expect: 'the Host hears its recording for the moment, a rest, and the recording again',
+    file: 'public/audio-music.js', apply: swap('now < startAt + buffer.duration + recording.rest', 'now >= startAt') },
+  { name: 'a missing recording leaves the room in silence', test: MUSIC, expect: 'when a recording will not come, the tune for the moment plays instead',
+    file: 'public/audio-music.js', apply: swap('    else if (this.queue.length) this.start(this.ctx.currentTime + 0.3);\n', '') },
   // --- which event makes which sound
   { name: 'a page opened mid-class plays everything already there', test: CUES, expect: 'a page opened in the middle of a class hears nothing of what was already there',
     file: 'public/audio-cues.js', apply: swap('  const add = cue => { if (!quiet) cues.push(cue); };', '  const add = cue => { cues.push(cue); };') },
