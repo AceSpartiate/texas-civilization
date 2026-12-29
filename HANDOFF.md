@@ -20,7 +20,7 @@ Owner, 2026-12-29: *"Ensure the game is optimized for its intended use via a Chr
 Game review, group 7 (81950941). Unit suite 2,593 pass, 0 fail; 119 of 126 browser proofs passed first time beside other heavy work, and the other seven alone
 afterwards. Six were a crowded machine (timeouts, a crashed tab, uneven motion). **solo-game** was not: a family of seventeen starved with two people
 bringing food in, which is the game as meant (docs/HUNGER.md §10, one gatherer does not feed a big family) and the proof's mistake; it now sets one to every four
-mouths. This is what starved group 6's family of eight too, as far as can be told. The packaged game was started from its zip before it was published.
+mouths, never fewer than two. Group 6's starved family of eight had nobody counted as bringing food in, and is **still not explained by this**. The packaged game was started from its zip before it was published.
 
 ## Game review, group 7: light, shadow, water and motion — 2026-12-29 (branch `fix7-1229`)
 
