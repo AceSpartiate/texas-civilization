@@ -1,6 +1,6 @@
 # Complete art manifest
 
-Generated from the shipped library: **6449 usable sprites, 469 PNG atlases, 2102 clips** (1693 pose cycles; 4 layered rigs).
+Generated from the shipped library: **6450 usable sprites, 470 PNG atlases, 2102 clips** (1693 pose cycles; 4 layered rigs).
 
 Read [ASSETS.md](ASSETS.md) for integration. The complete machine-readable inventory is [manifest.json](../public/assets/frontier-v1/manifest.json); every frame, clip, duration, anchor, direction, rig part, checksum, location kit and exclusion is indexed there. Rebuild with `npm run build:art`.
 
@@ -314,6 +314,7 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | lesson-marks | 4 | 1254 × 1254 | 782966 |
 | live-oak-mott | 4 | 1774 × 887 | 2439144 |
 | scenes-local-cards | 2 | 2240 × 700 | 2378635 |
+| scenes-local-country | 1 | 2240 × 700 | 1276789 |
 | icons-family-local-3 | 16 | 1536 × 1536 | 1431546 |
 | icons-family-local-4 | 6 | 768 × 1152 | 566616 |
 | marks-local-2 | 1 | 384 × 384 | 147117 |
@@ -3422,6 +3423,7 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | live-oak-mott-open-2 | live-oak-mott | live-oak-mott-open-wind |
 | scene-cotton-field | scenes-local-cards | State artwork; no motion required |
 | scene-fort-anahuac | scenes-local-cards | State artwork; no motion required |
+| scene-open-country | scenes-local-country | State artwork; no motion required |
 | icon-child-doll | icons-family-local-3 | State artwork; no motion required |
 | icon-child-tag | icons-family-local-3 | State artwork; no motion required |
 | icon-child-hide | icons-family-local-3 | State artwork; no motion required |

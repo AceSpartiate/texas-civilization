@@ -8522,6 +8522,33 @@
       "runtimeFile": "public/assets/frontier-v1/atlases/ground-prairie.png",
       "postProcessing": "Made seamless from its own pixels as the road tiles are (scripts/road-art/finish.py), then only its light and dark kept, as pale and dark strokes on a clear ground (scripts/road-art/prairie.py).",
       "review": "A first eight were refused: agave-like desert plants on bare earth. Of the second eight, seed 8 has an even density with no stripes, patches or plant that repeats to the eye (candidates.jpg)."
+    },
+    {
+      "sheet": "scenes-local-country",
+      "promptId": "frontier-v1/scenes-local-country",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits of Astra's own frames (style, palette, line) or of a chosen painting of the same batch",
+      "prompt": "scene-open-country (seed 6 of 1, 2, 3, 4, 5, 6, 7, 8; 1360x768; references: output/local-2026-12-29/cards2/refs/ref-astra-landscape.png): Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks, grass and rutted road, but not its sunset. Paint a new wide landscape picture: the open country of central Texas about the year 1800, before any road or farm. A broad clear river bends through tall golden and green prairie grass from the near foreground into the distance, with big pecan and cypress trees along its banks and scattered live oaks beyond. Very far off, small and dark on the plain, a herd of bison grazes. Low limestone hills on the horizon. Bright morning light, tall white clouds, their soft shadows lying on the grass. No road, no wheel tracks, no fence, no house, no smoke, no boats. Seen from eye level with the camera slightly raised, the horizon one third of the way down the picture. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no lettering, no text, no signature, no watermark.",
+      "candidates": [
+        {
+          "sprite": "scene-open-country",
+          "chosen": 6,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ],
+      "generatedSourcePath": "docs/art-sources/scenes-cards-2026-12-29/raw/",
+      "runtimeFile": "public/assets/frontier-v1/atlases/scenes-local-country.png",
+      "postProcessing": "Painted at 1360x768; cropped to 16:9 about the middle and Lanczos-scaled to 960x540; moved a quarter of the way toward Astra's oil landscape (creation-title-landscape.png) by colour; packed alone in a clear 1120x700 cell. scripts/local-art/batches_2026_12_29_cards.py `finish`, CPU only.",
+      "review": "Eight painted, every one licence-checked from its own file (8 of 8 allowed); the pick looked at full size for people, text, signatures, roads and anachronism."
     }
   ]
 }

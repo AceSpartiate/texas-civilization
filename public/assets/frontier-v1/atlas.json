@@ -26895,6 +26895,43 @@
         ]
       }
     },
+    "scenes-local-country": {
+      "image": "atlases/scenes-local-country.png",
+      "width": 2240,
+      "height": 700,
+      "bytes": 1276789,
+      "sha256": "ec0b93b6d97661ed7646f6117bf8ef53881130ab3de07293bda138e11656d514",
+      "alpha": {
+        "threshold": 24,
+        "transparentFraction": 0.669388,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "layout": {
+        "rows": 1,
+        "columns": 1,
+        "method": "Connected alpha components grouped in reading order; measured bounds with two-pixel padding and audited overlap splits.",
+        "measuredRows": [
+          {
+            "row": 1,
+            "yRange": [
+              78,
+              622
+            ],
+            "columns": [
+              [
+                78,
+                1042
+              ]
+            ]
+          }
+        ]
+      }
+    },
     "icons-family-local-3": {
       "image": "atlases/icons-family-local-3.png",
       "width": 1536,
@@ -120831,6 +120868,32 @@
       "audit": {
         "sourceBounds": [
           1200,
+          80,
+          960,
+          540
+        ],
+        "visiblePixels": 518400,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      },
+      "logicalHeight": 540,
+      "backdrop": true
+    },
+    "scene-open-country": {
+      "sheet": "scenes-local-country",
+      "x": 80,
+      "y": 80,
+      "w": 960,
+      "h": 540,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "label": "scene open country",
+      "kind": "scenes-local-country",
+      "row": 1,
+      "column": 1,
+      "audit": {
+        "sourceBounds": [
+          80,
           80,
           960,
           540

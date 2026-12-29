@@ -7,7 +7,7 @@ import { spriteFrame } from './art.js';
 import { createStage } from './cutscene.js';
 /** Each card's painting, what it shows, and how far it is let down so the strip shows what the card is about and not the road before it. */
 export const CARD_PICTURES = Object.freeze({
-  peoples: ['hunt-field-open', 'Open Texas prairie.', 0.4], settlers: ['scene-road-prairie', 'A wagon road across the prairie.', 0.4],
+  peoples: ['scene-open-country', 'A river through open Texas grassland, with a far-off herd of bison.', 0.45], settlers: ['scene-road-prairie', 'A wagon road across the prairie.', 0.4],
   slavery: ['scene-cotton-field', 'A cotton field with empty picking baskets.', 0.35], worry: ['scene-street-texian', 'A street in a settlers’ town.', 0.5],
   anahuac: ['scene-fort-anahuac', 'The brick fort at Anahuac above the bay.', 0.54], split: ['scene-street-gonzales', 'The street at Gonzales.', 0.5],
 });

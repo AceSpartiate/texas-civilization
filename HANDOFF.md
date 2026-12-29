@@ -11,6 +11,8 @@ Owner, 2026-12-29: *"Ensure the game is optimized for its intended use via a Chr
 - **The page's code goes without its comments** (server/plain-code.mjs), nearly half the bytes; the files are untouched, line numbers hold.
 - **A plainer map where drawing is dear** (public/map-camera.js `drawPacing().plain`): over 34 ms a draw for a while, the shadows of what stands, the light on
   the water and the birds are left out, until a draw costs under 18.
+- **The first "How we got here" card has its own painting** (docs/ART_DELIVERY_2026-12-29-CARDS.md), of the country before any colony; it borrowed the
+  hunting ground's, which has a road in it.
 - **The glossary** (public/glossary.js) looks for its words when the page is idle, and marks again only when they changed.
 
 **Tests.** tests/sheets-let-go.test.mjs (3), tests/plain-code.test.mjs (3), tests/light.test.mjs (pacing); `test:solo-game` holds the memory budget. Each failed under its injection.

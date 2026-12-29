@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { basename, join, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClassroom } from '../server/app.mjs';
+import { withoutComments } from '../server/plain-code.mjs';
 
 const publicRoot = fileURLToPath(new URL('../public/', import.meta.url));
 const assetsRoot = join(publicRoot, 'assets');
@@ -63,7 +64,10 @@ test('art routes serve public modules and atlas bytes without exposing private f
       assert.equal(response.status, existsSync(file) ? 200 : 404, path);
       if (existsSync(file)) {
         assert.equal(response.headers['content-type'], `${mime}; charset=utf-8`, path);
-        assert.deepEqual(response.bytes, readFileSync(file), path);
+        // A script goes without its comments (server/plain-code.mjs). Compared as a yes or no: writing out how two of these differ took a hundred
+        // seconds and all the computer's memory, and brought down the tests running beside it (2026-12-29).
+        const kept = readFileSync(file);
+        assert.ok(response.bytes.equals(/\.js$/.test(file) ? Buffer.from(withoutComments(kept.toString('utf8'))) : kept), `${path} was not sent as it should be`);
       }
     }
     for (const [file, mime, bytes] of [

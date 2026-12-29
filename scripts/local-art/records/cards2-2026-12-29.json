@@ -1,0 +1,37 @@
+{
+ "batch": "cards2",
+ "date": "2026-12-29",
+ "model": "FLUX.2 klein 4B fp8 (Apache-2.0)",
+ "rows": [
+  {
+   "name": "scene-open-country",
+   "stage": "paint",
+   "prompt": "Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks, grass and rutted road, but not its sunset. Paint a new wide landscape picture: the open country of central Texas about the year 1800, before any road or farm. A broad clear river bends through tall golden and green prairie grass from the near foreground into the distance, with big pecan and cypress trees along its banks and scattered live oaks beyond. Very far off, small and dark on the plain, a herd of bison grazes. Low limestone hills on the horizon. Bright morning light, tall white clouds, their soft shadows lying on the grass. No road, no wheel tracks, no fence, no house, no smoke, no boats. Seen from eye level with the camera slightly raised, the horizon one third of the way down the picture. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no lettering, no text, no signature, no watermark.",
+   "references": [
+    "output/local-2026-12-29/cards2/refs/ref-astra-landscape.png"
+   ],
+   "size": [
+    1360,
+    768
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "chosen": 6
+  }
+ ],
+ "flags": {},
+ "jobs": 8,
+ "failedJobs": 0,
+ "gpuSeconds": 52.8,
+ "cards": [
+  "4080"
+ ]
+}

@@ -7021,6 +7021,16 @@
       "runtimeFile": "public/assets/frontier-v1/atlases/ground-prairie.png",
       "postProcessing": "Made seamless from its own pixels as the road tiles are (scripts/road-art/finish.py), then only its light and dark kept, as pale and dark strokes on a clear ground (scripts/road-art/prairie.py).",
       "review": "A first eight were refused: agave-like desert plants on bare earth. Of the second eight, seed 8 has an even density with no stripes, patches or plant that repeats to the eye (candidates.jpg)."
+    },
+    {
+      "sheet": "scenes-local-country",
+      "promptId": "frontier-v1/scenes-local-country",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits of Astra's own frames (style, palette, line) or of a chosen painting of the same batch",
+      "generatedSourcePath": "docs/art-sources/scenes-cards-2026-12-29/raw/",
+      "runtimeFile": "public/assets/frontier-v1/atlases/scenes-local-country.png",
+      "postProcessing": "Painted at 1360x768; cropped to 16:9 about the middle and Lanczos-scaled to 960x540; moved a quarter of the way toward Astra's oil landscape (creation-title-landscape.png) by colour; packed alone in a clear 1120x700 cell. scripts/local-art/batches_2026_12_29_cards.py `finish`, CPU only.",
+      "review": "Eight painted, every one licence-checked from its own file (8 of 8 allowed); the pick looked at full size for people, text, signatures, roads and anachronism."
     }
   ],
   "rejectedAttempts": [
