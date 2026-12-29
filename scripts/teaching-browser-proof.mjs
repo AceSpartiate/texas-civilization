@@ -27,7 +27,7 @@ const student = async (url, code) => {
   const page = watch(await (await browser.newContext({ viewport: { width: 1366, height: 633 } })).newPage(), 'student');
   await page.goto(url); await page.locator('[name=name]').fill('Reader'); await page.locator('[name=code]').fill(code);
   await page.getByRole('button', { name: 'Join', exact: true }).click(); await page.waitForFunction(() => window.__snapshot?.world.householdId, null, { timeout: 20000 });
-  await meetFamily(page); return page;
+  await meetFamily(page, undefined, { cards: true }); return page;
 };
 const teacher = async (url, key) => {
   const page = watch(await (await browser.newContext({ viewport: { width: 1366, height: 768 } })).newPage(), 'host');
