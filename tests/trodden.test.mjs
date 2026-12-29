@@ -72,6 +72,13 @@ test('a doorway is worn, with a footway to a street close by, and none across wa
   assert.equal(drawn(scene).small.flatMap(l => l.calls).filter(([what]) => what === 'ellipse').length, 2);
 });
 
+test('every house of a town has worn ground at its foot, and no tree, stake or gun does', async () => {
+  const { TOWN_LAYOUTS } = await import('../sim/town-layouts.mjs'), source = readFileSync(new URL('../public/town-art.js', import.meta.url), 'utf8'), no = new RegExp(source.match(/const NO_DOOR = \/(.+)\/;/)[1]);
+  const all = Object.values(TOWN_LAYOUTS).flatMap(town => town.buildings.map(b => b.sprite)), grown = all.filter(s => /oak|pecan|stake|post$|cannon|skiff|raft/.test(s) && !/jacal/.test(s)), built = all.filter(s => /house|cabin|shop|jacal|hall|hotel|chapel|building|adobe|shed|mill/.test(s));
+  assert.ok(grown.length > 0 && built.length > 20); assert.deepEqual(grown.filter(s => !no.test(s)), []); assert.deepEqual(built.filter(s => no.test(s)), []);
+  assert.match(source, /filter\(building => !NO_DOOR\.test\(building\.sprite\)\)/);
+});
+
 test('the map lays its roads and its towns together, and a town keeps its ruled wash only from far off', () => {
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.equal((app.match(/drawTrodden\(ground,/g) || []).length, 1); assert.doesNotMatch(app, /drawTownGround|drawGonzalesGround|drawBexarGround|drawRoad\(/);

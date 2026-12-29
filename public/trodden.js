@@ -155,7 +155,7 @@ export function drawTrodden(ctx, { ways, squares = [], aprons = [], scale, origi
     to.closePath();
   };
   const ringPath = (to, ring) => { ring.forEach((p, i) => i ? to.lineTo(p.x, p.y) : to.moveTo(p.x, p.y)); to.closePath(); };
-  const base = ctx.globalAlpha, widest = Math.max(4, ...laid.map(way => way.width)), whole = laid.flatMap(way => way.faint ? [] : way.parts.filter(p => p.strength === 1).map(p => [way, p])), going = laid.flatMap(way => way.faint ? way.parts.map(p => [way, { ...p, strength: .2 }]) : way.parts.filter(p => p.strength < 1).map(p => [way, p]));
+  const base = ctx.globalAlpha, widest = Math.max(4, ...laid.map(way => way.width)), whole = laid.flatMap(way => way.faint ? [] : way.parts.filter(p => p.strength === 1).map(p => [way, p])), going = laid.flatMap(way => way.faint ? way.parts.map(p => [way, { ...p, strength: .15 }]) : way.parts.filter(p => p.strength < 1).map(p => [way, p]));
   // The worn verge: the same shape, wider and soft.
   const small = layer(10, Math.ceil(W / SMALL), Math.ceil(H / SMALL)); small.scale(1 / SMALL, 1 / SMALL); small.fillStyle = '#000';
   small.beginPath(); for (const [way, part] of whole) outline(small, way, part, 1.45); for (const ring of worn) ringPath(small, ring); small.fill();

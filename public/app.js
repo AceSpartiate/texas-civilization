@@ -22,7 +22,7 @@ import { mountFightWords } from '/fight-words.js';
 import {bexarTrod,bexarDrawables} from '/bexar-art.js';
 import {alamoOnMap,bexarToSite} from '/bexar-layout.js';
 import {plotArt} from '/field-art.js';
-import { drawFieldSurface } from '/field-surface.js';
+import { drawFieldSurface, roadsThrough } from '/field-surface.js';
 import {gonzalesTrod,gonzalesDrawables,GONZALES_ART_BOUNDS} from '/gonzales-art.js';
 import { TOWN_WALK, TownWalker, drawTownSpeech, renderSceneCard, townSceneAt, townSceneDrawables } from '/town-scenes.js';
 import { drawSpeech, speechLayout } from '/speech.js';
@@ -3531,14 +3531,18 @@ const PLOT_SIDE = Math.sqrt(10 / 640);
  * fence that kept stock out of it when there is one (HIST-GONZ-013, HIST-GONZ-018). `growing` is the household's field
  * ({ crop, state }) when a crop stands on this ground, or null.
  */
-function fieldPatch(ctx, camera, { left, top, right, bottom }, growing, fence, identity = 'field') {
+function fieldPatch(ctx, camera, { left, top, right, bottom }, growing, fence, identity = 'field', roads = []) {
   const figure = camera.figure;
   const points = [{ x: left, y: top }, { x: right, y: top }, { x: right, y: bottom }, { x: left, y: bottom }];
-  drawFieldSurface(ctx, { left, top, right, bottom }, { identity, growing, figure, drawSprite });
+  drawFieldSurface(ctx, { left, top, right, bottom }, { identity, growing, figure, drawSprite, roads: growing ? roadsThrough(roads, { left, top, right, bottom }) : [] });
   // A family starts without a fence, splits rails to raise one round a plot, and until they do the stock are in its crop.
   if (camera.scale > 40 && fence && fence !== 'none') railFence(ctx, points, figure, fence === 'ruined');
   return points;
 }
+/** How wide a road or a track is drawn. A cart road is a few rods wide; drawn at a sixteenth of a mile it was wider than the house beside it. */
+const wayWidth = (route, camera) => Math.max(2, Math.min(46, camera.scale * .012 * (route.kind === 'track' ? .55 : 1) + camera.figure * .22));
+/** The roads and lanes as `{ points, width }` on the screen, for the fields they run through. */
+const waysOnScreen = (world, camera) => Object.values(world.map?.routes || {}).filter(route => route.points?.length > 1).map(route => ({ points: route.points.filter(Boolean).map(camera.toScreen), width: wayWidth(route, camera) }));
 /**
  * The family's plots on its own map (docs/LAND_GRANTS.md §4-5): cleared ones as field, with the crop on those that were
  * sown and rails round those that are fenced; staked ones as a square with posts, the clearing done so far turned earth
@@ -3569,6 +3573,8 @@ function drawPlots(ctx, world, camera) {
     return corners;
   };
   const drawn = [];
+  // Nobody plants in the road: the crop stops short of any that runs through the plot (public/field-surface.js `roadsThrough`).
+  let roads = null;
   // A student's own plots; on the Host's map, every family's (`knownLands`). Tagged with the family only for the Host.
   const host = hostView(world);
   const onScreen = ({ left, top, right, bottom }) => right >= 0 && bottom >= 0 && left <= ctx.canvas.width && top <= ctx.canvas.height;
@@ -3578,7 +3584,7 @@ function drawPlots(ctx, world, camera) {
     if (plot.state === 'cleared') {
       // Each plot its own crop and stage (owner, 2026-09-30; sim/crops.mjs): a server of before sends the family's one field state.
       const growing = !plot.sown ? null : plot.crop ? { crop: plot.crop, state: plot.ripe ? 'ripe' : 'planted' } : field && field.state !== 'bare' ? field : null;
-      const corners = fieldPatch(ctx, camera, rectOf(plot), growing, plot.fence, `${householdId}:${plot.id}`);
+      const corners = fieldPatch(ctx, camera, rectOf(plot), growing, plot.fence, `${householdId}:${plot.id}`, roads ||= waysOnScreen(world, camera));
       drawn.push({ id: plot.id, ...whose, state: plot.state, ground: plot.ground, sown: Boolean(growing), ...(growing && { crop: growing.crop, stage: growing.state }), fence: plot.fence || 'none', corners });
       continue;
     }
@@ -4456,9 +4462,7 @@ function drawWorldNow(world) {
   if (ground) for (const route of Object.values(world.map?.routes || {})) {
     const ctx = ground;
     const points = (route.points || []).filter(Boolean).map(camera.toScreen); if (points.length < 2) continue;
-    const track = route.kind === 'track' ? .55 : 1;
-    // A cart road is a few rods wide; drawn at a sixteenth of a mile it was wider than the house beside it.
-    const width = Math.max(2, Math.min(46, camera.scale * .012 * track + camera.figure * .22));
+    const width = wayWidth(route, camera);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     // The family's own lane, marked but not all cut (sim/homesite.mjs): the uncut stretch is a line of stakes through the
     // grass, and the cut stretch from the house outward is track. Only its own: how far a neighbour has cut is theirs.
