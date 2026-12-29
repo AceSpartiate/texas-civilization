@@ -107,7 +107,7 @@ test('a WebP never made is answered with its PNG over HTTP, as a PNG, and revali
     const response = await request(port, `/assets/${WEBP_DIR}${name}/sheet.webp?v=${sha(png).slice(0, 16)}`);
     assert.equal(response.status, 200);
     assert.equal(response.headers['content-type'], 'image/png');
-    assert.deepEqual(response.bytes, png);
+    assert.ok(Buffer.from(response.bytes).equals(png), 'the PNG sent is not the file on the disk');
     assert.equal(response.headers['cache-control'], 'public, max-age=0, must-revalidate', 'a PNG sent for a WebP was kept for good');
     assert.equal((await request(port, `/assets/${WEBP_DIR}${name}/missing.webp`)).status, 404);
   } finally {
@@ -125,7 +125,7 @@ test("the Host's film is served as itself, checked again each time, and a film t
     const response = await request(port, `/assets/${name}/scene.webm`);
     assert.equal(response.status, 200);
     assert.equal(response.headers['content-type'], 'video/webm');
-    assert.deepEqual(response.bytes, film);
+    assert.ok(Buffer.from(response.bytes).equals(film), 'the film sent is not the file on the disk');
     assert.equal((await request(port, `/assets/${name}/other.webm`)).status, 404);
     assert.equal((await request(port, `/assets/${name}/scene.mp4`)).status, 404);
   } finally {

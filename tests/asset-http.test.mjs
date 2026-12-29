@@ -78,7 +78,7 @@ test('art routes serve public modules and atlas bytes without exposing private f
       assert.equal(response.status, 200);
       assert.equal(response.headers['content-type'], mime);
       assert.equal(Number(response.headers['content-length']), bytes.length);
-      assert.deepEqual(response.bytes, bytes);
+      assert.ok(Buffer.from(response.bytes).equals(bytes), 'the file sent is not the file on the disk');
       assert.equal(response.headers['x-content-type-options'], 'nosniff');
       assert.match(response.headers['content-security-policy'], /img-src 'self' data:/);
       assert.equal(response.headers['cache-control'], 'public, max-age=0, must-revalidate');

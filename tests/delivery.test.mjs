@@ -93,7 +93,7 @@ test('an atlas asked for by its own hash is kept for good; any other asking is r
     assert.equal(pinned.status, 200);
     assert.equal(pinned.headers['cache-control'], PINNED_CACHE, 'a sheet asked for by its own hash is not kept');
     assert.equal(pinned.headers['content-encoding'], undefined, 'a PNG was gzipped');
-    assert.deepEqual(pinned.bytes, bytes);
+    assert.ok(pinned.bytes.equals(bytes), 'the pinned sheet is not the file on the disk');
     for (const version of ['', `?v=${'0'.repeat(16)}`, `?v=${sha.slice(0, 8)}`]) {
       const other = await request(port, `${path}${version}`);
       assert.equal(other.headers['cache-control'], REVALIDATE_CACHE, `${version || 'no version'} was kept for good`);
