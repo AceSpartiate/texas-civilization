@@ -114,6 +114,9 @@ export function springWords(world, household) {
     returning: 'Fled; on the road home',
     home: 'Fled; home again',
   }[flight.status] || flight.status;
+  // A family with nobody left alive is nowhere at the end, as its own page says (`flightLine`): the Host's table had one that had died
+  // to the last person "still on the road east" (2026-12-29).
+  if (['fled', 'refuged', 'returning', 'home'].includes(flight.status) && people(world, household).every(person => person.health?.condition === 'dead')) return { spring: 'Fled; nobody lived to the end', farm: Number.isFinite(flight.burned) ? `Burned ${day(world, flight.burned)}` : 'Standing' };
   return { spring, farm: Number.isFinite(flight.burned) ? `Burned ${day(world, flight.burned)}` : 'Standing' };
 }
 

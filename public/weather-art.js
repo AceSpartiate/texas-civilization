@@ -916,8 +916,30 @@ export function drawWeatherAir(ctx, spans, { time = 0, scale = 1, still = false 
     layers += washAcross(ctx, spans, [223, 234, 246], mix => 0.19 * mix.cold);
     ctx.globalCompositeOperation = blend;
   }
+  if (!still && scale > 260) layers += drawSplashes(ctx, spans, time);
   drawLightning(ctx, spans, time, still);
   return layers;
+}
+/**
+ * Where the rain strikes (owner, 2026-12-29; docs/LIGHT.md): a drop's small ring opening on the ground and gone in a third of a second,
+ * each in a new place. Close in only, where a drop could be seen. One path and one stroke for all of them.
+ */
+const SPLASH_MS = 340;
+export function drawSplashes(ctx, spans, time, most = 70) {
+  let drawn = 0;
+  const was = ctx.globalAlpha;
+  ctx.beginPath();
+  for (const span of spans) {
+    const wet = clamp01(span.mix.rain + span.mix.storm), count = Math.round(most * wet * span.width / ctx.canvas.width);
+    for (let i = 0; i < count; i++) {
+      const t = time / SPLASH_MS + i * .618, life = t % 1, born = Math.floor(t), x = span.x + roll(born * 31 + i, 41) * span.width, y = roll(born * 17 + i, 43) * ctx.canvas.height, r = 1 + life * 4.5;
+      ctx.moveTo(x + r, y); ctx.ellipse(x, y, r, r * .45, 0, 0, Math.PI * 2);
+      if (life < .4) { ctx.moveTo(x - 1, y - 2); ctx.lineTo(x - 2.4, y - 5); ctx.moveTo(x + 1, y - 2); ctx.lineTo(x + 2.2, y - 5.4); }
+      drawn++;
+    }
+  }
+  if (drawn) { ctx.globalAlpha = was * .42; ctx.strokeStyle = '#e4eef0'; ctx.lineWidth = .9; ctx.stroke(); ctx.globalAlpha = was; }
+  return drawn ? 1 : 0;
 }
 
 /**

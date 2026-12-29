@@ -25,6 +25,10 @@ test('a family still going east is on the road east at the end, one camped at it
   // The Host's column says the same.
   assert.deepEqual(['fled', 'refuged', 'returning', 'home', 'stayed'].map(status => { household.flight = { status, refuge: 'gonzales' }; return springWords(w, household).spring; }),
     ['Fled; still on the road east', `Fled; camped at ${siteName(w, 'gonzales')}`, 'Fled; on the road home', 'Fled; home again', 'Stayed']);
+  // And of a family that died to the last person, that they did, and never a road they are on.
+  for (const id of household.members) w.entities[id].health = { ...w.entities[id].health, condition: 'dead' };
+  household.flight = { status: 'fled', refuge: 'gonzales' };
+  assert.equal(springWords(w, household).spring, 'Fled; nobody lived to the end');
 });
 
 test('the Host\'s debrief carries the spring beside October, the class\'s own hooks first, and no question about the scoring (2.8)', () => {

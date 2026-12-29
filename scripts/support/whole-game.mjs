@@ -13,6 +13,7 @@ import { pickSite } from '../../sim/neighbours.mjs';
 import { tooYoung } from '../../sim/family.mjs';
 import { actingId } from '../../sim/acting.mjs';
 import { sendTheWay } from './going.mjs';
+import { nobodyLeft } from '../../sim/ending.mjs';
 
 /**
  * Wait for a condition while the class runs, failing if the world stops advancing for `stallMs` while it says it is running.
@@ -367,7 +368,10 @@ export async function playWholeGame(ctx) {
   await host.locator('#ending').waitFor({ state: 'visible' });
   const hostText = (await host.locator('#ending').innerText()).replace(/\s+/g, ' ').trim();
   const familyText = (await student.locator('#ending').innerText()).replace(/\s+/g, ' ').trim();
-  assert.match(hostText, /finished first/, 'the end of the game did not name who finished first');
+  // A family that died to the last person, or was all taken, finishes nowhere (sim/ending.mjs `nobodyLeft`): the one family played
+  // here being that, the page says so and names nobody. Which family is dealt and how the fevers fall is chance.
+  if (nobodyLeft(world(), household())) assert.match(hostText, /No family a student played finished this class/, 'the whole family was lost and the page did not say that nobody finished');
+  else assert.match(hostText, /finished first/, 'the end of the game did not name who finished first');
   assert.equal(await host.getByRole('button', { name: /Continue to/ }).count(), 0, 'a fourth period was offered');
   measured.ending = { host: hostText.slice(0, 300), family: familyText.slice(0, 300), flight: household().flight?.status, minute: world().minute };
   ok(`the game ended on the road home at minute ${world().minute}: the final reckoning on both pages, the Host naming who finished first (${measured.periods.third.ticks} ticks, ${measured.periods.third.seconds} s)`);
