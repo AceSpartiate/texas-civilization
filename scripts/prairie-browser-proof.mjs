@@ -25,7 +25,7 @@ try {
     const context = await browser.newContext({ viewport: { width: 1366, height: 633 } }), page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     // Without: the same page with the tile's laying taken out of the file it is sent.
-    if (!drawn) await page.route('**/ground-texture.js*', async route => { const answer = await route.fetch(); await route.fulfill({ response: answer, body: (await answer.text()).replace('const pattern = shown > 0 ?', 'const pattern = false ?') }); });
+    if (!drawn) await page.route('**/ground-texture.js*', async route => { const answer = await route.fetch(); await route.fulfill({ response: answer, body: (await answer.text()).replace('if (!(shown > 0)) return 0;', 'return 0;') }); });
     await page.goto(url); await page.locator('[name=name]').fill(drawn ? 'With' : 'Without'); await page.locator('[name=code]').fill(app.state.sessionCode);
     await page.getByRole('button', { name: 'Join', exact: true }).click(); await page.waitForFunction(() => window.__snapshot?.world.householdId, null, { timeout: 20000 });
     await meetFamily(page); if (await page.locator('#wagon-done').isVisible().catch(() => false)) await page.locator('#wagon-done').click();

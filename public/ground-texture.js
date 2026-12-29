@@ -42,11 +42,13 @@ export const ALONG_TILE = 1.25;
 
 let source = () => null;
 /** Where the tiles' pictures come from: `name => ({ image, frame: { x, y, w, h } }) | null` (null while the sheet is missing). */
-export function useTextureSource(lookup) { source = typeof lookup === 'function' ? lookup : () => null; levels.clear(); }
+export function useTextureSource(lookup) { source = typeof lookup === 'function' ? lookup : () => null; levels.clear(); square = null; }
 
 // A tile kept at a few sizes, halving each time, so a road drawn twenty pixels wide is not sampling a 512-pixel picture
 // down by a factor of ten on every stroke (which glitters as the map pans, and costs more). Each is a pattern, made once.
 const levels = new Map();
+/** The prairie's tile at exactly the size it is drawn, for `layPrairie`: `{ tile, canvas }`, made again when the zoom changes. */
+let square = null;
 const SIZES = [512, 256, 128, 64, 32];
 let makeCanvas = (width, height) => {
   if (typeof OffscreenCanvas === 'function') return new OffscreenCanvas(width, height);
@@ -54,7 +56,7 @@ let makeCanvas = (width, height) => {
   return null;
 };
 /** For a test: what a level's picture is drawn on. */
-export function useCanvasMaker(maker) { makeCanvas = maker; levels.clear(); }
+export function useCanvasMaker(maker) { makeCanvas = maker; levels.clear(); square = null; }
 /** The levels made so far (`<tile>@<size>`), for a test or a proof to count. */
 export function levelsMade() { return [...levels.keys()]; }
 
@@ -104,11 +106,19 @@ export function groundPattern(ctx, kind, tile, anchor = { x: 0, y: 0 }) {
  */
 export function layPrairie(ctx, scale, anchor) {
   const tile = Math.round(scale * PRAIRIE.miles), shown = Math.max(0, Math.min(1, (tile - PRAIRIE.from) / (PRAIRIE.whole - PRAIRIE.from)));
-  const pattern = shown > 0 ? groundPattern(ctx, 'prairie', tile, anchor) : null;
-  if (!pattern) return 0;
+  if (!(shown > 0)) return 0;
+  // Squares cut to size and set side by side on whole pixels, not a scaled pattern: over a whole screen a canvas drawn without
+  // graphics acceleration took 88 ms by pattern and 2 by squares (six-fold slowed processor; scripts/road-tiles-cost.mjs).
+  if (square?.tile !== tile) {
+    const made = level(ctx, TEXTURES.prairie, SIZES.find(size => size / 2 < tile) || SIZES.at(-1)), canvas = made && makeCanvas(tile, tile), cut = canvas?.getContext?.('2d');
+    if (!cut) return 0;
+    cut.imageSmoothingEnabled = true; cut.imageSmoothingQuality = 'high'; cut.drawImage(made.canvas, 0, 0, tile, tile);
+    square = { tile, canvas };
+  }
   ctx.save();
-  ctx.globalAlpha *= shown * PRAIRIE.strength; ctx.fillStyle = pattern;
-  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.globalAlpha *= shown * PRAIRIE.strength;
+  const first = value => (Math.round(value) % tile + tile) % tile - tile;
+  for (let y = first(anchor.y); y < ctx.canvas.height; y += tile) for (let x = first(anchor.x); x < ctx.canvas.width; x += tile) ctx.drawImage(square.canvas, x, y);
   ctx.restore();
   return shown;
 }

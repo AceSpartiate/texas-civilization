@@ -129,14 +129,21 @@ test('every tile the roads ask for is a measured, whole, square frame of the del
   }
 });
 
-test('the painted grass comes in close, is not drawn from far off, and is pinned to the land', () => {
-  const fills = [], ctx = { canvas: { width: 100, height: 50 }, globalAlpha: 1, save() {}, restore() { this.globalAlpha = 1; }, createPattern: () => ({ setTransform(at) { this.at = at; } }), fillRect() { fills.push({ alpha: this.globalAlpha, at: this.fillStyle.at }); } };
-  assert.equal(layPrairie(ctx, PRAIRIE.from / PRAIRIE.miles, { x: 0, y: 0 }), 0, 'drawn from far off');
-  assert.equal(fills.length, 0);
-  assert.equal(layPrairie(ctx, 2605, { x: 30, y: 40 }), 1);
-  assert.ok(Math.abs(fills[0].alpha - PRAIRIE.strength) < 1e-9);
-  assert.equal(layPrairie(ctx, 2605, { x: 37, y: 40 }), 1);
-  assert.equal(fills[1].at.e - fills[0].at.e, 7, 'the grass did not move with the land');
+test('the painted grass comes in close, is not drawn from far off, covers the whole view and is pinned to the land', () => {
+  const laid = [], ctx = { canvas: { width: 500, height: 300 }, globalAlpha: 1, save() {}, restore() { this.globalAlpha = 1; }, createPattern: () => ({}), drawImage(canvas, x, y) { laid.push({ alpha: this.globalAlpha, x, y, size: canvas.width }); } };
+  loaded();
+  const lay = (scale, anchor) => { laid.length = 0; return [layPrairie(ctx, scale, anchor), [...laid]]; };
+  assert.deepEqual(lay(PRAIRIE.from / PRAIRIE.miles, { x: 0, y: 0 }), [0, []], 'drawn from far off');
+  const tile = Math.round(2605 * PRAIRIE.miles);
+  for (const anchor of [{ x: 30, y: 40 }, { x: 0, y: 0 }, { x: -1000.4, y: 900.6 }]) {
+    const [shown, squares] = lay(2605, anchor);
+    assert.equal(shown, 1);
+    assert.ok(squares.every(one => one.size === tile && Math.abs(one.alpha - PRAIRIE.strength) < 1e-9 && Number.isInteger(one.x) && Number.isInteger(one.y)));
+    // Every pixel of the view under exactly one square.
+    for (const x of [0, 137, 499]) for (const y of [0, 151, 299]) assert.equal(squares.filter(one => x >= one.x && x < one.x + tile && y >= one.y && y < one.y + tile).length, 1, `${x},${y} with the land at ${JSON.stringify(anchor)}`);
+    assert.equal((((squares[0].x - Math.round(anchor.x)) % tile) + tile) % tile, 0, 'the grass is not pinned to the land');
+  }
+  assert.equal(lay(2000, { x: 0, y: 0 })[1][0].size, Math.round(2000 * PRAIRIE.miles), 'the squares were not cut again for a new zoom');
   useTextureSource(() => null);
   assert.equal(layPrairie(ctx, 2605, { x: 0, y: 0 }), 0, 'something was laid without its sheet');
 });

@@ -20,9 +20,9 @@ try {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
   const result = await page.evaluate(async () => {
     const { loadArt, spriteImage } = await import('/art.js');
-    await loadArt({ sheets: ['ground-roads'] });
+    await loadArt({ sheets: ['ground-roads', 'ground-prairie'] });
     const { drawRoad, drawStreets } = await import('/landscape-art.js');
-    const { useTextureSource } = await import('/ground-texture.js');
+    const { useTextureSource, layPrairie } = await import('/ground-texture.js');
     const canvas = document.createElement('canvas'); canvas.width = 1366; canvas.height = 768;
     const ctx = canvas.getContext('2d');
     // A road winding right across the screen and back, 300 points, and a grid of twelve streets 60 px wide covering most of the
@@ -41,6 +41,8 @@ try {
         streets: +time(() => drawStreets(ctx, streets, { tile: 200, anchor: { x: 3.4, y: 7.7 } })).toFixed(2),
         townStreets: +time(() => drawStreets(ctx, town, { tile: 200, anchor: { x: 3.4, y: 7.7 } })).toFixed(2),
         painted: drawRoad(ctx, road, 20),
+        // The painted grass over the whole canvas, at the scale a class opens on (2026-12-28).
+        prairie: +time(() => layPrairie(ctx, 2421, { x: 3.4, y: 7.7 })).toFixed(2), prairieLaid: layPrairie(ctx, 2421, { x: 0, y: 0 }),
       };
     }
     useTextureSource(spriteImage);

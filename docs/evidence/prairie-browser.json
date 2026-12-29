@@ -1,6 +1,6 @@
 {
   "proof": "prairie",
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "environment": "same computer, headless Chrome 1366x633",
   "pass": [
     "the grass lies under the view a class opens on, and not from far off ({\"opening\":{\"scale\":2421,\"laid\":1},\"wider\":{\"scale\":1058,\"laid\":0.3333333333333333},\"far\":{\"scale\":7,\"laid\":0}})",
