@@ -82,6 +82,12 @@ export const SINGING_SHARE = 0.75;
 export const FERRY_HELP_HOURS = 6;
 /** What a family with a sick child waits at a flooded crossing, as a share of the ordinary wait (`HIST-TEX-639`). */
 export const SICK_FIRST_SHARE = 0.5;
+/**
+ * What a family that went before any order waits at a flooded crossing, as a share of the ordinary wait (owner, 2026-12-28; `FIC-GONZ-1246`):
+ * it is ahead of most of the others, and the line at the boat is short. Not added to a sick child's turn: whichever is shorter.
+ * ceiling: the whole road east, however long the family dawdles on it; the day's own crowd at each river if a class ever plays on that.
+ */
+export const EARLY_CROSSING_SHARE = 0.5;
 /** What a food shared is: one, from this family's store to another's. */
 export const SHARED_FOOD = 1;
 /** Wading over with the little ones on their backs wears everybody who goes this much, in miles of road (sim/routines.mjs). */
@@ -164,9 +170,13 @@ export function walkingShare(world, entity) {
   if (!household || entity.travel?.purpose !== 'flee' || !entity.travel.afoot) return 1;
   return people(world, household).some(person => person.chore?.id === 'road-sing' && withTheFamily(household, person)) ? SINGING_SHARE : 1;
 }
-/** The hours this family waits its turn at a flooded crossing: half, with a sick child among it (`HIST-TEX-639`). */
-export function crossingHoursFor(world, household, hours) {
-  return sickChild(world, household) ? hours * SICK_FIRST_SHARE : hours;
+/**
+ * The hours this family waits its turn at a flooded crossing, and why it is sooner when it is: a sick child among it
+ * (`HIST-TEX-639`), or the family gone before any order, ahead of the crowd (`FIC-GONZ-1246`).
+ */
+export function crossingWait(world, household, hours) {
+  const early = household.flight?.early ? hours * EARLY_CROSSING_SHARE : hours, sick = sickChild(world, household) ? hours * SICK_FIRST_SHARE : hours;
+  return early < sick ? { hours: early, why: 'early' } : sick < hours ? { hours: sick, why: 'sick' } : { hours, why: null };
 }
 const sickChild = (world, household) => people(world, household).some(person => withTheFamily(household, person) && person.health?.condition === 'sick' && ageOf(person) < 10);
 export { sickChild };

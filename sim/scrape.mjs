@@ -36,7 +36,7 @@ import { farmTopic, learnOwnBurning, recordFarmBurned } from './advance-word.mjs
 import { learn } from './knowledge.mjs';
 // What the family does on the road besides run (sim/flight-work.mjs, docs/CHILDREN.md §7): what it hid, the children's bundles, the
 // fire at the camp, and a sick child let over first at the ferry.
-import { bundleRoom, cowHome, cowPace, crossingHoursFor, digUpCache, fireKept, heldToCow, hideAtLeaving, milkCow, takeCow } from './flight-work.mjs';
+import { bundleRoom, cowHome, cowPace, crossingWait, digUpCache, fireKept, heldToCow, hideAtLeaving, milkCow, takeCow } from './flight-work.mjs';
 // The family's own route - where it makes for, by which stops, by the road or across country - and the soldiers who may see it
 // on the way (owner, 2026-09-27; sim/flight-route.mjs, sim/pursuit.mjs).
 import { flightPlaces, mountedPace, nextLeg, planRoute, routeInvalid, routeRefusal, thinLine } from './flight-route.mjs';
@@ -48,7 +48,7 @@ import { lentRoom } from './deeds.mjs';
 // The tools, the chest and the spinning wheel in the load (owner, 2026-09-29, D9 (a); sim/flight-goods.mjs), leaving before the
 // order on news the family has heard (D9 (b); sim/early-word.mjs), and the crop that leaving early costs.
 import { GOOD_NAMES, HOUSEHOLD_GOODS, HOUSEHOLD_SPACE, WAGON_ONLY, goodCount, goodWords, goodsWords, householdGoods, isHouseholdGood, removeGood, restoreGood } from './flight-goods.mjs';
-import { EARLY_COST, NO_WORD_YET, earlyWord, readyingInvalid, takeReadying } from './early-word.mjs';
+import { EARLY_COST, EARLY_GAIN, NO_WORD_YET, earlyWord, readyingInvalid, takeReadying } from './early-word.mjs';
 import { cropOf, keepPlots, sownPlots } from './fields.mjs';
 import { keepCrops, reapPlot, settleField } from './crops.mjs';
 
@@ -511,9 +511,10 @@ export function advanceFlight(world, minutes) {
         const next = crossingsAlong(world, leader.travel).find(one => !(flight.crossed || []).includes(one.id) && leader.travel.progress >= one.at - 0.05);
         if (next) {
           // A family with a sick child is let over first, as the ferryman at the Trinity did (sim/flight-work.mjs, `HIST-TEX-639`).
-          const hours = crossingHoursFor(world, household, CROSSING_HOURS);
+          // One that went before any order is ahead of the crowd (`FIC-GONZ-1246`).
+          const { hours, why } = crossingWait(world, household, CROSSING_HOURS);
           flight.crossing = { siteId: next.id, until: world.minute + hours * 60 };
-          tell(world, household, `The river is up at ${world.map.sites[next.id].name}, and families are waiting their turn to get over. The family waits with them.${hours < CROSSING_HOURS ? ' The ferryman is letting families with sick children over first, and the family’s turn will come sooner.' : ''}`, { importance: 2, ...(hours < CROSSING_HOURS && { claimId: 'HIST-TEX-639' }) });
+          tell(world, household, `The river is up at ${world.map.sites[next.id].name}, and families are waiting their turn to get over. The family waits with them.${why === 'sick' ? ' The ferryman is letting families with sick children over first, and the family’s turn will come sooner.' : why === 'early' ? ' Having gone before the order, it is ahead of most of the others: the line is short, and its turn will come sooner.' : ''}`, { importance: 2, ...(why && { claimId: why === 'sick' ? 'HIST-TEX-639' : 'FIC-GONZ-1246' }) });
         }
       }
     }
@@ -796,7 +797,7 @@ function loadCard(world, household) {
 export function earlyProjection(world, household) {
   const word = earlyWord(world, household);
   if (!word) return null;
-  const card = { status: 'early', heard: word.text, cost: EARLY_COST, ...loadCard(world, household),
+  const card = { status: 'early', heard: word.text, cost: EARLY_COST, gain: EARLY_GAIN, ...loadCard(world, household),
     ...(standingCrop(world, household) && { crop: standingCrop(world, household) }),
     // The milk cow already on a rope, drawn beside her child (sim/flight-work.mjs).
     ...(household.readying?.cow && { cow: { by: household.readying.cow.by } }) };

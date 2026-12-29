@@ -554,6 +554,15 @@ crop left, the house left empty); and the preparation works on the same news. `F
   whatever was not loaded in it, open to the foragers and the fire as the rules already say; and **no day of grace** - the foragers
   reach an early leaver's house when they come, not a day after an order it never had (`burnMinute`). A family with nothing growing
   loses no crop, and is told so.
+- **What going early buys** (owner, 2026-12-28: *"Yes"*, with the lost crop kept; `FIC-GONZ-1246`): the family waits **half as long at every
+  flooded river**, nine hours for eighteen (`EARLY_CROSSING_SHARE`), being ahead of the crowd. The card and the journal say it beside the
+  cost, and the family is told why at the river. A sick child's shorter turn (`HIST-TEX-639`) is not added to it: whichever is sooner.
+  **Measured 2026-12-28** (`scripts/early-leaving-study.mjs`: 18 classes, 246 families, the same spring run each way, every family run by
+  the computer): the wait came down from 17 hours to 10, but **no fewer people died**. Deaths a family: 0.24 leaving on the order, 0.30
+  leaving early with the full wait, 0.30 with half. What kills is the measles and whooping cough of the crowded camps (docs/DISEASE.md
+  §3.4), and an early family is camped there 23 days for 9. With its camp apart from the crowd as well (`camp-apart`, which a student can
+  already choose) it was 0.19. Being taken by the Mexican army is rarer for going early: 0.04 a family for 0.11. Whether an early family
+  should have its own ground without being asked is the owner's to say.
 - **Its order never comes**: the settlement's day passes a family already gone. The flashback shows *"The family did not wait for an
   order to leave..."*, and the ending *"They went before any order came, on the word they had heard, and lost the corn in the
   field."*

@@ -5830,7 +5830,7 @@ function renderFlight(world, chosen, running) {
     : flight.decidedToStay ? 'The family is staying, and takes what comes. The road east is still open if it changes its mind.'
     : 'The family has been told to leave for the east. Load what the wagon will carry and go; what is left will be burned. Answer before the time on the “!” runs out, or the family packs what it can and goes by itself.', 'ask-text'));
   // What going before the order costs, said before the button (sim/early-word.mjs `EARLY_COST`): the crop, and the house left empty.
-  if (early) wrap.append(element('p', `Going now: ${flight.cost} ${flight.crop ? `There is ${flight.crop} in the field now.` : 'Nothing is growing in the field now.'}`, 'work-note flight-early-cost'));
+  if (early) wrap.append(element('p', `Going now: ${flight.cost} ${flight.crop ? `There is ${flight.crop} in the field now.` : 'Nothing is growing in the field now.'}${flight.gain ? ` ${flight.gain}` : ''}`, 'work-note flight-early-cost'));
   // A student at the screen who lets it run out loses the house (owner, 2026-09-29; sim/scrape.mjs `burnForSilence`): said first.
   if (flight.ifUnanswered && !flight.burned && !flight.decidedToStay) wrap.append(element('p', flight.ifUnanswered, 'work-note flight-if-unanswered'));
   const carrier = flight.vehicle === 'cart' ? ' in the cart' : flight.vehicle === 'carreta' ? ' in the carreta' : flight.wagons ? ` in the ${flight.wagons} wagons` : ' in the wagon';

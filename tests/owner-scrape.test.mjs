@@ -10,10 +10,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyAction, projectWorld, stepWorld, validateWorld } from '../sim/world.mjs';
-import { SETTLEMENT_DAYS, advanceFlight, burnByForagers, fleeRefusal, householdAsKnown } from '../sim/scrape.mjs';
+import { CROSSING_HOURS, SETTLEMENT_DAYS, advanceFlight, burnByForagers, fleeRefusal, householdAsKnown } from '../sim/scrape.mjs';
 import { HOUSEHOLD_SPACE, goodCount } from '../sim/flight-goods.mjs';
-import { EARLY_COST, NO_WORD_YET, earlyWord, isEarlyTopic } from '../sim/early-word.mjs';
-import { digUpCache } from '../sim/flight-work.mjs';
+import { EARLY_COST, EARLY_GAIN, NO_WORD_YET, earlyWord, isEarlyTopic } from '../sim/early-word.mjs';
+import { EARLY_CROSSING_SHARE, SICK_FIRST_SHARE, crossingWait, digUpCache } from '../sim/flight-work.mjs';
 import { abandonWagon, overtake } from '../sim/road.mjs';
 import { burnMinute, farmFate } from '../sim/advance.mjs';
 import { learn } from '../sim/knowledge.mjs';
@@ -179,6 +179,7 @@ test('D9 (b): on real news the family is told once, may make ready, and may leav
   assert.equal(view(world, household.id).flight, undefined, 'a family with no order was sent a flight');
   assert.equal(card.status, 'early');
   assert.equal(card.cost, EARLY_COST);
+  assert.equal(card.gain, EARLY_GAIN, 'the card does not say what going early buys');
   assert.equal(card.crop, 'corn');
   assert.ok(card.packed?.take && card.refuges.length, 'the early card has no load or refuge');
   // Making ready: the hiding is offered, and its mark waits for the flight.
@@ -233,6 +234,32 @@ test('D9 (b) with each plot its own crop: leaving early loses every plot standin
   assert.equal(household.field.state, 'bare');
   assert.ok(texts(world, household).some(text => /The corn and cotton in the field is left standing .* and is lost\./.test(text)));
   validateWorld(world);
+});
+
+test('2026-12-28 early rivers: a family that went before any order waits half as long at the rivers, one that went on its order waits in full', () => {
+  /** The first wait at a river, in hours, of a family gone east as `go` sends it, and what it was told there. */
+  const firstWait = go => {
+    const world = spring(), household = later(world);
+    // Nobody small enough for the ferryman's own rule (`HIST-TEX-639`), so only the early going can shorten the wait.
+    for (const person of people(world, household)) if (person.health?.condition === 'sick') person.health = { condition: 'well' };
+    go(world, household);
+    until(world, () => household.flight?.crossing, 4000);
+    assert.ok(household.flight?.crossing, 'the family came to no river');
+    return { hours: Math.round((household.flight.crossing.until - world.minute) / 60), said: texts(world, household).filter(text => /The river is up at/.test(text)).at(-1), claim: world.events.filter(event => event.householdId === household.id && /The river is up at/.test(event.text || '')).at(-1).claimId, world, household };
+  };
+  const going = (world, household) => applyAction(world, household.id, { action: 'flee', entityId: main(world, household).id, take: { food: 0 }, refuge: 'liberty' });
+  const early = firstWait((world, household) => { learn(world, household.id, 'alamo-fall', { status: 'unconfirmed', source: 'A rider from Gonzales' }); going(world, household); });
+  const told = firstWait((world, household) => { until(world, () => household.flight, 4000); going(world, household); });
+  assert.ok(early.household.flight.early && !told.household.flight.early);
+  assert.equal(told.hours, CROSSING_HOURS, 'a family that went on its order did not wait in full');
+  assert.equal(early.hours, CROSSING_HOURS * EARLY_CROSSING_SHARE, 'a family that went early waited with the crowd');
+  assert.match(early.said, /ahead of most of the others: the line is short/);
+  assert.equal(early.claim, 'FIC-GONZ-1246');
+  assert.doesNotMatch(told.said, /ahead of most of the others/);
+  // A sick child's turn and an early start are not added together: the shorter of the two, and never less.
+  const child = people(early.world, early.household).find(person => person.ageYears < 10 || person.age < 10) || people(early.world, early.household).at(-1);
+  child.age = 5; child.ageYears = 5; child.band = 'child'; child.health = { condition: 'sick', recoversAt: early.world.minute + 9999 };
+  assert.equal(crossingWait(early.world, early.household, 18).hours, 18 * Math.min(EARLY_CROSSING_SHARE, SICK_FIRST_SHARE), 'the two shorter waits were added together');
 });
 
 test('D9 (b): the news of the Mexican army\'s advance counts - a column come to a place, a town burned - and Houston\'s own movements do not', () => {

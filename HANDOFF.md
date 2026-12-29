@@ -17,6 +17,13 @@ Last of the six groups (*"Do 1-6 in order."*). Same computer only: no Chromebook
 **Tests.** tests/read-aloud-text.test.mjs (+2), tests/ground-texture.test.mjs (+1), tests/panel-frames.test.mjs (2), tests/webp.test.mjs (+1), tests/audio-music.test.mjs (+3);
 `npm run test:audio`, `test:prairie`, `test:frames`, `test:host-title` in a browser.
 
+## Game review, the owner's answer on leaving early — 2026-12-28 (branch `fix6-1228`)
+
+Asked with group 4: *"Yes"* - a family that leaves before its order waits **half as long at the rivers** and still loses its crop (docs/SCRAPE.md
+§19, `FIC-GONZ-1246`). **It saves time, not lives**: over 246 families the deaths did not change (0.30 a family, 0.24 on the order), because
+it is the camps' measles and whooping cough that kill. An early family camped apart from the crowd lost 0.19. **Open, the owner's to say**: give an
+early family its own camping ground. No save version moved. tests/owner-scrape.test.mjs (+1), five injections more in `npm run test:owner-scrape-injections`.
+
 ## Game review, group 5: more to decide — 2026-12-28 (branch `fix5-1228`)
 
 Fifth of the six groups (*"Do 1-6 in order."*). docs/HOME_QUESTIONS.md. Same computer only: no Chromebook, projector, LAN or classroom.
@@ -29,10 +36,16 @@ Fifth of the six groups (*"Do 1-6 in order."*). docs/HOME_QUESTIONS.md. Same com
 - **A burned farm counts 2 glory, not 40, for a family that stayed home** (docs/BALANCE.md §25).
 - **Two faults the page showed**: the card of somebody indoors was laid across the whole screen, over the family's column; and a request's
   message opened a waiting rider in place of the request. Both older than this group (public/app.js).
-- **Not done, and the owner's to say**: shorter waits at the rivers for a family that leaves early.
+- **Shorter waits at the rivers for a family that leaves early** were the owner's to say, and are built in group 6.
 
 **Tests.** tests/home-asks.test.mjs (10), tests/road.test.mjs (+1), tests/farm-sale.test.mjs (+1), 25 injections
 (`npm run test:home-asks-injections`); `npm run test:home-asks` in a browser.
+
+## Released as v2026.12.28.4 — 2026-12-28
+
+Game review, group 4 (2b3478d5). Unit suite and all 122 browser proofs passed on the verify tree. Three of them (family-twenty, overlap,
+military-notice) had been measured with the lobby's new story cards on top: `meetFamily` now puts those away, and they passed. The packaged
+build was unpacked and started.
 
 ## Game review, group 4: teach more and show learning — 2026-12-28 (branch `fix4-1228`)
 

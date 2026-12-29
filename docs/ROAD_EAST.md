@@ -103,7 +103,7 @@ Each row is **chosen by default; the owner may change it.** The grounding is wha
 - **The crossings of every road** (2026-09-19, `docs/MAP_ACCURACY.md` §10): the roads now have a ford, a ferry or a bridge
   wherever they meet water, and a ferry is an hour's wait. The flight is not given that hour: its families wait where they
   always did - the Colorado crossing, Beeson's, the Atascosito crossing (ferries now, marked `stage`) and San Felipe,
-  Washington, Lynchburg and Liberty - for `CROSSING_HOURS`, and pass the other fords and ferries as road
+  Washington, Lynchburg and Liberty - for `CROSSING_HOURS` (half that for a family gone before any order, docs/SCRAPE.md §19), and pass the other fords and ferries as road
   (`findWay(..., { ferries: false })` in `sim/scrape.mjs` and `moveOn`).
 
 ### 3b. The road as a picture (2026-12-28)

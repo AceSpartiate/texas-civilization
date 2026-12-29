@@ -1,9 +1,9 @@
 {
   "record": "owner-scrape-injections",
-  "date": "2026-09-30",
-  "caught": 40,
-  "only": 29,
-  "of": 40,
+  "date": "2026-12-29",
+  "caught": 45,
+  "only": 32,
+  "of": 45,
   "injections": [
     {
       "name": "(a) the card offers only the four stores",
@@ -169,7 +169,9 @@
       "only": false,
       "failed": [
         "D9 (b): before its order, a family that has heard nothing is refused in plain words, whatever the world knows or another family has heard",
-        "D9 (b): on real news the family is told once, may make ready, and may leave early - losing the crop in the field, the house left empty"
+        "D9 (b): on real news the family is told once, may make ready, and may leave early - losing the crop in the field, the house left empty",
+        "D9 (b) with each plot its own crop: leaving early loses every plot standing, corn and cotton both, and says so",
+        "2026-12-28 early rivers: a family that went before any order waits half as long at the rivers, one that went on its order waits in full"
       ]
     },
     {
@@ -179,9 +181,10 @@
       ],
       "expected": "D9 (b): on real news",
       "caught": true,
-      "only": true,
+      "only": false,
       "failed": [
-        "D9 (b): on real news the family is told once, may make ready, and may leave early - losing the crop in the field, the house left empty"
+        "D9 (b): on real news the family is told once, may make ready, and may leave early - losing the crop in the field, the house left empty",
+        "D9 (b) with each plot its own crop: leaving early loses every plot standing, corn and cotton both, and says so"
       ]
     },
     {
@@ -203,9 +206,10 @@
       ],
       "expected": "D9 (b): on real news",
       "caught": true,
-      "only": true,
+      "only": false,
       "failed": [
-        "D9 (b): on real news the family is told once, may make ready, and may leave early - losing the crop in the field, the house left empty"
+        "D9 (b): on real news the family is told once, may make ready, and may leave early - losing the crop in the field, the house left empty",
+        "D9 (b) with each plot its own crop: leaving early loses every plot standing, corn and cotton both, and says so"
       ]
     },
     {
@@ -266,6 +270,66 @@
       "only": true,
       "failed": [
         "D9 (b): the news of the Mexican army's advance counts - a column come to a place, a town burned - and Houston's own movements do not"
+      ]
+    },
+    {
+      "name": "(b) an early family waits at the rivers with the crowd, as before",
+      "files": [
+        "sim/flight-work.mjs"
+      ],
+      "expected": "2026-12-28 early rivers:",
+      "caught": true,
+      "only": true,
+      "failed": [
+        "2026-12-28 early rivers: a family that went before any order waits half as long at the rivers, one that went on its order waits in full"
+      ]
+    },
+    {
+      "name": "(b) every family waits half",
+      "files": [
+        "sim/flight-work.mjs"
+      ],
+      "expected": "2026-12-28 early rivers:",
+      "caught": true,
+      "only": true,
+      "failed": [
+        "2026-12-28 early rivers: a family that went before any order waits half as long at the rivers, one that went on its order waits in full"
+      ]
+    },
+    {
+      "name": "(b) a sick child and an early start added together",
+      "files": [
+        "sim/flight-work.mjs"
+      ],
+      "expected": "2026-12-28 early rivers:",
+      "caught": true,
+      "only": true,
+      "failed": [
+        "2026-12-28 early rivers: a family that went before any order waits half as long at the rivers, one that went on its order waits in full"
+      ]
+    },
+    {
+      "name": "(b) the family at the river not told why its turn is sooner",
+      "files": [
+        "sim/scrape.mjs"
+      ],
+      "expected": "2026-12-28 early rivers:",
+      "caught": true,
+      "only": true,
+      "failed": [
+        "2026-12-28 early rivers: a family that went before any order waits half as long at the rivers, one that went on its order waits in full"
+      ]
+    },
+    {
+      "name": "(b) the card does not say what going early buys",
+      "files": [
+        "sim/scrape.mjs"
+      ],
+      "expected": "D9 (b): on real news",
+      "caught": true,
+      "only": true,
+      "failed": [
+        "D9 (b): on real news the family is told once, may make ready, and may leave early - losing the crop in the field, the house left empty"
       ]
     },
     {

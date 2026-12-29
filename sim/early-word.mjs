@@ -71,6 +71,8 @@ export function takeReadying(household) {
 
 /** What the cost of leaving early is, in the words the card and the journal both use. */
 export const EARLY_COST = 'The crop in the field is left standing with nobody to tend it or bring it in, and is lost; the house is left empty, with whatever is not loaded in it, for whoever comes.';
+/** What it buys (owner, 2026-12-28, `FIC-GONZ-1246`; sim/flight-work.mjs `EARLY_CROSSING_SHARE`), said beside the cost. */
+export const EARLY_GAIN = 'Going ahead of the crowd, the family will wait about half as long to get over the rivers.';
 
 /**
  * Once a tick in the spring (sim/directors.mjs `advanceScrape`): a family with no order yet that has just heard real news is told,
@@ -85,7 +87,7 @@ export function advanceEarlyWord(world) {
     if (!word) continue;
     readyingFor(household).heard = { topicId: word.topicId, minute: world.minute };
     record(world, 'consequence', { householdId: household.id, importance: 2, classification: 'FICTIONAL FOR GAMEPLAY', claimId: 'FIC-GONZ-991',
-      text: `Nobody has told the family to leave yet, but with this news it may make ready and go now, before any order comes. ${EARLY_COST}` });
+      text: `Nobody has told the family to leave yet, but with this news it may make ready and go now, before any order comes. ${EARLY_COST} ${EARLY_GAIN}` });
   }
 }
 
