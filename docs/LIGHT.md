@@ -37,6 +37,7 @@ rider, smoke or something lying down. The trees' are laid into the kept ground, 
 - **Ground** (`drawGroundTone`, `clump`): great soft patches of dry and damp grass, and tufts that grow in drifts with open ground between.
 - **Streets** that simply end run out into the grass.
 - **Air**: a few birds about once a minute, and the shadows of clouds, by day in fair weather. The clouds only where drawing is cheap.
+- **Rain** strikes the ground in small rings, close in only (`drawSplashes`, public/weather-art.js), and only under the rain.
 
 ## 5. How often it is drawn
 
@@ -46,7 +47,7 @@ fires, the birds and the clouds still.
 
 ## 6. Checks
 
-tests/light.test.mjs, with `npm run test:light-injections` (13 faults, all caught). `node scripts/look-shots.mjs --out <dir> --hours 12,18,22` takes
+tests/light.test.mjs, with `npm run test:light-injections` (15 faults, all caught). `node scripts/look-shots.mjs --out <dir> --hours 12,18,22` takes
 pictures of one family's land and town at the hours asked for. Costs: docs/PERFORMANCE_RENDER.md. Same computer only: no Chromebook or projector.
 
 ## 7. The buttons and the names

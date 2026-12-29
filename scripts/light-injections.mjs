@@ -21,6 +21,8 @@ const FAULTS = [
   ['the hearths out by day', 'public/light.js', 'return .35 + .65', 'return 0 + 1'],
   ['the grass even again', 'public/light.js', 'return n < .3 ? .08 : .08 + (n - .3) ** 2 * 11;', 'return 1;'],
   ['thirty draws a second whatever they cost', 'public/map-camera.js', 'easy = usual < (easy ? 12 : 9)', 'easy = true'],
+  ['rain out of a clear sky', 'public/weather-art.js', 'const wet = clamp01(span.mix.rain + span.mix.storm)', 'const wet = 1'],
+  ['every drop in one place', 'public/weather-art.js', 'const t = time / SPLASH_MS + i * .618, life = t % 1, born = Math.floor(t)', 'const t = time / SPLASH_MS + i * .618, life = t % 1, born = 0'],
   ['a page that flips between two rates', 'public/map-camera.js', '(easy ? 12 : 9)', '9'],
 ];
 let caught = 0;

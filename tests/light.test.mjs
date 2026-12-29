@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { clump, dayMinute, drawLight, hearthSmoke, isDay, landNoise, lightAt, lightClock, windowsLit, LONGEST_LIT_TICK } from '../public/light.js';
 import { drawPacing } from '../public/map-camera.js';
 import { dateOf } from '../sim/clock.mjs';
-import { fogFade } from '../public/weather-art.js';
+import { drawSplashes, fogFade } from '../public/weather-art.js';
 
 const at = hour => lightAt(hour * 60);
 /** How light a colour looks, 0 to 1. */
@@ -90,4 +90,21 @@ test('a page draws at thirty a second only while drawing is cheap, and never for
   assert.equal(pacing.smooth, false, 'a slow Chromebook is asked for thirty draws a second');
   pacing.drew(20000, 60);
   assert.equal(pacing.due(20100, 30), false, 'two draws of 60 ms with less than 60 ms between them');
+});
+
+test('rain strikes the ground only where it is raining, in new places, and with one stroke however many drops', () => {
+  const rings = (mix, time) => {
+    const at = []; let strokes = 0;
+    const ctx = { globalAlpha: 1, canvas: { width: 1000, height: 600 }, beginPath() {}, moveTo() {}, lineTo() {}, ellipse(x, y) { at.push([x, y]); }, stroke() { strokes++; } };
+    // Rain on the left half of the view and a clear sky on the right.
+    drawSplashes(ctx, [{ x: 0, width: 500, mix }, { x: 500, width: 500, mix: { rain: 0, storm: 0 } }], time);
+    assert.equal(ctx.globalAlpha, 1);
+    return { at, strokes };
+  };
+  const wet = rings({ rain: 1, storm: 0 }, 5000), later = rings({ rain: 1, storm: 0 }, 5000 + 1700);
+  assert.ok(wet.at.length >= 20, `${wet.at.length} drops in a hard rain`);
+  assert.equal(wet.strokes, 1);
+  assert.ok(wet.at.every(([x, y]) => x >= 0 && x <= 500 && y >= 0 && y <= 600), 'rain struck where the sky is clear');
+  assert.ok(wet.at.filter(([x, y], i) => Math.hypot(x - later.at[i][0], y - later.at[i][1]) > 5).length > wet.at.length * .8, 'the drops strike the same places over and over');
+  assert.deepEqual(rings({ rain: 0, storm: 0 }, 5000), { at: [], strokes: 0 });
 });
