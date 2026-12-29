@@ -1,0 +1,592 @@
+{
+  "record": "perf-render",
+  "label": "chromebook-after",
+  "date": "2026-12-29",
+  "browser": "159.0.8154.113",
+  "cpuThrottle": 6,
+  "phaseSeconds": 15,
+  "tickMs": 1000,
+  "viewport": "1366x768 @1x",
+  "views": {
+    "default": {
+      "scale": 1284.9,
+      "page": {
+        "status": "running",
+        "gameHidden": false,
+        "overMap": "map",
+        "open": []
+      },
+      "rafPerSecond": 103.1,
+      "paintedFramesPerSecond": 10.9,
+      "animationDrawsPerSecond": 10,
+      "msPerPaintedFrame": {
+        "mean": 22.4,
+        "p95": 29.8
+      },
+      "snapshots": 16,
+      "groundDrawnPerSecond": 0,
+      "groundDrawnBecause": {},
+      "msPerSnapshot": {
+        "mean": 63.4,
+        "p95": 96,
+        "max": 96
+      },
+      "longTasksPerMinute": 95.3,
+      "longTaskMsPerMinute": 5836,
+      "mainThreadBusyPercent": 63,
+      "scriptPercent": 33.4,
+      "layoutPlusStylePercent": 6.3,
+      "layoutsPerSecond": 6.8,
+      "elementsCreatedPerMinute": 107,
+      "nodesInsertedPerMinute": 1891,
+      "domNodes": {
+        "before": 3763,
+        "after": 3815
+      },
+      "heapMB": [
+        49.9,
+        53.1,
+        57.2,
+        38.8,
+        40.3
+      ],
+      "profiledMs": 15061,
+      "topSelfTime": [
+        {
+          "name": "drawWorldNow app.js:4299",
+          "ms": 421,
+          "perSecond": 27.8
+        },
+        {
+          "name": "getTransform :0",
+          "ms": 264,
+          "perSecond": 17.5
+        },
+        {
+          "name": "get offsetParent :0",
+          "ms": 242,
+          "perSecond": 16
+        },
+        {
+          "name": "strokeText :0",
+          "ms": 205,
+          "perSecond": 13.6
+        },
+        {
+          "name": "translate :0",
+          "ms": 193,
+          "perSecond": 12.8
+        },
+        {
+          "name": "applyDrawState map-base.js:62",
+          "ms": 193,
+          "perSecond": 12.8
+        },
+        {
+          "name": "scan glossary.js:42",
+          "ms": 175,
+          "perSecond": 11.6
+        },
+        {
+          "name": "drawSprite art.js:472",
+          "ms": 156,
+          "perSecond": 10.3
+        },
+        {
+          "name": "offCanvas art.js:410",
+          "ms": 154,
+          "perSecond": 10.2
+        },
+        {
+          "name": "drawImage :0",
+          "ms": 144,
+          "perSecond": 9.6
+        },
+        {
+          "name": "(anonymous) woods-view.js:86",
+          "ms": 138,
+          "perSecond": 9.1
+        },
+        {
+          "name": "layOutCaptions app.js:1644",
+          "ms": 125,
+          "perSecond": 8.3
+        },
+        {
+          "name": "shown app.js:7136",
+          "ms": 123,
+          "perSecond": 8.1
+        },
+        {
+          "name": "toScreen app.js:2437",
+          "ms": 120,
+          "perSecond": 8
+        },
+        {
+          "name": "drawnPixels art.js:400",
+          "ms": 114,
+          "perSecond": 7.6
+        }
+      ],
+      "topElementCreators": [
+        {
+          "at": "colourFrame art.js:335:25 < art.js:371:55",
+          "perMinute": 32
+        },
+        {
+          "at": "colourFrame art.js:343:27 < art.js:371:55",
+          "perMinute": 32
+        },
+        {
+          "at": "colourFrame art.js:335:25 < appearanceFrame art.js:392:14 < drawSprite art.js:493:83",
+          "perMinute": 8
+        },
+        {
+          "at": "colourFrame art.js:343:27 < appearanceFrame art.js:392:14 < drawSprite art.js:493:83",
+          "perMinute": 8
+        },
+        {
+          "at": "make neighbours.js:10:25 < neighbours.js:132:18 < renderNeighbours neighbours.js:131:38",
+          "perMinute": 4
+        },
+        {
+          "at": "make neighbours.js:10:25 < neighbours.js:134:18 < renderNeighbours neighbours.js:131:38",
+          "perMinute": 4
+        },
+        {
+          "at": "make neighbours.js:10:25 < neighbours.js:135:17 < renderNeighbours neighbours.js:131:38",
+          "perMinute": 4
+        },
+        {
+          "at": "make neighbours.js:10:25 < neighbours.js:135:43 < renderNeighbours neighbours.js:131:38",
+          "perMinute": 4
+        }
+      ]
+    },
+    "land": {
+      "scale": 2131.6,
+      "page": {
+        "status": "running",
+        "gameHidden": false,
+        "overMap": "map",
+        "open": []
+      },
+      "rafPerSecond": 98.9,
+      "paintedFramesPerSecond": 10.9,
+      "animationDrawsPerSecond": 10.5,
+      "msPerPaintedFrame": {
+        "mean": 28,
+        "p95": 36.6
+      },
+      "snapshots": 15,
+      "groundDrawnPerSecond": 0,
+      "groundDrawnBecause": {},
+      "msPerSnapshot": {
+        "mean": 64.1,
+        "p95": 77.8,
+        "max": 77.8
+      },
+      "longTasksPerMinute": 59.7,
+      "longTaskMsPerMinute": 3863,
+      "mainThreadBusyPercent": 61.1,
+      "scriptPercent": 38.7,
+      "layoutPlusStylePercent": 4.7,
+      "layoutsPerSecond": 6.3,
+      "elementsCreatedPerMinute": 36,
+      "nodesInsertedPerMinute": 1142,
+      "domNodes": {
+        "before": 3875,
+        "after": 3822
+      },
+      "heapMB": [
+        43.5,
+        28.9,
+        29.4,
+        37.9,
+        39
+      ],
+      "profiledMs": 15038,
+      "topSelfTime": [
+        {
+          "name": "drawImage :0",
+          "ms": 942,
+          "perSecond": 62.5
+        },
+        {
+          "name": "drawWorldNow app.js:4299",
+          "ms": 368,
+          "perSecond": 24.4
+        },
+        {
+          "name": "translate :0",
+          "ms": 200,
+          "perSecond": 13.3
+        },
+        {
+          "name": "getTransform :0",
+          "ms": 182,
+          "perSecond": 12.1
+        },
+        {
+          "name": "scan glossary.js:42",
+          "ms": 170,
+          "perSecond": 11.3
+        },
+        {
+          "name": "strokeText :0",
+          "ms": 164,
+          "perSecond": 10.9
+        },
+        {
+          "name": "offCanvas art.js:410",
+          "ms": 151,
+          "perSecond": 10
+        },
+        {
+          "name": "layOutCaptions app.js:1644",
+          "ms": 150,
+          "perSecond": 9.9
+        },
+        {
+          "name": "get offsetParent :0",
+          "ms": 149,
+          "perSecond": 9.9
+        },
+        {
+          "name": "drawSprite art.js:472",
+          "ms": 140,
+          "perSecond": 9.3
+        },
+        {
+          "name": "(anonymous) woods-view.js:86",
+          "ms": 125,
+          "perSecond": 8.3
+        },
+        {
+          "name": "drawnPixels art.js:400",
+          "ms": 121,
+          "perSecond": 8
+        },
+        {
+          "name": "applyDrawState map-base.js:62",
+          "ms": 120,
+          "perSecond": 7.9
+        },
+        {
+          "name": "riverLevel audio-cues.js:224",
+          "ms": 102,
+          "perSecond": 6.8
+        },
+        {
+          "name": "sitesOf app.js:225",
+          "ms": 89,
+          "perSecond": 5.9
+        }
+      ],
+      "topElementCreators": [
+        {
+          "at": "make neighbours.js:10:25 < neighbours.js:132:18 < renderNeighbours neighbours.js:131:38",
+          "perMinute": 4
+        },
+        {
+          "at": "make neighbours.js:10:25 < neighbours.js:134:18 < renderNeighbours neighbours.js:131:38",
+          "perMinute": 4
+        },
+        {
+          "at": "make neighbours.js:10:25 < neighbours.js:135:17 < renderNeighbours neighbours.js:131:38",
+          "perMinute": 4
+        },
+        {
+          "at": "make neighbours.js:10:25 < neighbours.js:135:43 < renderNeighbours neighbours.js:131:38",
+          "perMinute": 4
+        },
+        {
+          "at": "make neighbours.js:10:25 < neighbours.js:138:34 < renderNeighbours neighbours.js:131:38",
+          "perMinute": 4
+        },
+        {
+          "at": "make neighbours.js:10:25 < neighbours.js:140:21 < renderNeighbours neighbours.js:131:38",
+          "perMinute": 4
+        },
+        {
+          "at": "make neighbours.js:10:25 < neighbours.js:146:18 < renderNeighbours neighbours.js:131:38",
+          "perMinute": 4
+        },
+        {
+          "at": "make neighbours.js:10:25 < neighbours.js:158:21 < renderNeighbours neighbours.js:131:38",
+          "perMinute": 4
+        }
+      ]
+    },
+    "town": {
+      "scale": 960,
+      "page": {
+        "status": "running",
+        "gameHidden": false,
+        "overMap": "map",
+        "open": []
+      },
+      "rafPerSecond": 108.1,
+      "paintedFramesPerSecond": 10.9,
+      "animationDrawsPerSecond": 10.5,
+      "msPerPaintedFrame": {
+        "mean": 19.9,
+        "p95": 24.8
+      },
+      "snapshots": 16,
+      "groundDrawnPerSecond": 0,
+      "groundDrawnBecause": {},
+      "msPerSnapshot": {
+        "mean": 50.5,
+        "p95": 66,
+        "max": 66
+      },
+      "longTasksPerMinute": 31.8,
+      "longTaskMsPerMinute": 1764,
+      "mainThreadBusyPercent": 49.8,
+      "scriptPercent": 28.2,
+      "layoutPlusStylePercent": 4.8,
+      "layoutsPerSecond": 6.3,
+      "elementsCreatedPerMinute": 0,
+      "nodesInsertedPerMinute": 1208,
+      "domNodes": {
+        "before": 3780,
+        "after": 3937
+      },
+      "heapMB": [
+        35.4,
+        33,
+        48.1,
+        40.7,
+        32.8
+      ],
+      "profiledMs": 15058,
+      "topSelfTime": [
+        {
+          "name": "drawWorldNow app.js:4299",
+          "ms": 325,
+          "perSecond": 21.5
+        },
+        {
+          "name": "getTransform :0",
+          "ms": 200,
+          "perSecond": 13.2
+        },
+        {
+          "name": "translate :0",
+          "ms": 192,
+          "perSecond": 12.7
+        },
+        {
+          "name": "drawImage :0",
+          "ms": 178,
+          "perSecond": 11.8
+        },
+        {
+          "name": "strokeText :0",
+          "ms": 173,
+          "perSecond": 11.5
+        },
+        {
+          "name": "scan glossary.js:42",
+          "ms": 158,
+          "perSecond": 10.5
+        },
+        {
+          "name": "offCanvas art.js:410",
+          "ms": 156,
+          "perSecond": 10.3
+        },
+        {
+          "name": "get offsetParent :0",
+          "ms": 141,
+          "perSecond": 9.3
+        },
+        {
+          "name": "drawSprite art.js:472",
+          "ms": 134,
+          "perSecond": 8.9
+        },
+        {
+          "name": "toScreen app.js:2437",
+          "ms": 119,
+          "perSecond": 7.9
+        },
+        {
+          "name": "applyDrawState map-base.js:62",
+          "ms": 116,
+          "perSecond": 7.7
+        },
+        {
+          "name": "drawnPixels art.js:400",
+          "ms": 112,
+          "perSecond": 7.4
+        },
+        {
+          "name": "sitesOf app.js:225",
+          "ms": 88,
+          "perSecond": 5.9
+        },
+        {
+          "name": "spriteFrame art.js:544",
+          "ms": 87,
+          "perSecond": 5.7
+        },
+        {
+          "name": "fillText :0",
+          "ms": 83,
+          "perSecond": 5.5
+        }
+      ],
+      "topElementCreators": []
+    },
+    "whole": {
+      "scale": 11.6,
+      "page": {
+        "status": "running",
+        "gameHidden": false,
+        "overMap": "map",
+        "open": []
+      },
+      "rafPerSecond": 108.4,
+      "paintedFramesPerSecond": 10.9,
+      "animationDrawsPerSecond": 10.3,
+      "msPerPaintedFrame": {
+        "mean": 12,
+        "p95": 16.7
+      },
+      "snapshots": 16,
+      "groundDrawnPerSecond": 0.1,
+      "groundDrawnBecause": {
+        "weather": 1
+      },
+      "msPerSnapshot": {
+        "mean": 56.8,
+        "p95": 211.5,
+        "max": 211.5
+      },
+      "longTasksPerMinute": 19.8,
+      "longTaskMsPerMinute": 1823,
+      "mainThreadBusyPercent": 42.8,
+      "scriptPercent": 20.7,
+      "layoutPlusStylePercent": 5.1,
+      "layoutsPerSecond": 5.9,
+      "elementsCreatedPerMinute": 20,
+      "nodesInsertedPerMinute": 1206,
+      "domNodes": {
+        "before": 3876,
+        "after": 4186
+      },
+      "heapMB": [
+        49.1,
+        29.1,
+        27.9,
+        54.1,
+        52.3
+      ],
+      "profiledMs": 15172,
+      "topSelfTime": [
+        {
+          "name": "translate :0",
+          "ms": 304,
+          "perSecond": 20.1
+        },
+        {
+          "name": "drawImage :0",
+          "ms": 182,
+          "perSecond": 12
+        },
+        {
+          "name": "scan glossary.js:42",
+          "ms": 173,
+          "perSecond": 11.4
+        },
+        {
+          "name": "get offsetParent :0",
+          "ms": 172,
+          "perSecond": 11.4
+        },
+        {
+          "name": "drawWorldNow app.js:4299",
+          "ms": 153,
+          "perSecond": 10.1
+        },
+        {
+          "name": "sitesOf app.js:225",
+          "ms": 128,
+          "perSecond": 8.5
+        },
+        {
+          "name": "riverLevel audio-cues.js:224",
+          "ms": 108,
+          "perSecond": 7.1
+        },
+        {
+          "name": "applyDrawState map-base.js:62",
+          "ms": 104,
+          "perSecond": 6.8
+        },
+        {
+          "name": "shown app.js:7136",
+          "ms": 75,
+          "perSecond": 4.9
+        },
+        {
+          "name": "drawSprite art.js:472",
+          "ms": 66,
+          "perSecond": 4.3
+        },
+        {
+          "name": "animated app.js:212",
+          "ms": 62,
+          "perSecond": 4.1
+        },
+        {
+          "name": "strokeText :0",
+          "ms": 53,
+          "perSecond": 3.5
+        },
+        {
+          "name": "querySelector :0",
+          "ms": 50,
+          "perSecond": 3.3
+        },
+        {
+          "name": "drawClip art.js:670",
+          "ms": 49,
+          "perSecond": 3.2
+        },
+        {
+          "name": "drawHighWater weather-art.js:628",
+          "ms": 41,
+          "perSecond": 2.7
+        }
+      ],
+      "topElementCreators": [
+        {
+          "at": "tileFor weather-art.js:437:68 < layFalling weather-art.js:521:16 < drawWeatherAir weather-art.js:903:17",
+          "perMinute": 4
+        },
+        {
+          "at": "tileFor weather-art.js:437:68 < layFalling weather-art.js:521:16 < drawWeatherAir weather-art.js:904:17",
+          "perMinute": 4
+        },
+        {
+          "at": "tileFor weather-art.js:437:68 < layFalling weather-art.js:521:16 < drawWeatherAir weather-art.js:914:17",
+          "perMinute": 4
+        },
+        {
+          "at": "tileFor weather-art.js:437:68 < layFalling weather-art.js:521:16 < drawWeatherAir weather-art.js:915:17",
+          "perMinute": 4
+        },
+        {
+          "at": "tileFor weather-art.js:437:68 < layFalling weather-art.js:521:16 < drawWeatherAir weather-art.js:916:17",
+          "perMinute": 4
+        }
+      ]
+    }
+  },
+  "loadToWorldMs": 1776,
+  "weather": null,
+  "pageErrors": []
+}

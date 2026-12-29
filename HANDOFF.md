@@ -6,13 +6,21 @@ Owner, 2026-12-29: *"Ensure the game is optimized for its intended use via a Chr
 **Still needs a real Chromebook**: an hour's class on a 4 GB one, for memory, heat and frame rate; and thirty on the school's Wi-Fi.
 
 - **Pictures are let go of** (public/art.js `letSheetsGo`, docs/PERFORMANCE_LOAD.md last section): nothing ever was, and a page reached about a gigabyte.
-- **Nothing is drawn off the screen** (`plainlyOff`), where every town in reach was drawn each frame.
+- **Nothing is drawn off the screen** (`plainlyOff`), where every town in reach was drawn each frame. A frame costs a quarter to a third less near home and
+  in a town (docs/PERFORMANCE_RENDER.md, last section).
 - **The page's code goes without its comments** (server/plain-code.mjs), nearly half the bytes; the files are untouched, line numbers hold.
 - **A plainer map where drawing is dear** (public/map-camera.js `drawPacing().plain`): over 34 ms a draw for a while, the shadows of what stands, the light on
   the water and the birds are left out, until a draw costs under 18.
 - **The glossary** (public/glossary.js) looks for its words when the page is idle, and marks again only when they changed.
 
 **Tests.** tests/sheets-let-go.test.mjs (3), tests/plain-code.test.mjs (3), tests/light.test.mjs (pacing); `test:solo-game` holds the memory budget. Each failed under its injection.
+
+## Released as v2026.12.29.1 — 2026-12-29
+
+Game review, group 7 (81950941). Unit suite 2,593 pass, 0 fail; 119 of 126 browser proofs passed first time beside other heavy work, and the other seven alone
+afterwards. Six were a crowded machine (timeouts, a crashed tab, uneven motion). **solo-game** was not: a family of seventeen starved with two people
+bringing food in, which is the game as meant (docs/HUNGER.md §10, one gatherer does not feed a big family) and the proof's mistake; it now sets one to every four
+mouths. This is what starved group 6's family of eight too, as far as can be told. The packaged game was started from its zip before it was published.
 
 ## Game review, group 7: light, shadow, water and motion — 2026-12-29 (branch `fix7-1229`)
 

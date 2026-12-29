@@ -120,14 +120,16 @@ export async function playWholeGame(ctx) {
   const tookSmall = new Set();
   // Since 2026-12-28 Auto asks what somebody with no work yet should keep at, and stays off until a job is chosen (public/auto-ask.js):
   // the first two old enough bring food in, since a big family starves on one pair of hands; the rest take the first job open now. Nobody is asked of whom there is no work: left off.
-  const noWork = new Set(); let foodJobs = 0;
+  // One gatherer to every four mouths, and never fewer than two: two for a family of seventeen starved it (2026-12-29), as the game means them to
+  // (docs/HUNGER.md §10: one gatherer feeds a small family and not a big one).
+  const noWork = new Set(), foodWanted = Math.max(2, Math.ceil(household().members.length / 4)); let foodJobs = 0;
   const chooseTheJob = async id => {
     const answered = await student.waitForFunction(who => window.__familyPanel.find(one => one.id === who)?.auto || !document.querySelector('#auto-ask')?.hidden || /There is no work/.test(document.querySelector('#error')?.textContent || ''), id, { timeout: 10000 }).then(() => true, () => false);
     if (!answered) return;
     if (await student.locator('#auto-ask').isVisible()) {
       const open = student.locator('#auto-ask .auto-job:not(:has(small))');
       const food = student.locator('#auto-ask .auto-job:not(:has(small))').and(student.locator('[data-job=hunt-timber], [data-job=take-small-game], [data-job=fish-the-water], [data-job=gather-oysters]'));
-      const fed = foodJobs < 2 && await food.count() > 0;
+      const fed = foodJobs < foodWanted && await food.count() > 0;
       if (fed) foodJobs += 1;
       await (fed ? food : await open.count() ? open : student.locator('#auto-ask .auto-job')).first().click({ timeout: 5000 }).catch(() => {});
     } else if (await student.evaluate(() => /There is no work/.test(document.querySelector('#error')?.textContent || ''))) noWork.add(id);

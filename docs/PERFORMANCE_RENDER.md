@@ -526,3 +526,17 @@ the 50 ms that makes a long task (111 → 414 a minute). Paid for by work that c
 
 **Towns still cost 6 ms a frame more** (a shadow under every house), inside the 42 ms that twelve frames a second leaves.
 Still to do, for group 8: `offsetParent` and the glossary's scan on every snapshot, and a plainer tier for a machine that cannot hold twelve.
+
+## Nothing drawn off the screen — 2026-12-29 (game review, group 8)
+
+`light-after` is group 7 (v2026.12.29.1); `chromebook-after` is group 8. One run each, 15 s a view, CPU throttled 6x. **A desktop slowed down, not a Chromebook.**
+
+| View | ms a frame, mean / p95 | ms a snapshot | Long tasks a minute | Main thread busy |
+|---|---|---|---|---|
+| default | 29.3 / 38.8 → **22.4 / 29.8** | 67.5 → 63.4 | 99 → 95 | 67 → 63% |
+| land | 36.3 / 45.3 → **28.0 / 36.6** | 68.0 → 64.1 | 103 → 60 | 68 → 61% |
+| town | 28.4 / 36.1 → **19.9 / 24.8** | 60.3 → 50.5 | 71 → 32 | 58 → 50% |
+| whole | 12.9 / 17.3 → 12.0 / 16.7 | 55.2 → 56.8 | 16 → 20 | 44 → 43% |
+
+Nearly all of it is `plainlyOff` (public/art.js): the towns in reach were drawn, with their shadows, wherever they stood. The near views are now cheaper than
+before the light and shadows were added (`light-before`, above). `pacing.plain` leaves the shadows out only past 34 ms, which none of these reach on average.
