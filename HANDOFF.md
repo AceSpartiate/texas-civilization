@@ -1,5 +1,21 @@
 # Claude handoff — Astra foundation
 
+## Game review, group 6: the new tools — 2026-12-28 (branch `fix6-1228`)
+
+Last of the six groups (*"Do 1-6 in order."*). Same computer only: no Chromebook, projector, LAN or classroom, and nobody has listened.
+
+- **Every read-aloud clip was heard by a computer** (Whisper, all 3,984): none silent or cut short. The game's Spanish is now said in a
+  Spanish voice (18 of 45 heard right before, 43 after); "Ugartechea", money's *real* and *reales*, "−" and the "!" a student is told to
+  press are said properly (docs/READ_ALOUD.md §3). `runtime/voice` needs `es_dict` to build the package's voice; a Host without it lacks nothing.
+- **Painted grass under the map close in** (`layPrairie`, public/ground-texture.js): fades out from far off, pinned to the land. klein 4B.
+- **Walnut boards and a brass-cornered frame on the panels** (docs/PANEL_FRAMES.md): Blender geometry and CC0 scans, 19 KB; no panel moves.
+- **The title painting moves on the Host's page before Start** (public/host-title.js, docs/CREATION_TITLE_ART.md): silent, gone at Start or when
+  the Host turns to the map; never sent to a student.
+- **Not done, and the owner's to say**: recorded music on the Host's page. Three pieces are made for comparing and are not in the game.
+
+**Tests.** tests/read-aloud-text.test.mjs (+2), tests/ground-texture.test.mjs (+1), tests/panel-frames.test.mjs (2), tests/webp.test.mjs (+1);
+`npm run test:prairie`, `test:frames`, `test:host-title` in a browser.
+
 ## Game review, group 5: more to decide — 2026-12-28 (branch `fix5-1228`)
 
 Fifth of the six groups (*"Do 1-6 in order."*). docs/HOME_QUESTIONS.md. Same computer only: no Chromebook, projector, LAN or classroom.

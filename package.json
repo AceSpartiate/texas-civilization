@@ -109,6 +109,7 @@
     "test:map-accuracy": "node scripts/map-accuracy-browser-proof.mjs",
     "test:family-view": "node scripts/family-view-browser-proof.mjs",
     "test:home-asks": "node scripts/home-asks-browser-proof.mjs",
+    "test:host-title": "node scripts/host-title-browser-proof.mjs",
     "test:frames": "node scripts/panel-frames-browser-proof.mjs",
     "test:prairie": "node scripts/prairie-browser-proof.mjs",
     "test:teaching": "node scripts/teaching-browser-proof.mjs",

@@ -115,3 +115,21 @@ test('a WebP never made is answered with its PNG over HTTP, as a PNG, and revali
     rmSync(fixture, { recursive: true, force: true });
   }
 });
+
+test("the Host's film is served as itself, checked again each time, and a film that is not there is not found", async () => {
+  const assets = join(publicRoot, 'assets'), fixture = mkdtempSync(join(assets, 'webm-fixture-')), name = basename(fixture), film = Buffer.from('1a45dfa3', 'hex');
+  writeFileSync(join(fixture, 'scene.webm'), film);
+  const app = createClassroom({ playerCount: 5 });
+  const port = await app.listen(0, '127.0.0.1');
+  try {
+    const response = await request(port, `/assets/${name}/scene.webm`);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers['content-type'], 'video/webm');
+    assert.deepEqual(response.bytes, film);
+    assert.equal((await request(port, `/assets/${name}/other.webm`)).status, 404);
+    assert.equal((await request(port, `/assets/${name}/scene.mp4`)).status, 404);
+  } finally {
+    await app.close();
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});

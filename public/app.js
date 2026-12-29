@@ -45,6 +45,7 @@ import { bindFlashback, renderFlashback } from '/flashback.js';
 import { createCourtship } from '/courtship.js';
 import { createRiderScene } from '/rider-scene.js';
 import { createRoadScene } from '/road-scene.js';
+import { hostTitle, turnToMap } from '/host-title.js';
 import { mountTeaching } from '/teaching.js';
 import { mountGlossary } from '/glossary.js';
 import { GLOSSARY } from '/sim/glossary.mjs';
@@ -2624,6 +2625,7 @@ function installMapNavigation() {
     if (tap) tapAt(press.at);
     if (active.size) beginGesture(); else { press = null; anchor = null; handOffMap(); }
   };
+  for (const turning of ['pointerdown', 'wheel', 'keydown']) canvas.addEventListener(turning, turnToMap, { passive: true });
   canvas.addEventListener('pointerdown', event => {
     // A right or middle button is not a hand on the map.
     if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -5179,6 +5181,7 @@ function renderHostGoto(world, landBySite) {
   select.replaceChildren(prompt, group('Families', families), group('Towns', towns));
 }
 $('#host-goto')?.addEventListener('change', event => {
+  turnToMap();
   const siteId = event.target.value;
   event.target.value = '';
   const site = window.__snapshot?.world.map?.sites?.[siteId];
@@ -9981,6 +9984,7 @@ function render(snapshot) {
   // server when it can. Stop Server, which does the same without the words, is offered only when no class is under way.
   const whenAvailable = { start: ['lobby'], pause: ['running'], resume: ['paused'], 'stop-for-today': ['running', 'paused'], end: ['running', 'paused'], 'new-class': ['lobby', 'ended'], 'stop-server': ['lobby', 'ended'] };
   $('#host-cards').hidden = !host || world.status !== 'lobby';
+  hostTitle(host, world.status);
   $('#host-day-end').hidden = !host || world.status === 'lobby' || Boolean(snapshot.lifecycle);
   for (const button of $('#host-controls').querySelectorAll('button[data-action]')) {
     // Continuing to the winter is offered only where the server says this class can go on (sim/periods.mjs).
@@ -10315,7 +10319,7 @@ $('#join').addEventListener('submit', async event => {
 });
 document.addEventListener('click', async event => {
   const viewButton = event.target.closest('[data-view]');
-  if (viewButton) { applyMapView(viewButton.dataset.view); return; }
+  if (viewButton) { turnToMap(); applyMapView(viewButton.dataset.view); return; }
   // Play Solo's own Pause, Resume and Save: orders of the player's, which the server takes only on a solo game.
   const soloButton = event.target.closest('[data-solo]');
   if (soloButton) {

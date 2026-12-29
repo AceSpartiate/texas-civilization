@@ -1,0 +1,26 @@
+{
+  "proof": "host-title",
+  "date": "2026-12-29",
+  "environment": "same computer, headless Chrome 1366x768",
+  "pass": [
+    "the painting moves behind the Host's panels, muted (1600x900, 8.0 s, looping)",
+    "a view button turns the Host to the map, and the painting stays away",
+    "Start puts it away",
+    "no student's page shows it or asks for it",
+    "no page errors",
+    "a screen set to reduce motion is shown the painting, still"
+  ],
+  "measured": {
+    "film": {
+      "shown": true,
+      "at": 1.2339,
+      "seconds": 8,
+      "muted": true,
+      "playing": true,
+      "size": [
+        1600,
+        900
+      ]
+    }
+  }
+}

@@ -114,6 +114,9 @@
 <div id="game" hidden>
   <div class="map-stage">
     <canvas id="world-map" width="960" height="540" tabindex="0" role="img" aria-label="Your family and the country around them"></canvas>
+    <!-- The Host's page before Start: the title painting, gently moving, over the map until the class starts or the Host turns to
+         the map (public/host-title.js). It has no sound, and only the Host's page ever asks for it. -->
+    <video id="host-title" hidden muted loop playsinline preload="none" poster="assets/webp/creation-title-landscape.webp" aria-hidden="true" tabindex="-1"></video>
     <!-- The settlement's call to arms coming in (triage 2.5): the screen's edges warm and fade, once. Nothing to press, nothing said. -->
     <div id="call-flash" hidden aria-hidden="true"></div>
 

@@ -2056,6 +2056,8 @@ body:has(#talk-chip:not([hidden])) #host-spotlight{left:12px;transform:none;max-
 #word-card .word-spanish{color:#e7cf95;font-size:14px}
 .report-letter{display:block;margin-top:6px;min-height:40px}
 #journal-sheets{display:flex;flex-wrap:wrap;gap:8px}
+/* The Host's page before Start (public/host-title.js): the title painting over the map, under every panel. */
+#host-title{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;background:#1d2218}
 /* ---- Wood and brass (2026-12-28; docs/PANEL_FRAMES.md). The case of a walnut travelling desk: what is written in light letters is on its
    boards, and what opens over the map is in its frame with brass at the corners. Three pictures of real geometry, 19 KB together,
    rendered by scripts/frame-art/; where a page is read stays plain paper. The frames are drawn outside the panels' own edges

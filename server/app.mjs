@@ -129,6 +129,7 @@ const files = new Map([
   ['/road-scene.js', ['../public/road-scene.js', 'text/javascript']],
   // What the game teaches from (docs/TEACHING.md): the sheet, the words to tap, and the report's own page.
   ['/teaching.js', ['../public/teaching.js', 'text/javascript']],
+  ['/host-title.js', ['../public/host-title.js', 'text/javascript']],
   ['/glossary.js', ['../public/glossary.js', 'text/javascript']],
   ['/class-report.css', ['../public/class-report.css', 'text/css']],
   ['/class-report.js', ['../public/class-report.js', 'text/javascript']],
@@ -210,12 +211,12 @@ const files = new Map([
   ['/art-catalog.css', ['../public/art-catalog.css', 'text/css']],
 ]);
 const assetsRoot = fileURLToPath(new URL('../public/assets/', import.meta.url));
-const assetTypes = { png: 'image/png', webp: 'image/webp', json: 'application/json; charset=utf-8' };
+const assetTypes = { png: 'image/png', webp: 'image/webp', webm: 'video/webm', json: 'application/json; charset=utf-8' };
 const inside = (root, path) => { const child = relative(root, path); return child !== '' && child !== '..' && !child.startsWith(`..${sep}`) && !isAbsolute(child); };
 function serveAsset(req, res, rawPath) {
   // Atlas names are deliberately ASCII. Reject encoded separators, Windows paths,
   // dot segments, hidden files, and unsupported types before resolving any file.
-  if (!/^\/assets\/(?:[A-Za-z0-9][A-Za-z0-9_-]*\/)*[A-Za-z0-9][A-Za-z0-9_.-]*\.(png|webp|json)$/.test(rawPath)) return json(res, 404, { error: 'Not found' });
+  if (!/^\/assets\/(?:[A-Za-z0-9][A-Za-z0-9_-]*\/)*[A-Za-z0-9][A-Za-z0-9_.-]*\.(png|webp|webm|json)$/.test(rawPath)) return json(res, 404, { error: 'Not found' });
   try {
     const root = realpathSync(assetsRoot);
     // Resolve links as well as the lexical path so a link cannot expose a save.
@@ -226,9 +227,9 @@ function serveAsset(req, res, rawPath) {
       } catch (error) { if (['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM', 'ELOOP'].includes(error.code)) return null; throw error; }
     };
     const rel = rawPath.slice('/assets/'.length);
-    // A picture may be answered by its WebP or its PNG (triage D14, server/delivery.mjs `pictureFor`); a manifest is itself.
-    const manifest = rel.endsWith('.json') ? find(rel) : null;
-    const picked = rel.endsWith('.json') ? manifest && { path: manifest, extension: 'json', pins: [] } : pictureFor(rel, find);
+    // A picture may be answered by its WebP or its PNG (triage D14, server/delivery.mjs `pictureFor`); a manifest or a film is itself.
+    const extensionOf = rel.slice(rel.lastIndexOf('.') + 1), itself = extensionOf === 'json' || extensionOf === 'webm', manifest = itself ? find(rel) : null;
+    const picked = itself ? manifest && { path: manifest, extension: extensionOf, pins: [] } : pictureFor(rel, find);
     if (!picked) return json(res, 404, { error: 'Not found' });
     const { path, extension, pins } = picked;
     const info = statSync(path);
