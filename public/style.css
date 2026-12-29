@@ -2077,3 +2077,18 @@ body:has(#talk-chip:not([hidden])) #host-spotlight{left:12px;transform:none;max-
 #family-journal[data-open=true],#neighbours[data-open=true]{border-image:url('assets/ui/frame.webp') 66/25px/7px stretch;border-radius:3px}
 #journal-toggle,#sound-toggle{background-image:url('assets/ui/boards.webp');background-size:900px auto;background-position:-230px -196px}
 #selection{box-shadow:0 14px 32px #2a201873}
+/* The buttons over the map in the same wood (2026-12-29, docs/LIGHT.md §7): cream squares beside walnut boards were two sets of furniture.
+   The size and place of every button is unchanged. What is chosen is brass, and what is pressed goes down. */
+#map-nav button,#solo-controls button{background:#2a201c url('assets/ui/boards.webp') -60px -100px/900px auto;color:#fff3dc;border:1px solid #6d4a34;box-shadow:inset 0 1px 0 #ffe9c02e,0 2px 5px #1a120e8c}
+#map-nav button:nth-child(even){background-position:-420px -200px}
+#map-nav button:hover:not(:disabled),#solo-controls button:hover:not(:disabled){border-color:#c79a4b;color:#fff}
+#map-nav button[data-active=true]{background:linear-gradient(#d9ae5c,#b1803a);color:#23180f;border-color:#6d4a34;box-shadow:inset 0 1px 0 #ffefc48c,0 2px 5px #1a120e8c}
+#map-nav button:active:not(:disabled),#solo-controls button:active:not(:disabled),#journal-toggle:active,#sound-toggle:active{transform:translateY(1px);box-shadow:inset 0 2px 4px #0009}
+#map-nav [data-view=cinema][data-active=true]{background:#8d3d1c;color:#fff3dc;border-color:#c2582c}
+/* A job's tile: a card of thick paper with a lit top edge, that lifts under the pointer. */
+.panel-icons .panel-icon{background-image:linear-gradient(#fffdf4a6,#fffdf400 38%,#c9b07a2e);box-shadow:inset 0 1px 0 #fffdf2,inset 0 -2px 0 #b09a6d5c,0 2px 5px #29251b66}
+@media (prefers-reduced-motion:no-preference){
+  .panel-icons .panel-icon{transition:transform .12s ease-out}
+  .panel-icons .panel-icon:hover:not(:disabled):not([aria-disabled=true]){transform:translateY(-2px)}
+}
+.panel-icons .panel-icon:active:not(:disabled){transform:translateY(1px)}

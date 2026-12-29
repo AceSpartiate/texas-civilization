@@ -9,9 +9,8 @@
 // as a curve through every sample instead. The samples are honoured exactly; only the water
 // between them is rounded, which is the more truthful of the two guesses.
 //
-// ceiling: the surface detail - ripples, reeds, the stones on the bank - is still placed along the
-// straight chords by `samples`, so at a wide river's sharpest bends a ripple can sit a little
-// inside the curve. It is a few pixels at the widths this is drawn at.
+// The surface detail - foam, ripples, reeds, the stones on the bank - goes along the same curve
+// (`onCurve`; since 2026-12-29, along the chords before that).
 import {drawSprite,spriteImage} from '/art.js';
 import {paveWay,useTextureSource,wayLayers} from '/ground-texture.js';
 // The painted tiles come from the art library (public/ground-texture.js): asked for by name, null while their sheet is coming.
@@ -24,6 +23,19 @@ function samples(points,spacing,visit,bounds){let count=0;for(let i=1;i<points.l
   if(hi<lo)continue;
   for(let d=Math.ceil(lo*length/spacing)*spacing;d<=hi*length;d+=spacing){visit({x:a.x+dx*d/length,y:a.y+dy*d/length,tx:dx/length,ty:dy/length,index:i*101+Math.round(d/spacing)});if(++count>CAP)return;}
 }}
+// The same along the curve itself, for the stretches that can be seen: every `spacing` pixels of each piece between two samples.
+// Its place is counted from the piece's own start, so a mark keeps its place as the map is moved.
+function onCurve(points,segments,spacing,visit,bounds){
+  let at=null,piece=-1,count=0;const seen=[...segments.keys()].filter(i=>segments[i]);
+  curveThrough({beginPath(){},moveTo(x,y){at={x,y};},lineTo(x,y){this.bezierCurveTo(at.x+(x-at.x)/3,at.y+(y-at.y)/3,at.x+(x-at.x)*2/3,at.y+(y-at.y)*2/3,x,y);},
+    bezierCurveTo(ax,ay,bx,by,x,y){
+      const index=seen[++piece]??piece,from=at;at={x,y};let last=from,travelled=0,next=spacing*.5,n=0;const steps=Math.max(4,Math.min(48,Math.ceil(Math.hypot(x-from.x,y-from.y)/14)));
+      for(let s=1;s<=steps&&count<CAP;s++){const t=s/steps,u=1-t,q={x:u*u*u*from.x+3*u*u*t*ax+3*u*t*t*bx+t*t*t*x,y:u*u*u*from.y+3*u*u*t*ay+3*u*t*t*by+t*t*t*y},dx=q.x-last.x,dy=q.y-last.y,length=Math.hypot(dx,dy);
+        for(;length&&next<travelled+length;next+=spacing){const d=(next-travelled)/length,px=last.x+dx*d,py=last.y+dy*d;n++;
+          if(px>-100&&py>-100&&px<bounds.width+100&&py<bounds.height+100&&count<CAP){visit({x:px,y:py,tx:dx/length,ty:dy/length,index:index*101+n});count++;}}
+        travelled+=length;last=q;}
+    }},points,segments);
+}
 // How many pieces of surface detail one course may put on the screen.
 //
 // It was seven hundred, and seven hundred is reached partway along a wide river at close zoom -
@@ -36,12 +48,32 @@ export function drawWater(ctx,points,width){
   // Only the stretch that can reach the screen is laid down: the widest stroke's half, and the reeds and rocks on the bank.
   const {segments,count}=visibleSegments(points,ctx.canvas.width,ctx.canvas.height,width+48);if(!count)return;
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  // A bank to stand on (owner, 2026-12-29; docs/LIGHT.md): damp grass, bare sand, the shade the near bank throws on the water,
+  // a broken line of foam along both sides, and the bed going down from the shallows to the dark of the channel.
+  const detail=ramp(width,6,12);
+  if(detail>0){const was=ctx.globalAlpha;ctx.globalAlpha=was*.3*detail;stroke(ctx,points,'#5c6a42',width+Math.min(26,width*.6),segments);ctx.globalAlpha=was;}
   stroke(ctx,points,'#798666',width+Math.min(12,width*.35),segments);
   stroke(ctx,points,'#b6aa7d',width+Math.min(6,width*.18),segments);
-  for(const [i,color] of ['#91b5a8','#87afa6','#7ca8a3','#72a2a0','#699c9c','#62979a','#5e9498'].entries())stroke(ctx,points,color,width*(1-i*.08),segments);
+  for(const [i,color] of ['#8fb9a8','#84b2a5','#78a9a1','#6ca09c','#609697','#558c91','#4b838b','#46818d'].entries())stroke(ctx,points,color,width*(1-i*.09),segments);
+  if(detail>0){
+    const was=ctx.globalAlpha,shade=Math.min(7,width*.07);
+    // The rim only: a stroke the width of the water, dashed, with its middle never reached because the channel is laid over it again.
+    ctx.save();ctx.translate(shade*.5,shade);ctx.globalAlpha=was*.1*detail;stroke(ctx,points,'#e9f2de',width*.5,segments);ctx.globalAlpha=was*.08*detail;stroke(ctx,points,'#e9f2de',width*.22,segments);ctx.restore();
+    ctx.globalAlpha=was;
+  }
   // The ripples, stones and reeds fade in as the water widens, rather than appearing at one width (2026-09-17).
   const base=ctx.globalAlpha,ripples=ramp(width,6,10),reeds=ramp(width,14,20);
-  if(ripples>0)samples(points,Math.max(15,width*.55),p=>{
+  // The foam and the wet shade along the two banks, broken so neither edge is a ruled line.
+  if(detail>0)onCurve(points,segments,Math.max(7,width*.13),p=>{
+    for(const side of [-1,1]){
+      const r=Math.sin(p.index*(side>0?12.9898:78.233))*43758.5453,n=r-Math.floor(r),x=p.x-p.ty*width*(.43+n*.06)*side,y=p.y+p.tx*width*(.43+n*.06)*side,l=width*(.05+n*.07);
+      // The bank up and to the left is between the water and the sun.
+      const near=(-p.ty*side)*-.6+(p.tx*side)*-.8>0;
+      ctx.globalAlpha=base*detail*(near?.34:.5)*(n>.35?1:.35);ctx.strokeStyle=near?'#2f5b5f':'#e3efdc';ctx.lineWidth=Math.max(.8,Math.min(near?6:2.4,width*(near?.055:.022)));
+      ctx.beginPath();ctx.moveTo(x-p.tx*l,y-p.ty*l);ctx.lineTo(x+p.tx*l,y+p.ty*l);ctx.stroke();
+    }
+  },ctx.canvas);
+  if(ripples>0)onCurve(points,segments,Math.max(15,width*.55),p=>{
     const offset=Math.sin(p.index*2.399)*width*.24,x=p.x-p.ty*offset,y=p.y+p.tx*offset;
     ctx.strokeStyle=p.index%3?'#abd0c0':'#cee0cc';ctx.globalAlpha=base*.55*ripples;ctx.lineWidth=Math.max(.7,Math.min(1.8,width*.035));
     ctx.beginPath();ctx.moveTo(x-p.tx*width*.10,y-p.ty*width*.10);ctx.quadraticCurveTo(x-p.ty*2,y+p.tx*2,x+p.tx*width*.13,y+p.ty*width*.13);ctx.stroke();
@@ -96,6 +128,14 @@ export function drawStreets(ctx,streets,{tile=40,anchor}={}){
     path(road.points);ctx.stroke();
   }
   const distance=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l)):0;return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);};
+  // A street that simply ends runs out into the grass over a few widths, thinner and fainter, and not to a round stub.
+  for(const road of roads)for(const [end,before] of [[road.points[0],road.points[1]],[road.points.at(-1),road.points.at(-2)]]){
+    const dx=end.x-before.x,dy=end.y-before.y,l=Math.hypot(dx,dy);
+    if(!l||road.faint||road.width<3||roads.some(other=>other!==road&&other.points.some((b,i)=>i&&distance(end,other.points[i-1],b)<other.width)))continue;
+    ctx.strokeStyle=layers?layers.at(-1).style:'#d1bc8f';
+    for(let n=0;n<5;n++){const from=road.width*(n*.75),to=from+road.width*1.5;ctx.globalAlpha=base*(.42-n*.08);ctx.lineWidth=road.width*(.9-n*.14);
+      ctx.beginPath();ctx.moveTo(end.x+dx/l*from,end.y+dy/l*from);ctx.lineTo(end.x+dx/l*to,end.y+dy/l*to);ctx.stroke();}
+  }
   for(const road of roads){
     if(road.faint)continue;
     const detail=ramp(road.width,5,8);

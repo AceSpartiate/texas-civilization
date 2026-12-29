@@ -94,6 +94,7 @@ export function sinceFade(region, minute) {
  * and nothing in the afternoon.
  */
 export const FOG_HOLDS = 7, FOG_GONE = 9.5;
+/** `minute` is counted from a midnight (public/light.js `dayMinute`): a class's own minute counts from six in the morning. */
 export function fogFade(minute) {
   if (!Number.isFinite(minute)) return 0;
   const hour = ((minute % 1440) + 1440) % 1440 / 60;
@@ -742,6 +743,46 @@ export function drawFloodCurrent(ctx,marks,time,{still=false}={}) {
     ctx.quadraticCurveTo(x+p.ty*r*.45,y-p.tx*r*.45,x+p.tx*r,y+p.ty*r);ctx.stroke();
   }
   ctx.restore();return marks.length;
+}
+
+/**
+ * The light on moving water (owner, 2026-12-29; docs/LIGHT.md): short bright lines carried down the river, prepared with the kept
+ * ground and drawn over it each frame. Down the river is the way its course runs toward the Gulf, south and east, which is how every
+ * river on this map runs. ceiling: a bend that turns back north still flows from the course's first point to its last.
+ */
+export function riverGlints(courses, bounds, cap = 110) {
+  const marks = [];
+  for (const course of courses) {
+    if (course.width < 9 || !(course.points?.length > 1) || marks.length >= cap) continue;
+    const a = course.points[0], b = course.points.at(-1), down = b.x - a.x + (b.y - a.y) >= 0 ? 1 : -1, width = course.width, step = Math.max(22, width * .42);
+    alongCourse(curvePoints(course.points), step, bounds.width, bounds.height, p => {
+      if (marks.length >= cap) return;
+      const n = Math.abs(Math.sin(p.index * 12.9898) * 43758.5453) % 1, side = Math.sin(p.index * 2.399) * width * .36;
+      marks.push({ x: p.x - p.ty * side, y: p.y + p.tx * side, tx: p.tx * down, ty: p.ty * down, run: step * 1.5, long: Math.min(16, width * (.06 + n * .12)), wide: Math.max(.8, Math.min(2.2, width * .026)), phase: n, rate: .75 + n * .5 });
+    }, cap);
+  }
+  return marks;
+}
+/** Each line comes up, is carried along and goes under again; four strengths, so four strokes a frame however many there are. */
+export function drawRiverGlints(ctx, marks, time, { still = false } = {}) {
+  if (still || !marks.length) return 0;
+  const lit = [[], [], [], []];
+  for (const mark of marks) {
+    const t = (time / 4200 * mark.rate + mark.phase * 7) % 1, strength = Math.sin(t * Math.PI);
+    if (strength > .12) lit[Math.min(3, Math.floor(strength * 4))].push(mark, t);
+  }
+  const base = ctx.globalAlpha ?? 1;
+  ctx.save(); ctx.strokeStyle = '#e8f4e6'; ctx.lineCap = 'round';
+  lit.forEach((group, i) => {
+    if (!group.length) return;
+    ctx.globalAlpha = base * (.1 + i * .13); ctx.lineWidth = group[0].wide; ctx.beginPath();
+    for (let g = 0; g < group.length; g += 2) {
+      const m = group[g], d = (group[g + 1] - .5) * m.run, x = m.x + m.tx * d, y = m.y + m.ty * d;
+      ctx.moveTo(x - m.tx * m.long, y - m.ty * m.long); ctx.quadraticCurveTo(x - m.ty * m.long * .22, y + m.tx * m.long * .22, x + m.tx * m.long, y + m.ty * m.long);
+    }
+    ctx.stroke();
+  });
+  ctx.restore(); return marks.length;
 }
 
 /**

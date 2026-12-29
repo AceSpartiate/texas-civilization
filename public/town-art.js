@@ -73,11 +73,16 @@ export function beginTownLabels() { townLabelsQueued.length = 0; townLabelsDrawn
 export function drawTownLabels(ctx) {
   if (!townLabelsQueued.length) return;
   ctx.save(); ctx.font = '12px Georgia'; ctx.lineWidth = 3; ctx.strokeStyle = '#f2e6c9'; ctx.fillStyle = '#4c422e';
-  for (const { label, x, y, kept, edge } of townLabelsQueued) {
+  // No name on another (2026-12-29): the keepers' first, which are always written, then the houses'; one that would lie on a name
+  // already down goes a line lower, or two, and a house's that still has no room is left off until the camera is closer.
+  const clear = box => !townLabelsDrawn.some(other => box.x < other.x + other.w && other.x < box.x + box.w && box.y < other.y + other.h && other.y < box.y + box.h);
+  for (const { label, x, y, kept, edge } of [...townLabelsQueued.filter(one => one.kept), ...townLabelsQueued.filter(one => !one.kept)]) {
+    const w = ctx.measureText(label).width + 6, at = down => ({ x: kept ? edge - w + 3 : x - w / 2, y: y + 4 + down, w, h: 16, name: label });
+    const down = [0, 15, 30].find(step => clear(at(step)));
+    if (down === undefined && !kept) continue;
     ctx.textAlign = kept ? 'right' : 'center';
-    ctx.strokeText(label, edge, y + 16); ctx.fillText(label, edge, y + 16);
-    const w = ctx.measureText(label).width + 6;
-    townLabelsDrawn.push({ x: kept ? edge - w + 3 : x - w / 2, y: y + 4, w, h: 16, name: label });
+    ctx.strokeText(label, edge, y + 16 + (down || 0)); ctx.fillText(label, edge, y + 16 + (down || 0));
+    townLabelsDrawn.push(at(down || 0));
   }
   ctx.restore();
   townLabelsQueued.length = 0;

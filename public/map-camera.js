@@ -146,13 +146,18 @@ export function nearestSpot(spots, point) {
  * draw every tick came sooner, and the animation never drew again to learn that drawing had got cheap. The map then moved
  * only when a snapshot came (found by scripts/perf-render-measure.mjs, 2026-10-13).
  *
+ * `smooth` says the drawing has been cheap lately - under nine milliseconds, taken over the last several draws - so the map may be
+ * drawn thirty times a second instead of twelve and still leave the page nearly three quarters of its time (2026-12-29, docs/LIGHT.md).
+ *
  * ceiling: the animation runs slower than twelve frames a second wherever a draw costs more than 42 ms; cheaper drawing
  * raises it again by itself.
  */
 export function drawPacing() {
-  let at = -Infinity, cost = 0;
+  let at = -Infinity, cost = 0, usual = 20, easy = false;
   return {
-    drew(began, ms) { at = began; cost = ms; },
+    // Up to the smooth rate under nine milliseconds and down from it over twelve, so a page near the line does not flip between them.
+    drew(began, ms) { at = began; cost = ms; usual += (Math.min(60, ms) - usual) * .12; easy = usual < (easy ? 12 : 9); },
+    get smooth() { return easy; },
     due(now, fps = 12) { return now - at >= Math.max(1000 / fps, cost * 2); },
     get cost() { return cost; },
   };

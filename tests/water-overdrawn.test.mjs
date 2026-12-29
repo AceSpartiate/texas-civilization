@@ -196,7 +196,7 @@ const toHex = rgb => `#${rgb.map(c => Math.round(c).toString(16).padStart(2, '0'
 const ROAD_SURFACE = { '#ac9f71': "a road's verge", '#c2ac7d': "a road's shoulder", '#d1bc8f': "a road's track", '#c5bc90': "a ford's trodden ground", '#c3b189': "the terrain style's road", '#b9a97f': "the province's roads" };
 const ROAD_MARKS = { '#806d49': "a road's ruts", '#6b4f2a': "a lane's uncut stakes" };
 /** The ordinary river's middle (`drawWater`, its innermost stroke). */
-const RIVER_CORE = '#5e9498';
+const RIVER_CORE = '#46818d';
 // The floors, and why. ΔE 2000 past 10 is two different colours side by side; a road's surface is held at twice that from the
 // flood, and fifteen L* lighter as well, so the two differ in value and not only in hue - seen in grey, or by a student who
 // does not see colour well, the flood is still not a road. A mark is a line a pixel or two wide and needs only to be another

@@ -1,5 +1,6 @@
 // Renderers consume the server's permitted projection. They never advance simulation state.
-import { drawSprite, drawClip, clipHere, clipInfo, clipKnown, clipReady, hasSprite, loadArt, onArtReady, pickSprite, sheetsFirstDrawn, spriteFrame, spriteReady, watchMissing } from '/art.js';
+import { DAYLIGHT, SHADOW, clump, dayMinute, drawBirds, drawCloudShadows, drawGroundTone, drawHearths, drawLight, lightClock, windowsLit } from '/light.js';
+import { castShadows, drawSprite, drawClip, clipHere, clipInfo, clipKnown, clipReady, hasSprite, loadArt, onArtReady, pickSprite, sheetsFirstDrawn, spriteFrame, spriteReady, watchMissing } from '/art.js';
 import { drawArmy } from '/army-view.js';
 import { drawFamous, famousArt } from '/famous-view.js';
 import { ProjectionMotion, GaitClock, clipGait, STRIDE, entityClip, drawnClipName, travelHeading, travelDirection, figureScale, carryingInfantClip, mountedInfantClip, carriedWithRider, mountOf, seatOf, teamDrivenBy, wagonTeams, seatedClip, seatLayout, wagonRigClip, openCoverClip, OPEN_WAGON, rigReach, DrawnHeading, passengersOf, bedLayout, passengerClip, SEAT, walksBeside, drawnAlone, mounted, MOUNTED_HEIGHT, figureOf, alongRoute, drawnHeightsPerSecond, drawnMilesASecond, fadeToward, FADE_STALE_MS, GAIT_CEILING, landRuns, paceMilesASecond, travelMilesATick, travelSight, passBegin, passRide, passStep, sameRoad, PASS_BEFORE_MILES, routeIndexAfter, sameJourney, gaitMilesASecond, trailHolds, walkToward, roundCorners } from '/motion.js';
@@ -32,7 +33,8 @@ import { renderInterior, clearInteriorChoice } from '/interior.js';
 import { TOWN_LAYOUTS, townPoint } from '/town-layouts.js';
 import {drawWater,drawRoad,drawCrossing,drawFerry,crossingAngle} from '/landscape-art.js';
 import {groundPattern,layPrairie,paveWay} from '/ground-texture.js';
-import { GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawWeatherAir, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
+import {visibleSegments} from '/curve.js';
+import { GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawRiverGlints, riverGlints, drawWeatherAir, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
 /** The weather with the day fully up, for everything drawn into the kept ground (public/weather-art.js `weatherMix`). */
 const STEADY = Object.freeze({ fade: false });
 import { drawHousePlot, houseCardLine, houseCardPicture, houseFootprint, plotCell, plotted, renderHousePlot } from '/house-plot.js';
@@ -206,7 +208,7 @@ function gaitTime(clip, gait) {
 function animated(ctx, clip, x, y, size, seed = 0, { gait, ...options } = {}) {
   const own = gait && !options.paused && !('timeMs' in options) ? gaitTime(clip, gait) : undefined;
   const width = drawClip(ctx, clip, x, y, size, { timeMs: own ?? flashbackClock ?? animationTime, seed, reducedMotion: reducedMotion.matches, ...options });
-  if (width) window.__animationClips?.add(clip);
+  if (width) { window.__animationClips?.add(clip); }
   return width;
 }
 async function api(path, input) {
@@ -3003,6 +3005,8 @@ function drawRelief(ctx, world, camera) {
   drawLand(ctx, world, camera);
   // The painted grass over all of it, close in (public/ground-texture.js).
   window.__prairieDrawn = layPrairie(ctx, camera.scale, camera.toScreen({ x: 0, y: 0 }));
+  // The country's own light and dark patches over the painted grass (public/light.js).
+  window.__toneDrawn = drawGroundTone(ctx, camera, ctx.canvas.width, ctx.canvas.height);
   // On the real land its own lines go over everything, at the band the zoom draws. The invented province's sketch lines
   // were painted under the colony's relief and showed through it only as it faded: kept so for that country.
   const landHere = levelsOf(world);
@@ -3266,8 +3270,9 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
     for (let cy = startY; cy <= endY; cy++) {
       for (let cx = startX; cx <= endX; cx++) {
         const item = scatterItem(level, cx, cy);
-        if (item.roll > SCATTER_CHANCE) continue;
+        // In drifts, not evenly: thick here and next to none there (public/light.js `clump`), about as many in all.
         const wx = (cx + item.jx) * cell, wy = (cy + item.jy) * cell;
+        if (item.roll > SCATTER_CHANCE * clump(wx, wy, cell)) continue;
         const sx = (wx - topLeft.x) * camera.scale, sy = (wy - topLeft.y) * camera.scale;
         if (sx < -margin || sy < -margin || sx > canvas.width + margin || sy > canvas.height + margin * 2) continue;
         if (cleared.length && inCleared(wx, wy)) continue;
@@ -3717,6 +3722,7 @@ function treesInFront(ctx, world, camera, canvas, people, standing, weather = nu
       const feet = { x: spot.x, y: spot.y + spot.size * 0.45 };
       const over = near.filter(({ point, look }) => inFront(point, look.height, feet, spot.size));
       if (!over.length) return;
+      castShadows(null); // its shadow is already in the ground
       const weathered = paintInFront(ctx, figureBox(feet, spot.size), on => {
         for (const { item, point, look } of over) paintTree(on, { tree: look.tree, standIn: look.standIn, point, height: look.height, seed: item.seed, lean: item.lean, gale: item.gale });
       }, weather, frontLayers);
@@ -3896,21 +3902,26 @@ function weatherCourses(world, camera, canvas) {
     const box = lineBox(course.points), miles = pad / camera.scale;
     const topLeft = camera.toWorld({ x: 0, y: 0 }), bottomRight = camera.toWorld({ x: canvas.width, y: canvas.height });
     if (box.maxX < topLeft.x - miles || box.minX > bottomRight.x + miles || box.maxY < topLeft.y - miles || box.minY > bottomRight.y + miles) continue;
-    let piece = [], last = null;
-    const close = () => { if (piece.length > 1) out.push({ points: piece, width }); piece = []; };
-    for (const point of course.points) {
-      const q = camera.toScreen(point);
-      if (q.x < -pad || q.y < -pad || q.x > canvas.width + pad || q.y > canvas.height + pad) { close(); last = null; continue; }
-      if (last && Math.abs(q.x - last.x) + Math.abs(q.y - last.y) < COURSE_STEP) continue;
-      piece.push(q); last = q;
+    // Whole pieces of it, by what can reach the screen and not by which points lie on it: close in the points stand further apart
+    // than the screen is wide, and the flood stopped short in the middle of the river, or lay beside it (2026-12-29). A point
+    // further on either end, so the curve through the piece is the river's own.
+    const screen = course.points.map(camera.toScreen), { segments } = visibleSegments(screen, canvas.width, canvas.height, pad);
+    for (let i = 0; i < segments.length; i++) {
+      if (!segments[i]) continue;
+      const from = Math.max(0, i - 1); while (segments[i + 1]) i++;
+      const to = Math.min(screen.length - 1, i + 2), piece = [];
+      let last = null;
+      for (let n = from; n <= to; n++) { const q = screen[n]; if (last && n !== to && Math.abs(q.x - last.x) + Math.abs(q.y - last.y) < COURSE_STEP) continue; piece.push(q); last = q; }
+      if (piece.length > 1) out.push({ points: piece, width });
     }
-    close();
   }
   return out;
 }
 /** The fog's shape, drawn with the ground and laid down each frame at the strength the hour leaves it. */
 const fogBase = { canvas: null, shapes: 0 };
 let floodCurrents = [];
+/** The moving light on the rivers in view, prepared with the kept ground (public/weather-art.js `riverGlints`). */
+let glints = [];
 /**
  * How many minutes of 1835 the last tick stood for, read from two snapshots in a row (sim/clock.mjs runs two clocks on the
  * real land). It scales a traveller's drawn speed (public/motion.js `travelMilesATick`) for a class saved and
@@ -4246,8 +4257,26 @@ function drawHerd(ctx, world, camera, site, standing, { herd, ranch, bounds, own
 }
 /** The herds drawn this frame, for the hover (`hoverHerd`), and the one the mouse is over. */
 let herdsDrawn = [], herdHoverId = null;
+/**
+ * The hour's light and the shadows (public/light.js; owner, 2026-12-29). `lamps` is filled as the scene is drawn: a fire wherever one
+ * burns, a window in every house standing, each where it was drawn this frame.
+ */
+const sky = lightClock();
+/** A fight has its own light, night and dawn (public/battle-view.js), so the hour's is not laid over it as well. */
+const battleLit = world => Boolean(world.battle?.sides);
+let lamps = [], chimneys = [];
+const LAMP_HOUSE = /cabin|house|hall|adobe|jacal|tavern|shop|hotel/, UNLIT = /storehouse|ruin|shell|burn|corn|smokehouse|henhouse/;
+// The pictures with a chimney at the right-hand gable, where the smoke comes out of it.
+const CHIMNEY = /^(cabin-(small|weathered|wide)|house-(round-log|hewn-log|dog-run))/;
+const noteLamp = (name, x, y, width, height) => {
+  if (!LAMP_HOUSE.test(name) || UNLIT.test(name) || height < 24) return;
+  lamps.push({ x: x + width * .08, y: y - height * .22, r: height * .5 });
+  if (CHIMNEY.test(name)) chimneys.push({ x: x + width * .43, y: y - height * .97, size: height });
+};
+const noteFire = (x, y, height) => { if (height > 6) lamps.push({ x, y: y - height * .3, r: Math.max(18, height * 2.4), fire: true }); };
 function drawWorldNow(world) {
   noteTick(world);
+  sky.tick(dayMinute(world)); lamps = []; chimneys = [];
   herdsDrawn = [];
   window.__animationClips = new Set();
   const canvas = $('#world-map'), main = canvas.getContext('2d');
@@ -4326,7 +4355,9 @@ function drawWorldNow(world) {
     try { drawLandPaths(ground, world, camera); } catch { /* the ground without its paths */ }
     // The trees it draws kept by where they stand (`groundTrees`), but not by the audit's second drawing aside.
     if (!audit) groundTrees.clear();
-    drawGroundDetail(ground, world, camera, audit ? null : groundTrees);
+    // The trees' shadows are laid in the ground with them; the grass and the small things throw none.
+    castShadows(camera.figure > 9 ? { ...SHADOW, foot: null, least: camera.figure * 1.1, seen: null } : null);
+    try { drawGroundDetail(ground, world, camera, audit ? null : groundTrees); } finally { castShadows(null); }
     drawTerrain(ground, world, camera);
     drawHolding(ground, world, camera);
     drawPlots(ground, world, camera);
@@ -4429,9 +4460,12 @@ function drawWorldNow(world) {
   const familyHouses = [];
   // Where the tent, the camp, the woodpile and the garden were drawn on the family's own land this frame (`__yardPictures`).
   const yardPictures = {};
+  // Where this page knows somebody is, for the lit windows (public/light.js `windowsLit`).
+  const peopled = new Set([...entitiesOf(world), ...observedOf(world)].filter(one => one.condition !== 'dead' && !one.travel).map(one => one.location?.siteId));
   for (const site of sitesOf(world)) {
     // A road junction is a shape in the network, not a place: it must never draw a building.
     if (site.kind === 'junction') continue;
+    const lit = windowsLit(world, site, peopled), before = standing.length;
     const q = camera.toScreen(site), settlement = site.kind === 'town' || site.id === 'gonzales';
     // A place of the country outside the box (docs/MAP_ACCURACY.md §11): Matamoros, Laredo and the presidio.
     // These and San Patricio and Gaines's ferry use type-specific map vignettes, not a settler's cabin.
@@ -4485,19 +4519,19 @@ function drawWorldNow(world) {
       }else if (ownLand && world.land?.house?.pieces && plotCatalogue) {
         // The family's house plot, piece by piece at its stage (public/house-plot.js); the camp beside it until a pen stands.
         familyHouses.push({ own: true, siteId: site.id, box: () => landHomeBox(camera, q, world.land.house, world.land.completedHouses),
-          item: { y: q.y, draw: () => { if (world.land.shelter === 'camp' && !world.land.campAt) homesteadCamp(ctx, q.x - yard * .9, q.y + yard * .35, camera.figure, site.id); window.__plotPiecesDrawn = drawLandHouses(ctx, camera, site.id, q, size, world.land.house, world.land.completedHouses); } } });
+          item: { y: q.y, lit, draw: () => { if (world.land.shelter === 'camp' && !world.land.campAt) homesteadCamp(ctx, q.x - yard * .9, q.y + yard * .35, camera.figure, site.id); window.__plotPiecesDrawn = drawLandHouses(ctx, camera, site.id, q, size, world.land.house, world.land.completedHouses); } } });
       }else if (theirs?.pieces && plotCatalogue) {
         // The same house plot, for any family, on the Host's map.
         const current = { pieces: theirs.pieces, placement: theirs.housePlacement };
         familyHouses.push({ own: false, siteId: site.id, box: () => landHomeBox(camera, q, current, theirs.completedHouses),
-          item: { y: q.y, draw: () => { if (theirs.view.shelter !== 'house' && !theirs.campAt) homesteadCamp(ctx, q.x - yard * .9, q.y + yard * .35, camera.figure, site.id); hostLandsDrawn[site.id].pieces = theirs.pieces.length; drawLandHouses(ctx, camera, site.id, q, size, current, theirs.completedHouses); } } });
+          item: { y: q.y, lit, draw: () => { if (theirs.view.shelter !== 'house' && !theirs.campAt) homesteadCamp(ctx, q.x - yard * .9, q.y + yard * .35, camera.figure, site.id); hostLandsDrawn[site.id].pieces = theirs.pieces.length; drawLandHouses(ctx, camera, site.id, q, size, current, theirs.completedHouses); } } });
       }else if (view && site.kind === 'homestead') {
         // A family's land as this family knows it, or as it last saw a neighbour's: a house the size a house is drawn, a
         // camp the size a camp is.
         // Not drawn at all while the family is still on its road in: the camp is made when it gets there.
         const laidOut = Boolean(theirs ? theirs.campAt || theirs.arriving : ownLand && (world.land?.campAt || world.land?.arriving));
         const drawn = c => homesteadHouse(c, q.x, q.y, view.shelter === 'camp' ? yard : size, site.id, view, laidOut);
-        familyHouses.push({ own: ownLand, siteId: site.id, box: () => drawnBox(drawn), item: { y: q.y, draw: () => drawn(ctx) } });
+        familyHouses.push({ own: ownLand, siteId: site.id, box: () => drawnBox(drawn), item: { y: q.y, lit, draw: () => drawn(ctx) } });
       }else standing.push({ y: q.y, draw: () => view ? homesteadHouse(ctx, q.x, q.y, view.shelter === 'camp' ? yard : size, site.id, view) : miniBuilding(ctx, q.x, q.y, size, true, site.id) });
       // The family's tent until its house has a roof (sim/shelter.mjs, owner 2026-10-02), where the server put it beside the camp:
       // the family's own, and every family's on the Host's map: the wagon sheet over its ridge pole (`homestead-tent`, painted with
@@ -4625,6 +4659,7 @@ function drawWorldNow(world) {
         for (const spot of [-1, 0, 1]) { ctx.beginPath(); ctx.arc(q.x + spot * size * .5, q.y - size * .3, size * .28, 0, Math.PI * 2); ctx.fill(); }
       } });
     }
+    for (let i = before; i < standing.length; i++) standing[i].lit = lit;
     // A landing is named only once it stands clear of its neighbour: Groce's camp and Bernardo across the Brazos are a mile
     // and a half apart, and their names lay over each other further out (2026-09-18).
     // A crossing is named as a landing is, the three named crossings of the big rivers (`stage`) as they always were, and a ford
@@ -4814,7 +4849,7 @@ function drawWorldNow(world) {
     // drawn only when the day turns. A multiply, so the grass, the track and the field darken together and keep their own
     // colours instead of being greyed out under a flat sheet, and it is over the ground image and under every figure.
     drawWetGround(on, weatherNow, farEmphasis(camera.scale));
-    drawWeatherVeil(on, weatherNow, fogBase.shapes ? fogBase.canvas : null, world.minute, farEmphasis(camera.scale));
+    drawWeatherVeil(on, weatherNow, fogBase.shapes ? fogBase.canvas : null, dayMinute(world), farEmphasis(camera.scale));
   } : null;
   treesInFront(ctx, world, camera, canvas, onLand, standing, groundWeather);
   // The Host's page and a page watching another family are as they were: nobody's row is greyed there.
@@ -4875,6 +4910,8 @@ function drawWorldNow(world) {
       window.__weatherGround = { courses: courses.length, flooded: drawn.drawn, over: drawn.shut, fog: fogBase.shapes, key: weatherGroundKey(weather) };
     }
   } else if (ground && !audit) { fogBase.shapes = 0; floodCurrents=[]; window.__weatherGround = null; }
+  // A river in flood is brown and has its own current drawn on it.
+  if (ground && !audit) glints = floodCurrents.length ? [] : riverGlints(weatherCourses(world, camera, canvas), canvas);
   // The ground goes down whole, and the drawing state it ended in is carried over, as when it was drawn on this canvas.
   if (ground && !audit) mapBase.state = readDrawState(ground);
   if (groundMissing) mapBase.missing = groundMissing();
@@ -4882,6 +4919,7 @@ function drawWorldNow(world) {
   main.setTransform(1, 0, 0, 1, 0, 0); main.globalAlpha = 1; main.globalCompositeOperation = 'source-over';
   main.drawImage(mapBase.canvas, 0, 0);
   drawFloodCurrent(main,floodCurrents,animationTime,{still:reducedMotion.matches});
+  window.__glints = drawRiverGlints(main, glints, animationTime, { still: reducedMotion.matches });
   // The veil: the fog on the bottoms at the strength the hour leaves it, and the shadow a rain cloud lays on the country.
   // Here, and not at the end, on purpose. Everything a student is entitled to see - a person, a house, a marker, a name -
   // is drawn after this line and at full strength, so the fog can never hide a fact. What a family knows is the server's
@@ -4903,7 +4941,22 @@ function drawWorldNow(world) {
   const pathHome = !host && world.courtship?.offer ? pathGlowAt(world, camera, canvas) : null;
   if (pathHome) drawPathGlow(ctx, pathHome, camera);
   standing.sort((a, b) => a.y - b.y);
-  for (const item of standing) item.draw();
+  // Everything standing throws its shadow (public/art.js `castShadows`), as the ground's own trees did into the kept ground. Not zoomed
+  // out, where a figure is a speck and its shadow a smudge.
+  const shadow = camera.figure > 9 ? { ...SHADOW, foot: null, least: 9, seen: null, flame: noteFire } : null;
+  for (const item of standing) { if (shadow) { shadow.foot = item.y; shadow.seen = item.lit ? noteLamp : null; castShadows(shadow); } item.draw(); }
+  castShadows(null);
+  // The air over it all (docs/LIGHT.md): hearth smoke, and by day in fair weather the clouds' shadows and a few birds going over.
+  const fair = !weatherNow, calm = reducedMotion.matches, light = battleLit(world) ? DAYLIGHT : sky.now(frameNow, calm);
+  const hearths = battleLit(world) ? 0 : drawHearths(ctx, chimneys, dayMinute(world), animationTime, { still: calm });
+  let clouds = false, birds = 0;
+  if (fair && !calm && !battleLit(world) && light.dark < .15 && camera.figure > 9) {
+    if (pacing.smooth) { drawCloudShadows(ctx, camera.toScreen({ x: 0, y: 0 }), animationTime); clouds = true; }
+    birds = drawBirds(ctx, animationTime, camera.figure);
+  }
+  window.__air = { hearths, clouds, birds, smooth: pacing.smooth };
+  // The hour, over the country and everybody in it and under every name, mark and card.
+  window.__light = drawLight(ctx, light, battleLit(world) ? [] : lamps, animationTime, { still: reducedMotion.matches });
   // The names of the towns' buildings, over the towns (public/town-art.js `drawTownLabels`): never under the next roof down.
   drawTownLabels(ctx);
   window.__pathMarker = pathHome ? drawPathMarker(ctx, pathHome, camera) : null;
@@ -5062,6 +5115,8 @@ function drawWorldNow(world) {
   // fought, the fire, the smoke on the day's wind, the words, the cannon. It replaced `drawFormations` on 2026-09-25.
   const fight = world.battle?.sides ? world.battle : null;
   const fightWind = fight && weather ? weatherMix(weather, fight.sides[0].x, world.minute).wind : null;
+  // The men and horses of a fight throw their shadows as everybody does, where drawing them twice is cheap (`pacing.smooth`).
+  castShadows(fight && camera.figure > 9 && pacing.smooth ? { ...SHADOW, alpha: SHADOW.alpha * .8, foot: null, least: 9, seen: null } : null);
   const battleSeen = window.__battleView = battleView.draw(ctx, fight, {
     camera, time: animationTime, now: frameNow, tickMs: window.__snapshot?.tickMs ?? 1000, wind: fightWind,
     reducedMotion: reducedMotion.matches, paused: world.status !== 'running', bounds: { width: canvas.width, height: canvas.height }, named: camera.named,
@@ -5069,6 +5124,7 @@ function drawWorldNow(world) {
     smokeShare: cinemaFor(world).driving ? cinemaFor(world).smoke(frameNow) : 1,
     clear: (fight?.members || []).map(id => drawnAt.get(id)).filter(Boolean).map(one => ({ x: one.x, y: one.y })),
   });
+  castShadows(null);
   fightWords.show(fight, canvas, frameNow);
   // A gun fired on the screen this frame: the film's camera jolts (public/battle-cinema.js `thump`).
   if (battleSeen?.thumps?.length) { const film = cinemaFor(world), last = Math.max(...battleSeen.thumps); if (last > (drawWorldNow.lastThump || 0)) { drawWorldNow.lastThump = last; film.thump(last); } }
@@ -10598,7 +10654,7 @@ $('#journal-toggle')?.addEventListener('click', () => {
 $('#journal-close')?.addEventListener('click', () => showJournal(false));
 $('#journal-backdrop')?.addEventListener('click', () => showJournal(false));
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && $('#family-journal')?.dataset.open === 'true') showJournal(false); });
-// Twelve display frames per second are enough for the 4–6 frame pose cycles. The
+// Twelve display frames per second are enough for the 4–6 frame pose cycles, and the least any machine is asked for. The
 // authoritative clock remains on the server. Pausing freezes this clock exactly;
 // returning from a hidden tab never catches up unseen animation or simulation work.
 function animateMap(now) {
@@ -10611,7 +10667,8 @@ function animateMap(now) {
   // Nor while a hand is on the map: the gesture's moved picture stands for the frame until it stops (`handOnMap`).
   // And never more than half the page's time (`pacing`, public/map-camera.js `drawPacing`, which keeps the ceiling).
   // While the film of a fight moves the camera, twice as often, so the glide is smooth (still never more than half the page's time).
-  const fps = cinemaFor(world).driving ? 24 : 12;
+  // Thirty times a second wherever drawing has been cheap (`pacing.smooth`): walking, water and firelight then move, not step.
+  const fps = pacing.smooth ? 30 : cinemaFor(world).driving ? 24 : 12;
   if (active && pacing.due(now, fps) && now >= handOnMapUntil) {
     paintedFrame = now;
     drawingAnimation = true;

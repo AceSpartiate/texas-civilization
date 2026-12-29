@@ -1300,6 +1300,8 @@ export function createBattleView(art) {
       const p = camera.toScreen(f), s = figurePx * 0.34 * f.size;
       if (!f.heard) { f.heard = true; heard.push({ x: Math.round(p.x), y: Math.round(p.y), size: f.size }); }
       if (night) glow(ctx, p.x, p.y - figurePx * 0.55, figurePx * 1.6, 'rgba(255,200,120,.45)');
+      // By day too a shot lights the man and the ground at the muzzle for the moment it is seen, a gun's far wider (2026-12-29).
+      else if (figurePx >= 10) glow(ctx, p.x, p.y - figurePx * 0.45, figurePx * (f.size >= 2 ? 2.6 : 0.95), `rgba(255,214,140,${(0.42 * Math.max(0, 1 - (now - f.born) / (f.size >= 2 ? GUN.flash : 150))).toFixed(3)})`);
       // A piece drawn pointing north or south: the library's eastward flash turned along it, from its root at the muzzle.
       let turnedDrawn = 0;
       if (f.turn && typeof ctx.rotate === 'function') {
@@ -2202,9 +2204,9 @@ export function createBattleView(art) {
     }
     ctx.restore();
     view.fogBanks = banks;
-    // Her banks are the fog; the veil only where they are not drawn.
-    if (banks) return battle.fog;
-    const veil = 1;
+    // Her banks are the fog; under half a veil with them, so the three lie in one fog and not as three clouds on a clear field
+    // (2026-12-29), and the whole of it where they are not drawn.
+    const veil = banks ? 0.4 : 1;
     const g = ctx.createRadialGradient(c.x, c.y, radius * 0.1, c.x, c.y, radius);
     g.addColorStop(0, `rgba(226,229,226,${0.78 * battle.fog * veil})`); g.addColorStop(0.6, `rgba(226,229,226,${0.6 * battle.fog * veil})`); g.addColorStop(1, 'rgba(226,229,226,0)');
     ctx.save(); ctx.fillStyle = g;

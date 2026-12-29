@@ -176,6 +176,8 @@ const files = new Map([
   ['/sim/hunt-aim.mjs', ['../sim/hunt-aim.mjs', 'text/javascript']],
   // The guided start, on the screen (docs/FAMILY_PANEL.md §12, public/lesson.js): what the server's `world.lesson` shuts,
   // points at and says. It decides nothing; the lesson itself is the world's.
+  // The hour's light and the shadows (docs/LIGHT.md).
+  ['/light.js', ['../public/light.js', 'text/javascript']],
   ['/lesson.js', ['../public/lesson.js', 'text/javascript']],
   // Tips at first meeting (owner, 2026-09-28; public/tips.js): the words, and when each thing has first appeared. Decides nothing.
   ['/tips.js', ['../public/tips.js', 'text/javascript']],

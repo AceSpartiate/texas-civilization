@@ -369,6 +369,52 @@ function offCanvas(ctx, x, y, height) {
   const px = m.a * x + m.c * y + m.e, py = m.b * x + m.d * y + m.f, reach = drawnPixels(ctx, height) * 4 + 64;
   return px < -reach || py < -reach || px > ctx.canvas.width + reach || py > ctx.canvas.height + reach;
 }
+/**
+ * The shadow everything standing throws on the ground (public/light.js `SHADOW`; owner, 2026-12-29). `castShadows` turns it on for the
+ * draws that follow, off with null, and returns what it was: `{ reach, flat, alpha, foot, least, seen, flame }`. `foot` is the screen y of
+ * the thing being drawn: only a picture that stands there or a little below it (a figure's feet are under its point) throws one - not
+ * a tool in a hand, a rider or a roof. `seen` is told each picture that stood and `flame` each fire, for the lamps. The silhouette of each picture is kept small, once: stretched back it is soft at the edge for nothing.
+ */
+let sun = null;
+export function castShadows(options) { const was = sun; sun = options; return was; }
+const SHADE_HEIGHT = 56, SHADES_KEPT = 500, shades = new Map();
+// Pictures that lie on the ground, burn, drift or fly throw none, and neither do the marks.
+const NO_SHADOW = /smoke|flash|fire|flame|splash|dust|fog|cloud|mark|glow|flies|rain|garden|field|crop|rows|plot|road|ford|crossing|ripple|water|river|blanket|bedroll|reclin|prone|fallen|dead|grave|tuft|grass|flower|scene|portrait|icon|tile|ground|goose|geese|bird|ember|spark|puff/;
+// Room round the picture for what stands out of its frame: a rig's head on its neck, somebody carried.
+const SHADE_ROOM = .45;
+function shadeOf(name, frame) {
+  let shade = shades.get(name);
+  if (shade) return shade;
+  const k = Math.min(1, SHADE_HEIGHT / frame.h), w = frame.w * k, h = frame.h * k, side = Math.ceil(h * .2) + 2, top = Math.ceil(h * SHADE_ROOM) + 2;
+  const canvas = document.createElement('canvas'); canvas.width = Math.ceil(w) + side * 2; canvas.height = Math.ceil(h) + top + 4;
+  const ctx = canvas.getContext('2d'), was = sun;
+  sun = null;
+  const drawn = drawSprite(ctx, name, side + w * frame.anchorX, top + h * frame.anchorY, (frame.logicalHeight || frame.h) * k);
+  sun = was;
+  if (!drawn) return null;
+  ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = '#1d2417'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  shade = { canvas, w, h, side, top };
+  if (shades.size >= SHADES_KEPT) shades.delete(shades.keys().next().value);
+  shades.set(name, shade);
+  return shade;
+}
+const FLAME = /^(campfire|fire-flicker|cookfire)/;
+function throwShadow(ctx, name, frame, x, y, width, height, { flip = false, lean = 0, anchor = null } = {}) {
+  if (sun.flame && FLAME.test(name)) sun.flame(x, y, height);
+  const ax = anchor?.[0] ?? frame.anchorX, ay = anchor?.[1] ?? frame.anchorY;
+  if (height < sun.least || ay < .7 || NO_SHADOW.test(name) || (sun.foot !== null && (y < sun.foot - height * .16 || y > sun.foot + height * .6))) return;
+  sun.seen?.(name, x, y, width, height);
+  const shade = shadeOf(name, frame), was = ctx.globalAlpha;
+  if (!shade) return;
+  ctx.globalAlpha = was * sun.alpha;
+  ctx.translate(x, y); ctx.transform(1, 0, -(sun.reach + lean), sun.flat, 0, 0);
+  if (flip) ctx.scale(-1, 1);
+  const px = width / shade.w, py = height / shade.h;
+  ctx.drawImage(shade.canvas, -width * ax - shade.side * px, -height * ay - shade.top * py, shade.canvas.width * px, shade.canvas.height * py);
+  if (flip) ctx.scale(-1, 1);
+  ctx.transform(1, 0, (sun.reach + lean) / sun.flat, 1 / sun.flat, 0, 0); ctx.translate(-x, -y);
+  ctx.globalAlpha = was;
+}
 export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, anchor, lean = 0, appearance = null, widthScale = 1 } = {}) {
   let frame = art.frames[name];
   const image = frame && art.images[frame.sheet];
@@ -396,6 +442,9 @@ export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, a
   // copy the whole drawing state each time (docs/PERFORMANCE_RENDER.md). Only the alpha and the transform are touched.
   const was = ctx.globalAlpha;
   if (alpha !== 1) ctx.globalAlpha = was * Math.max(0, Math.min(1, alpha));
+  if (sun) throwShadow(ctx, name, art.frames[name], x, y, art.frames[name].w * height / (art.frames[name].logicalHeight || art.frames[name].h) * widthScale, art.frames[name].h * height / (art.frames[name].logicalHeight || art.frames[name].h), { flip, lean, anchor });
+  // The parts of one picture - a head on its body, somebody carried - are its own and throw nothing more.
+  const shone = sun; sun = null;
   ctx.translate(x, y);
   if (lean) ctx.transform(1, 0, lean, 1, 0, 0);
   if (flip) ctx.scale(-1, 1);
@@ -417,7 +466,7 @@ export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, a
   if (flip) ctx.scale(-1, 1);
   if (lean) ctx.transform(1, 0, -lean, 1, 0, 0);
   ctx.translate(-x, -y);
-  ctx.globalAlpha = was;
+  ctx.globalAlpha = was; sun = shone;
   return width;
 }
 
@@ -571,7 +620,13 @@ export function drawClip(ctx, name, x, y, height, {
   const offset = clip.loop !== false && seed !== 0 && seed !== '' && seed != null ? hashKey(seed) / 4294967296 * duration : 0;
   const sample = sampleClip(clip, timeMs + offset, paused, reducedMotion);
   if (!sample) return 0;
-  const motion = sample.motion;
+  const motion = sample.motion, shone = sun;
+  // Its shadow from here, before the clip is moved and turned: thrown inside a flipped clip it would fall toward the sun.
+  if (sun) {
+    const frame = art.frames[sample.sprite];
+    if (frame && art.images[frame.sheet]) { const k = height / (frame.logicalHeight || frame.h); throwShadow(ctx, sample.sprite, frame, x, y, frame.w * k, frame.h * k, { flip, lean }); }
+    sun = null;
+  }
   ctx.save();
   ctx.translate(x + motion.x * height * (flip ? -1 : 1) * (clip.recoilSign || 1), y + motion.y * height);
   // The wind's bend, about the clip's own ground anchor and before its own motion, so a swaying oak sways from where the
