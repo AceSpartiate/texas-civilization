@@ -476,18 +476,28 @@ function tileFor(kind, band, dir, spread) {
     }
   } else if (kind === 'norther') {
     // Not rain: a norther's sky is clear (Almonte, every morning of the siege). What streams is what the wind has
-    // picked up off the prairie - dust, and the last of the leaves - so these are long, dry, brown-grey commas, not
-    // drops. Sparse on purpose: drawn as thick as rain it read as sleet, and the one thing the record will not have is
+    // picked up off the prairie - dust, and the last of the leaves,
+    // dry and brown, not drops. Sparse on purpose: drawn as thick as rain it read as sleet, and the one thing the record will not have is
     // a norther that looks wet (seen 2026-09-20). What carries it is the lean on the country and a few things going
     // past fast, not a curtain.
-    const count = Math.max(5, Math.round([13, 17, 22][band] * thin));
-    const long = [9, 16, 26][band] * size;
+    // Gusts of dust, soft and tan, and dead leaves turning over in them, no longer than a leaf (2026-12-29). The thick bent commas they
+    // were until then read as scratches on the glass; hair-thin threads, tried next, read as rain, the one thing it must not be.
+    const gusts = [3, 4, 5][band];
+    for (let i = 0; i < gusts; i++) {
+      const x = roll(i, 21 + salt) * TILE, y = roll(i, 22 + salt) * TILE, long = TILE * (0.13 + 0.13 * roll(i, 23 + salt)), wide = long * (0.2 + 0.14 * roll(i, 24 + salt));
+      for (let wy = -1; wy <= 1; wy++) for (let wx = -1; wx <= 1; wx++) {
+        ctx.save(); ctx.translate(x + wx * TILE, y + wy * TILE); ctx.rotate(Math.atan2(vy, vx)); ctx.scale(1, wide / long);
+        const puff = ctx.createRadialGradient(0, 0, 0, 0, 0, long);
+        puff.addColorStop(0, 'rgba(205,180,132,.2)'); puff.addColorStop(0.5, 'rgba(205,180,132,.1)'); puff.addColorStop(1, 'rgba(205,180,132,0)');
+        ctx.fillStyle = puff; ctx.beginPath(); ctx.arc(0, 0, long, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+    }
+    const count = Math.max(4, Math.round([7, 9, 11][band] * thin));
     for (let i = 0; i < count; i++) {
-      const leaf = roll(i, 14 + salt) > 0.5;
-      ctx.strokeStyle = leaf ? 'rgba(146,108,49,.82)' : 'rgba(203,180,133,.58)';
-      ctx.lineWidth = Math.max(0.6, (leaf ? [1.2, 2, 3.2][band] : [0.9, 1.3, 2][band]) * Math.max(0.6, size));
-      const length = long * (0.5 + roll(i, 13 + salt) * 1.1);
-      streak(roll(i, 11 + salt) * TILE, roll(i, 12 + salt) * TILE, length, (roll(i, 15 + salt) - 0.5) * length * 0.9, true);
+      ctx.strokeStyle = roll(i, 14 + salt) > 0.5 ? 'rgba(134,99,48,.72)' : 'rgba(168,132,72,.6)';
+      ctx.lineWidth = Math.max(0.7, [1.1, 1.7, 2.4][band] * Math.max(0.6, size));
+      const length = [2.2, 4, 6][band] * size * (0.7 + roll(i, 13 + salt) * 0.6);
+      streak(roll(i, 11 + salt) * TILE, roll(i, 12 + salt) * TILE, length, (roll(i, 15 + salt) - 0.5) * length * 2.2, true);
     }
   }
   const made = { canvas, pattern: ctx.createPattern(canvas, 'repeat'), vx, vy };
@@ -579,7 +589,7 @@ export function washAcross(ctx, spans, [r, g, b], alphaOf) {
  */
 export const WATER_HIGH = 0.3, WATER_SHUT = 0.85;
 /** The river in flood: its dark silty edge, its muddy olive body, the light ripples of the current on it, and the dark drift once it is over its banks. */
-export const FLOOD = Object.freeze({ bank: '#405b55', body: '#667460', ripple: '#c5d1b9', drift: '#3a3226' });
+export const FLOOD = Object.freeze({ bank: '#3f5d3c', body: '#526d47', sheen: '#6f8a63', ripple: '#c5d1b9', drift: '#3a3226', foam: '#d3e2d6' });
 /**
  * The curve `curveThrough` lays through these points, as a dense line of points: the ripples and the drift are placed on
  * the water as it is drawn, not on the chords between its points, which cut the bends (the first fault of 2026-09-24).
@@ -656,22 +666,23 @@ export function drawHighWater(ctx, courses, waterAt) {
     // Water spills into irregular low ground rather than widening into another
     // perfectly parallel road stripe. These continuous margins remain attached to
     // this river; no new watercourse or passability decision is invented here.
-    if (over > .05 && typeof ctx.fill === 'function' && typeof ctx.closePath === 'function') {
+    // Whenever it is high, not only over its banks (2026-12-29): a river merely full was one width from end to end, and read as a paved road.
+    if (rise > .05 && typeof ctx.fill === 'function' && typeof ctx.closePath === 'function') {
       const left=[],right=[];let travelled=0;
       for(let i=0;i<bed.length;i++) {
         const p=bed[i],a=bed[Math.max(0,i-1)],b=bed[Math.min(bed.length-1,i+1)];
         const length=Math.hypot(b.x-a.x,b.y-a.y)||1,tx=(b.x-a.x)/length,ty=(b.y-a.y)/length;
         if(i)travelled+=Math.hypot(p.x-a.x,p.y-a.y);
         for(const [side,edge] of [[-1,left],[1,right]]) {
-          const spread=flood*(.65+.08*Math.sin(travelled/Math.max(24,flood*.7)+side*2)+.025*Math.sin(travelled/19+side));
+          const spread=flood*(.62+.13*Math.sin(travelled/Math.max(30,flood*1.3)+side*2)+.07*Math.sin(travelled/Math.max(17,flood*.47)+side*5)+.025*Math.sin(travelled/19+side));
           edge.push({x:p.x-ty*spread*side,y:p.y+tx*spread*side});
         }
       }
       const outline=[...left,...right.reverse()];
-      ctx.globalAlpha=was*over*.72;ctx.fillStyle=FLOOD.body;ctx.beginPath();
+      ctx.globalAlpha=was*Math.max(over,Math.min(1,rise*2.4))*.72;ctx.fillStyle=FLOOD.body;ctx.beginPath();
       outline.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fill();
     }
-    for (const [color, share, alpha] of [[FLOOD.bank, 1.25, 0.45], [FLOOD.body, 1.08, 0.6], [FLOOD.body, 0.8, 0.72 + 0.2 * rise]]) {
+    for (const [color, share, alpha] of [[FLOOD.bank, 1.25, 0.45], [FLOOD.body, 1.08, 0.6], [FLOOD.body, 0.8, 0.72 + 0.2 * rise], [FLOOD.sheen, 0.5, 0.3], [FLOOD.sheen, 0.26, 0.3]]) {
       ctx.globalAlpha = was * alpha;
       ctx.strokeStyle = color; ctx.lineWidth = flood * share;
       line(); ctx.stroke();
@@ -690,6 +701,14 @@ export function drawHighWater(ctx, courses, waterAt) {
       ctx.beginPath(); ctx.moveTo(x - p.tx * ripple, y - p.ty * ripple);
       ctx.quadraticCurveTo(x + p.ty * ripple * 0.45, y - p.tx * ripple * 0.45, x + p.tx * ripple, y + p.ty * ripple);
       ctx.stroke();
+    });
+    // Foam and broken water along both edges, never two pieces in line: a road's edge is ruled, a river's is not.
+    ctx.strokeStyle = FLOOD.foam; ctx.lineWidth = Math.max(0.7, Math.min(2.4, flood * 0.026));
+    if (shows > 0.02) alongCourse(bed, Math.max(11, flood * 0.24), canvas.width, canvas.height, p => {
+      const n = Math.abs(Math.sin(p.index * 12.9898) * 43758.5453) % 1, side = p.index % 2 ? 1 : -1, across = flood * (0.44 + 0.13 * n) * side, long = flood * (0.05 + 0.1 * n);
+      const x = p.x - p.ty * across, y = p.y + p.tx * across;
+      ctx.globalAlpha = was * shows * (0.22 + 0.3 * n);
+      ctx.beginPath(); ctx.moveTo(x - p.tx * long, y - p.ty * long); ctx.quadraticCurveTo(x - p.ty * long * 0.4 * side, y + p.tx * long * 0.4 * side, x + p.tx * long, y + p.ty * long); ctx.stroke();
     });
     // Drift, once it is over: Harris on the Trinity, "Drift wood covered the water as far as we could see." What says a river
     // is carrying the country away.

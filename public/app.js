@@ -31,6 +31,7 @@ import { beginTownLabels, queueTownLabel, drawTownGround, drawTownLabels, townDr
 import { placeSprite } from '/place-art.js';
 import { renderInterior, clearInteriorChoice } from '/interior.js';
 import { TOWN_LAYOUTS, townPoint } from '/town-layouts.js';
+import { drawOpenWater, inOpenWater } from '/open-water.js';
 import {drawWater,drawRoad,drawCrossing,drawFerry,crossingAngle} from '/landscape-art.js';
 import {groundPattern,layPrairie,paveWay} from '/ground-texture.js';
 import {visibleSegments} from '/curve.js';
@@ -2919,9 +2920,7 @@ function drawLevelLines(ctx, levels, camera) {
   for (const sea of seas) {
     const rings = sea.filter(ring => ring.length > 2 && inView(ring, 0));
     if (!rings.length) continue;
-    ctx.beginPath();
-    for (const ring of rings) { ring.forEach((p, i) => { const q = camera.toScreen(p); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.closePath(); }
-    ctx.fillStyle = '#8fb0bd'; ctx.fill('evenodd');
+    drawOpenWater(ctx, rings.map(ring => ring.map(camera.toScreen)), camera.scale);
   }
   const escarpments = [levels.province.escarpment[band], ...(levels.outside?.province.escarpment[band] || [])];
   for (const escarpment of escarpments) {
@@ -3253,7 +3252,10 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
     // a cell beyond the view's edge, so the view is grown by a cell. A river across the colonies is thousands of points.
     .map(course => ({ ...course, near: segmentsNear(course.points, viewBox, course.half + reach) }))
     .filter(course => course.near.length);
-  const inWater = (x, y) => channels.some(course =>
+  // Nor in a bay or a lake: oaks and tufts stood in the water at San Jacinto (2026-12-29). A ring across the view is enough to ask.
+  const bays = landHere ? [landHere.outside?.province.sea[0], landHere.province.sea[0]].filter(Boolean).map(rings => rings.filter(ring => { const box = lineBox(ring); return box.maxX >= viewBox.minX - reach && box.minX <= viewBox.maxX + reach && box.maxY >= viewBox.minY - reach && box.minY <= viewBox.maxY + reach; })).filter(rings => rings.length) : [];
+  const wet = channels.length > 0 || bays.length > 0;
+  const inWater = (x, y) => bays.some(rings => inOpenWater(x, y, rings)) || channels.some(course =>
     x >= course.minX && x <= course.maxX && y >= course.minY && y <= course.maxY && distanceToSegments({ x, y }, course.points, course.near) < course.half);
   const timberWater = water.map(course => ({ points: course.points, near: segmentsNear(course.points, viewBox, INVENTED_TIMBER_MILES + reach) }));
   const inWoods = landWoods
@@ -3276,7 +3278,7 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
         const sx = (wx - topLeft.x) * camera.scale, sy = (wy - topLeft.y) * camera.scale;
         if (sx < -margin || sy < -margin || sx > canvas.width + margin || sy > canvas.height + margin * 2) continue;
         if (cleared.length && inCleared(wx, wy)) continue;
-        if (channels.length && inWater(wx, wy)) continue;
+        if (wet && inWater(wx, wy)) continue;
         if(bexarSite&&camera.scale>=200){const x=(wx-bexarSite.x)*5280+1200,y=(wy-bexarSite.y)*5280+2050;if(x>=0&&x<=4000&&y>=0&&y<=3400)continue;}
         if(gonzalesSite&&camera.scale>=200){const x=wx-gonzalesSite.x,y=wy-gonzalesSite.y,b=GONZALES_ART_BOUNDS;if(x>b.left&&x<b.right&&y>b.top&&y<b.bottom)continue;}
         const point = camera.toScreen({ x: wx, y: wy });
@@ -3299,7 +3301,7 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
     for (const tree of treesVisible(camera, canvas, woodsCatalogue)) {
       if (cleared.length && inCleared(tree.x, tree.y)) continue;
       if (lots.length && onLot(tree.x, tree.y)) continue;
-      if (channels.length && inWater(tree.x, tree.y)) continue;
+      if (wet && inWater(tree.x, tree.y)) continue;
       const point = camera.toScreen(tree), look = treeLook(tree, figure);
       const mix = windAt ? windAt(tree.x) : null;
       const item = { ...look, point, seed: Math.round(tree.x * 1e5), alpha: treesShown, lean: mix ? windLean(mix) : 0, gale: mix ? inGale(mix) : false };
@@ -4910,7 +4912,7 @@ function drawWorldNow(world) {
       window.__weatherGround = { courses: courses.length, flooded: drawn.drawn, over: drawn.shut, fog: fogBase.shapes, key: weatherGroundKey(weather) };
     }
   } else if (ground && !audit) { fogBase.shapes = 0; floodCurrents=[]; window.__weatherGround = null; }
-  // A river in flood is brown and has its own current drawn on it.
+  // A river in flood has its own current drawn on it, and no glints: short white lines down a dark band are a paved road's (seen 2026-12-29).
   if (ground && !audit) glints = floodCurrents.length ? [] : riverGlints(weatherCourses(world, camera, canvas), canvas);
   // The ground goes down whole, and the drawing state it ended in is carried over, as when it was drawn on this canvas.
   if (ground && !audit) mapBase.state = readDrawState(ground);

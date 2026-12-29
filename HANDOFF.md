@@ -9,12 +9,27 @@ Ensure the game is optimized for its intended use via a Chromebook."* docs/LIGHT
 - **Everything standing casts a soft shadow** (public/art.js `castShadows`), one direction all day as the paintings are lit (`ceiling:`).
 - **Water, ground and air**: banks, foam, depth and glints; mottled ground and clumped grass; hearth smoke, birds, cloud shadows, rain rings.
 - **30 frames a second where the machine can, 12 where it cannot**, by its own measured frame time (public/map-camera.js `drawPacing().smooth`).
+- **Battles and weather, looked at on the screen**: bubbles in a fight are laid out and wait their turn; bays have shores (public/open-water.js);
+  a norther blows dust, not squiggles; a river in flood is murky green with uneven edges.
 - **Faults found on the way**: morning fog stood six hours late; a flood stopped short of its river or lay beside it (`weatherCourses`); town names
   were written over one another; the Host's table said of a family that had all died that it was "still on the road east" (`springWords`).
-- `server/app.mjs` serves only the public files it lists: `/light.js` was added there, and any new module must be.
+- `server/app.mjs` serves only the public files it lists: `/light.js` and `/open-water.js` were added there, and any new module must be.
 
-**Tests.** tests/light.test.mjs (9), tests/ending-debrief.test.mjs (+1 case), 15 injections (`npm run test:light-injections`);
+**Tests.** tests/light.test.mjs (9), tests/open-water.test.mjs (4), tests/battle-alamo-view.test.mjs (+1), tests/ending-debrief.test.mjs (+1 case), 15 injections (`npm run test:light-injections`);
 `node scripts/look-shots.mjs` takes the same places at any hours, for the eye.
+
+## Released as v2026.12.28.6 — 2026-12-29
+
+Game review, group 6 (265b43cc). Unit suite 2,578 pass, 0 fail; 122 of 126 browser proofs passed on the verify tree (f19d3492). The other four:
+
+- **frames, prairie**: `meetFamily` now puts the lobby's story cards away, and these two waited for one. Pass.
+- **battle-grass**: asked for a Texian shot between every two samples; Bowie's few horsemen do not always give one (group 5 fails the same
+  way). It now asks for shots through each phase. Pass, twice.
+- **solo-game**: failed two ways, by the family it was dealt. Once the whole family died and the page rightly named nobody first: the proof
+  allows that ending, and the Host's table no longer says such a family is "on the road east" (`springWords`, the one game change since the full
+  run; tests/ending-debrief.test.mjs). Once a family of eight starved with the proof counting nobody as bringing food in: a food order the server keeps for later
+  now counts, and that person is put on auto. Eight whole games since, nobody starved. **Why that family starved was not
+  traced further**; the proof now prints who was on what if it happens again.
 
 ## Game review, group 6: the new tools — 2026-12-28 (branch `fix6-1228`)
 

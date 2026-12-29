@@ -25,7 +25,7 @@ import { familyRigBattlePose } from './family-rig-bindings.js';
 // A family's own person in the force is a real entity drawn by public/app.js at the place the server gave them; this only
 // tells app.js which pose they are in (`memberPose`) so they fire and load with the men around them.
 // Relative, so the same module loads in the page (as /speech.js) and under node for tests/battle-view.test.mjs.
-import { drawSpeech, speechAlpha } from './speech.js';
+import { drawSpeech, speechAlpha, speechLayout } from './speech.js';
 import { CLAUDE_PERSON_ART } from './claude-person-art.js';
 // Astra's marsh-wading infantry at San Jacinto (2026-10-08): presentation only.
 import { marshWadingClip } from './wading-art.js';
@@ -2437,9 +2437,13 @@ export function createBattleView(art) {
   }
 
   /** Every line said this tick or lately, over whoever said it; the Mexican officer's words as each volley comes. */
+  /** How many bubbles a fight has up at once, and how long a line with no room waits for one before it is let go. */
+  const LINES_AT_ONCE = 5, LINE_WAITS_MS = 9000;
   function drawLines(ctx, battle, camera, figurePx, now, time, bounds, drawn, drawnBy = {}) {
     const shown = [];
-    const boxes = [];
+    // Laid out like every other bubble of the game (public/speech.js `speechLayout`; 2026-12-29): the Alamo's assault had seven lying on
+    // one another over the fort. At most `LINES_AT_ONCE`; a line with no room yet waits its turn, for `LINE_WAITS_MS` at the longest.
+    const layout = speechLayout({ width: bounds?.width ?? ctx.canvas?.width ?? 1366, height: bounds?.height ?? ctx.canvas?.height ?? 768, room: bounds?.room || null, now });
     const scale = Math.max(0.85, Math.min(1.15, figurePx / 30));
     const speakerAt = line => {
       // A named line comes out of that person's own figure, wherever it is drawn: on the field, at a parley, in the legend
@@ -2471,24 +2475,20 @@ export function createBattleView(art) {
       return { x: pick.x, y: pick.y - figurePx * 1.02 };
     };
     const put = (line, at, alpha) => {
-      if (!at) return;
-      let y = at.y;
-      // Two bubbles never on top of each other: a later one steps up over the one already drawn.
-      for (let i = 0; i < 4; i++) {
-        const probe = { x: at.x - 110 * scale, y: y - 70 * scale, w: 220 * scale, h: 60 * scale };
-        if (!boxes.some(b => probe.x < b.x + b.w && b.x < probe.x + probe.w && probe.y < b.y + b.h && b.y < probe.y + probe.h)) break;
-        y -= 48 * scale;
-      }
-      const box = drawSpeech(ctx, line, at.x, y, { alpha, bounds, scale });
-      if (box) { boxes.push(box); shown.push({ id: line.id, text: line.text, gloss: line.gloss || null, kind: line.kind, side: line.side, claimId: line.claimId || null, ...(line.person && { person: line.person, name: line.name, at: { x: Math.round(at.x), y: Math.round(at.y) }, named: Boolean(box.named) }), ...(box.manner && { manner: box.manner }) }); }
+      if (!at || shown.length >= LINES_AT_ONCE) return false;
+      const box = drawSpeech(ctx, line, at.x, at.y, { alpha, bounds, scale, layout });
+      if (box) { shown.push({ id: line.id, text: line.text, gloss: line.gloss || null, kind: line.kind, side: line.side, claimId: line.claimId || null, ...(line.person && { person: line.person, name: line.name, at: { x: Math.round(at.x), y: Math.round(at.y) }, named: Boolean(box.named) }), ...(box.manner && { manner: box.manner }) }); }
+      return Boolean(box);
     };
-    for (const { at, line } of view.linesSeen.values()) {
-      const hold = Math.max(3800, 70 * line.text.length);
-      const alpha = speechAlpha(now - at, hold);
+    // Those already being read first, so a new line never takes the place of one half read; then in the order they were said.
+    for (const said of [...view.linesSeen.values()].sort((a, b) => Boolean(b.drawn) - Boolean(a.drawn))) {
+      const { line } = said, hold = Math.max(3800, 70 * line.text.length);
+      const alpha = speechAlpha(now - said.at, hold);
       if (alpha > 0) {
         const speaker = speakerAt(line);
-        if (line.role === 'bugler' && speaker) art.animated(ctx, 'regular-bugler-call', speaker.x, speaker.y + figurePx * 1.02, figurePx, `bugler:${line.id}`, { timeMs: now - at });
-        put(line, speaker, alpha);
+        if (line.role === 'bugler' && speaker) art.animated(ctx, 'regular-bugler-call', speaker.x, speaker.y + figurePx * 1.02, figurePx, `bugler:${line.id}`, { timeMs: now - said.at });
+        if (put(line, speaker, alpha)) said.drawn = true;
+        else if (speaker && !said.drawn && now - (said.first ??= said.at) < LINE_WAITS_MS) said.at = now - 1;
       }
     }
     // The officer's words, each volley, from the record's reconstructed drill (never a named man's).

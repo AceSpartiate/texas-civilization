@@ -4,6 +4,7 @@
 // §7). Each test is proved by an injection that fails it and no other in this file (scripts/battle-injections.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { boxesMeet } from '../public/speech.js';
 import { createBattleView, layoutSide, regularity } from '../public/battle-view.js';
 import { militaryNotices } from '../public/military-attention.js';
 import { phaseOffset, projectBattle } from '../sim/battle-stage.mjs';
@@ -244,4 +245,22 @@ test('the storming\'s card goes up over the quiet reminder that somebody is insi
   assert.ok(kinds.includes('battle'), `the storming's card was held back by the reminder: ${kinds}`);
   world.entities[0].service.courier = 'open';
   assert.ok(!militaryNotices(world).some(notice => notice.kind === 'battle'), 'the card went up over an open question');
+});
+
+test("the assault's words never lie on one another, no more than five are up at once, and Travis's are not lost for want of room", () => {
+  const art = fakeArt(), view = createBattleView(art);
+  let most = 0, met = 0; const said = new Set();
+  // The whole of the alarm and the repulse on the page: every rounded box is a bubble's, as drawSpeech draws it.
+  for (let t = 0; t < 40000; t += 1000 / 15) {
+    const boxes = [], ctx = fakeContext();
+    ctx.roundRect = (x, y, w, h) => boxes.push({ x, y, w, h });
+    ctx.measureText = text => ({ width: String(text).length * 6.4 });
+    view.draw(ctx, alamo(at('alarm') + Math.floor(t / 1000)), { camera, time: t, now: t, tickMs: 1000, bounds: { width: 1366, height: 768 } });
+    most = Math.max(most, boxes.length);
+    for (let i = 0; i < boxes.length; i++) for (let j = 0; j < i; j++) if (boxesMeet(boxes[i], boxes[j])) met++;
+    for (const id of view.evidence.linesShown) said.add(id);
+  }
+  assert.equal(met, 0, `${met} pairs of bubbles were drawn one on the other`);
+  assert.ok(most >= 2 && most <= 5, `${most} bubbles at once`);
+  assert.ok(said.has('al-travis'));
 });

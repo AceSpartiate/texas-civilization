@@ -34,6 +34,11 @@ rider, smoke or something lying down. The trees' are laid into the kept ground, 
 - **Rivers** (`drawWater`): damp grass, sand, a bed that goes from the shallows down to the dark of the channel, the near bank's shade, foam and
   ripples along the river's own curve; and light carried downstream over it each frame (`riverGlints`). A flood now lies the length of its river:
   close in it used to stop short of the screen's edge, or lie beside the river (`weatherCourses`).
+- **Bays, lakes and the Gulf** (public/open-water.js): the map's outline of them goes a quarter mile to a step, so close in a bay was a blue
+  diamond with ruled sides and oaks standing in it. The drawing rounds the shore (the data is unchanged) and gives it a bank, shallows and foam;
+  no scatter or tree stands in it. The surveyed box's own edge keeps its corners and has no bank.
+- **A river in flood** is murky green with broken, uneven edges. No glints on it: short white lines down a dark band read as a paved road.
+- **A norther** drives soft tan dust and dead leaves. Never thin threads: tried, and they read as rain, which the record rules out.
 - **Ground** (`drawGroundTone`, `clump`): great soft patches of dry and damp grass, and tufts that grow in drifts with open ground between.
 - **Streets** that simply end run out into the grass.
 - **Air**: a few birds about once a minute, and the shadows of clouds, by day in fair weather. The clouds only where drawing is cheap.
@@ -45,8 +50,14 @@ rider, smoke or something lying down. The trees' are laid into the kept ground, 
 never more than half the page's time. A slow Chromebook therefore keeps what it had. Less motion (`prefers-reduced-motion`) holds the water, the
 fires, the birds and the clouds still.
 
+## 5b. What is said in a fight
+
+A battle's bubbles go through the same layout as every other (`speechLayout`): never one on another, five at most, and a line with no room waits
+up to nine seconds for it (`drawLines`, public/battle-view.js). The Alamo's assault had seven lying in a heap over the fort.
+
 ## 6. Checks
 
+tests/open-water.test.mjs (4), the assault's bubbles in tests/battle-alamo-view.test.mjs, each seen to fail with its fault put in;
 tests/light.test.mjs, with `npm run test:light-injections` (15 faults, all caught). `node scripts/look-shots.mjs --out <dir> --hours 12,18,22` takes
 pictures of one family's land and town at the hours asked for. Costs: docs/PERFORMANCE_RENDER.md. Same computer only: no Chromebook or projector.
 
