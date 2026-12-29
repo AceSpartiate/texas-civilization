@@ -28,6 +28,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { createClassroom, PACES } from '../server/app.mjs';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { GAIT_CEILING, SEEN_YARDS, TRAVEL_FADE_MS } from '../public/motion.js';
@@ -40,6 +41,9 @@ const WRITE = !process.env.PROOF_NO_WRITE;
 const SHOTS = 'docs/evidence/travel-drawn';
 /** Past this many miles the journey is played at the quick pace; under it, at the Study pace a class really uses. */
 const QUICK_ABOVE_MILES = 15;
+/** A deal this proof cannot measure anything on is dealt again, in a new run of it, this many times at most. */
+const DEALS = 6, deal = Number(process.env.TRAVEL_DEAL) || 1;
+let dealtAgain = null;
 const pass = [];
 const ok = (label, condition = true) => { assert.ok(condition, label); pass.push(label); console.log('PASS', label); };
 
@@ -157,8 +161,8 @@ try {
   const road = await page.evaluate(id => { const t = window.__snapshot.world.entities.find(entity => entity.id === id).travel; return { distance: +t.distance.toFixed(3), step: t.step, speed: t.speed, to: t.to }; }, main);
   record.person = main; record.road = road;
   // A family dealt right beside Gonzales has no road to measure any of this on. The world is dealt fresh every run, so
-  // this is a re-run and not a fault - and it is said plainly rather than left to fail as "0 frames" somewhere below.
-  assert.ok(road.distance >= 2, `this run dealt a family only ${road.distance} miles from Gonzales, which is too short a road to fade at all. Run it again.`);
+  // another is dealt, and it is said plainly rather than left to fail as "0 frames" somewhere below.
+  if (road.distance < 2) throw Object.assign(new Error(`a family only ${road.distance} miles from Gonzales, too short a road to fade at all`), { dealAgain: true });
 
   // ------------------------------------------------------- 1. the family's own view: a whole figure, walking, never faded
   await page.waitForTimeout(2000);
@@ -183,6 +187,14 @@ try {
   if (WRITE) await page.screenshot({ path: `${SHOTS}/follow-figure.png` });
 
   // ---------------------------------------- 2-6. pressed close in, every painted frame of the road from here to Gonzales
+  // Already out of sight: in a view this far out they cross their own land in a moment, and somebody out of sight cannot be watched
+  // until they arrive (owner, 2026-09-29; `unseenOnRoad`, public/app.js), so there is nothing left of this family's walk to measure.
+  // The world is dealt fresh every run, so another is dealt (seen 2026-12-28: about half the deals).
+  if (await page.locator(`.panel-portrait[data-portrait="${main}"]`).getAttribute('aria-disabled') === 'true') {
+    const title = await page.evaluate(id => window.__unseenOnRoad?.get(id) || '', main);
+    assert.match(title, /back in view when they arrive/, 'the portrait is held, and their row does not say why');
+    throw Object.assign(new Error(`out of sight after ${follow.length} frames of the family's own view: "${title}"`), { dealAgain: true });
+  }
   await page.locator(`.panel-portrait[data-portrait="${main}"]`).click();
   await page.waitForTimeout(1200);
   if (await page.locator('#selection-close').isVisible().catch(() => false)) await page.locator('#selection-close').click();
@@ -360,6 +372,9 @@ try {
   if (WRITE) await page.screenshot({ path: `${SHOTS}/arrived-figure.png` });
   assert.deepEqual(errors, [], 'the page raised errors');
   ok('the page raised no errors');
+} catch (error) {
+  if (!error.dealAgain || deal >= DEALS) throw error;
+  dealtAgain = error.message;
 } finally {
   // Printed here and not only asserted at the end: a page that throws on its first frame fails as a wait that timed out
   // somewhere else entirely, and this is the line that says why.
@@ -367,6 +382,10 @@ try {
   await browser.close();
   await app.close();
   rmSync(dir, { recursive: true, force: true });
+}
+if (dealtAgain) {
+  console.log(`deal ${deal} of ${DEALS} cannot be measured (${dealtAgain}); dealing another family`);
+  process.exit(spawnSync(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, TRAVEL_DEAL: String(deal + 1) } }).status ?? 1);
 }
 if (WRITE) {
   writeFileSync('docs/evidence/travel-drawn.json', `${JSON.stringify({

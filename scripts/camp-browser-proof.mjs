@@ -139,6 +139,18 @@ try {
   assert.equal(me().service.leave, 'open');
   observed.need = await student.evaluate(id => window.__familyPanel?.find(row => row.id === id)?.needs || null, person.id);
   await attention.click();
+  // The rider who brought the word may be talking with him in the camp, and a rider comes before the army's question (`NEED_KINDS`,
+  // public/family-panel.js). He is heard, and sent on, as a student does, and the "!" pressed again. Until 2026-12-28 a rider held at
+  // home by a child kept that one away from the camp; the family's questions at home send him on (sim/encounters.mjs `riderMustGo`).
+  const hearTheRider = async () => {
+    if (!(await student.evaluate(id => window.__familyPanel?.find(row => row.id === id)?.needs?.includes('rider'), person.id))) return false;
+    if (!(await student.locator('#encounter-close').isVisible())) await attention.click();
+    await student.locator('#encounter-close').click({ timeout: 15000 });
+    await student.waitForFunction(id => !window.__familyPanel?.find(row => row.id === id)?.needs?.includes('rider'), person.id, { timeout: 15000 });
+    return true;
+  };
+  await student.waitForFunction(id => window.__needOpened?.id === id, person.id, { timeout: 15000 });
+  if (await hearTheRider()) await attention.click();
   await student.waitForFunction(id => window.__needOpened?.id === id && window.__needOpened.kind === 'camp', person.id, { timeout: 15000 });
   const stay = student.locator('#selection-work [data-action="houston-answer"][data-answer="no"]');
   await stay.waitFor({ state: 'visible', timeout: 15000 });
@@ -151,10 +163,17 @@ try {
   await student.waitForFunction(id => !window.__snapshot?.world.entities.find(e => e.id === id)?.service?.leave, person.id, { timeout: 15000 });
   assert.equal(me().service.leave, 'no');
   assert.equal(me().service.status, 'serving');
+  await hearTheRider();
   await student.waitForFunction(id => document.querySelector(`.panel-row[data-entity-id="${id}"] .panel-attention`)?.hidden, person.id, { timeout: 15000 });
   ok('answering that he stays took the "!" away, and he is with the army still');
 
   // The Host reads what he is at, in words.
+  // A conversation done opens what waited behind it (`moveOn`, public/app.js): since 2026-12-28 that can be the family's question at
+  // home, on somebody else's row. Back to him by his portrait, as a student goes.
+  for (let tries = 0; tries < 5 && !(await icon('camp-drill').isVisible()); tries++) {
+    await student.locator(`.panel-portrait[data-portrait="${person.id}"]`).click();
+    await student.waitForTimeout(700);
+  }
   await icon('camp-drill').click();
   await student.waitForFunction(id => document.querySelector(`.panel-icon[data-entity-id="${id}"][data-key="camp-drill"]`)?.dataset.active === 'true', person.id, { timeout: 15000 });
   await host.waitForFunction(name => [...document.querySelectorAll('.host-people li')].some(li => li.textContent.includes(name) && /with Houston's army at .*: drilling with the company/.test(li.textContent)), person.name, { timeout: 15000 });
