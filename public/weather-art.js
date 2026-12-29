@@ -730,6 +730,41 @@ export function drawHighWater(ctx, courses, waterAt) {
   return { drawn, shut };
 }
 
+/**
+ * Where these courses come to the shore of open water, in or out, each with the water's width there: `inside(x, y)` says what is open
+ * water. Only on the screen, and none for a course too narrow to see a mouth on.
+ */
+export function riverMouths(courses, inside, bounds) {
+  const mouths = [];
+  for (const course of courses) {
+    if (!(course.width >= 6) || !(course.points?.length > 1)) continue;
+    const off = course.width * 14; let was = null;
+    for (const p of curvePoints(course.points)) {
+      if (p.x < -off || p.y < -off || p.x > bounds.width + off || p.y > bounds.height + off) { was = null; continue; }
+      const now = inside(p.x, p.y);
+      if (was !== null && now !== was) mouths.push({ x: p.x, y: p.y, width: course.width });
+      was = now;
+    }
+  }
+  return mouths;
+}
+/**
+ * The silt a river in flood carries out into the bay, lake or pond it runs through: a cloud of it at each mouth (`riverMouths`, with the
+ * level there as `water`), thinning as it goes, so the muddy water is in the pond and not a strip across it (owner, 2026-12-29).
+ * The caller clips to the open water.
+ */
+export function drawSilt(ctx, mouths) {
+  let drawn = 0;
+  for (const { x, y, width, water } of mouths) {
+    if (!(water > WATER_HIGH * 0.75)) continue;
+    const rise = smoothStep(WATER_HIGH * 0.75, 1, water), over = smoothStep(WATER_SHUT - 0.08, Math.min(1, WATER_SHUT + 0.1), water);
+    const reach = width * (1.08 + rise * 0.45 + over * 1.6) * (6.5 - 2.5 * over), cloud = ctx.createRadialGradient(x, y, 0, x, y, reach), [r, g, b] = [1, 3, 5].map(i => parseInt(FLOOD.body.slice(i, i + 2), 16));
+    for (const [at, alpha] of [[0, .9], [.16, .8], [.32, .58], [.5, .34], [.7, .14], [.86, .04], [1, 0]]) cloud.addColorStop(at, `rgba(${r},${g},${b},${alpha * (.55 + .45 * smoothStep(0, .4, rise))})`);
+    ctx.fillStyle = cloud; ctx.fillRect(x - reach, y - reach, reach * 2, reach * 2); drawn++;
+  }
+  return drawn;
+}
+
 /** Small, bounded screen-space current marks, prepared only when the ground changes.
  * They are presentation data, never simulated water or knowledge of hidden events. */
 export function floodCurrentMarks(courses,waterAt,bounds) {

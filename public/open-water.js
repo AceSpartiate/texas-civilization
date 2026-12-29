@@ -23,6 +23,32 @@ export function tracePath(ctx, rings, { longest = Infinity, shore = false } = {}
   }
 }
 
+/** Keep what is drawn next off the open water: `waters` are its pieces, each its rings on the screen. The caller saves and restores. */
+export function clipToLand(ctx, waters, { longest = Infinity } = {}) {
+  const { width, height } = ctx.canvas;
+  for (const rings of waters) { ctx.beginPath(); ctx.rect(-10, -10, width + 20, height + 20); tracePath(ctx, rings, { longest }); ctx.clip('evenodd'); }
+}
+
+/** How much of a river is left, by how far into the open water it has come: each step is a stroke along the shore, none finer than can be seen. */
+const fadeSteps = depth => Math.max(2, Math.min(8, Math.round(depth / 4)));
+/**
+ * The open water alone, all there `depth` pixels from the shore and nothing at it, onto an empty layer. Laid over a river it is lost
+ * in the lake a little way in (owner, 2026-12-29: "the river doesn't seem to flow naturally from/through the lakes and ponds"), and
+ * taken out of a layer (`destination-out`) it does the same to whatever is on it. An edge of the surveyed box is not a shore.
+ */
+export function drawOpenWaterOver(ctx, waters, scale, depth) {
+  const longest = SHORE_MILES * scale, steps = fadeSteps(depth);
+  for (const rings of waters) {
+    ctx.save(); ctx.beginPath(); tracePath(ctx, rings, { longest }); ctx.clip('evenodd');
+    drawOpenWater(ctx, rings, scale);
+    ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath(); tracePath(ctx, rings, { longest, shore: true });
+    // Widest first: what is left after the strokes over a place goes evenly from all of it at `depth` to none at the shore.
+    for (let i = steps; i > 0; i--) { ctx.globalAlpha = 1 / i; ctx.lineWidth = 2 * depth * i / steps; ctx.stroke(); }
+    ctx.restore();
+  }
+}
+
 /** Whether a point is in the water these rings bound: an island is a ring within a ring. Every ring in the point's own units. */
 export function inOpenWater(x, y, rings) {
   let inside = false;

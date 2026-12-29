@@ -1,5 +1,12 @@
 # Claude handoff — Astra foundation
 
+## Rivers run into their lakes — 2026-12-29 (branch `river-1229`)
+
+Owner, with a picture of April 20 at San Jacinto: *"Do you see how the river doesn't seem to flow naturally from/through the lakes and ponds?"* The river,
+its banks and its flood were laid over the open water. docs/LIGHT.md §4. Banks stop at the shore, the river fades into the water, and a flood spreads silt.
+`npm run test:water-mouths` looks at the pond itself (fails on v2026.12.29.2, both fair and in flood); tests/open-water.test.mjs +2, each failed under its
+injection. `node scripts/water-look.mjs --out <dir>` photographs the river mouths, for the eye.
+
 ## Released as v2026.12.29.2 — 2026-12-29
 
 Game review, group 8 (3cf8e88a), the last of the eight. Unit suite 2,599 pass, 0 fail; all 126 browser proofs passed first time. The packaged game was

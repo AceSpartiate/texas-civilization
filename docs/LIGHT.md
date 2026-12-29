@@ -37,6 +37,12 @@ rider, smoke or something lying down. The trees' are laid into the kept ground, 
 - **Bays, lakes and the Gulf** (public/open-water.js): the map's outline of them goes a quarter mile to a step, so close in a bay was a blue
   diamond with ruled sides and oaks standing in it. The drawing rounds the shore (the data is unchanged) and gives it a bank, shallows and foam;
   no scatter or tree stands in it. The surveyed box's own edge keeps its corners and has no bank.
+- **A river runs into its lakes** (owner, 2026-12-29: *"the river doesn't seem to flow naturally from/through the lakes and ponds"*, of the pond
+  below the San Jacinto). It was laid over them as a road is, banks and all, and a flood ended in the bay with a blunt end. Now its banks stop at
+  the shore, and the open water is laid once more over its end, thinning out to the shore (`drawOpenWaterOver`), so the river is lost a little way in;
+  creeks, the flood and the woods' green go the same way. A river in flood carries a cloud of silt out at each mouth (`riverMouths`, `drawSilt`). No
+  glints or current of the river's own inside open water. Redrawing the ground costs about 5 to 35 ms more where open water is in view, slowed six
+  times; a frame that only moves people costs what it did. ceiling: the pond itself is still the map's quarter-mile outline, rounded.
 - **A river in flood** is murky green with broken, uneven edges. No glints on it: short white lines down a dark band read as a paved road.
 - **A norther** drives soft tan dust and dead leaves. Never thin threads: tried, and they read as rain, which the record rules out.
 - **Ground** (`drawGroundTone`, `clump`): great soft patches of dry and damp grass, and tufts that grow in drifts with open ground between.

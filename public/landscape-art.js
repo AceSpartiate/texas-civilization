@@ -44,16 +44,19 @@ function onCurve(points,segments,spacing,visit,bounds){
 // ever visited (the loop above clips first), so the number is a budget for a frame rather than
 // for a river, and this is what a full screen of the widest water actually asks for.
 const CAP=2600;
-export function drawWater(ctx,points,width){
+// `bank` and `water` draw the one without the other: a river running into a lake has its banks as far as the shore and its water
+// a little way in (public/app.js `drawCourses`).
+export function drawWater(ctx,points,width,{bank=true,water=true}={}){
   // Only the stretch that can reach the screen is laid down: the widest stroke's half, and the reeds and rocks on the bank.
   const {segments,count}=visibleSegments(points,ctx.canvas.width,ctx.canvas.height,width+48);if(!count)return;
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   // A bank to stand on (owner, 2026-12-29; docs/LIGHT.md): damp grass, bare sand, the shade the near bank throws on the water,
   // a broken line of foam along both sides, and the bed going down from the shallows to the dark of the channel.
   const detail=ramp(width,6,12);
-  if(detail>0){const was=ctx.globalAlpha;ctx.globalAlpha=was*.3*detail;stroke(ctx,points,'#5c6a42',width+Math.min(26,width*.6),segments);ctx.globalAlpha=was;}
-  stroke(ctx,points,'#798666',width+Math.min(12,width*.35),segments);
-  stroke(ctx,points,'#b6aa7d',width+Math.min(6,width*.18),segments);
+  if(bank&&detail>0){const was=ctx.globalAlpha;ctx.globalAlpha=was*.3*detail;stroke(ctx,points,'#5c6a42',width+Math.min(26,width*.6),segments);ctx.globalAlpha=was;}
+  if(bank){stroke(ctx,points,'#798666',width+Math.min(12,width*.35),segments);
+  stroke(ctx,points,'#b6aa7d',width+Math.min(6,width*.18),segments);}
+  if(!water){ctx.restore();return;}
   for(const [i,color] of ['#8fb9a8','#84b2a5','#78a9a1','#6ca09c','#609697','#558c91','#4b838b','#46818d'].entries())stroke(ctx,points,color,width*(1-i*.09),segments);
   if(detail>0){
     const was=ctx.globalAlpha,shade=Math.min(7,width*.07);
