@@ -3432,6 +3432,8 @@ function advanceChore(world, household, entity, { beginTravel, modeAvailability 
         : killHog(world, household, entity);
       step = { produce: { food: kept } };
     }
+    // Looking for food on auto, with none in the house (sim/auto.mjs `lookForFood`): eaten as it is found, and never in the store.
+    if (step.forage && state.hungry) { household.found = { until: world.minute + 1440 }; continue; }
     if (step.produce) {
       // What a trip brings home is what they can carry home. The kill is the kill; how
       // much of it reaches the family is the decision they made when they set out, and

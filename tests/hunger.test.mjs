@@ -8,7 +8,7 @@ import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction, projectWorld, rollFamily, stepWorld, validateWorld } from '../sim/world.mjs';
 import { beginSecondPeriod } from '../sim/periods.mjs';
 import { flee, flightProjection, share, turnHome } from '../sim/scrape.mjs';
-import { canAnswerCalls, canFight, eatenADay, sexOf } from '../sim/family.mjs';
+import { ageNow, canAnswerCalls, canFight, eatenADay, sexOf } from '../sim/family.mjs';
 import { LEFT_FOOD_DAYS, PRISONER_SHARE, overtake } from '../sim/road.mjs';
 import { settleMeans } from '../sim/means.mjs';
 import { diedAChild } from '../sim/disease.mjs';
@@ -20,7 +20,7 @@ import { homeMiles, NEAR_MILES } from '../sim/neighbourly.mjs';
 import { QUESTION_BUDGETS } from '../sim/decision-budget.mjs';
 import {
   DEATH_AT, HANDOVER_DAYS, STARVING_AT, WEAK_AT, advanceHunger, ate, dailyDraw, feedOnHandover, hungerPace, hungerStride, hungerWeight, larderShown,
-  recoverOverWinter,
+  FOUND_SHARE, livingOnFound, recoverOverWinter,
 } from '../sim/hunger.mjs';
 import { setAbsent } from '../sim/absence.mjs';
 import { createClassroom } from '../server/app.mjs';
@@ -514,4 +514,55 @@ test('handed over: a student who joins late into a family the computer was playi
 
 test('the claims are registered', () => {
   for (const id of ['FIC-GONZ-995', 'FIC-GONZ-996', 'FIC-GONZ-997', 'FIC-GONZ-998', 'FIC-GONZ-999']) assert.match(history, new RegExp(`\\| \\*\\*${id}\\*\\* \\|`), `${id} is not in HISTORY.md`);
+});
+
+/** A family at its screen with nothing in the house, its grown people on auto at planting with no seed: work that cannot be done. */
+function autoAndEmpty(seed) {
+  const world = landed(seed), household = world.households['hh-1'];
+  emptyLarder(world, household);
+  household.resources.seed = 0; household.resources.money = 0;
+  const grown = members(world, household).filter(person => (ageNow(world, person) ?? 30) >= 16);
+  for (const person of grown) { person.auto = true; person.order = { chore: 'plant-field', mode: null }; }
+  return { world, household, grown };
+}
+
+test('auto: out of food with their own work not to be done, one of the family looks for some, and it never reaches the store', () => {
+  const { world, household, grown } = autoAndEmpty('hunger-auto-1');
+  stepWorld(world);
+  const out = grown.filter(person => person.chore?.hungry);
+  assert.equal(out.length, 1, `${out.length} of the family went to look for food`);
+  assert.ok(['fish-the-water', 'gather-oysters', 'cut-bee-tree', 'take-small-game'].includes(out[0].chore.id));
+  assert.match(projectWorld(world, 'hh-1', 'student', { includeMap: false }).entities.find(one => one.id === out[0].id).autoTask.says, /looking for food/);
+  assert.equal(world.events.filter(event => event.householdId === 'hh-1' && /gone to look for some/.test(event.text)).length, 1);
+  for (let t = 0; t < 60 && out[0].chore?.hungry; t++) { stepWorld(world); assert.ok(household.resources.food < 1, 'a haul found on auto went into the store'); }
+  assert.ok(household.found?.until > world.minute, 'nothing was found');
+  assert.equal(out[0].foraged, undefined, 'a day\'s fishing was used up, and the student could not send them for a whole haul');
+  validateWorld(world);
+});
+
+test('auto: what is found is half of what is wanted, so hunger comes on half as fast and is never won back', () => {
+  const { world, household, grown } = autoAndEmpty('hunger-auto-2'), one = grown[0];
+  assert.equal(livingOnFound(world, household), false);
+  ate(world, household, [one], 1, 0, 1); const alone = one.hunger.want;
+  household.found = { until: world.minute + 1440 };
+  ate(world, household, [one], 1, 0, 1);
+  assert.ok(Math.abs(one.hunger.want - alone * (2 - FOUND_SHARE)) < .001, `want went from ${alone} to ${one.hunger.want}`);
+  household.found.until = world.minute;
+  assert.equal(livingOnFound(world, household), false, 'one day\'s finding fed them the next');
+});
+
+test('auto: a family nobody helps still starves', () => {
+  const { world, household } = autoAndEmpty('hunger-auto-3'), from = world.minute;
+  // Nothing from the garden, the only other thing that comes in by itself: the finding alone is on trial.
+  let first = null;
+  for (let t = 0; t < 700 && first === null && world.status === 'running'; t++) { household.resources.food = 0; stepWorld(world); if (members(world, household).some(person => person.health?.starved)) first = (world.minute - from) / DAY; }
+  assert.ok(first !== null, 'nobody starved: auto kept the family alive by itself');
+});
+
+test('auto: with food in the house, with their own work to do, or with the student away, nobody looks for food by themself', () => {
+  for (const [why, change] of [['food in the house', ({ household }) => { household.resources.food = 20; }], ['work to do', ({ grown }) => { for (const person of grown) person.order.chore = 'fish-the-water'; }], ['the student away', ({ world, household }) => setAbsent(world, household, true)]]) {
+    const set = autoAndEmpty(`hunger-auto-4-${why}`); change(set); stepWorld(set.world);
+    if (why === 'work to do') assert.ok(set.grown.some(person => person.chore?.id === 'fish-the-water'), 'nobody went fishing as told');
+    assert.ok(!set.grown.some(person => person.chore?.hungry), `they went to look for food with ${why}`);
+  }
 });

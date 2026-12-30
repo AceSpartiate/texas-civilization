@@ -561,8 +561,14 @@ crop left, the house left empty); and the preparation works on the same news. `F
   the computer): the wait came down from 17 hours to 10, but **no fewer people died**. Deaths a family: 0.24 leaving on the order, 0.30
   leaving early with the full wait, 0.30 with half. What kills is the measles and whooping cough of the crowded camps (docs/DISEASE.md
   §3.4), and an early family is camped there 23 days for 9. With its camp apart from the crowd as well (`camp-apart`, which a student can
-  already choose) it was 0.19. Being taken by the Mexican army is rarer for going early: 0.04 a family for 0.11. Whether an early family
-  should have its own ground without being asked is the owner's to say.
+  already choose) it was 0.19. Being taken by the Mexican army is rarer for going early: 0.04 a family for 0.11.
+- **Ground of its own** (owner, 2026-12-30: *"Yes, their own ground"*; `FIC-GONZ-1250`; `ownGround`, sim/scrape.mjs): a family gone before its order
+  camps apart from the crowd at every river it waits at and at its refuge, without being asked, and without the half day at the river that moving the
+  camp costs anybody else. It takes none of the sickness going round there and its water is its own; it cannot trade with the families camped there.
+  The card says both before the family goes, and the journal says so at the refuge. **Measured 2026-12-30**, the same
+  study with the game's own rule: 0.19 deaths a family, against 0.24 going on the order and 0.30 going early into the crowd; measles took 3 for 17 and whooping
+  cough none for 13. ceiling: the computer plays every family there and none goes hungry; a student's family is camped some 24 days with nobody to trade
+  with, and must fish, hunt or bring enough.
 - **Its order never comes**: the settlement's day passes a family already gone. The flashback shows *"The family did not wait for an
   order to leave..."*, and the ending *"They went before any order came, on the word they had heard, and lost the corn in the
   field."*

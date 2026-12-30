@@ -2343,6 +2343,12 @@ Evidence: tests/short-bar.test.mjs (9) and tests/simple-ui.test.mjs (7), every o
 `npm run test:simple-ui` (docs/evidence/simple-ui-browser.json and its pictures); the regressions put back are
 docs/evidence/simple-ui-injections.json (21 unit, 6 in the browser, all caught). Same computer, headless Chrome: no Chromebook.
 
+## Amendment, 2026-12-30 — out of food, somebody on Auto looks for some
+
+Owner, by multiple choice, changing the rule of 2026-09-25 (§16) that a person on Auto whose task cannot be done works about the place: *"#1 [yes, look for
+food], but they should still be able to starve without player intervention."* The row says *"Auto: looking for food, for there is none in the house. It will
+not be enough."* The rule and its measure are docs/HUNGER.md §12.
+
 ## Amendment, 2026-12-28 — Auto asks for a job; two works lit; one hunger warning (game review, "Do 1-6 in order")
 
 - **Auto asks first.** Pressing *Auto* on somebody with nothing to keep at opens `#auto-ask` (public/auto-ask.js): "What should Hiram keep

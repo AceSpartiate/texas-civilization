@@ -7,11 +7,11 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { pathToFileURL } from 'node:url';
 const ARMS = ['order', 'early-1', 'early-.5', 'early-.5apart'];
 if (isMainThread) {
-  const [tree, n, w] = [process.argv[2], +process.argv[3], +process.argv[4]], queue = Array.from({ length: n }, (_, i) => `ew-${i}`), rows = [];
+  const [tree, n, w] = [process.argv[2], +process.argv[3], +process.argv[4]], queue = Array.from({ length: n }, (_, i) => `ew-${i}`), rows = []; let done_ = 0;
   await Promise.all(Array.from({ length: Math.min(w, n) }, () => new Promise(done => {
     const one = new Worker(new URL(import.meta.url), { workerData: { tree } });
     const next = () => { const seed = queue.shift(); if (seed) one.postMessage(seed); else { one.terminate(); done(); } };
-    one.on('message', m => { rows.push(...m); next(); }); one.on('error', e => { console.log('ERR', e.stack); done(); }); next();
+    one.on('message', m => { rows.push(...m); console.log(`class ${++done_} of ${n}`); next(); }); one.on('error', e => { console.log('ERR', e.stack); done(); }); next();
   })));
   const mean = a => a.reduce((s, v) => s + v, 0) / (a.length || 1), by = arm => rows.filter(r => r.arm === arm), base = new Map(by('order').map(r => [r.id, r]));
   for (const zone of [null, true, false]) for (const arm of ARMS) {
@@ -42,7 +42,8 @@ if (isMainThread) {
             for (const id of [main, ...h.members]) { try { applyAction(world, h.id, { action: 'flee', entityId: id, take, refuge }); everEarly.add(`${seed}/${h.id}`); k.left = (world.minute - start) / 1440; break; } catch { /* another hand */ } } } }
           if (!f) { k.home += days; continue; }
           if (f.crossing) { if (f.crossing.siteId !== k.at) { k.at = f.crossing.siteId; k.crossings++; if (f.early && share !== null) { const helpSick = h.members.some(id => world.entities[id].health?.condition === 'sick' && (world.entities[id].age ?? 99) < 10) ? .5 : 1; f.crossing.until = world.minute + 18 * 60 * Math.min(share, helpSick); } } k.wait += days * 24; }
-          if (apart && f.early) { const c = f.crossing?.siteId || (f.status === 'refuged' ? f.refuge : null); if (c) f.apart = c; }
+          // Since 2026-12-30 the game gives an early family its own ground (`ownGround`): `apart` is the game's rule, the others are without it.
+          if (!apart && f.early) delete f.apart;
           if (f.status === 'fled') { k.fled = true; k.road += days; if (!k.left) k.left = (world.minute - start) / 1440; } else if (f.status === 'refuged') k.refuge += days; else k.home += days;
         }
       }

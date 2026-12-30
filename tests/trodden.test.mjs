@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { clearOf, drawTrodden, pieces, sides, stretches, turned, wornRing } from '../public/trodden.js';
+import { clearOf, drawTrodden, landings, pieces, sides, stretches, turned, wornRing } from '../public/trodden.js';
 import { curvePoints } from '../public/weather-art.js';
 import { useTextureSource } from '../public/ground-texture.js';
 
@@ -83,4 +83,23 @@ test('the map lays its roads and its towns together, and a town keeps its ruled 
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.equal((app.match(/drawTrodden\(ground,/g) || []).length, 1); assert.doesNotMatch(app, /drawTownGround|drawGonzalesGround|drawBexarGround|drawRoad\(/);
   assert.match(app, /feature\.kind==='town'&&camera\.scale>=200/);
+});
+
+test('at a ferry over open water the road ends on each bank, dry, and only the ferry is between', () => {
+  // A bay from 4 to 6, and a pond further on that is no business of the ferry's.
+  const wet = x => (x > 4 && x < 6) || (x > 9 && x < 9.5), road = [{ x: 0, y: 0 }, { x: 5, y: .2 }, { x: 12, y: 0 }], found = landings(road, { x: 5, y: .3 }, wet, 3);
+  assert.ok(Math.abs(found.a.x - 4) < .01 && Math.abs(found.b.x - 6) < .01, `the landings are at ${found.a.x} and ${found.b.x}`);
+  assert.ok(!wet(found.a.x) && !wet(found.b.x), 'a landing stands in the water');
+  assert.ok(found.from < found.to);
+  assert.equal(landings(road, { x: 5, y: 2 }, wet, 3), null, 'a road two miles from the ferry was cut');
+  assert.equal(landings(road, { x: 2, y: 0 }, wet, 1), null, 'a road with no water by the ferry was cut');
+  assert.equal(landings([{ x: 5, y: 0 }, { x: 12, y: 0 }], { x: 5, y: 0 }, wet, 3), null, 'a road that begins in the water has no near bank');
+});
+
+// What the page really draws there is looked at by `npm run test:water-mouths` (scripts/water-look.mjs --check).
+test('the page cuts the road at Lynch\'s landings and draws the ferry between them', () => {
+  const page = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(page, /splitAlong\(route\.points\.filter\(Boolean\), over\.from\)\[0\], splitAlong\(route\.points\.filter\(Boolean\), over\.to\)\[1\]/);
+  assert.match(page, /if \(!over\) trod\.ways\.push/);
+  assert.match(page, /if \(banked\) \{ const a = camera\.toScreen\(banked\.a\), b = camera\.toScreen\(banked\.b\); drawFerry\(/);
 });

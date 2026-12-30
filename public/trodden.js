@@ -32,6 +32,30 @@ export function turned(points, round) {
   out.push(points.at(-1)); return out;
 }
 
+/**
+ * Where a road comes to open water at a ferry and where it leaves it (owner, 2026-12-30: "Stop at the banks"): `{ a, b, from, to }`, the two
+ * landings and how far along the road each is, or null for a road that does not come by the ferry (`at`) or meets no water there. `wet(x, y)`
+ * says whether a place is water; everything in the road's own units. The water is the one stretch by the ferry, within `reach` along the road.
+ */
+export function landings(points, at, wet, reach) {
+  let along = 0, best = null; const legs = [];
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], b = points[i], long = Math.hypot(b.x - a.x, b.y - a.y); if (!long) continue;
+    const t = Math.max(0, Math.min(1, ((at.x - a.x) * (b.x - a.x) + (at.y - a.y) * (b.y - a.y)) / (long * long))), away = Math.hypot(at.x - a.x - (b.x - a.x) * t, at.y - a.y - (b.y - a.y) * t);
+    if (!best || away < best.away) best = { away, along: along + long * t };
+    legs.push({ a, b, long, start: along }); along += long;
+  }
+  if (!best || best.away > reach / 4) return null;
+  const point = d => { const leg = legs.find(leg => d <= leg.start + leg.long) || legs.at(-1), t = Math.max(0, Math.min(1, (d - leg.start) / leg.long)); return { x: leg.a.x + (leg.b.x - leg.a.x) * t, y: leg.a.y + (leg.b.y - leg.a.y) * t }; };
+  const in_ = d => { const p = point(d); return wet(p.x, p.y); }, step = reach / 160;
+  let from = null, to = null;
+  for (let d = Math.max(0, best.along - reach); d <= Math.min(along, best.along + reach); d += step) if (in_(d)) { from ??= d; to = d; }
+  if (from === null || from === 0 || to + step > along) return null;
+  const bank = (dry, sunk) => { for (let i = 0; i < 12; i++) { const mid = (dry + sunk) / 2; if (in_(mid)) sunk = mid; else dry = mid; } return dry; };
+  from = bank(Math.max(0, from - step), from); to = bank(to + step, to);
+  return { a: point(from), b: point(to), from, to };
+}
+
 const NEAR = 64;
 /** A way's pieces as drawn, by each square of the screen they come within a square of: what a point beside it has to be measured against. */
 export function pieces(runs) {

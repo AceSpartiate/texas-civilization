@@ -1,7 +1,8 @@
 // Pictures of the places where the map's rivers and creeks run into its bays, lakes and ponds, for looking at the drawing
 // (docs/LIGHT.md): the same places, fair and in flood, at a Chromebook's 1366 x 768. Writes to a folder given. 
 // With --check (npm run test:water-mouths) it looks at the pond below the San Jacinto itself: the river leaves no stripe
-// across it, fair or in flood, and the river on the land is the same water as the pond. Same computer only.
+// across it, fair or in flood, and the river on the land is the same water as the pond; and at Lynch's ferry that the road stops at each
+// bank (owner, 2026-12-30). Same computer only.
 //   node scripts/water-look.mjs --out <dir> [--root <tree>] [--places field,bay] [--water 0,0.6,0.95] [--day 40]
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -51,6 +52,21 @@ try {
       }
       console.log(name, water, JSON.stringify(await page.evaluate(() => ({ camera: window.__camera && { x: window.__camera.cx, y: window.__camera.cy, s: window.__camera.scale }, ground: window.__weatherGround?.flooded, draw: window.__animation?.drawMs }))));
     }
+  }
+  if (CHECK) {
+    // Lynch's ferry: the road's own dirt on the land beyond each landing, and none of it over the water between them.
+    const ferry = await page.evaluate(() => { const s = Object.values(window.__snapshot.world.map.sites).find(s => s.id === 'lynchs-ferry'); return { x: s.x, y: s.y }; });
+    await page.evaluate(view => window.__stand(view), { cx: ferry.x, cy: ferry.y, scale: 900 }); await page.waitForTimeout(1500);
+    const seen = await page.evaluate(() => {
+      const banks = window.__ferryBanks?.['lynchs-ferry'], world = window.__snapshot.world; if (!banks) return null;
+      const road = world.map.routes[banks.routeId].points, camera = window.__camera, canvas = document.querySelector('#world-map'), ctx = canvas.getContext('2d');
+      const at = d => { for (let i = 1; i < road.length; i++) { const a = road[i - 1], b = road[i], l = Math.hypot(b.x - a.x, b.y - a.y); if (d <= l) return { x: a.x + (b.x - a.x) * d / l, y: a.y + (b.y - a.y) * d / l }; d -= l; } return road.at(-1); };
+      const dirt = (from, to) => { let on = 0; for (let i = 0; i < 60; i++) { const p = at(from + (to - from) * i / 59), x = Math.round((p.x - camera.cx) * camera.scale + canvas.width / 2), y = Math.round((p.y - camera.cy) * camera.scale + canvas.height / 2), d = ctx.getImageData(x - 1, y - 1, 3, 3).data; let r = 0, b = 0; for (let k = 0; k < 36; k += 4) { r += d[k] / 9; b += d[k + 2] / 9; } if (r > 165 && r - b > 30) on++; } return on / 60; };
+      const wide = banks.to - banks.from; return { over: dirt(banks.from + wide * .2, banks.to - wide * .2), before: dirt(banks.from - .12, banks.from - .05), after: dirt(banks.to + .05, banks.to + .12) };
+    });
+    const good = seen && seen.over < .1 && seen.before > .8 && seen.after > .8;
+    console.log(`${good ? 'PASS' : 'FAIL'} Lynch's ferry: the road's dirt along its line ${seen ? `on the near bank ${seen.before.toFixed(2)}, over the water ${seen.over.toFixed(2)} (under 0.1 wanted), on the far bank ${seen.after.toFixed(2)}` : 'has no landings'}`);
+    if (!good) failed.push('ferry');
   }
 } finally { await browser.close(); await app.close(); }
 if (failed.length) process.exit(1);

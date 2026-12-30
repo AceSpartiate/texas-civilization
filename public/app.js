@@ -32,9 +32,9 @@ import { beginTownLabels, queueTownLabel, drawTownLabels, townDrawables, townTro
 import { placeSprite } from '/place-art.js';
 import { renderInterior, clearInteriorChoice } from '/interior.js';
 import { TOWN_LAYOUTS, townPoint } from '/town-layouts.js';
-import { SHORE_MILES, clipToLand, inSight, waterTest } from '/open-water.js';
+import { SHORE_MILES, clipToLand, inOpenWater, inSight, waterTest } from '/open-water.js';
 import { drawWaterBody, naturalShore } from '/water-body.js';
-import {drawTrodden} from '/trodden.js';
+import {drawTrodden,landings} from '/trodden.js';
 import {drawWater,drawCrossing,drawFerry,crossingAngle} from '/landscape-art.js';
 import {groundPattern,layPrairie,paveWay} from '/ground-texture.js';
 import {visibleSegments} from '/curve.js';
@@ -2935,6 +2935,21 @@ function openWaters(levels, camera, canvas) {
   watersOf.set(camera, { levels, width: canvas.width, height: canvas.height, waters });
   return waters;
 }
+/**
+ * The banks a ferry over open water runs between, `{ routeId, a, b, from, to }` in miles (public/trodden.js `landings`), or null: Lynch's, whose road
+ * was drawn on across the bay (owner, 2026-12-30: "Stop at the banks"). By the whole shore and not the view's piece of it, so a bank off the
+ * screen is where it is. Kept for each shore the zoom draws.
+ */
+const banksOf = new WeakMap();
+function ferryBanks(world, levels, camera, site) {
+  if (!levels || site.kind !== 'ferry' || !site.span || camera.scale < LANDING_LEGIBLE) return null;
+  let kept = banksOf.get(levels); if (!kept) banksOf.set(levels, kept = new Map());
+  const band = lineBand(levels.province.bands, camera.scale), key = `${site.id}:${band}`; if (kept.has(key)) return kept.get(key);
+  const reach = site.span * 2, rings = (levels.province.sea[band] || []).filter(ring => { const box = lineBox(ring); return ring.length > 2 && box.maxX >= site.x - reach && box.minX <= site.x + reach && box.maxY >= site.y - reach && box.minY <= site.y + reach; }).map(naturalShore);
+  let found = null;
+  for (const route of Object.values(world.map?.routes || {})) { if (route.kind !== 'road') continue; const banks = landings(route.points.filter(Boolean), site, (x, y) => inOpenWater(x, y, rings), reach); if (banks) { found = { routeId: route.id, ...banks }; break; } }
+  kept.set(key, found); return found;
+}
 /** The water laid down when the ground was last drawn (public/water-body.js), and what each course's level was then. */
 let laidWater = null;
 /** The level where a course runs, read at its own middle: a river crossing a region boundary takes what it meets. Of the fade-free weather, as the ground's. */
@@ -4478,6 +4493,8 @@ function drawWorldNow(world) {
   const worldOrigin = camera.toScreen({ x: 0, y: 0 }), roadTile = Math.max(40, Math.min(46, camera.scale * .012 + camera.figure * .22) * 2.6);
   // Every way in view is gathered and laid as one trodden ground (public/trodden.js), the towns' streets and squares with the roads.
   const trod = { ways: [], squares: [], aprons: [] }, crossings = [];
+  // A road that comes to a ferry over open water stops at each bank, and only the ferry goes over (`ferryBanks`).
+  const banks = ground ? Object.values(world.map?.sites || {}).filter(site => site.kind === 'ferry' && site.span).map(site => ferryBanks(world, levelsOf(world), camera, site)).filter(Boolean) : [];
   if (ground) for (const route of Object.values(world.map?.routes || {})) {
     const ctx = ground, width = wayWidth(route, camera), shows = wayShows(route, camera, ctx.canvas, width);
     const points = shows ? route.points.filter(Boolean).map(camera.toScreen) : [];
@@ -4496,7 +4513,9 @@ function drawWorldNow(world) {
     if (worn.length > 1) {
       // The painted road tile (public/ground-texture.js), one size for a road and a track at this zoom so the two meet as one
       // ground, pinned to the world's origin so the dirt stays where it lies as the map is dragged.
-      trod.ways.push({ kind: 'road', points: worn, width });
+      const over = banks.find(one => one.routeId === route.id);
+      if (!over) trod.ways.push({ kind: 'road', points: worn, width });
+      else for (const part of [splitAlong(route.points.filter(Boolean), over.from)[0], splitAlong(route.points.filter(Boolean), over.to)[1]]) trod.ways.push({ kind: 'road', points: part.map(camera.toScreen), width });
     }
     // A family's lane wades the smaller water between its house and the road (sim/colonies-region.mjs), as the roads do;
     // a road's wade is a ford of the map's, and a lane's is drawn as the same ford, where the lane meets the water as it
@@ -4745,7 +4764,11 @@ function drawWorldNow(world) {
         // Open water drawn as the sea's, not as a line (Lynch's ferry): the build measured it bank to bank (`span`).
         const length = world.map?.source ? Math.max(creek ? 8 : 12, creek ? width * 2.2 : camera.scale * .065, (site.span || 0) * camera.scale * 1.1) : Math.max(12, camera.figure * 1.8);
         // The road's width as the roads above are drawn, so the river can be laid back over it between the landings.
-        if (site.kind === 'ferry') drawFerry(ground, at.x, at.y, Math.max(length, width * 1.8 * (site.oblique || 1)), angle, camera.figure, Math.max(2, Math.min(46, camera.scale * .012 + camera.figure * .22)));
+        const banked = ferryBanks(world, levelsOf(world), camera, site);
+        // Over open water, from the one landing to the other, where its road stops.
+        if (!audit && banked) (window.__ferryBanks ||= {})[site.id] = banked;
+        if (banked) { const a = camera.toScreen(banked.a), b = camera.toScreen(banked.b); drawFerry(ground, (a.x + b.x) / 2, (a.y + b.y) / 2, Math.hypot(b.x - a.x, b.y - a.y), Math.atan2(b.y - a.y, b.x - a.x), camera.figure); }
+        else if (site.kind === 'ferry') drawFerry(ground, at.x, at.y, Math.max(length, width * 1.8 * (site.oblique || 1)), angle, camera.figure, Math.max(2, Math.min(46, camera.scale * .012 + camera.figure * .22)));
         else drawCrossing(ground, at.x, at.y, length, angle, site.kind === 'bridge');
         if (!audit) (window.__crossingsDrawn ||= {})[site.id] = { kind: site.kind, x: Math.round(at.x), y: Math.round(at.y) };
       }

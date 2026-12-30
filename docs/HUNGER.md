@@ -328,6 +328,22 @@ periods; *milking* is *playing* with the youngest free person of seven or more s
 - *Playing* lost the road cow's free 0.2 a day; nothing measurable came of it in three classes.
 - [evidence/milking-balance.json](evidence/milking-balance.json).
 
+## 12. Looking for food on Auto (owner-decided 2026-12-30)
+
+Asked whether people on Auto whose own work cannot be done should look for food when the family runs out, the owner answered: *"#1 [yes], but they
+should still be able to starve without player intervention."* `FIC-GONZ-1249`; `sim/auto.mjs` `lookForFood`; `sim/hunger.mjs` `FOUND_SHARE`, `livingOnFound`.
+
+- **When**: the store is empty, and the task somebody at home on Auto keeps at cannot be done now. A task that can be done is still done. Not for a
+  family whose student is away (the director feeds it) or that nobody plays.
+- **What**: one of the family at a time, once a day, to the nearest of: the water, the oyster beds, a bee tree, small game (which takes the rifle
+  and a shot, and so comes last). Nothing is sold, traded, borrowed or killed out of the herd: those stay the student's.
+- **What it is worth**: half of what the family is short that day (`FOUND_SHARE`), eaten as it is found. It never reaches the store, so the gauge stays
+  empty and red, and it wins no want back. The same work **ordered by hand** brings home its whole haul, and Auto's finding does not use up that day's.
+- **Measured** (24 families in the autumn and 24 in the winter, nothing in the store, no seed, no coin, every grown person on Auto at planting, nobody at
+  the controls; the released version beside it): the first death came after 26 days in the autumn for 16 before, and 22 in the winter for 12; a grown
+  person after 39 for 22, and 31 for 17. **Every family starved, in both seasons.** It buys the student about twice the time and no more.
+- `household.found` (`{ until }`) and the mark `hungry` on the work in hand are absent on every class saved before; no save version moved.
+
 ## 9. Evidence
 
 - `tests/hunger.test.mjs` (19 tests since the column's food, §8a, and the handover, §8b), each seen failing under `npm run test:hunger-injections`:

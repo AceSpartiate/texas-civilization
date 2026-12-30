@@ -54,6 +54,9 @@ rider, smoke or something lying down. The trees' are laid into the kept ground, 
   keeps its line, its corners turned (`turned`). A street that simply ends goes out into the grass. A plaza's edge is worn a few feet either way (`wornRing`).
   At each building's foot the ground is bare, with a footway to a street close by, never across water. Close enough for this, a town's old pale ruled wash is
   not drawn. Roads under `THREAD` pixels wide are three plain strokes.
+  At a ferry over open water - Lynch's - the road stops at each bank (owner, 2026-12-30: *"Stop at the banks"*): where it meets the shore as drawn is
+  worked out once a shore (`landings`; `ferryBanks`, public/app.js), and the ferry's rope runs from the one landing to the other. It had been drawn
+  on across the bay under a patch of paler water, with the rope beside it. ceiling: drawn, not walked; people still go over along the road's line.
 - **A field is worn into the grass, not cut out of it** (public/field-surface.js; owner, 2026-12-29, the fourth of the five passes). Its sides wander on a slow wave of the plot's own and thin
   into broken ground and weeds, with no line round it; its rows bend one way together; its plants stand at uneven steps, small where the ground is poor and missing where they never came up; and
   nothing is planted in a road that crosses it (`roadsThrough`, `inRoad`). The survey, the acres, the fence and what a click finds are unchanged.

@@ -54,6 +54,15 @@ export const RECOVER_PER_DAY = 2;
 export const STAGES = Object.freeze(['fed', 'hungry', 'weak', 'starving']);
 /** Children eat first where somebody grown of the family eats with them: their want comes at this share (`FIC-GONZ-996`). */
 export const CHILDREN_FIRST = 0.75;
+/**
+ * Somebody on auto looking for food by themself (owner, 2026-12-30: yes, they should, "but they should still be able to starve without
+ * player intervention"; sim/auto.mjs `lookForFood`, `FIC-GONZ-1249`): what is found is eaten the same day and covers this share of the day's
+ * eating that the store could not, so a family nobody helps starves half as fast and starves all the same. It never reaches the store
+ * and wins no want back; an order given by hand brings home the work's whole haul, as it always did.
+ */
+export const FOUND_SHARE = 0.5;
+/** Whether the family is eating what somebody on auto is finding: they are out after it now, or were within the day. */
+export const livingOnFound = (world, household) => (household.found?.until ?? -Infinity) > world.minute || household.members.some(id => world.entities[id]?.chore?.hungry);
 /** How much longer a spell of family work takes someone weak, and someone starving (sim/chores.mjs). */
 export const WORK_SLOWER = Object.freeze({ weak: 1.5, starving: 2 });
 /** The share of their ordinary pace on a road, for somebody weak and somebody starving (sim/world.mjs `progressTravel`). */
@@ -97,7 +106,7 @@ export const stageIn = person => person?.hunger?.stage || 'fed';
  */
 export function ate(world, household, eaters, need, had, days) {
   if (!(days > 0) || !household?.played) return;
-  const short = need > 0 && had < need ? Math.min(1, (need - Math.max(0, had)) / need) : 0;
+  const short = need > 0 && had < need ? Math.min(1, (need - Math.max(0, had)) / need) * (livingOnFound(world, household) ? 1 - FOUND_SHARE : 1) : 0;
   const people = eaters.filter(alive);
   const withGrown = people.some(person => grown(world, person));
   for (const person of people) {
@@ -135,6 +144,8 @@ export const starveHeld = (world, person) => starveOnLimit(world, person) && !li
 export function advanceHunger(world) {
   for (const household of Object.values(world.households || {})) {
     if (!household.played) continue;
+    // A day's food in the house again: whoever was looking for some by themself has done. Less than that - what the garden gives in a day - is not.
+    if (household.found && household.resources?.food > dailyDraw(world, household).eat) delete household.found;
     const people = household.members.map(id => world.entities[id]).filter(alive);
     const told = household.hungerTold || {};
     let changed = false;
@@ -302,6 +313,7 @@ export function hungerInvalid(world) {
   for (const household of Object.values(world.households || {})) {
     const told = household.hungerTold;
     if (told !== undefined && (!told || typeof told !== 'object' || Object.values(told).some(stage => !STAGES.slice(1).includes(stage)))) return 'Invalid hunger';
+    if (household.found !== undefined && !Number.isFinite(household.found?.until)) return 'Invalid hunger';
     if (household.handoverFed !== undefined && !Number.isInteger(household.handoverFed)) return 'Invalid hunger';
   }
   return null;

@@ -489,6 +489,13 @@ export function crossingsAlong(world, travel) {
   return found.filter(one => one.at < travel.distance - 0.3).sort((a, b) => a.at - b.at);
 }
 
+/**
+ * A family that went before any order comes ahead of the crowd and camps on ground of its own (owner, 2026-12-30; `FIC-GONZ-1250`): the same as a
+ * family that has moved its camp apart (sim/disease.mjs `camp-apart`), at every river it waits at and at its refuge, without being asked and without
+ * the half day it costs a family to move.
+ */
+const ownGround = (flight, siteId) => { if (flight.early) flight.apart = siteId; };
+
 /** One tick of the flight for every family on the road: the rivers, the food, the sickness, and arriving. */
 export function advanceFlight(world, minutes) {
   const days = minutes / DAY;
@@ -514,6 +521,7 @@ export function advanceFlight(world, minutes) {
           // One that went before any order is ahead of the crowd (`FIC-GONZ-1246`).
           const { hours, why } = crossingWait(world, household, CROSSING_HOURS);
           flight.crossing = { siteId: next.id, until: world.minute + hours * 60 };
+          ownGround(flight, next.id);
           tell(world, household, `The river is up at ${world.map.sites[next.id].name}, and families are waiting their turn to get over. The family waits with them.${why === 'sick' ? ' The ferryman is letting families with sick children over first, and the family’s turn will come sooner.' : why === 'early' ? ' Having gone before the order, it is ahead of most of the others: the line is short, and its turn will come sooner.' : ''}`, { importance: 2, ...(why && { claimId: why === 'sick' ? 'HIST-TEX-639' : 'FIC-GONZ-1246' }) });
         }
       }
@@ -554,9 +562,10 @@ export function advanceFlight(world, minutes) {
     if (flight.status === 'fled' && !travellers.length && !onward) {
       delete flight.route;
       flight.status = 'refuged'; flight.arrivedMinute = world.minute;
+      ownGround(flight, flight.refuge);
       // A column that comes on again here is a new warning: whether to go on further east (sim/road.mjs `flight.warned`).
       delete flight.warned;
-      tell(world, household, `The family has reached ${world.map.sites[flight.refuge].name}, and camps there with the other families from the west.`);
+      tell(world, household, `The family has reached ${world.map.sites[flight.refuge].name}, and camps there ${flight.early ? 'on ground of its own, away from the crowd: it came ahead of the others and had its pick. Nobody is near to trade with, and the sickness going round the camps is not here' : 'with the other families from the west'}.`);
     }
     if (flight.status === 'returning' && !travellers.length) {
       flight.status = 'home'; flight.homeMinute = world.minute;

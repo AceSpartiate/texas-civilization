@@ -11,7 +11,7 @@ const OWN = { files: ['tests/owner-scrape.test.mjs'] };
 const T = {
   card: 'D9 (a): the card offers', carried: 'D9 (a): what is carried stays', mud: 'D9 (a): left with the wagon in the mud',
   refused: 'D9 (b): before its order', early: 'D9 (b): on real news', advance: 'D9 (b): the news of the Mexican army',
-  rivers: '2026-12-28 early rivers:',
+  rivers: '2026-12-28 early rivers:', ground: '2026-12-30 own ground:',
   stayer: 'D9 (c): foragers who reach a farm', unseen: 'D9 (c): a stayer with nobody at home',
   carreta: '2026-09-30 the carreta:', herd: '2026-09-30 herd:', computer: '2026-09-30 computer families:', extras: '2026-09-30 other goods:', glory: '2026-09-30 goods glory:',
 };
@@ -44,6 +44,10 @@ const INJECTIONS = [
   { name: '(b) every family waits half', edits: [one('sim/flight-work.mjs', 'household.flight?.early ? hours * EARLY_CROSSING_SHARE : hours, sick', 'hours * EARLY_CROSSING_SHARE, sick')], expect: T.rivers },
   { name: '(b) a sick child and an early start added together', edits: [one('sim/flight-work.mjs', 'sickChild(world, household) ? hours * SICK_FIRST_SHARE : hours;\n  return early', 'sickChild(world, household) ? early * SICK_FIRST_SHARE : hours;\n  return early')], expect: T.rivers },
   { name: '(b) the family at the river not told why its turn is sooner', edits: [one('sim/scrape.mjs', "why === 'early' ? ' Having gone", "false ? ' Having gone")], expect: T.rivers },
+  { name: '(ground) an early family camps in the crowd at the river', edits: [one('sim/scrape.mjs', '          ownGround(flight, next.id);\n', '')], expect: T.rivers },
+  { name: '(ground) an early family camps in the crowd at its refuge', edits: [one('sim/scrape.mjs', '      ownGround(flight, flight.refuge);\n', '')], expect: T.ground },
+  { name: '(ground) every family is given its own ground', edits: [one('sim/scrape.mjs', 'if (flight.early) flight.apart = siteId;', 'flight.apart = siteId;')], expect: T.ground },
+  { name: '(ground) the family is not told', edits: [one('sim/scrape.mjs', "flight.early ? 'on ground of its own", "false ? 'on ground of its own")], expect: T.ground },
   { name: '(b) the card does not say what going early buys', edits: [one('sim/scrape.mjs', 'cost: EARLY_COST, gain: EARLY_GAIN,', 'cost: EARLY_COST,')], expect: T.early },
   // (c) staying
   { name: '(c) foragers leave a stayer\'s goods alone, as before', edits: [one('sim/scrape.mjs', '  const taken = stayed ? takeStayersGoods(household) : {};', '  const taken = {};')], expect: T.stayer },

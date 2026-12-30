@@ -67,6 +67,7 @@ import { answerRoad, roadAutoAnswer } from './road.mjs';
 import { allWorn } from './tools.mjs';
 import { heldByBattle } from './battle-stage.mjs';
 import { calledAside } from './aside.mjs';
+import { livingOnFound, watchedFamily } from './hunger.mjs';
 
 /** The women's own work taken up meanwhile, in this order, by somebody on auto whose task waits (`advanceAuto`). */
 const MEANWHILE = Object.freeze(['keep-house', 'wash-clothes', 'work-garden']);
@@ -305,6 +306,29 @@ export function flightLeftMs(world, household) {
   return Math.min(left, ticks * (world.decisionClock?.[key]?.tickMs || STUDY_TICK_MS));
 }
 
+/** Where somebody on auto looks for food, in this order: what costs nothing first, and a shot at small game only when there is nothing else near. */
+const FOOD_NEAR = Object.freeze(['fish-the-water', 'gather-oysters', 'cut-bee-tree', 'take-small-game']);
+/**
+ * The family out of food, and this person's own task not to be done now: they go and look for some near the house (owner, 2026-12-30, changing
+ * the rule of 2026-09-25 that they only work about the place; docs/HUNGER.md §12, `FIC-GONZ-1249`). One of the family at a time, once a day.
+ * "But they should still be able to starve without player intervention": what they find is half of what the family needs and never reaches the
+ * store (sim/hunger.mjs `FOUND_SHARE`), so it buys time and nothing more. A task that can be done is still done, whatever the family eats,
+ * and nothing of the family's is sold, traded or killed for food: those stay the student's. True when they went.
+ */
+function lookForFood(world, household, person, deps) {
+  if (!watchedFamily(household) || (household.resources?.food ?? 0) > 0 || livingOnFound(world, household)) return false;
+  for (const chore of FOOD_NEAR) {
+    if (!CHORES[chore].offered(world, household, person) || !choreAvailability(world, household, person, chore).can || lessonRefusal(world, household, { action: 'chore', chore, entityId: person.id })) continue;
+    try { beginChore(world, household, person, chore, deps, quickestForChore(world, household, person, chore, deps.modeAvailability)); } catch { continue; }
+    person.chore.hungry = true;
+    if (!household.found) record(world, 'consequence', { actorId: person.id, householdId: household.id, importance: 2, classification: 'FICTIONAL FOR GAMEPLAY', claimId: 'FIC-GONZ-1249',
+      text: `There is no food in the house, and ${person.name} has gone to look for some. What can be found near is about half of what the family needs.` });
+    household.found ||= { until: world.minute };
+    return true;
+  }
+  return false;
+}
+
 /** Whether this person is where auto can give them anything: at home, free, not called away. */
 const homeAndFree = (household, person) => !person.chore && !person.travel && !person.service && person.task !== 'help'
   && person.location?.siteId === household.homeSiteId && !(household.flight && household.flight.status !== 'home');
@@ -383,6 +407,8 @@ function takeUp(world, household, id, { beginTravel, modeAvailability }) {
   const field = fieldTask(world, household, person, order);
   const why = heldWhy(world, household, person, { ...order, chore: field.chore });
   if (why) {
+    // Nothing in the house to eat: food before anything else about the place.
+    if (lookForFood(world, household, person, { beginTravel, modeAvailability })) { order.held = why; return; }
     // Every hoe worn out: mending one is the work about the house that makes the task possible again, and one person mends.
     const hoe = CHORES[order.chore]?.tool === 'hoe' && allWorn(household, 'hoe');
     const mending = household.members.some(other => world.entities[other]?.chore?.id === 'mend-hoe');
@@ -422,6 +448,7 @@ export function autoShown(world, household, person) {
   // Fetching logs from off the land is felling, for a family whose land has none (sim/chores.mjs `workOf`).
   // The field's two works are one task on auto (`fieldTask`): bringing in a ripe plot is the planter's work too.
   const same = id => workOf(id) === order.chore || (FIELD_WORK.includes(order.chore) && FIELD_WORK.includes(id));
+  if (person.chore?.hungry) return shown(`Auto: looking for food, for there is none in the house. It will not be enough.`, true);
   if (person.chore && same(person.chore.id)) return shown(`Auto: ${task}, over and over.`);
   if (person.chore?.id === 'mend-hoe' && order.held) return shown(`Auto: ${task}. ${order.held} Mending it first.`, true);
   if (person.chore) return shown(`Auto: ${task}, once the work in hand is done.`);

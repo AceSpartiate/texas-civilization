@@ -17,6 +17,7 @@ import { EARLY_CROSSING_SHARE, SICK_FIRST_SHARE, crossingWait, digUpCache } from
 import { abandonWagon, overtake } from '../sim/road.mjs';
 import { burnMinute, farmFate } from '../sim/advance.mjs';
 import { learn } from '../sim/knowledge.mjs';
+import { campedApart } from '../sim/disease.mjs';
 import { flightLine } from '../sim/ending-story.mjs';
 import { toolCount } from '../sim/tools.mjs';
 import { clearedPlots, keepPlots, sownPlots } from '../sim/fields.mjs';
@@ -253,6 +254,9 @@ test('2026-12-28 early rivers: a family that went before any order waits half as
   assert.ok(early.household.flight.early && !told.household.flight.early);
   assert.equal(told.hours, CROSSING_HOURS, 'a family that went on its order did not wait in full');
   assert.equal(early.hours, CROSSING_HOURS * EARLY_CROSSING_SHARE, 'a family that went early waited with the crowd');
+  // And on ground of its own there (owner, 2026-12-30), with no half day lost for it; one that went on its order camps in the crowd.
+  assert.equal(campedApart(early.world, early.household), true, 'a family that went early camped in the crowd at the river');
+  assert.equal(campedApart(told.world, told.household), false, 'a family that went on its order was given ground of its own');
   assert.match(early.said, /ahead of most of the others: the line is short/);
   assert.equal(early.claim, 'FIC-GONZ-1246');
   assert.doesNotMatch(told.said, /ahead of most of the others/);
@@ -260,6 +264,25 @@ test('2026-12-28 early rivers: a family that went before any order waits half as
   const child = people(early.world, early.household).find(person => person.ageYears < 10 || person.age < 10) || people(early.world, early.household).at(-1);
   child.age = 5; child.ageYears = 5; child.band = 'child'; child.health = { condition: 'sick', recoversAt: early.world.minute + 9999 };
   assert.equal(crossingWait(early.world, early.household, 18).hours, 18 * Math.min(EARLY_CROSSING_SHARE, SICK_FIRST_SHARE), 'the two shorter waits were added together');
+});
+
+test('2026-12-30 own ground: a family that went before any order camps apart at its refuge, is told so, and one that went on its order does not', () => {
+  const camped = go => {
+    const world = spring(), household = later(world);
+    go(world, household);
+    until(world, () => household.flight?.status === 'refuged', 6000);
+    assert.equal(household.flight?.status, 'refuged', 'the family never reached its refuge');
+    return { apart: campedApart(world, household), said: texts(world, household).filter(text => /^The family has reached/.test(text)).at(-1), world };
+  };
+  const going = (world, household) => applyAction(world, household.id, { action: 'flee', entityId: main(world, household).id, take: { food: 0 }, refuge: 'liberty' });
+  const early = camped((world, household) => { learn(world, household.id, 'alamo-fall', { status: 'unconfirmed', source: 'A rider from Gonzales' }); going(world, household); });
+  assert.equal(early.apart, true, 'a family that went early camped among the crowd at its refuge');
+  assert.match(early.said, /on ground of its own, away from the crowd.*Nobody is near to trade with/);
+  assert.match(EARLY_GAIN, /ground of its own.*cannot trade/, 'the card does not say it, or not what it costs');
+  validateWorld(early.world);
+  const told = camped((world, household) => { until(world, () => household.flight, 4000); going(world, household); });
+  assert.equal(told.apart, false, 'a family that went on its order was given ground of its own');
+  assert.match(told.said, /camps there with the other families from the west/);
 });
 
 test('D9 (b): the news of the Mexican army\'s advance counts - a column come to a place, a town burned - and Houston\'s own movements do not', () => {

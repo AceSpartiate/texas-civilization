@@ -1,5 +1,20 @@
 # Claude handoff — Astra foundation
 
+## Three answers from the owner — 2026-12-30 (branch `choices-1230`)
+
+Asked by multiple choice. No save version moved. Same computer only: no Chromebook, projector or classroom network.
+
+- **Lynch's ferry: "Stop at the banks."** The road ends at each landing and the ferry's rope joins them (docs/LIGHT.md §4). `npm run test:water-mouths` now
+  looks at the drawn ferry too, and fails with the road let through. Drawing only.
+- **Auto and food: "#1 [yes, look for food], but they should still be able to starve without player intervention."** With nothing in the house and their own
+  work not to be done, one of the family on Auto goes after food near the house each day. It is half of what the family is short, eaten as it is found:
+  a family nobody helps lasts about twice as long and still starves, all 48 of 48 measured (docs/HUNGER.md §12, `FIC-GONZ-1249`).
+- **Leaving early: "Yes, their own ground."** A family gone before its order camps apart from the crowd at the rivers and at its refuge (docs/SCRAPE.md §19,
+  `FIC-GONZ-1250`). It cannot trade there; it can fish and hunt.
+  Measured over 246 families: 0.19 deaths a family, for 0.24 on the order and 0.30 early into the crowd. A student's family must feed itself there.
+
+A full period on a 4 GB Chromebook: *"Not now."* Five entries of `scripts/hunger-injections.mjs` had gone out of date with the code and are mended.
+
 ## Released as v2026.12.29.4 — 2026-12-30
 
 The five passes over the ground and Houston's answer (b99f0e79). Unit suite: all pass, the thirty-household capacity test on its own (it ran out of its time limit

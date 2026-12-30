@@ -13,13 +13,23 @@ const T = {
   who: 'who first: a baby', weights: 'who first: children fed first', minute: 'the minute: a starving person', shown: 'the minute: shown on the row',
   director: 'the director:', neighbours: 'the neighbours:', weak: 'weak: slower at work', child: 'a child who died of hunger', gauge: 'the gauge:',
   winter: 'the winter nobody plays', saves: 'saves:',
+  looks: 'auto: out of food', half: 'auto: what is found', starves: 'auto: a family nobody helps', leaves: 'auto: with food in the house',
 };
 const one = (file, from, to) => ({ file, from, to });
 const INJECTIONS = [
+  // Looking for food on auto (owner, 2026-12-30; docs/HUNGER.md §12).
+  { name: '(auto) nobody looks for food, as before', edits: [one('sim/auto.mjs', '    if (lookForFood(world, household, person, { beginTravel, modeAvailability })) { order.held = why; return; }\n', '')], expect: T.looks },
+  { name: '(auto) what is found goes into the store', edits: [one('sim/chores.mjs', '    if (step.forage && state.hungry) { household.found = { until: world.minute + 1440 }; continue; }\n', '')], expect: T.looks },
+  { name: '(auto) everybody goes at once', edits: [one('sim/auto.mjs', ' || livingOnFound(world, household)) return false;', ') return false;')], expect: T.looks },
+  { name: '(auto) the row does not say what they are doing', edits: [one('sim/auto.mjs', '  if (person.chore?.hungry) return shown(', '  if (false) return shown(')], expect: T.looks },
+  { name: '(auto) what is found is all the family needs', edits: [one('sim/hunger.mjs', 'livingOnFound(world, household) ? 1 - FOUND_SHARE : 1', 'livingOnFound(world, household) ? 0 : 1')], expect: T.starves },
+  { name: '(auto) what is found is worth nothing', edits: [one('sim/hunger.mjs', 'livingOnFound(world, household) ? 1 - FOUND_SHARE : 1', '1')], expect: T.half },
+  { name: '(auto) they look with food in the house', edits: [one('sim/auto.mjs', '(household.resources?.food ?? 0) > 0 || livingOnFound', 'livingOnFound')], expect: T.leaves },
+  { name: '(auto) they look with the student away', edits: [one('sim/auto.mjs', '  if (!watchedFamily(household) || ', '  if (')], expect: T.leaves },
   { name: 'a death at starving, without the sustained stretch', edits: [one('sim/hunger.mjs', "person.hunger.want < DEATH_AT || starveHeld", 'starveHeld')], expect: T.stages },
   { name: 'weak two days later', edits: [one('sim/hunger.mjs', 'export const WEAK_AT = 5,', 'export const WEAK_AT = 7,')], expect: T.stages },
   { name: 'eating never wins the want back', edits: [one('sim/hunger.mjs', '    else want = Math.max(0, was - RECOVER_PER_DAY * days);', '    else want = was;')], expect: T.fed },
-  { name: 'the eating at home counts no want', edits: [one('sim/routines.mjs', '    ate(world, household, present, eaten * days, household.resources.food + workers * WORK_FOOD_A_DAY * days, days);\n', '')], expect: T.home },
+  { name: 'the eating at home counts no want', edits: [one('sim/routines.mjs', '    ate(world, household, present, eaten * days, household.resources.food, days);\n', '')], expect: T.home },
   // The owner's answer of 2026-09-30 to question 3, "Leave a few days' food" (sim/road.mjs `overtake`, `LEFT_FOOD_DAYS`).
   { name: 'the column takes every crumb again', edits: [one('sim/road.mjs', '  if (left > 0) household.resources.food = left;\n', '')], expect: T.overtaken },
   { name: 'the column leaves a week, not a few days', edits: [one('sim/road.mjs', 'export const LEFT_FOOD_DAYS = 3;', 'export const LEFT_FOOD_DAYS = 7;')], expect: T.overtaken },
@@ -39,11 +49,11 @@ const INJECTIONS = [
   { name: 'no minute: a starving person dies at once', edits: [one('sim/hunger.mjs', "person.hunger.want < DEATH_AT || starveHeld(world, person)) continue;", 'person.hunger.want < DEATH_AT) continue;')], expect: T.minute },
   { name: 'the minute never starts on the real clock', edits: [one('sim/decision-budget.mjs', "    if (starveOnLimit(world, entity)) open.push({ key: starveLimitKey(entity), kind: 'starve', personId: entity.id });\n", '')], expect: T.minute },
   { name: 'the row carries no time left', edits: [one('sim/hunger.mjs', "starveOnLimit(world, person) && !limitOut(world, starveLimitKey(person)) ? { leftMs:", "false ? { leftMs:")], expect: T.shown },
-  { name: 'no "!" for somebody starving', edits: [one('public/family-panel.js', "  if (entity.hunger?.stage === 'starving') needs.push(", "  if (false) needs.push(")], expect: T.shown },
+  { name: 'no "!" for somebody starving', edits: [one('public/family-panel.js', "  if (entity.hunger?.stage === 'starving') {", "  if (false) {")], expect: T.shown },
   { name: 'a family whose student has gone starves on', edits: [one('sim/hunger.mjs', 'if (short) { if (!household.absent) want =', 'if (short) { if (true) want =')], expect: T.director },
   { name: 'a family nobody plays counted hungry', edits: [one('sim/hunger.mjs', "  if (!(days > 0) || !household?.played) return;", "  if (!(days > 0)) return;")], expect: T.director },
-  { name: 'the store left out of what the family had: the neighbours\' food saves nobody', edits: [one('sim/routines.mjs', 'eaten * days, household.resources.food + workers * WORK_FOOD_A_DAY * days, days);', 'eaten * days, workers * WORK_FOOD_A_DAY * days, days);')], expect: T.neighbours },
-  { name: 'the weak sent to fight', edits: [one('sim/family.mjs', "canAnswerCalls(entity) && entity.sex !== 'female' && !weakWithHunger(entity);", "canAnswerCalls(entity) && entity.sex !== 'female';")], expect: T.weak },
+  { name: 'the store left out of what the family had: the neighbours\' food saves nobody', edits: [one('sim/routines.mjs', 'eaten * days, household.resources.food, days);', 'eaten * days, 0, days);')], expect: T.neighbours },
+  { name: 'the weak sent to fight', edits: [one('sim/family.mjs', "canAnswerCalls(entity) && sexOf(entity) !== 'female' && !weakWithHunger(entity);", "canAnswerCalls(entity) && sexOf(entity) !== 'female';")], expect: T.weak },
   { name: 'the weak work at the ordinary pace', edits: [one('sim/hunger.mjs', 'export const hungerPace = person => WORK_SLOWER[person?.hunger?.stage] || 1;', 'export const hungerPace = person => 1;')], expect: T.weak },
   { name: 'each on the road east at their own pace', edits: [one('sim/hunger.mjs', "  if (['flee', 'return'].includes(purpose) && entity.householdId) {", "  if (false) {")], expect: T.weak },
   { name: 'a child who starved named on the class panel', edits: [one('sim/disease.mjs', 'Boolean(person.health.disease || person.health.starved) && ageOf(person) < 16', 'Boolean(person.health.disease) && ageOf(person) < 16')], expect: T.child },
@@ -52,7 +62,7 @@ const INJECTIONS = [
   { name: 'the gauge not sent', edits: [one('sim/world.mjs', '    ...(household.played && larderShown(world, household)) };', '    };')], expect: T.gauge },
   { name: 'the gauge in the wrong colour for a few days left', edits: [one('public/family-panel.js', "return days < 3 ? 'short' : days < 7 ? 'low'", "return days < 1 ? 'short' : days < 7 ? 'low'")], expect: T.gauge },
   { name: 'the second period opens hungry', edits: [one('sim/periods.mjs', '  recoverOverWinter(world);\n', '')], expect: T.winter },
-  { name: 'a hunger that cannot be is opened', edits: [one('sim/world.mjs', 'neighbourlyInvalid(world) || hungerInvalid(world);', 'neighbourlyInvalid(world);')], expect: T.saves },
+  { name: 'a hunger that cannot be is opened', edits: [one('sim/world.mjs', 'neighbourlyInvalid(world) || hungerInvalid(world)', 'neighbourlyInvalid(world)')], expect: T.saves },
 ];
 
 const failing = output => [...new Set([...output.matchAll(/^\s*✖ (.+?) \(\d/gm)].map(match => match[1].trim()).filter(name => !/^tests[\\/]/.test(name) && name !== 'failing tests:'))];
