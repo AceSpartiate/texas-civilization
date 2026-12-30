@@ -1487,8 +1487,9 @@ Asked by multiple choice, three of the things §17.2 and the scaling pass left f
 
 - **The class view's field shot: "Start wide, then move in."** The establishing shot ends on the whole line as before and stays three seconds
   (`CINEMA.wideHoldMs`); then the camera moves a third closer (`CINEMA.nearer`) and the field is that close between the class's people from then on. The
-  frame of the whole line leaves 36% of room, so both sides' middles are always still in it; the ends of a long line are not. When the firing
-  stops it goes back out to the whole field, where the smoke clears. A student's own Watch keeps the whole field.
+  frame of the whole line leaves 36% of room, so both sides' middles are always still in it; the ends of a long line are not. In a phase
+  with nobody firing it is the whole field: a parley, or Santa Anna brought to Houston, whose words were off the screen in the closer shot (found by
+  `test:famous-people` before release). A student's own Watch keeps the whole field.
 - **The class list during the film: "Keep folding it."** Unchanged.
 - **Cannons** (`GUN_TALL`, public/battle-view.js): a field gun 1.05 of a man for 1.4, the Mexican siege guns 1.3 for 1.9, the Alamo's eighteen-pounder
   1.55 for 2.2. Their crews no longer look like children beside them.
