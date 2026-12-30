@@ -78,7 +78,7 @@ fires, the birds and the clouds still.
 ## 5b. What is said in a fight
 
 A battle's bubbles go through the same layout as every other (`speechLayout`): never one on another, five at most, and a line with no room waits
-up to nine seconds for it (`drawLines`, public/battle-view.js). The Alamo's assault had seven lying in a heap over the fort.
+up to nine seconds for it, or until the longest line up when it was said has been read (`drawLines`, public/battle-view.js). The Alamo's assault had seven lying in a heap over the fort.
 
 ## 6. Checks
 

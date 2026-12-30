@@ -94,8 +94,9 @@ async function watch(page) {
   // A card put away behind "Open messages" is opened first, as a student would.
   const away = await page.evaluate(() => /^Open messages/.test(document.querySelector('#military-toggle')?.textContent || '') && !document.querySelector('#military-toggle').hidden);
   if (away) await page.locator('#military-toggle').click({ timeout: 2000 }).catch(() => {});
-  const up = await page.evaluate(() => !document.querySelector('#military-notice')?.hidden && document.querySelector('#military-go')?.textContent === 'Watch');
-  if (up) await page.locator('#military-go').click({ timeout: 2000 }).catch(() => {});
+  // Read and pressed in one go: read first and clicked after, the card could turn in between from the fight's Watch to its account's
+  // "Go to Silas", and the press then took the camera off the field for the rest of the run (2026-12-29: about half the runs).
+  await page.evaluate(() => { const go = document.querySelector('#military-go'); if (go?.textContent === 'Watch' && go.offsetParent) go.click(); });
 }
 // Only what the checks read, so a sample is quick enough to catch every phase of the assault.
 const read = page => page.evaluate(() => {
@@ -374,7 +375,8 @@ try {
     world.status = 'lobby';
     return world;
   };
-  const sj = await classroom('famous-sj', toLynchburg, 450);
+  // 900 ms a tick, not 450: the skirmish is three ticks from Neill's wound, and at 450 a page still opening missed it now and then (2026-12-29).
+  const sj = await classroom('famous-sj', toLynchburg, 900);
   const soldier = await joinClass(sj.url, sj.app, 'hh-1', { width: 1024, height: 768 }, 'Lineman');
   const refugee = await joinClass(sj.url, sj.app, 'hh-2', { width: 1024, height: 768 }, 'Ferryside');
   const sjHost = await hostOf(sj.url, sj.app, { width: 1366, height: 768 });
@@ -400,7 +402,9 @@ try {
     if (one.phase === 'charge' && !evidence.sanJacinto.shotCharge) { evidence.sanJacinto.shotCharge = true; await shot(sjHost, 'sj-charge-1024'); }
     // The capture's words are said in its last tick and stay up into the next phase, where the page still draws them.
     if (['taken', 'held'].includes(one.phase) && sjLines.has('sj-remember')) { await shot(sjHost, 'sj-taken'); break; }
-    if (one.phase === 'taken') sawTaken = true;
+    // At the capture the Host presses Brisk: Santa Anna's line takes twelve seconds to read and Houston's answer may have to wait for
+    // it, and at 900 ms a tick the battle is over in nine.
+    if (one.phase === 'taken' && !sawTaken) { sawTaken = true; await sjHost.getByRole('button', { name: 'Brisk', exact: true }).click(); }
     if (sawTaken && !['taken', 'held'].includes(one.phase)) break;
     await sjHost.waitForTimeout(150);
   }

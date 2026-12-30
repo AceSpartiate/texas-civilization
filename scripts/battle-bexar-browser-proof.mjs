@@ -149,7 +149,7 @@ try {
   await shot(fighter, 'alert');
 
   // ------------------------------------------------------------------ sampling
-  const watchAgain = async page => { if (await page.locator('#military-go').isVisible().catch(() => false) && (await page.locator('#military-go').textContent()) === 'Watch') await page.locator('#military-go').click(); };
+  const watchAgain = page => page.evaluate(() => { const go = document.querySelector('#military-go'); if (go?.textContent === 'Watch' && go.offsetParent) go.click(); }); // read and pressed in one go: the card can turn to "Go to" between the two
   const sample = async (page, label) => {
     const one = await page.evaluate(id => ({ phase: window.__snapshot.world.battle?.phase, minute: window.__snapshot.world.minute, view: window.__battleView, frame: window.__animation?.drawMs, size: `${innerWidth}x${innerHeight}`, camera: window.__camera?.kind, drawnAt: window.__drawnAt?.[id] || null, fates: window.__snapshot.world.battle?.memberFates || null, units: window.__snapshot.world.battle?.memberUnits || null }), volunteer);
     evidence.samples.push({ label, phase: one.phase, minute: one.minute, size: one.size, camera: one.camera, view: one.view && { figures: one.view.figures, groups: one.view.groups, shotsTotal: one.view.shotsTotal, shotsBy: one.view.shotsBy, loopholeShots: one.view.loopholeShots, gunShots: one.view.gunShots, smoke: one.view.smoke, smokeInView: one.view.smokeInView, bubbles: one.view.bubbles.map(b => b.text), members: one.view.members, memberClips: one.view.memberClips, memberFalls: one.view.memberFalls, breachesOpened: one.view.breachesOpened, namedFalls: one.view.namedFalls, whiteFlag: one.view.whiteFlag, civiliansSeen: one.view.civiliansSeen, frameMs: one.view.frameMs } });

@@ -217,7 +217,7 @@ async function prove(fight) {
       evidence.samples.push({ label, phase: one.phase, minute: one.minute, size: one.size, camera: one.camera, followed: one.followed, film: one.film, view: one.view && { groups: one.view.groups, regularityBy: one.view.regularityBy, shotsBy: one.view.shotsBy, smokeInView: one.view.smokeInView, fog: one.view.fog, bubbles: one.view.bubbles.map(b => b.text), members: one.view.members, memberClips: one.view.memberClips, memberFalls: one.view.memberFalls, gunShots: one.view.gunShots, frameMs: one.view.frameMs } });
       return one;
     };
-    const keepWatching = async page => { if (await page.locator('#military-go').isVisible().catch(() => false) && (await page.locator('#military-go').textContent()) === 'Watch') await page.locator('#military-go').click(); };
+    const keepWatching = page => page.evaluate(() => { const go = document.querySelector('#military-go'); if (go?.textContent === 'Watch' && go.offsetParent) go.click(); }); // read and pressed in one go: the card can turn to "Go to" between the two
     const phases = fight === 'concepcion' ? [['ringed', 3, 1366], ['charges', 5, 1024], ['retreat', 2, 1024]] : [['bowie', 3, 1366], ['ambush', 3, 1024], ['sortie', 3, 1024]];
     const moments = [];
     let hostDuring = null;

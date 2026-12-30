@@ -2437,7 +2437,7 @@ export function createBattleView(art) {
   }
 
   /** Every line said this tick or lately, over whoever said it; the Mexican officer's words as each volley comes. */
-  /** How many bubbles a fight has up at once, and how long a line with no room waits for one before it is let go. */
+  /** How many bubbles a fight has up at once, and how long a line with no room waits before it is let go (longer if what is up takes longer to read). */
   const LINES_AT_ONCE = 5, LINE_WAITS_MS = 9000;
   function drawLines(ctx, battle, camera, figurePx, now, time, bounds, drawn, drawnBy = {}) {
     const shown = [];
@@ -2481,14 +2481,17 @@ export function createBattleView(art) {
       return Boolean(box);
     };
     // Those already being read first, so a new line never takes the place of one half read; then in the order they were said.
+    // An answer waits out the words it answers: Santa Anna's at the capture stand twelve seconds, and Houston's reply, let go after
+    // nine, was never seen where the two would not fit side by side (2026-12-29). One that loses its place before it is half read waits again.
+    let lastRead = 0;
     for (const said of [...view.linesSeen.values()].sort((a, b) => Boolean(b.drawn) - Boolean(a.drawn))) {
       const { line } = said, hold = Math.max(3800, 70 * line.text.length);
       const alpha = speechAlpha(now - said.at, hold);
       if (alpha > 0) {
         const speaker = speakerAt(line);
         if (line.role === 'bugler' && speaker) art.animated(ctx, 'regular-bugler-call', speaker.x, speaker.y + figurePx * 1.02, figurePx, `bugler:${line.id}`, { timeMs: now - said.at });
-        if (put(line, speaker, alpha)) said.drawn = true;
-        else if (speaker && !said.drawn && now - (said.first ??= said.at) < LINE_WAITS_MS) said.at = now - 1;
+        if (put(line, speaker, alpha)) { said.drawn = true; lastRead = Math.max(lastRead, said.at + hold); }
+        else if (speaker && (!said.drawn || now - said.at < hold / 2) && now < (said.until ??= Math.max(said.at + LINE_WAITS_MS, lastRead + 1500))) { said.at = now - 1; said.drawn = false; }
       }
     }
     // The officer's words, each volley, from the record's reconstructed drill (never a named man's).

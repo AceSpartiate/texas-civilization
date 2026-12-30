@@ -1,5 +1,22 @@
 # Claude handoff — Astra foundation
 
+## Houston's answer at the capture was lost, and three battle proofs pressed the wrong button — 2026-12-29
+
+`test:famous-people` failed one way or another in most runs, on the released version and the new one alike. One cause was in the game, in every release since
+a fight's words began to wait their turn (7e4d45db): **a line with no room was let go after nine seconds, and Santa Anna's at the capture is up for twelve**, so
+Houston's "You should have remembered that at the Alamo" was often never seen. A line now waits for what is up when it is said, and one that loses its place
+before it is half read waits again (`drawLines`, public/battle-view.js; tests/famous-people-view.test.mjs, failed under each of its two injections). The others
+were the proof's own:
+
+- It read "Watch" on the message card and clicked a moment later; when the fight ended in between, the card's button had become "Go to Silas", and the press took
+  the camera off the field for the rest of the run (Travis not seen to fall, Crockett not killed, Francisco Esparza not named). Reading and pressing are one step
+  now, here and in the 1835 and Béxar proofs, which had the same slip.
+- San Jacinto ran at 450 ms a tick, too fast for a page still opening to see Neill hurt. It runs at 900, and the Host presses Brisk at the capture.
+- Its frame-time gates fail when the computer is busy with something else: measured turn about, six runs each, both versions stalled in the same minutes
+  (149 and 200 ms) and matched in the quiet ones. A stall there is worth one more run alone before it is worth a search.
+
+Left as it is: `test:battle-south` now and then finds "no shot between two moments of the charge" (two of three runs on v2026.12.29.3, one of six since).
+
 ## Five passes over the ground — 2026-12-29 (branch `ground-1229`)
 
 Owner, of the water: *"Looks much better. Anything else like this, but with other stuff that could benefit from a pass like this?"*, and of the five named:

@@ -89,6 +89,21 @@ test('at San Jacinto the Twin Sisters are named under the gun, Emily West\'s wor
   assert.equal(napoleon.kind, 'tradition');
 });
 
+test('at the capture Houston\'s answer is seen even where it has to wait for Santa Anna\'s long line to be read', () => {
+  // A small window, where the two bubbles do not fit side by side, and a Chromebook-sized one, where they do until the people move and the
+  // answer loses its place a tenth of a second in; the clock at a classroom's step, three seconds to twenty minutes.
+  for (const [width, height] of [[600, 400], [1024, 768]]) {
+  const view = createBattleView(fakeArt()), camera = cameraOn('san-jacinto', 'texianCamp', 900), from = phaseOffset(ENGAGEMENTS['san-jacinto'], 'taken') + 20;
+  const seen = new Map();
+  for (let t = 0; t < 30000; t += 1000 / 15) {
+    const { bubbles } = view.draw(fakeContext(), projectBattle(world('san-jacinto', from + Math.floor(t / 3000) * 20), 'san-jacinto'), { camera: { ...camera, toScreen: p => { const c = camera.toScreen(p); return { x: c.x - 683 + width / 2, y: c.y - 420 + height * 0.7 }; } }, time: t, now: t, tickMs: 3000, bounds: { width, height } });
+    for (const { id } of bubbles) seen.set(id, (seen.get(id) || 0) + 1000 / 15);
+  }
+  assert.ok(seen.get('sj-napoleon') > 11000, `Santa Anna's line was up ${Math.round(seen.get('sj-napoleon') || 0)} ms at ${width}x${height}`);
+  assert.ok(seen.get('sj-remember') > 3500, `Houston's answer was up ${Math.round(seen.get('sj-remember') || 0)} ms at ${width}x${height}`);
+  }
+});
+
 test('with Claude\'s temporary sheets loaded, the Esparza family, the burial party and the roster\'s remaining people are drawn from their own frames, not the library\'s', () => {
   const alarm = run('alamo', 'alarm', 0, cameraOn('alamo', 'sacristy', 5200), { seconds: 3, claude: true });
   const drawn = id => alarm.last.people.find(one => one.id === id)?.drawnAs;
