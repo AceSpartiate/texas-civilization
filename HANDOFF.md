@@ -1,5 +1,14 @@
 # Claude handoff — Astra foundation
 
+## Released as v2026.12.30.2 — 2026-12-30
+
+The owner's second set of answers (5177e7f7). The full check on f2e60a5c found one real fault: `test:famous-people` failed because the class view stayed a third
+closer in phases with nobody firing, and Santa Anna's and Houston's words after San Jacinto were off the screen. It is now closer only while men are firing.
+On 5177e7f7: the unit suite passes whole; the battle, Alamo, Host, watching, movement and famous-people proofs pass (22 of 22, famous-people three times of
+three). The other proofs passed on f2e60a5c and were not run again: only public/battle-cinema.js, its test and docs/BATTLES.md differ.
+Still open: on f2e60a5c `famous-people` once did not see Francisco Esparza named in the church during the assault; not seen again, cause not found.
+The packaged game was started from its zip before it was published. Same computer only: no Chromebook, projector or classroom network.
+
 ## The older questions answered: the film's field shot, shop chats, and sizes — 2026-12-30 (branch `sizes-1230`)
 
 The owner, by multiple choice, closing items 1 to 4 of "Waiting on Zach" in docs/STATUS.md. Pictures and chatter only: no save field, action or rule moved.
