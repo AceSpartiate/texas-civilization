@@ -54,7 +54,7 @@ test('asking for the class gives up on a server that never answers', async () =>
 
 test('the page: silence is a broken stream, nobody ticked is not an answer, and a load comes down to what is left', () => {
   assert.match(app, /Date\.now\(\) - heardAt > SILENT_MS/);
-  assert.match(app, /addEventListener\('ping', event => \{\s*heard\(\);/);
+  assert.match(app, /addEventListener\('ping', event => \{\s*fetch\([^\n]*\n\s*heard\(\);/);
   assert.match(app, /if \(!stayOnly && !ticked\.length\) \{/);
   assert.match(app, /if \(Number\(input\.value\) > flight\.have\[good\]\)/);
   assert.match(app, /sitePick\?\.point\]\.filter\(Boolean\)/);
