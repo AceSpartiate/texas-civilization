@@ -217,7 +217,7 @@ export function sayYear(year) {
   return `${underHundred(century)} ${rest === 0 ? 'hundred' : rest < 10 ? `oh ${ONES[rest]}` : underHundred(rest)}`;
 }
 const MONTH = '(?:January|February|March|April|May|June|July|August|September|October|November|December)';
-const COUNTED = '(?:reales?|acres?|miles?|glory|food|logs?|men|people|feet|yards?|coins?|pesos?|dollars?)';
+const COUNTED = '(?:reales?|acres?|miles?|food|logs?|men|people|feet|yards?|coins?|pesos?|dollars?)';
 export function sayDates(text) {
   return String(text)
     .replace(new RegExp(`\\b(${MONTH}) (\\d{1,2})( (?:to|and|or) |[–-])(\\d{1,2})\\b(?!,\\d|\\d| ${COUNTED})`, 'g'), (all, month, a, join, b) => (+a >= 1 && +a <= 31 && +b >= 1 && +b <= 31 ? `${month} ${ordinal(+a)}${/[–-]/.test(join) ? ' to ' : join}${ordinal(+b)}` : all))

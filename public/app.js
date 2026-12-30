@@ -10440,8 +10440,8 @@ function connect(snapshot) {
   // answering and its family is let go within half a minute, so its student can take it up at another device. Answered from
   // the ping itself, not from a timer the browser would slow in a background tab.
   events.addEventListener('ping', event => {
-    heard();
     fetch('/api/here', { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ stream: event.data }) }).catch(() => {});
+    heard();
   });
   // The same family (or the Host) opened in more tabs than a family may hold: the server let this one, the oldest, go. It says
   // so and stops asking, or it would take a stream back from the newest and the tabs would take turns for ever.
