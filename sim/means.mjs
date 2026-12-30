@@ -168,7 +168,7 @@ export function applyMeans(world, household) {
  * as a punishment. The means are meant to change what a family can haul and how it travels, not whether it eats the first week.
  *
  * Five days, because it is the first period at Gonzales end to end (4.7 days from the road in to the gathering, measured
- * 2026-09-25) and the whole of the guided start inside it: a family that set every hand to the house, the clearing and the field
+ * 2026-09-25) and the whole of the first days inside it: a family that set every hand to the house, the clearing and the field
  * - none of them at the routine work that feeds a family - still does not run out before its first harvest or hunt.
  * ceiling: invented. The record read says the walkers "travel by the side of their baggage" (Woodman) and a woman walked "with a
  * bucket in hand" (Smithwick), and nothing about how much food they carried; the packs are the game's, and a source would set them.

@@ -33,7 +33,7 @@ import { meetFamily } from './meet-family.mjs';
 
 import { openMore } from './short-bar.mjs';
 /** Everything on the screen a student is meant to be able to press or read - the study's own list, unchanged. */
-export const CONTROLS = 'button:not([hidden]):not(:disabled),.panel-icon,.panel-focus,.panel-name,#lesson-says,#lesson-help';
+export const CONTROLS = 'button:not([hidden]):not(:disabled),.panel-icon,.panel-focus,.panel-name';
 
 /**
  * A class on the **real land** played in process to the morning its settlement's call reaches hh-1, and handed to the
@@ -57,16 +57,12 @@ export function playedToTheCall(seed, playerCount) {
 }
 
 /**
- * The same class, one step further on: the house site chosen as a neighbour chooses it, the cabin standing, and the
- * guided start on the step that asks for the stake - which is the only state in which a student is offered the control
- * that opens `#survey-choose`, because the lesson shuts every other icon until its own step comes round
- * (`sim/lesson.mjs`).
+ * The same class, one step further on: the house site chosen as a neighbour chooses it, the cabin standing: the only
+ * state in which a student is offered the control that opens `#survey-choose`.
  *
- * `ceiling:` the cabin is put up and the step is set here rather than played, the way
- * `scripts/family-commands-browser-proof.mjs` hands over a housed class: raising a house takes an afternoon of the world
- * and this is about where a panel is drawn, not how long a cabin takes. What the panel says is still the server's -
- * every word in it comes from `/api/plot` and the family's own grant. Play the three steps for real if a class is ever
- * measured end to end.
+ * `ceiling:` the cabin is put up here rather than played, the way `scripts/family-commands-browser-proof.mjs` hands over a housed class:
+ * this is about where a panel is drawn, not how long a cabin takes. What the panel says is still the server's - every word in it comes
+ * from `/api/plot` and the family's own grant.
  */
 export function playedToTheStake(seed, playerCount) {
   const world = playedToTheCall(seed, playerCount);
@@ -89,8 +85,6 @@ export function playedToTheStake(seed, playerCount) {
   for (const household of Object.values(world.households)) {
     delete household.house;
     setImprovement(world, household, 'cabin', 'sound');
-    // `advanceLesson` only ever walks *forward*, so a step set here stands until the world finishes it.
-    household.lesson = { step: 'survey' };
   }
   return world;
 }
@@ -127,7 +121,6 @@ export async function openClass(app, browser, screen, { url, post, hostCookie })
   for (let i = 2; i <= 5; i++) await post('/api/join', { name: `Reader ${i}`, code: app.state.sessionCode });
   await meetFamily(page);
   if (await page.locator('#wagon-done').isVisible()) await page.locator('#wagon-done').click();
-  if (await page.locator('#tutorial-skip').isVisible()) await page.locator('#tutorial-skip').click();
   await page.locator('#family-panel').waitFor({ state: 'visible', timeout: 30000 });
   await post('/api/command', { id: `cmd-start-${Date.now()}`, action: 'start', anyway: true }, hostCookie);
   await page.waitForFunction(() => window.__snapshot?.world.status === 'running', null, { timeout: 20000 });
@@ -240,7 +233,7 @@ export const measurePanel = (page, panelSelector, controls = CONTROLS) => page.e
   // which on a phone is a full-width flex box: measured as the faces, it has the placement panel over 268px of empty
   // box (2026-09-22). `column` stays, and stays wider than both, because its width is the widest status line.
   // The three pieces of furniture the screen is fought over by, and the plain overlap rectangle of each with the panel.
-  const furniture = { column: '#hud-left', faces: '#family-rows', fold: '#family-collapse', strip: '#lesson', bar: '.panel-row[data-focused=true] .panel-icons', card: '#selection' };
+  const furniture = { column: '#hud-left', faces: '#family-rows', fold: '#family-collapse', strip: '#first-days', bar: '.panel-row[data-focused=true] .panel-icons', card: '#selection' };
   const against = {};
   for (const [label, where] of Object.entries(furniture)) {
     const node = document.querySelector(where);
@@ -258,7 +251,6 @@ export const measurePanel = (page, panelSelector, controls = CONTROLS) => page.e
     // A control of the panel itself that something is drawn over: the panel cannot be used at all then.
     ownControlsCovered: ownCovered,
     words: panel ? (panel.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 140) : null,
-    lessonRoom: getComputedStyle(document.body).getPropertyValue('--lesson-room').trim() || null,
     covered, partly, offScreen, scrolledOutOfItsBox: scrolledAway, dimmedOnPurpose: dimmed.length, against,
   };
 }, { selector: panelSelector, selectorOfControls: controls });

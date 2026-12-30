@@ -11,8 +11,8 @@
 //
 // **One table and one rule, here.** `CUSTOM` names every work that has a custom; everything else - the field, the town, the water,
 // the hogs, the cow, the road east and the Scrape, the children's own works - is shared and never asked. `customRefusal` is read
-// by sim/chores.mjs `choreAvailability`, the one gate every order passes (a student's hand, auto, the director's families, the
-// guided start), so nothing else needs to know the rule exists.
+// by sim/chores.mjs `choreAvailability`, the one gate every order passes (a student's hand, auto, the director's
+// families), so nothing else needs to know the rule exists.
 //
 // - **Who keeps the custom**: a man (or a woman) of the family of sixteen or over - `FIGHTS_FROM_AGE`, the age a grown son answers
 //   for the family - or a parent of the founding four, who have no stated age. A boy of ten to fifteen follows the men's work and a

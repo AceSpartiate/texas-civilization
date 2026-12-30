@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createSettledWorld, modestMeans, settle, taught } from './support/settled.mjs';
+import { createSettledWorld, modestMeans, settle } from './support/settled.mjs';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction, errandFor, goingFor, projectWorld, stepWorld, validateWorld } from '../sim/world.mjs';
 import { userOf } from '../sim/keeping.mjs';
@@ -26,7 +26,7 @@ import { HORSE_SPEED } from '../sim/travel.mjs';
 import { readSave, writeSave } from '../server/storage.mjs';
 
 function running(seed) {
-  const world = taught(createSettledWorld(seed, 5));
+  const world = createSettledWorld(seed, 5);
   world.status = 'running';
   world.households['hh-1'].played = true;
   const family = world.households['hh-1'];
@@ -158,7 +158,7 @@ test('one person leads one animal home; cattle and hogs are driven to the herd, 
 });
 
 test('a family keeps at most four horses, and the flight east takes the bought ones with the rest', () => {
-  const world = taught(settle(createGonzalesWorld('beasts-flight', 5, { map: 'colonies' })));
+  const world = settle(createGonzalesWorld('beasts-flight', 5, { map: 'colonies' }));
   world.status = 'running';
   const family = Object.values(world.households).find(one => REFUGES.some(id => world.map.sites[id] && world.map.sites[id].x > world.map.sites[one.homeSiteId].x + 2));
   assert.ok(family, 'no family has a refuge east of it, so this proves nothing');

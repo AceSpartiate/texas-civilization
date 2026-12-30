@@ -23,7 +23,7 @@ import { beastsOf } from '../sim/beasts.mjs';
 import { userOf } from '../sim/keeping.mjs';
 import { FLIGHT_ROOM, flightRoom } from '../sim/scrape.mjs';
 import { hostOverview } from '../sim/overview.mjs';
-import { modestMeans, settle, taught } from './support/settled.mjs';
+import { modestMeans, settle } from './support/settled.mjs';
 
 /** A class on the real land, under way, whose hh-1 rolled this band of means, home under a roof with its lesson behind it. */
 function home(faces = [1, 2], { stem = 'carreta', map = 'colonies' } = {}) {
@@ -31,7 +31,7 @@ function home(faces = [1, 2], { stem = 'carreta', map = 'colonies' } = {}) {
   for (let n = 0; ; n++) { seed = `${stem}-${n}`; if (faces.includes(meansRoll(seed, 'hh-1'))) break; }
   const world = createGonzalesWorld(seed, 5, { map });
   rollFamily(world, world.households['hh-1']);
-  taught(settle(world));
+  settle(world);
   world.status = 'running';
   const household = world.households['hh-1'];
   household.played = true;

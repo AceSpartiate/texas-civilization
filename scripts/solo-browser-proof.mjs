@@ -254,8 +254,6 @@ try {
   // rename is refused by Windows, and would fail the server's write rather than this check.
   const pausedDisk = onDisk();
   assert.equal(pausedDisk.world.status, 'paused', 'the pause was not written');
-  const pausedHelp = (await play.locator('#lesson-help').textContent().catch(() => '')).trim();
-  assert.doesNotMatch(pausedHelp, /teacher/, 'the paused solo game tells the player to wait for a teacher');
   await play.locator('#solo-controls [data-solo="solo-save"]').click();
   await play.waitForFunction(() => /^Saved /.test(document.querySelector('#solo-saved').textContent), null, { timeout: 10000 });
   const savedDisk = onDisk();

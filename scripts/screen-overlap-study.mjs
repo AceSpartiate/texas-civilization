@@ -1,6 +1,6 @@
 // What is covering what, on the screen the class of 2026-09-21 played on.
 //
-// The guided start tells a student to press a particular thing ("press the axe at the bottom of the screen"). That
+// A tip or the list of first days tells a student to press a particular thing ("press the axe at the bottom of the screen"). That
 // sentence is a lie the moment something else is drawn over the axe. The pieces of this interface are positioned
 // independently - a strip at the top, a column down the left, a bar across the bottom middle, panels that open at
 // left:12px/top:64px, a card that follows a person around the map - and nothing has ever asked whether two of them
@@ -11,7 +11,7 @@
 // it is covered, and the thing covering it is named.
 //
 // Four panels used to be left out of it, and the reason was worth keeping: `#site-choose`, `#survey-choose`,
-// `#encounter` and `#call-menu` each want a state the guided-start class never reaches, and an earlier turn of this
+// `#encounter` and `#call-menu` each want a state the first class never reaches, and an earlier turn of this
 // script simply unhid them - an empty panel has almost no height, so it covered nothing and the run read as clean.
 // Since 2026-09-21 they are reached with the server's own content in them (scripts/support/panel-states.mjs), on a
 // second class on the real land, and each one is asserted to be really drawn before any of its numbers are believed.
@@ -35,7 +35,7 @@ const SCREEN = { width: Number(process.argv[2]) || 1366, height: Number(process.
  * Everything on the screen that a student is meant to be able to press or read. Deliberately not a list of ids: the
  * question is whether *anything* pressable is covered, including controls added after this was written.
  */
-const CONTROLS = 'button:not([hidden]):not(:disabled),.panel-icon,.panel-focus,.panel-name,#lesson-says,#lesson-help';
+const CONTROLS = 'button:not([hidden]):not(:disabled),.panel-icon,.panel-focus,.panel-name';
 
 const app = createClassroom({ seed: 'overlap-1', playerCount: 5, tickMs: 250, worldFactory: createGonzalesWorld });
 const port = await app.listen(0, '127.0.0.1'), url = `http://127.0.0.1:${port}`;
@@ -113,7 +113,7 @@ const study = async (page, state, how) => {
 };
 
 /**
- * The name drawn under an icon during the lesson is a `::before`, so it can cover nothing and nothing can cover it -
+ * The name drawn under an icon is a `::before`, so it can cover nothing and nothing can cover it -
  * `elementFromPoint` cannot see it at all. Its box is worked out from the icon's and the pseudo-element's own used
  * width and height, and then asked the two questions that matter: is it still inside the box its parent scrolls, and
  * does it land on top of other furniture.
@@ -145,7 +145,7 @@ const labels = page => page.evaluate(() => {
       // a containing block for it - a transform or a filter - which nothing on this page has.)
       if (parent.position === 'fixed') break;
     }
-    const lands = [...document.querySelectorAll('#map-nav,#ending-open,#selection,#tutorial,#encounter,#lesson')]
+    const lands = [...document.querySelectorAll('#map-nav,#ending-open,#selection,#first-days,#encounter')]
       .filter(one => !one.hidden && one.getBoundingClientRect().width > 2)
       .filter(one => { const other = one.getBoundingClientRect(); return label.x < other.right && label.x + label.w > other.left && label.y < other.bottom && label.y + label.h > other.top; })
       .map(one => `#${one.id}`);
@@ -183,15 +183,14 @@ try {
   for (let i = 2; i <= 5; i++) await post('/api/join', { name: `Reader ${i}`, code: app.state.sessionCode });
   await meetFamily(page);
   if (await page.locator('#wagon-done').isVisible()) await page.locator('#wagon-done').click();
-  if (await page.locator('#tutorial-skip').isVisible()) await page.locator('#tutorial-skip').click();
   await page.locator('#family-panel').waitFor({ state: 'visible', timeout: 30000 });
   await post('/api/command', { id: 'cmd-start', action: 'start', anyway: true }, hostCookie);
   await page.waitForFunction(() => window.__snapshot?.world.status === 'running', null, { timeout: 20000 });
   await page.waitForFunction(() => document.querySelector('.panel-row[data-focused=true] .panel-icon:not([aria-disabled=true])'), null, { timeout: 60000 });
 
-  // The state a student is in for the whole guided start: the strip at the top, the bar at the bottom, the column down
+  // The state a student is in for the first hour: "First days" at the top right, the bar at the bottom, the column down
   // the left. Nothing opened, nothing pressed.
-  await study(page, 'guided-start', 'the real server, the real lesson, nothing opened');
+  await study(page, 'first-hour', 'the real server, "First days" up, nothing opened');
 
   // The card that follows a person about the map, which is what pressing a portrait does.
   await page.locator('.panel-portrait').first().click().catch(() => {});
@@ -226,16 +225,6 @@ try {
 
   const clipped = await clipping(page);
   console.log(`\nthe bar's own box: ${clipped.clippedBy.length ? `clipped by ${clipped.clippedBy.map(one => `${one.element} (${one.overflowX}/${one.overflowY})`).join(', ')}` : 'clips nothing'}; ${clipped.roomBelow}px below an icon, ${clipped.roomAbove}px above`);
-
-  // "Resume tutorial" (owner, 2026-09-22): the X pressed and confirmed, the strip gone, and the small button standing
-  // where it was for five real minutes. Measured last on this class, because the X is what gets it there.
-  if (await page.locator('#lesson-stop').isVisible()) {
-    await page.locator('#lesson-stop').click();
-    await page.locator('#lesson-stop-yes').click();
-    await page.locator('#lesson-resume').waitFor({ state: 'visible', timeout: 20000 });
-    await page.waitForTimeout(400);
-    await study(page, 'resume-offered', 'the X pressed and confirmed; "Resume tutorial" where the strip was');
-  } else console.log('\n  resume-offered NOT REACHED: there was no X to press');
 
   // --------------------------------------------------------------- the four panels this study could not reach honestly
   // `#site-choose`, `#survey-choose`, `#encounter` and `#call-menu` want a state the class above never gets to. An

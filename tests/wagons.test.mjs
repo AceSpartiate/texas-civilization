@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { settle, taught, createSettledWorld } from './support/settled.mjs';
+import { settle, createSettledWorld } from './support/settled.mjs';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction, errandFor, goingFor, projectWorld, rollFamily, stepWorld, validateWorld } from '../sim/world.mjs';
 import { familyRoll, tooYoung } from '../sim/family.mjs';
@@ -43,7 +43,7 @@ function rolled(roll, stem = 'wagons') {
 }
 /** The same, on its land under a roof and running, the lesson done. */
 function running(roll, stem = 'wagons-run') {
-  const world = taught(settle(rolled(roll, stem)));
+  const world = settle(rolled(roll, stem));
   world.status = 'running';
   world.households['hh-1'].played = true;
   return world;

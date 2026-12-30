@@ -57,7 +57,6 @@ async function classroom({ seed, tickMs, worldFactory, viewport }) {
     assert.equal(response.status, 200);
   }
   if (await page.locator('#wagon-done').isVisible()) await page.locator('#wagon-done').click();
-  if (await page.locator('#tutorial-skip').isVisible()) await page.locator('#tutorial-skip').click();
   const host = await (await browser.newContext({ viewport: { width: 1366, height: 768 } })).newPage();
   host.on('pageerror', error => errors.push(`host: ${error.message}`));
   await host.goto(`${url}/host#${app.state.hostKey}`);
@@ -108,13 +107,7 @@ try {
     return world;
   }, viewport: { width: 1366, height: 768 } });
   const { app, page } = home;
-  // The guided start holds a child back from a parent (docs/CHILDREN.md §3), so it is stopped with its X, as a student may.
-  await page.waitForFunction(() => window.__snapshot?.world?.status === 'running' && ('lesson' in window.__snapshot.world ? !document.querySelector('#lesson-stop')?.hidden : true), null, { timeout: 20000 });
-  if (await page.evaluate(() => 'lesson' in window.__snapshot.world)) {
-    await page.locator('#lesson-stop').click();
-    await page.locator('#lesson-stop-yes').click();
-    await page.waitForFunction(() => !('lesson' in window.__snapshot.world), null, { timeout: 20000 });
-  }
+  await page.waitForFunction(() => window.__snapshot?.world?.status === 'running', null, { timeout: 20000 });
   const family = await page.evaluate(() => window.__snapshot.world.entities.filter(one => one.kind === 'person').map(one => ({ id: one.id, name: one.name, age: one.age, sex: one.sex })));
   const kid = family.find(one => one.age >= 2 && one.age < 10), baby = family.find(one => one.age < 2);
   assert.ok(kid && baby, `the seed's family has no small child and baby: ${JSON.stringify(family)}`);

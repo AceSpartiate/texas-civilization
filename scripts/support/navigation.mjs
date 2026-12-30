@@ -85,7 +85,7 @@ export const mouse = (type, x, y, buttons = 1) => ['Input.dispatchMouseEvent', {
 export const finger = (type, points) => ['Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id, radiusX: 8, radiusY: 8, force: 1 })) }];
 
 async function clearOverlays(page) {
-  for (const button of ['#journal-close', '#wagon-done', '#tutorial-skip', '#house-close', '#plot-close']) if (await page.locator(button).isVisible()) await page.locator(button).click();
+  for (const button of ['#journal-close', '#wagon-done', '#house-close', '#plot-close']) if (await page.locator(button).isVisible()) await page.locator(button).click();
 }
 export async function view(page, name) {
   await clearOverlays(page);
@@ -302,7 +302,7 @@ export async function runNavigation({ browser, app, rate = 6, tickMs, shot = nul
     const scene = await page.evaluate(({ x, y }) => {
       const canvas = document.querySelector('#world-map'), rect = canvas.getBoundingClientRect(), under = document.elementFromPoint(x, y);
       const near = Object.entries(window.__drawnAt || {}).map(([id, s]) => ({ id, d: Math.round(Math.hypot(rect.x + s.x * rect.width / canvas.width - x, rect.y + s.y * rect.height / canvas.height - y)), size: Math.round(s.size) })).filter(one => one.d < 40);
-      const shownOverlays = [...document.querySelectorAll('#creation, #tutorial, #selection, #survey, #site-panel, #interior')].filter(node => !node.hidden && getComputedStyle(node).display !== 'none').map(node => node.id);
+      const shownOverlays = [...document.querySelectorAll('#creation, #selection, #survey, #site-panel, #interior')].filter(node => !node.hidden && getComputedStyle(node).display !== 'none').map(node => node.id);
       const inputs = (window.__nav?.inputs || []).slice(-6).map(input => input.type);
       return { under: under ? (under.id || under.className || under.tagName) : null, near, overlays: shownOverlays, lastInputs: inputs, selectedId: document.querySelector('#selection')?.dataset.entityId || null };
     }, { x: person.x - 80, y: person.y });

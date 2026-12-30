@@ -6,7 +6,7 @@
 // Held here: every face of the means die gives a fixed coin from 3 to 10 that never falls as the face rises, and it is in the
 // house and said with the band; a class that rolled on the first table keeps it, with no coin and the horse led; a family that
 // is hard up comes in on foot with its kit on the ox and its food on its own backs, one of it on the horse, and nobody hungry;
-// it does the whole of its lesson, brings in a crop that would want the wagon by hand and slower, goes to town more than once for
+// it does everything on its First days list, brings in a crop that would want the wagon by hand and slower, goes to town more than once for
 // a load, flees on foot, and is refused stock in words; and nothing hidden reaches a page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +23,6 @@ import { WALK_SPEED } from '../sim/travel.mjs';
 import { beastsOf } from '../sim/beasts.mjs';
 import { HAND_CARRY_TICKS, choreAvailability } from '../sim/chores.mjs';
 import { WORK_PACE } from '../sim/work-pace.mjs';
-import { LESSON_ENABLED, advanceLessons } from '../sim/lesson.mjs';
 import { RIPEN_TICKS } from '../sim/chores.mjs';
 import { clearedPlots, plotsOf } from '../sim/fields.mjs';
 import { houseSettled } from '../sim/houses.mjs';
@@ -34,7 +33,7 @@ import { flee, flightProjection, flightRoom } from '../sim/scrape.mjs';
 import { hostOverview } from '../sim/overview.mjs';
 import { carriedWithRider, seatOf, walksBeside } from '../public/motion.js';
 import { readSave, writeSave } from '../server/storage.mjs';
-import { modestMeans, settle, taught } from './support/settled.mjs';
+import { modestMeans, settle } from './support/settled.mjs';
 
 /** A seed whose first family rolls this face of the means die, and this many people when asked. */
 function seedFor(face, size = null, stem = 'afoot') {
@@ -178,32 +177,37 @@ test('a family that is hard up walks in: its kit on the ox, its food on its own 
   assert.equal(household.stock, undefined);
 });
 
-// Skipped while the guided start is switched off (owner, 2026-09-28): it exercises only the guided start.
-test('a family with no vehicle does the whole of its lesson, and sells its crop in town on foot', { skip: !LESSON_ENABLED && 'the guided start is switched off (owner, 2026-09-28; sim/lesson.mjs LESSON_ENABLED)' }, () => {
+test('a family with no vehicle does everything on its First days list, and trades in town on foot', () => {
   const world = rolled(1, 5, { stem: 'lesson' });
   const household = world.households['hh-1'];
   household.played = true;
   world.status = 'running';
-  const step = () => projectWorld(world, 'hh-1', 'student', { includeMap: false }).lesson?.step ?? 'done';
+  const list = () => projectWorld(world, 'hh-1', 'student', { includeMap: false }).firstDays;
+  const done = id => list().done.includes(id);
   const send = input => applyAction(world, 'hh-1', input);
-  assert.equal(step(), 'arrive');
-  assert.match(projectWorld(world, 'hh-1', 'student', { includeMap: false }).lesson.says, /walking the track in/);
+  stepWorld(world);
+  const { items } = list();
+  assert.deepEqual(list().done, [], 'something was ticked on the road in');
   until(world, () => !household.arriving);
-  assert.equal(step(), 'order');
+  assert.ok(done('site') && !done('job'), `on its land the list says ${list().done}`);
   send({ action: 'plan-house', layout: 'jacal' });
   for (const person of hands(world, household)) send({ action: 'chore', entityId: person.id, chore: 'build-house' });
+  assert.ok(done('job'), 'an order given did not tick');
   until(world, () => houseSettled(household));
+  assert.ok(done('house'));
   const plot = pointOn(world, household, plotRefusal);
   send({ action: 'survey-plot', entityId: hands(world, household)[0].id, x: plot.x, y: plot.y });
   until(world, () => plotsOf(world, household).length > 1);
   for (const person of hands(world, household)) send({ action: 'clear-plot', entityId: person.id, x: plot.x, y: plot.y });
   until(world, () => clearedPlots(household).length > 1);
-  assert.equal(step(), 'plant');
+  assert.ok(done('clear') && !done('plant'));
+  assert.equal(list().next, 'food', 'the list does not point at the first thing left that can be done');
   // The packs brought seed for one plot; the rest is bought at the store on foot, with the coin the family came with.
   const buyer = hands(world, household)[0];
   send({ action: 'chore', entityId: buyer.id, chore: 'visit-shop', errand: [{ id: 'store:seed', n: 1, pay: 'coin' }] });
   assert.notEqual(buyer.chore.mode, 'wagon');
   until(world, () => !buyer.chore && household.resources.seed >= 4, 4000, 'the seed was never bought');
+  assert.ok(done('trade'), 'a purchase at the store did not tick');
   const planter = hands(world, household)[0];
   send({ action: 'chore', entityId: planter.id, chore: 'plant-field' });
   until(world, () => planter.chore?.ask?.id === 'crop-choice');
@@ -212,30 +216,34 @@ test('a family with no vehicle does the whole of its lesson, and sells its crop 
   until(world, () => household.field.state === 'ripe', RIPEN_TICKS * 4);
   send({ action: 'chore', entityId: hands(world, household)[0].id, chore: 'harvest-field' });
   until(world, () => household.field.state === 'bare');
-  assert.equal(step(), 'sell');
+  assert.ok(done('plant') && done('harvest') && done('food'), `after the harvest the list says ${list().done}`);
   // The sale on foot: five food for a real, the coin it came with not counted as a sale.
   const coinBefore = household.resources.money;
-  advanceLessons(world);
-  assert.equal(step(), 'sell', 'the coin the family came with was taken for a crop sold');
   household.resources.food = Math.max(household.resources.food, 12);
   const seller = hands(world, household)[0];
   send({ action: 'chore', entityId: seller.id, chore: 'visit-shop', errand: [{ id: 'store:food', n: 1, pay: 'coin' }] });
   assert.notEqual(seller.chore.mode, 'wagon', 'a family with no wagon was sent by the wagon');
   until(world, () => household.resources.money > coinBefore);
-  assert.equal(step(), 'hunt');
   const ground = pointOn(world, household, huntRefusal);
   const hunter = hands(world, household)[0];
+  // A child with nothing to do stops a parent to talk (sim/childhood.mjs) until they are given something.
+  const busyChildren = () => {
+    for (const child of household.members.map(id => world.entities[id]).filter(one => one.talk?.withId === hunter.id)) send({ action: 'chore', entityId: child.id, chore: 'child-play' });
+  };
+  busyChildren();
   send({ action: 'hunt-land', entityId: hunter.id, x: ground.x, y: ground.y });
   until(world, () => hunter.chore?.ask?.id === 'shot');
+  busyChildren();
   send({ action: 'answer-chore', entityId: hunter.id, option: 'take' });
   until(world, () => !hunter.chore);
-  if (step() === 'well') {
+  if (list()?.next === 'well') {
     for (const person of hands(world, household)) send({ action: 'chore', entityId: person.id, chore: 'dig-well' });
     until(world, () => household.well === true, 4000, 'the well was never dug');
   }
-  advanceLessons(world);
-  assert.equal(household.lesson.step, 'done', 'the family with no vehicle never finished its lesson');
-  assert.equal(beastsOf(world, household, 'wagon').length, 0, 'the lesson was done with a vehicle after all');
+  // Everything ticked, whether or not the finished list is still standing on the page (sim/first-days.mjs FINISHED_MINUTES).
+  assert.ok(Number.isFinite(household.firstDays.at), `the family with no vehicle never finished its list: ${list()?.next}`);
+  assert.deepEqual([...household.firstDays.done].sort(), [...items].sort());
+  assert.equal(beastsOf(world, household, 'wagon').length, 0, 'the list was done with a vehicle after all');
   validateWorld(world);
 });
 
@@ -247,19 +255,19 @@ test('a crop that would want the wagon is brought in by hand by a family with no
     const held = worker.chore.with;
     return { held, ticks: until(world, () => !worker.chore, 900) };
   };
-  const walking = taught(settle(rolled(1, 5, { stem: 'hand' }))), afootFamily = ripe(walking);
+  const walking = settle(rolled(1, 5, { stem: 'hand' })), afootFamily = ripe(walking);
   walking.status = 'running'; afootFamily.played = true;
   const byHand = bringIn(walking, afootFamily);
   assert.equal(byHand.held, undefined, 'a family with no wagon was held to one');
   assert.ok(afootFamily.resources.food > 0 && afootFamily.field.state === 'bare', 'the crop was not brought in');
-  const driving = taught(settle(modestMeans(rolled(1, 5, { stem: 'hand' })))), wagonFamily = ripe(driving);
+  const driving = settle(modestMeans(rolled(1, 5, { stem: 'hand' }))), wagonFamily = ripe(driving);
   driving.status = 'running'; wagonFamily.played = true;
   const byWagon = bringIn(driving, wagonFamily);
   assert.deepEqual(byWagon.held, ['ox', 'wagon']);
   // The carrying is work, at the family's pace since 2026-09-29 (sim/work-pace.mjs): three ticks more for an ordinary hand, not six.
   assert.ok(byHand.ticks >= byWagon.ticks + HAND_CARRY_TICKS * WORK_PACE - 1, `by hand took ${byHand.ticks} ticks and by the wagon ${byWagon.ticks}`);
   // A family whose wagon is away is still told to fetch it: that is a thing a family can get wrong, not a lack.
-  const away = taught(settle(modestMeans(rolled(1, 5, { stem: 'hand' })))); ripe(away); away.status = 'running';
+  const away = settle(modestMeans(rolled(1, 5, { stem: 'hand' }))); ripe(away); away.status = 'running';
   away.entities['hh-1-wagon'].location = { ...away.map.sites.gonzales, siteId: 'gonzales' };
   const worker = people(away, away.households['hh-1']).find(one => one.age >= 16);
   assert.match(choreAvailability(away, away.households['hh-1'], worker, 'harvest-field').why, /wants the wagon, and the wagon is not here/);
@@ -267,7 +275,7 @@ test('a crop that would want the wagon is brought in by hand by a family with no
 });
 
 test('a family with no vehicle goes to town more than once for a big load, and flees east on foot with one on the horse', () => {
-  const world = taught(settle(rolled(2, 8, { map: 'colonies', stem: 'town' })));
+  const world = settle(rolled(2, 8, { map: 'colonies', stem: 'town' }));
   world.status = 'running';
   const household = world.households['hh-1'];
   household.played = true;

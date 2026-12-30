@@ -493,6 +493,9 @@ one behind the parent, **the main person's switch** decides, a family by hand be
 
 ## 12. The screen given back, and the guided start — owner 2026-09-21, built the same day
 
+> **The guided start in this section is removed** (2026-12-30; [FIRST_DAYS.md](FIRST_DAYS.md)): no strip, no gate, no shut icons, no
+> `--lesson-room`. The screen given back stands. Where a later section measures "during the guided start", that state no longer exists.
+
 > "the ui covered too much of their screen. the abilities for each character needs to be hidden unless they're selected as
 > the main. their abilities should be bottom middle of the screen and spaced out in such a way as to maximize the
 > visibility of the screen."

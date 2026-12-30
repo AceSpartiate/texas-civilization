@@ -17,7 +17,7 @@ const T = {
   slow: "a family of many small children in one cart comes in slower than the ox, and one with room at the ox's pace",
   flight: 'the flight east and the way home are seated and paced as the family is; a cart holds three quarters of a wagon',
   foot: 'a family whose vehicle is gone flees on foot at the pace of its smallest walker, carrying a baby',
-  cart: 'a family with a cart does its first steps, brings in a crop that wants the wagon, and keeps the whole of its lesson',
+  cart: 'a family with a cart does its first steps, brings in a crop that wants the wagon, and has its list of first days',
   nobody: 'the families nobody plays are given means on the first running tick and go on living their lives',
   old: "a class made before the means opens as it was: no means, no seats, the ox's pace, and a saved class keeps its own",
   wire: "nothing hidden is read or sent; no other family's means or seats reach a student; the seats cost the tick little",

@@ -97,11 +97,6 @@ async function classroom(seed, factory, { tickMs = 1500 } = {}) {
   await host.getByRole('button', { name: 'Start' }).click();
   await page.waitForFunction(() => window.__snapshot?.world.status === 'running', null, { timeout: 20000 });
   for (const one of [page, host]) await one.evaluate(async () => { const { loadArt } = await import('/art.js'); await loadArt({ all: true }); });
-  if (await page.locator('#lesson-stop').isVisible()) {
-    await page.locator('#lesson-stop').click();
-    await page.locator('#lesson-stop-yes').click();
-    await page.waitForFunction(() => !window.__snapshot.world.lesson, null, { timeout: 15000 });
-  }
   if (await page.locator('#wagon-done').isVisible()) await page.locator('#wagon-done').click();
   return { app, page, host };
 }

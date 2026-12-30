@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createSettledWorld, modestMeans, settle, taught } from './support/settled.mjs';
+import { createSettledWorld, modestMeans, settle } from './support/settled.mjs';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction, beginTravel, errandFor, projectWorld, stepWorld, travelModesFor, validateWorld } from '../sim/world.mjs';
 import { propertyId } from '../sim/travel.mjs';
@@ -27,7 +27,7 @@ import { COIN } from '../sim/chores.mjs';
 /** A settled class under way, its first family a student's and past the guided start. */
 function running(seed) {
   // hh-1 has the one wagon and one ox these tests are about (sim/means.mjs gives a family of other means more or a cart).
-  const world = modestMeans(taught(createSettledWorld(seed, 5)));
+  const world = modestMeans(createSettledWorld(seed, 5));
   world.status = 'running';
   world.households['hh-1'].played = true;
   return world;
@@ -62,16 +62,11 @@ test('the seed the owner could not buy: with the list sent, a person on auto com
   }
 });
 
-test('the seed can be bought on the guided start\'s planting step, and no step of it shuts the town', () => {
+test('the seed for the field can be bought, and nothing about the first days shuts the town', () => {
   const world = running('errand-lesson');
   const family = household(world), buyer = person(world, 'rosa');
   family.resources = { ...family.resources, seed: 2, food: 12 };
-  family.lesson = { step: 'survey' };
-  // Step four is surveying. Until 2026-09-28 the town was shut here - and with it the food and the doctor a family on the
-  // house step might need (docs/audits/2026-09-28-playthrough.md §5). The guided start holds back only the farm steps' work.
-  assert.equal(errandFor(world, 'hh-1', buyer.id).shut, undefined);
-  // Planting, with not seed enough for the field: the store is how a student gets it (docs/LESSON.md step 6).
-  family.lesson = { step: 'plant' };
+  // An old guided start shut the town in a family's first hour (docs/audits/2026-09-28-playthrough.md §5). Nothing does now.
   assert.equal(errandFor(world, 'hh-1', buyer.id).shut, undefined);
   send(world, buyer, [{ id: 'store:seed', n: 1, pay: 'food' }]);
   finish(world, buyer);
@@ -327,7 +322,7 @@ test('every way a use ends lets go of it: home, called off, answered away, the f
 
 test("the flight east takes the family's things from whatever work had them at home, and none stays held", () => {
   // On the real land, where the road east runs to the refuges (sim/scrape.mjs `REFUGES`).
-  const world = taught(settle(createGonzalesWorld('release-flight', 5, { map: 'colonies' })));
+  const world = settle(createGonzalesWorld('release-flight', 5, { map: 'colonies' }));
   world.status = 'running';
   const family = Object.values(world.households).find(one => REFUGES.some(id => world.map.sites[id] && world.map.sites[id].x > world.map.sites[one.homeSiteId].x + 2));
   assert.ok(family, 'no family has a refuge east of it, so this proves nothing');

@@ -24,7 +24,6 @@ import { calendarMinutes, dateOf } from './clock.mjs';
 import { BABY_UNDER } from './furniture.mjs';
 import { stirredShare } from './shares.mjs';
 import { PLAY_KINDS, childWorks, isPlay, playStep } from './children.mjs';
-import { inLesson } from './lesson.mjs';
 import { isJob, jobWords, tiresOfAuto, wandersOff } from './obedience.mjs';
 import { dayBegun, dayInvalid, dayOver } from './child-day.mjs';
 
@@ -238,8 +237,7 @@ const workOf = grown => (grown.chore ? (CHORES[grown.chore.id]?.name || 'the wor
  *
  *   - **Who.** A child of two to nine, alive and at home, with no work, not on their own automation and not carried. Never an
  *     infant (sim/babies.mjs has them), never a child away from home - the road east has work of its own for them.
- *   - **When.** After `IDLE_TICKS` of nothing, in the waking day, and not while the family is being walked through its guided
- *     start (sim/lesson.mjs `inLesson`), nor in a family nobody plays or whose student has gone: nobody could give that child
+ *   - **When.** After `IDLE_TICKS` of nothing, in the waking day, and not in a family nobody plays or whose student has gone: nobody could give that child
  *     anything, and the parent would stand for the rest of the class.
  *   - **To whom.** The nearest parent at home; with no parent at home, the nearest of the family old enough for its work (ten or
  *     more: an elder brother or sister, a grown son). With nobody at home at all, the child goes off and plays by themself.
@@ -252,7 +250,7 @@ const workOf = grown => (grown.chore ? (CHORES[grown.chore.id]?.name || 'the wor
 export function advanceTalks(world, household, travel) {
   const members = household.members.map(id => world.entities[id]).filter(Boolean);
   const going = {}, arrived = {};
-  const quiet = !household.played || household.absent || world.status !== 'running' || inLesson(world, household) || !awake(world) || calendarMinutes(world) > TALK_SCALE
+  const quiet = !household.played || household.absent || world.status !== 'running' || !awake(world) || calendarMinutes(world) > TALK_SCALE
     || (household.flight && !['ordered', 'stayed', 'home'].includes(household.flight.status)) || household.arriving;
   for (const child of members) {
     if (child.talk) {

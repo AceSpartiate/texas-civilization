@@ -104,11 +104,6 @@ try {
   await page.evaluate(async () => { const { loadArt } = await import('/art.js'); await loadArt({ all: true }); });
   // The student stops the guided start, as a student may (its X), so a click on the town is not taken for a house site, and
   // puts away the card of the person they last chose.
-  if (await page.locator('#lesson-stop').isVisible()) {
-    await page.locator('#lesson-stop').click();
-    await page.locator('#lesson-stop-yes').click();
-    await page.waitForFunction(() => !window.__snapshot.world.lesson, null, { timeout: 15000 });
-  }
   if (await page.locator('#selection-close').isVisible()) await page.locator('#selection-close').click();
   await page.locator('#map-nav [data-view=gonzales]').click();
   await page.waitForFunction(() => window.__camera?.scale >= 200, null, { timeout: 10000 });

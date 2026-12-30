@@ -57,16 +57,12 @@ try {
   await meetFamily(page);
   // The wagon opens by itself in the lobby, and a covering panel dims what is under it (docs/FAMILY_PANEL.md §12.11), so a
   // press aimed at the panel would be refused through the dim. It is put away first, the way a student does.
-  for (const button of ['#wagon-done', '#tutorial-skip']) {
+  for (const button of ['#wagon-done']) {
     if (await page.locator(button).isVisible()) await page.locator(button).click({ timeout: 5000 }).catch(() => {});
   }
   await post('/api/command', { id: `proof-start-${crypto.randomUUID()}`, action: 'start' }, hostCookie);
   await page.waitForFunction(() => window.__snapshot?.world.status === 'running');
   await page.locator('#family-panel').waitFor({ state: 'visible' });
-  // This family is settled on its land with a roof up, so `sim/lesson.mjs` never starts a lesson on it (`beginsAt`) and
-  // nothing here is gated by a step. Asserted rather than assumed: a lesson standing would shut `make-furniture` and the
-  // failure below would read as a missing icon.
-  assert.equal(await page.evaluate(() => window.__snapshot?.world.lesson ?? null), null, 'a lesson stands on a family that was settled before it began');
 
   // The icon, with its sentence. Carpentry is men's work (docs/CUSTOMARY_WORK.md, sim/custom.mjs): while Thomas is at home it is
   // not on Elena's bar at all, so the father makes the piece.

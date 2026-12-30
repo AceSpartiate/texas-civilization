@@ -24,7 +24,6 @@ import { landAround } from '../sim/ground.mjs';
 import { fenceBy } from '../sim/woodpile.mjs';
 import { FENCE_LOGS } from '../sim/woodpile.mjs';
 import { ruin } from '../sim/improvements.mjs';
-import { FARM_WORK } from '../sim/lesson.mjs';
 import { OBEDIENCE_RATES, YARD_KEEPS, autoOffChance, keptByYard, tiresOfAuto, wanderChance, wandersOff } from '../sim/obedience.mjs';
 import { PLAY_REACH } from '../sim/children.mjs';
 import { setChildAuto } from '../sim/childhood.mjs';
@@ -90,7 +89,6 @@ function onTheLand(seed = 'smoke-paths', id = 'hh-2') {
   const site = grid(holdingOf(world, household).bounds, 7).find(point => siteFactsFor(world, household, point).can);
   applyAction(world, id, { action: 'choose-site', ...site });
   for (let tick = 0; tick < 60 && household.members.some(member => world.entities[member].travel); tick++) stepWorld(world);
-  for (const one of Object.values(world.households)) one.lesson = { step: 'done' };
   return { world, household, site, bounds: holdingOf(world, household).bounds };
 }
 /** A place on the land with no tree near it, whose straight line from the house runs over standing trees. */
@@ -249,14 +247,13 @@ test('a new plot gets its way when it is cleared; a fenced yard gets a way to it
   validateWorld(JSON.parse(JSON.stringify(world)));
 });
 
-test('Cut a path is gone: not on anybody\'s row, its order and its place on the map refused in words, nowhere in the lesson or the panel', async () => {
+test('Cut a path is gone: not on anybody\'s row, its order and its place on the map refused in words, nowhere in the panel', async () => {
   const { world, household } = onTheLand();
   settle(household);
   const cutter = world.entities[household.principalId];
   assert.equal(CHORES['cut-path'], undefined, 'no such work');
   assert.ok(!choresFor(world, household, cutter).some(entry => entry.id === 'cut-path'), 'not on the row');
   assert.ok(!Object.hasOwn(PANEL_SUMMARIES, 'cut-path') && !ON_MAP.includes('cut-path'), 'not on the bar, not chosen on the map');
-  assert.ok(!FARM_WORK.includes('cut-path') && FARM_WORK.includes('chore:fence-yard'), 'the lesson holds back only the yard');
   // A page loaded before, or a command saved before, sending it: a clear refusal, nothing staked, nobody sent.
   const before = JSON.stringify(household.paths || []);
   for (const order of [{ action: 'cut-path', entityId: cutter.id, x: plotsOf(world, household)[0].x, y: plotsOf(world, household)[0].y }, { action: 'chore', entityId: cutter.id, chore: 'cut-path' }]) {

@@ -122,8 +122,10 @@ class address* and can type today's code on the spot, or open the address on the
 
 ## What a student sees on the bar
 
-There is no guided start (the owner switched it off on 2026-09-28); a student learns from short **tips** the first time each thing
-appears. Since 2026-10-09 a tip waits while a card or popup is open and leaves a short gap after one is put away, so a new student
+A small **First days** card at the top right tells each new student what to do next and how: choose a spot for the house, give someone
+a job, get a house up, bring home food, plant, trade, and so on. It ticks by itself and locks nothing, so a student who already knows
+the game can fold it away. **Show me** on it rings the button to press. The projector never shows it. Short **tips** explain each other
+new thing the first time it appears. Since 2026-10-09 a tip waits while a card or popup is open and leaves a short gap after one is put away, so a new student
 meets them one at a time. Each person's **bar** along the bottom is short: the jobs that matter now (the field, the house and felling,
 food, the trip to town, travel and rest), and a **More** tile that shows the rest - butchering, the carreta, furniture, the range, the
 wash and the like. A student who cannot find a job should press **More**; it stays open for that person until it is pressed again. A

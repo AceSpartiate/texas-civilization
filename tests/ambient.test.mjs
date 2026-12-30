@@ -18,14 +18,14 @@ import {
   ACTIVITIES, CAMP_MEN, EXCHANGES, HOST_EXCHANGES, LINE_CHARS, LINE_WORDS, PAGE_EXCHANGES, WORD_FIRST_MINUTES, WORD_MILES_A_DAY,
   ambientFor, campAmbient, classAmbient, crowdAt, hearsayOf, syllables, unreadable,
 } from '../sim/ambient.mjs';
-import { settle, taught } from './support/settled.mjs';
+import { settle } from './support/settled.mjs';
 
 const GONE = ['dead', 'captured'];
 const STILL = ['wounded', 'hurt', 'sick', 'very sick', 'dead', 'captured'];
 
 /** A class on the real land, arrived and taught, running, with every family's people home. */
 function settledClass(seed = 'ambient-class', families = 5) {
-  const world = taught(settle(createGonzalesWorld(seed, families, { map: 'colonies' })));
+  const world = settle(createGonzalesWorld(seed, families, { map: 'colonies' }));
   world.status = 'running';
   return world;
 }

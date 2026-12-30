@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 
 const CHILDHOOD = 'sim/childhood.mjs', BABIES = 'sim/babies.mjs', FLIGHT = 'sim/flight-work.mjs', OBEDIENCE = 'sim/obedience.mjs', FAMILY = 'sim/family.mjs';
 const SCRAPE = 'sim/scrape.mjs', ROAD = 'sim/road.mjs';
-const WORLD = 'sim/world.mjs', CHORES = 'sim/chores.mjs', CHILDREN = 'sim/children.mjs', LESSON = 'sim/lesson.mjs', PANEL = 'public/family-panel.js';
+const WORLD = 'sim/world.mjs', CHORES = 'sim/chores.mjs', CHILDREN = 'sim/children.mjs', PANEL = 'public/family-panel.js';
 const DAY = 'sim/child-day.mjs';
 const T = {
   childhood: 'tests/childhood.test.mjs', babies: 'tests/babies.test.mjs', flight: 'tests/flight-work.test.mjs', children: 'tests/children.test.mjs', panel: 'tests/family-panel.test.mjs',
@@ -30,8 +30,7 @@ const INJECTIONS = [
   { name: 'the little ones’ comings and goings crowd the page’s news', file: WORLD, from: '    if (e.ambient) continue;', to: '', test: T.childhood, expect: /record hears of a child’s talk once a day/ },
   { name: 'the journal is told every time a child goes to a parent', file: CHILDHOOD, from: '  if (entity.told?.[kind] === day) return false;', to: '', test: T.childhood, expect: /record hears of a child’s talk once a day/ },
   { name: 'a child alone at home stands with nothing', file: CHILDHOOD, from: "      try { beginChore(world, household, child, 'child-play', travel); } catch { continue; }", to: '      continue;', test: T.childhood, expect: /with no parent at home/ },
-  { name: 'a child stops a parent in the guided start', file: CHILDHOOD, from: '|| inLesson(world, household) || !awake(world)', to: '|| !awake(world)', test: T.childhood, expect: /nobody is stopped by a child/ },
-  { name: 'a child goes looking for a parent in the dark', file: CHILDHOOD, from: '|| inLesson(world, household) || !awake(world)', to: '|| inLesson(world, household)', test: T.childhood, expect: /nobody is stopped by a child/ },
+  { name: 'a child goes looking for a parent in the dark', file: CHILDHOOD, from: '|| !awake(world)', to: '', test: T.childhood, expect: /nobody is stopped by a child/ },
   { name: 'a child stops a parent for four hours a tick', file: CHILDHOOD, from: ' || calendarMinutes(world) > TALK_SCALE', to: '', test: T.childhood, expect: /nobody is stopped by a child/ },
   { name: 'a child stops a parent in a family nobody plays', file: CHILDHOOD, from: '  const quiet = !household.played || household.absent', to: '  const quiet = household.absent', test: T.childhood, expect: /nobody is stopped by a child/ },
   // Play drawn (FIC-GONZ-475).
@@ -134,10 +133,9 @@ const INJECTIONS = [
   { name: 'word: a crying baby is given the word for crawling', file: BABIES, from: "cry: 'crying',", to: "cry: 'crawling',", test: T.babies, expect: /one short word/ },
   { name: 'word: a carried baby is given the word for what it was doing', file: BABIES, from: "  if (entity.carriedBy || entity.travel?.carried) return 'carried';\n", to: '', test: T.babies, expect: /one short word/ },
   { name: 'word: a grown-up is given a baby’s word', file: WORLD, from: '  const lifeWord = life && babyWord(world, household, e);', to: "  const lifeWord = life && (babyWord(world, household, e) || 'working');", test: T.babies, expect: /one short word/ },
-  // The ladder, the lesson and the icons (FIC-GONZ-475).
+  // The ladder and the icons (FIC-GONZ-475).
   { name: 'the stick horse is kept past seven', file: CHILDREN, from: "Object.freeze({ 'child-stick-horse': 7, 'child-hens': 7 });", to: "Object.freeze({ 'child-hens': 7 });", test: T.children, expect: /the age ladder decides/ },
   { name: 'tag is offered at two', file: CHILDREN, from: "  'child-tag': 3,", to: "  'child-tag': 2,", test: T.children, expect: /the age ladder decides/ },
-  { name: 'the lesson refuses a child marbles', file: LESSON, from: "  'chore:child-marbles', 'chore:child-hens',", to: "  'chore:child-hens',", test: T.children, expect: /the lesson never refuses a child/ },
   { name: 'a flight work has no icon', file: PANEL, from: "    'flee-hide', 'flee-bundle', 'flee-cow', 'road-lookout',", to: "    'flee-hide', 'flee-cow', 'road-lookout',", test: T.panel, expect: /every chore and every order has an icon/ },
 ];
 

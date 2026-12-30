@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createSettledWorld, taught, modestMeans } from './support/settled.mjs';
+import { createSettledWorld, modestMeans } from './support/settled.mjs';
 import { applyAction, beginTravel, goingFor, journeyOf, modeAvailability, orderMode, projectWorld, stepWorld, validateWorld } from '../sim/world.mjs';
 import { CHORES, choreCatalogue, makesJourney } from '../sim/chores.mjs';
 import { advanceAuto } from '../sim/auto.mjs';
@@ -22,7 +22,7 @@ import { MODES, propertyId } from '../sim/travel.mjs';
 import { readSave, writeSave } from '../server/storage.mjs';
 
 function running(seed) {
-  const world = taught(createSettledWorld(seed, 5));
+  const world = createSettledWorld(seed, 5);
   world.status = 'running';
   world.households['hh-1'].played = true;
   return world;

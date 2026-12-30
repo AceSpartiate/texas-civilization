@@ -8,7 +8,7 @@
 // together a mule in harness carries nobody and the train keeps the team's pace; and the page yokes the mule the server harnessed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSettledWorld, keepFoundingFamilies, modestMeans, taught } from './support/settled.mjs';
+import { createSettledWorld, keepFoundingFamilies, modestMeans } from './support/settled.mjs';
 import { applyAction, goingFor, stepWorld, validateWorld } from '../sim/world.mjs';
 import { addBeast, yardSpot } from '../sim/beasts.mjs';
 import { userOf } from '../sim/keeping.mjs';
@@ -19,7 +19,7 @@ import { drawWays } from '../public/going.js';
 import { carriedWithRider, wagonTeams } from '../public/motion.js';
 
 function running(seed) {
-  const world = modestMeans(taught(keepFoundingFamilies(createSettledWorld(seed, 5))));
+  const world = modestMeans(keepFoundingFamilies(createSettledWorld(seed, 5)));
   world.status = 'running';
   const family = world.households['hh-1'];
   family.played = true;

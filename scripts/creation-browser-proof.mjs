@@ -79,8 +79,8 @@ try {
   // ---------------------------------------------------------------- the title card
   await page.locator('#creation-begin').waitFor({ state: 'visible', timeout: 30000 });
   observed.titleCard = await readable(page, '#creation-begin');
-  // Since the tutorial was suspended (owner, 2026-09-28; docs/LESSON.md §9) the title card promises the tips, not a walk-through.
-  assert.match(observed.titleCard, /a short tip says what to do/, 'the title card does not say the tips will say what to do');
+  // The title card promises what a new student will really find: the "First days" list and the tips (docs/FIRST_DAYS.md).
+  assert.match(observed.titleCard, /A short list of first things to do will be waiting on the map.*a tip says what it costs/, 'the title card does not say what will help the student');
   assert.doesNotMatch(observed.titleCard, /one task at a time/, 'the title card still promises the suspended walk-through');
   assert.doesNotMatch(observed.titleCard, /yours to work: the field, the timber, the town/, 'the old unqualified promise is on the title card');
   await fits(page, '#creation-begin', '#creation-begin-button', CHROMEBOOK);

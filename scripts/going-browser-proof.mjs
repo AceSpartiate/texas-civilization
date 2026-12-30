@@ -20,7 +20,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createClassroom } from '../server/app.mjs';
 // hh-1 of modest means - one wagon, one ox - since what this proves is who has the wagon (sim/means.mjs gives others more).
-import { createSettledWorld, keepFoundingFamilies, modestMeans, taught } from '../tests/support/settled.mjs';
+import { createSettledWorld, keepFoundingFamilies, modestMeans } from '../tests/support/settled.mjs';
 import { meetFamily } from './support/meet-family.mjs';
 import { asMain } from './support/main-person.mjs';
 
@@ -35,7 +35,7 @@ const pass = [];
 const ok = label => { pass.push(label); console.log('PASS', label); };
 const observed = {};
 
-const app = createClassroom({ seed: 'going-proof', playerCount: 5, tickMs: 250, worldFactory: (seed, count) => modestMeans(taught(keepFoundingFamilies(createSettledWorld(seed, count)))) });
+const app = createClassroom({ seed: 'going-proof', playerCount: 5, tickMs: 250, worldFactory: (seed, count) => modestMeans(keepFoundingFamilies(createSettledWorld(seed, count))) });
 const port = await app.listen(0, '127.0.0.1'), url = `http://127.0.0.1:${port}`;
 const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_EXECUTABLE && { executablePath: process.env.BROWSER_EXECUTABLE }) });
 const errors = [];
@@ -103,7 +103,6 @@ try {
   for (let i = 2; i <= 5; i++) await post('/api/join', { name: `Reader ${i}`, code: app.state.sessionCode });
   await post('/api/command', { id: `proof-start-${crypto.randomUUID()}`, action: 'start' }, hostCookie);
   await page.waitForFunction(() => window.__snapshot?.world.status === 'running');
-  if (await page.locator('#tutorial-skip').isVisible().catch(() => false)) await page.locator('#tutorial-skip').click();
 
   const world = () => app.state.world;
   const family = world().households['hh-1'];

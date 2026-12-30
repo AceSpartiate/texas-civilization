@@ -73,17 +73,10 @@ try {
   await page.locator('#roll-family').click();
   await meetFamily(page);
   if (await page.locator('#wagon-done').isVisible()) await page.locator('#wagon-done').click();
-  if (await page.locator('#tutorial-skip').isVisible()) await page.locator('#tutorial-skip').click();
   await page.locator('#family-panel').waitFor({ state: 'visible' });
   await post('/api/command', { id: `proof-start-${crypto.randomUUID()}`, action: 'start' }, hostCookie);
   await page.waitForFunction(() => window.__snapshot?.world.status === 'running');
   await page.waitForFunction(() => window.__snapshot.world.entities.filter(e => e.kind === 'person').every(e => !e.travel), null, { timeout: 30000 });
-  // The guided start shuts all but its one step; this is about presses, so it is stopped as a student may stop it.
-  if (await page.evaluate(() => 'lesson' in window.__snapshot.world && !document.querySelector('#lesson-stop')?.hidden)) {
-    await page.locator('#lesson-stop').click();
-    await page.locator('#lesson-stop-yes').click();
-    await page.waitForFunction(() => !('lesson' in window.__snapshot.world), null, { timeout: 20000 });
-  }
   const studentCookie = (await context.cookies()).map(cookie => `${cookie.name}=${cookie.value}`).join('; ');
 
   // ---------------------------------------------------------------------------------- a quiet stretch, nothing pressed

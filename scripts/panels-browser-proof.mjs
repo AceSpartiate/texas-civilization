@@ -62,19 +62,10 @@ try {
     }
     ok(`${at}: all four fit the screen and none has anything drawn over its own controls`);
 
-    // ------------------------------------------------------------- nothing is drawn over the guided start's own words
-    // §12.11, on the panels that dim the map: "The strip stays above the dim, because it is the instruction." A panel
-    // that covers the strip breaks the same rule by other means, and this is where all three of these were found doing
-    // it: the call's menu wholly covered "Show placement controls" at 1024, and the meeting covered it at every size -
-    // wholly on a phone, where the guided start's only control could not be pressed at all while a rider stood.
-    for (const one of seen) {
-      const strip = one.measured.against.strip;
-      if (!strip) continue;
-      assert.ok(!strip.shares, `${at}: ${one.panel} is drawn over the guided start by ${strip.overlapWidth}x${strip.overlapHeight}px, and the strip is the instruction`);
-    }
-    const onTheStrip = seen.flatMap(one => [...one.measured.covered, ...one.measured.partly].filter(entry => entry.control === '#lesson-action' || entry.control === '#lesson-help').map(entry => `${one.panel} over ${entry.control}`));
-    assert.deepEqual(onTheStrip, [], `${at}: the guided start's own words are covered: ${onTheStrip.join('; ')}`);
-    ok(`${at}: none of the four is drawn over the guided start, and nothing covers a word or a control of it`);
+    // ------------------------------------------------------------- none of the four shares the screen with "First days"
+    // The list folds away while any of them is open (public/style.css, `body:has(...) #first-days`): it can wait and they cannot.
+    for (const one of seen) assert.ok(!one.measured.against.strip?.shares, `${at}: ${one.panel} and "First days" are drawn over each other by ${one.measured.against.strip?.overlapWidth}x${one.measured.against.strip?.overlapHeight}px`);
+    ok(`${at}: none of the four shares the screen with "First days"`);
 
     // ------------------------------------------------------------ the bar steps aside while a rider talks, and returns
     // Owner, 2026-09-22, by multiple choice over the numbers this file used to print as contested: "While a rider is
@@ -117,7 +108,7 @@ try {
   // --------------------------------------------- a family of twenty, two on auto: the column above the bar, at both sizes
   // docs/FAMILY_PANEL.md §17 (owner, 2026-09-25: "Fix it"). At 1024x768 a two-row bar rose above the column's fixed
   // `bottom:200px` and covered its foot, and the auto lines made the column taller. The column is bounded by the bar's
-  // measured top now. Held here for the largest family the die makes, with the guided start's lifted bar and the full
+  // measured top now. Held here for the largest family the die makes, with the full
   // bar after it is stopped: no row of the column is under the bar or the Journal and Land buttons or off the screen,
   // the main person is scrolled into view, and the list scrolls down to the youngest child.
   const column = await measureTheColumn(browser);
@@ -148,12 +139,12 @@ try {
     task: 'The four panels scripts/screen-overlap-study.mjs could not reach honestly (docs/FAMILY_PANEL.md §12.11): #site-choose, #survey-choose, #encounter and #call-menu, reached in a real state with the server\'s own content in them and measured.',
     environment: 'Same computer: a local classroom server and headless Chrome. Not a physical LAN, a Chromebook, a classroom or a touch screen.',
     checks: pass, measured, contested, screenshots: shots,
-    column: { measured: column, task: 'docs/FAMILY_PANEL.md §17: a rolled family of twenty with two people on auto, at 1366x768 and 1024x768, during the guided start (its bar lifted 40px) and after it is stopped (the full bar): the column\'s foot above the bar\'s top and the bottom buttons, every row in view on top at its portrait, the main person scrolled into view, and the youngest child reached by scrolling. Screenshots: test-results/column-*.png (or COLUMN_SHOTS).' },
+    column: { measured: column, task: 'docs/FAMILY_PANEL.md §17: a rolled family of twenty with two people on auto, at 1366x768 and 1024x768, with the full bar: the column\'s foot above the bar\'s top and the bottom buttons, every row in view on top at its portrait, the main person scrolled into view, and the youngest child reached by scrolling. Screenshots: test-results/column-*.png (or COLUMN_SHOTS).' },
     notProved: [
       'The meeting still stands over the family\'s column on a phone (and by 64px at 1024). Nobody has decided that one; it is recorded with numbers, not asserted.',
       'On a phone the site panel lies over the docked person card, three of its controls included (siteOverTheCard in contested). Its old full-width place overlapped the card too, by box arithmetic; nobody has decided which of the two should give way.',
       'The fold is checked opening again after the stake is put away with Not now, not after a house site is actually set: setting one would end the placing and the class this walks together.',
-      'One family, one seed and one lesson step per panel. A family of one parent, a long name, and the steps between arriving and the stake are not walked.',
+      'One family and one seed per panel. A family of one parent, a long name, and the steps between arriving and the stake are not walked.',
       'No real assistive technology, no physical LAN, no Chromebook and no touch screen.',
     ],
   }, null, 2)}\n`);
@@ -193,7 +184,6 @@ async function measureTheColumn(browser) {
     await page.waitForFunction(() => window.__snapshot?.world.householdId === 'hh-1');
     await meetFamily(page, 'Twentyman');
     if (await page.locator('#wagon-done').isVisible()) await page.locator('#wagon-done').click();
-    if (await page.locator('#tutorial-skip').isVisible()) await page.locator('#tutorial-skip').click();
     await page.waitForFunction(() => document.querySelectorAll('#family-rows .panel-row').length === 20, null, { timeout: 20000 });
     await post('/api/command', { id: `column-start-${Date.now()}`, action: 'start', anyway: true }, hostCookie);
     await page.waitForFunction(() => window.__snapshot?.world.status === 'running', null, { timeout: 20000 });
@@ -246,7 +236,7 @@ async function measureTheColumn(browser) {
         viewport: { width: innerWidth, height: innerHeight }, column: plain(box), bar: bar && bar.width ? { ...plain(bar), rows: Math.round((bar.height - 16 + 4) / 74) } : null,
         tools: plain(tools), toolsAcross: Boolean(tools && across(tools, box)), room: getComputedStyle(document.querySelector('#hud-left')).bottom,
         scrolls: panel.scrollHeight > panel.clientHeight + 1, scrollTop: Math.round(panel.scrollTop), scrollHeight: panel.scrollHeight, clientHeight: panel.clientHeight,
-        tight: panel.dataset.tight === 'true', lesson: document.body.dataset.lesson === 'true', faces, switches,
+        tight: panel.dataset.tight === 'true', faces, switches,
         main: main ? { id: main.dataset.entityId, inside: mainBox.top >= box.top - 1 && mainBox.bottom <= box.bottom + 1 } : null,
       };
     });
@@ -313,31 +303,26 @@ async function measureTheColumn(browser) {
       await page.waitForTimeout(400);
     };
 
-    for (const phase of ['lesson', 'full']) {
-      if (phase === 'full' && await page.evaluate(() => 'lesson' in window.__snapshot.world && !document.querySelector('#lesson-stop')?.hidden)) {
-        await page.locator('#lesson-stop').click();
-        await page.locator('#lesson-stop-yes').click();
-        await page.waitForFunction(() => !('lesson' in window.__snapshot.world), null, { timeout: 20000 });
-      }
+    {
       for (const screen of SCREENS) {
-        const at = `${screen.width}x${screen.height}, ${phase === 'lesson' ? 'the guided start' : 'the full bar'}`;
+        const at = `${screen.width}x${screen.height}, the full bar`;
         await page.setViewportSize(screen);
         await toFather();
         const first = await read();
-        const name = `column-${screen.width}x${screen.height}${phase === 'lesson' ? '-lesson' : ''}`;
+        const name = `column-${screen.width}x${screen.height}`;
         await page.screenshot({ path: `${scratch}/${name}.png` });
         // Recorded without the per-row detail, which is what the assertions read: the rows in view by id and top edge.
         const brief = one => ({ ...one, faces: one.faces.filter(face => face.inView).map(face => `${face.id} ${face.whole.top}-${face.whole.bottom}`), switches: one.switches.map(({ tip, glow, ...rest }) => rest) });
-        seen[`${screen.width}x${screen.height}-${phase}`] = { father: brief(first) };
+        seen[`${screen.width}x${screen.height}`] = { father: brief(first) };
         hold(at, first);
         const last = await reachLast();
         await page.screenshot({ path: `${scratch}/${name}-last.png` });
-        seen[`${screen.width}x${screen.height}-${phase}`].last = last;
+        seen[`${screen.width}x${screen.height}`].last = last;
         assert.ok(last.inside && last.onTop && last.aboveBar, `${at}: the youngest child cannot be scrolled into view clear of the bar: ${JSON.stringify(last)}`);
         const later = await chooseLater();
         const chosen = await read();
         await page.screenshot({ path: `${scratch}/${name}-main.png` });
-        seen[`${screen.width}x${screen.height}-${phase}`].laterMain = { id: later, scrollTop: chosen.scrollTop, bar: chosen.bar, column: chosen.column, tight: chosen.tight };
+        seen[`${screen.width}x${screen.height}`].laterMain = { id: later, scrollTop: chosen.scrollTop, bar: chosen.bar, column: chosen.column, tight: chosen.tight };
         hold(`${at}, a later row the main person`, chosen);
         assert.equal(chosen.main.id, later);
         ok(`${at}: a family of twenty, two on auto - the column ends at ${first.column.bottom}px above the bar's top at ${first.bar.top}px (${first.bar.rows} row${first.bar.rows === 1 ? '' : 's'}), ${first.faces.filter(face => face.inView).length} rows in view and none covered, ${first.tight ? 'the auto sentences off the other rows and in the tooltips' : 'the auto sentences on the rows'}; the youngest reached by scrolling; the main person scrolled into view (to ${chosen.scrollTop}px)`);

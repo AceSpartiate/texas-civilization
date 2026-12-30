@@ -14,7 +14,6 @@ import { watchOf } from '../sim/watching.mjs';
 import { armBattle } from '../sim/battle-stage.mjs';
 import { tellFannin } from '../sim/fannin.mjs';
 import { spring, until } from './support/scrape-spring.mjs';
-import { taught } from './support/settled.mjs';
 import { ageNow } from '../sim/family.mjs';
 
 const page = (world, householdId) => projectPage(world, householdId, 'student', { includeMap: false });
@@ -25,7 +24,7 @@ function serve(world, man) {
   Object.assign(man, { travel: null, chore: null, task: 'rest', service: { kind: 'houston', status: 'serving', since: world.minute, siteId }, location: { x: site.x, y: site.y, siteId } });
 }
 function played(householdId) {
-  const world = taught(spring());
+  const world = spring();
   const household = world.households[householdId];
   household.played = true; delete household.absent;
   return { world, household };
@@ -37,7 +36,7 @@ function played(householdId) {
  * more children under seven: its mother dies and everybody else of seven or more is taken prisoner.
  */
 function littleOnesPlayed() {
-  const world = taught(spring());
+  const world = spring();
   const household = Object.values(world.households).find(one => {
     const people = one.members.map(id => world.entities[id]).filter(entity => entity.kind === 'person');
     return people.some(entity => entity.id === one.principalId) && people.some(entity => entity.kin?.role === 'mother')
@@ -52,7 +51,7 @@ function littleOnesPlayed() {
   return { world, household };
 }
 /** What only a watching page carries, and what it has taken off: the rest must be the watched family's own page, byte for byte. */
-const STRIPPED = ['householdId', 'work', 'travelModes', 'offers', 'lesson', 'lessonResume', 'request', 'encounter', 'neighbourly', 'watching', 'ending'];
+const STRIPPED = ['householdId', 'work', 'travelModes', 'offers', 'firstDays', 'request', 'encounter', 'neighbourly', 'watching', 'ending'];
 const without = view => Object.fromEntries(Object.entries(view).filter(([key]) => !STRIPPED.includes(key)));
 
 test('the rule: a student whose whole family is gone follows the nearest neighbour family and sees exactly its page, read-only, with a line that says what happened', () => {

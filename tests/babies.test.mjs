@@ -12,11 +12,11 @@ import { applyAction, projectWorld, rollFamily, stepWorld, validateWorld } from 
 import { COMFORT_CAP_TICKS, COMFORT_TICKS, CRAWL_REACH, HIP_PACE, NAP_TICKS, whoComes } from '../sim/babies.mjs';
 import { WALK_SPEED } from '../sim/travel.mjs';
 import { IDLE_TICKS } from '../sim/childhood.mjs';
-import { settle, taught } from './support/settled.mjs';
+import { settle } from './support/settled.mjs';
 
 /** A played family on its land with a mother, a father, and one baby; every other child grown and on the land. */
 function family(seed) {
-  const world = taught(settle(createGonzalesWorld(seed, 8, { map: 'colonies' })));
+  const world = settle(createGonzalesWorld(seed, 8, { map: 'colonies' }));
   for (const household of Object.values(world.households)) rollFamily(world, household);
   const people = household => household.members.map(id => world.entities[id]);
   const household = Object.values(world.households).find(h => people(h).some(p => p.kin?.role === 'father') && people(h).some(p => p.kin?.role === 'mother')

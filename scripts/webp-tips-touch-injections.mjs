@@ -26,7 +26,6 @@ const INJECTIONS = [
   { name: 'the title screen\'s landscape is the PNG again', file: 'public/style.css', from: "url('assets/webp/creation-title-landscape.webp')", to: "url('assets/creation-title-landscape.png')", expect: T.lossless },
   // D16: the Tips button.
   { name: 'the tips list is in the order they were seen, oldest first', file: 'public/tips.js', from: '  return ids.reverse().map(', to: '  return ids.map(', expect: T.reread },
-  { name: 'the tips list offers "Resume tutorial" again', file: 'public/tips.js', from: "export const NOT_REREAD = Object.freeze(['resume']);", to: 'export const NOT_REREAD = Object.freeze([]);', expect: T.reread },
   { name: 'opening the tips list marks a tip seen on the server', file: 'public/app.js', from: "  $('#tips-toggle')?.setAttribute('aria-expanded', 'true');\n", to: "  $('#tips-toggle')?.setAttribute('aria-expanded', 'true');\n  api('/api/command', { action: 'seen-tip', tip: 'order' });\n", expect: T.gates },
   { name: 'the Host is given the Tips button', file: 'public/app.js', from: "const own = world && world.role !== 'host' && world.householdId && !world.watching;", to: 'const own = world && world.householdId && !world.watching;', expect: T.gates },
   // D17: tap, then send.

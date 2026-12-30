@@ -77,7 +77,6 @@ async function startClass({ app, page, post, hostCookie }) {
   for (let i = 2; i <= 5; i++) await post('/api/join', { name: `Reader ${i}`, code: app.state.sessionCode });
   await post('/api/command', { id: `proof-start-${crypto.randomUUID()}`, action: 'start' }, hostCookie);
   await page.waitForFunction(() => window.__snapshot?.world.status === 'running');
-  if (await page.locator('#tutorial-skip').isVisible().catch(() => false)) await page.locator('#tutorial-skip').click();
 }
 /** Wait for the family's wagons to be drawn with drivers, pause, and bring the camera onto the principal as a student does, with
  * their portrait on the family panel (docs/FAMILY_PANEL.md), then closer in with the wheel over them. */
@@ -266,14 +265,6 @@ try {
   assert.equal(chose, 200);
   for (let i = 0; i < 160 && (makerFamily().choosingSite || makerFamily().arriving); i++) await maker.page.waitForTimeout(500);
   assert.ok(!makerFamily().choosingSite && !makerFamily().arriving, 'the family never came to its house site');
-  // The guided start put by as a student does, with its X and "yes" (docs/LESSON.md) - while there is one: the owner switched it
-  // off on 2026-09-28 (sim/lesson.mjs `LESSON_ENABLED`), and then there is nothing to put by.
-  if (await maker.page.evaluate(() => 'lesson' in window.__snapshot.world)) {
-    await maker.page.locator('#lesson-stop').waitFor({ state: 'visible', timeout: 15000 });
-    await maker.page.locator('#lesson-stop').click();
-    await maker.page.locator('#lesson-stop-yes').click();
-  }
-  await maker.page.waitForFunction(() => window.__snapshot?.world && !('lesson' in window.__snapshot.world), null, { timeout: 20000 });
   const carpenter = makerFamily().members.map(id => maker.app.state.world.entities[id]).find(one => (one.age ?? 30) >= 16);
   await maker.page.locator(`.panel-portrait[data-portrait="${carpenter.id}"]`).click();
   const icon = maker.page.locator(`.panel-icon[data-key="make-carreta"][data-entity-id="${carpenter.id}"]`);

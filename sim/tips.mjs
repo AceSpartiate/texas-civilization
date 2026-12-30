@@ -1,5 +1,5 @@
 // Tips at first meeting: which of them a family's student has already seen (owner, 2026-09-28, by multiple choice on how
-// the systems after the guided start are taught: "Short tips at first meeting" - the first time each new thing appears, a
+// the systems after the first days are taught: "Short tips at first meeting" - the first time each new thing appears, a
 // one-line tip shows what to do and what it costs; nothing blocks play; each tip shown once).
 //
 // The words, and when each thing has "appeared", are the page's (public/tips.js): a tip is presentation, read from the same
@@ -15,14 +15,15 @@
  * two ever part - and a `seen-tip` naming anything else is refused, so a save can never carry a word nobody wrote.
  */
 export const TIP_IDS = Object.freeze([
-  'alto', 'road', 'flight', 'route', 'sick', 'rest', 'call', 'army', 'watch', 'resume',
-  'cow', 'milk', 'baby', 'child', 'enlist', 'trade', 'store', 'arrive', 'order', 'house', 'field', 'town', 'star', 'cart',
+  'alto', 'road', 'flight', 'route', 'sick', 'rest', 'call', 'army', 'watch',
+  'cow', 'milk', 'baby', 'child', 'enlist', 'trade', 'store', 'arrive', 'order', 'house', 'field', 'town', 'star', 'cart', 'clear', 'harvest', 'well', 'hungry',
 ]);
 /**
  * Tips there once were, which a saved class may hold as seen and nothing shows any more: `tent`, retired with the button it was about
- * when the tent began going up by itself on arrival (owner, 2026-10-03, "Automatic on arrival").
+ * when the tent began going up by itself on arrival (owner, 2026-10-03, "Automatic on arrival"), and `resume`,
+ * about the old tutorial's "Resume tutorial" (removed 2026-12-30).
  */
-export const RETIRED_TIPS = Object.freeze(['tent']);
+export const RETIRED_TIPS = Object.freeze(['tent', 'resume']);
 
 /** The tips this family's student has seen, in the order they were put away. */
 export const tipsSeenOf = household => (Array.isArray(household?.tipsSeen) ? household.tipsSeen : []);

@@ -18,7 +18,7 @@ try {
  // start of a class since 2026-09-12 and hiding the card while it is (public/style.css), is put away first.
  await page.evaluate(()=>{
   const s=structuredClone(window.__snapshot),w=s.world;
-  w.request=null;w.encounter=null;w.wagon=null;w.lesson=null;w.lessonResume=null;w.battleAccount=null;w.army=null;
+  w.request=null;w.encounter=null;w.wagon=null;w.firstDays=null;w.battleAccount=null;w.army=null;
   for(const p of w.entities) {p.service=null;p.pressing=false;}
   const p=w.entities.find(p=>p.householdId===w.householdId&&p.kind==='person'&&p.band==='adult');
   w.battleAlert={id:'visual-battle',entityId:p.id,title:'Your family at Gonzales',text:`${p.name} is with the volunteers. They are approaching the field. Look in on them before the fighting begins.`,action:'Watch the battle',field:{x:p.x||0,y:p.y||0}};

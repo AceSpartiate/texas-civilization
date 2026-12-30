@@ -5,7 +5,6 @@
 // that task becomes available again. i'm thinking that i could put a character on planting autoplay, and another one on
 // harvest. then they'd naturally keep going until i turned off autoplay for them."
 import test from 'node:test';
-import { LESSON_ENABLED } from '../sim/lesson.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -159,37 +158,6 @@ test('the exits: off, called away, dead, and the family on the road east', () =>
   assert.equal(thomas.order, undefined);
   assert.equal(shown(world, thomas.id).auto, undefined);
   validateWorld(world);
-});
-
-// Skipped while the guided start is switched off (owner, 2026-09-28): it exercises only the guided start.
-test('the guided start holds the gate for auto: a task the step does not allow is not taken up, nor taken as a task to wait for', { skip: !LESSON_ENABLED && 'the guided start is switched off (owner, 2026-09-28; sim/lesson.mjs LESSON_ENABLED)' }, () => {
-  const world = running('auto-lesson');
-  const household = world.households['hh-1'];
-  household.played = true;
-  household.lesson = { step: 'plant' };
-  household.resources.seed = 20;
-  const thomas = world.entities['hh-1-thomas'], elena = world.entities['hh-1-elena'];
-  autoOn(world, thomas.id); autoOn(world, elena.id);
-  // On the step to plant, the harvest is not this step's: refused by the lesson, and not remembered.
-  assert.throws(() => order(world, elena.id, 'harvest-field'), /Not yet - first, put a crop in the ground\./);
-  assert.equal(elena.order, undefined, 'the lesson\'s refusal was taken as a task');
-  order(world, thomas.id, 'plant-field');
-  for (let t = 0; t < 60 && household.lesson.step === 'plant'; t++) stepWorld(world);
-  assert.equal(household.lesson.step, 'harvest');
-  for (let t = 0; t < 60 && household.field.state !== 'ripe'; t++) stepWorld(world);
-  order(world, elena.id, 'harvest-field');
-  for (let t = 0; t < 60 && household.lesson.step === 'harvest'; t++) stepWorld(world);
-  assert.equal(household.lesson.step, 'sell', 'the crop was not brought in');
-  // The field is bare and Thomas is on auto to plant it, but the step is to sell: he waits about the place in the lesson's words.
-  for (let t = 0; t < 10; t++) stepWorld(world);
-  assert.equal(household.field.state, 'bare');
-  assert.equal(thomas.chore, null, 'auto planted past the guided start');
-  assert.equal(thomas.task, 'work');
-  assert.match(shown(world, thomas.id).autoTask.says, /Auto: plant the field\. Not yet - first, sell what you grew\. Working about the place/);
-  // The lesson over, he goes back to the field.
-  household.lesson = { step: 'done' };
-  stepWorld(world);
-  assert.equal(thomas.chore?.id, 'plant-field', 'the gate open, auto did not take the field up again');
 });
 
 test('what repeats: the owner\'s field and hunts, the gathering, the house and the rest of the work at home; never the errand, the herd or the war', () => {

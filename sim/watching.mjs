@@ -22,7 +22,7 @@
 // **What they see** (`projectWatching`): exactly the page that family's own student is sent (sim/world.mjs `projectWorld` for
 // that family, role `student`) - its people, its land, its journal, the country as its people see it - and nothing of the Host's
 // and nothing of any other family. Its controls are taken off: no work, no ways of going, no offers, no call, no rider's
-// conversation, no guided start. A plain line says what happened and whose family they are watching (`watching.line`). At the
+// conversation, no "First days". A plain line says what happened and whose family they are watching (`watching.line`). At the
 // class's end their own family's ending is theirs, not the watched family's; and their own man's fight, its card and the account of
 // what became of him stay theirs all along (sim/world.mjs `ownWar`, 2026-09-29).
 //
@@ -100,7 +100,7 @@ export function projectWatching(world, household, watch, { project, ending, opti
   const view = project(world, watch.householdId || household.id, 'student', options);
   // Read-only: nothing on this page can be answered or begun.
   view.work = {}; view.travelModes = {}; view.offers = [];
-  for (const key of ['lesson', 'lessonResume', 'request', 'encounter', 'neighbourly']) delete view[key];
+  for (const key of ['firstDays', 'request', 'encounter', 'neighbourly']) delete view[key];
   // Their own family's ending, not the family they followed.
   delete view.ending;
   Object.assign(view, ending(world, household.id, 'student'));

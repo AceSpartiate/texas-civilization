@@ -105,7 +105,7 @@ try {
   await page.waitForFunction(() => window.__snapshot.world.status === 'running' || !document.querySelector('#wagon-load')?.hidden, null, { timeout: 30000 });
   if (await page.locator('#wagon-load').isVisible().catch(() => false)) await page.locator('#wagon-done').click();
   await page.waitForFunction(() => window.__snapshot.world.status === 'running', null, { timeout: 60000 });
-  for (const id of ['#journal-close', '#tutorial-skip']) if (await page.locator(id).isVisible().catch(() => false)) await page.locator(id).click().catch(() => {});
+  for (const id of ['#journal-close']) if (await page.locator(id).isVisible().catch(() => false)) await page.locator(id).click().catch(() => {});
   // The whole country in one weather, its rivers well up: the worst a day can cost. Carried on every snapshot
   // (scripts/support/weather-stub.mjs), so the kept ground sees one steady day rather than one flickering on and off.
   if (WEATHER) await holdWeather(page, stubWeather(WEATHER), WEATHER.includes('fog') ? 7 * 60 + 20 : null);

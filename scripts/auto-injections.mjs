@@ -7,12 +7,11 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-const FILES = ['tests/auto-repeat.test.mjs', 'tests/auto.test.mjs', 'tests/going.test.mjs', 'tests/family-panel.test.mjs', 'tests/lesson.test.mjs', 'tests/errands.test.mjs', 'tests/chores.test.mjs', 'tests/save-cadence.test.mjs'];
+const FILES = ['tests/auto-repeat.test.mjs', 'tests/auto.test.mjs', 'tests/going.test.mjs', 'tests/family-panel.test.mjs', 'tests/errands.test.mjs', 'tests/chores.test.mjs', 'tests/save-cadence.test.mjs'];
 const T = {
   season: 'planting and the harvest on auto, two people, across a season: the field is planted, grows, is brought in and planted again, and nobody is stuck',
   hoe: 'a worn hoe: auto mends it about the house, and goes back to the field',
   exits: 'the exits: off, called away, dead, and the family on the road east',
-  lesson: 'the guided start holds the gate for auto: a task the step does not allow is not taken up, nor taken as a task to wait for',
   once: 'what repeats: the owner\'s field and hunts, the gathering, the house and the rest of the work at home; never the errand, the herd or the war',
   page: 'the page says what the server says: the switch\'s words, the row\'s line, and refused work that can be waited for',
   old: 'a class saved before opens as it was: a person on auto with a remembered hunt keeps it as their one task',
@@ -30,7 +29,6 @@ const INJECTIONS = [
   { name: 'away from home, auto still gives them work at home', expect: T.exits, edits: [one(AUTO, "  && person.location?.siteId === household.homeSiteId && !(household.flight", '  && !(household.flight')] },
   { name: 'the family fled, auto still sets them to the field', expect: T.exits, edits: [one(AUTO, "  && person.location?.siteId === household.homeSiteId && !(household.flight && household.flight.status !== 'home');", '  && person.location?.siteId === household.homeSiteId;')] },
   { name: 'the dead stay on auto', expect: T.exits, edits: [one(AUTO, "      if (GONE.includes(person.health?.condition)) { delete person.auto; delete person.order; continue; }\n", "      if (GONE.includes(person.health?.condition)) continue;\n")] },
-  { name: 'auto walks round the guided start', expect: T.lesson, edits: [one(AUTO, '  if (notYet) return notYet;\n', '')] },
   { name: 'a worn hoe is left worn: they only work about the place', expect: T.hoe, edits: [one(AUTO, "const hoe = CHORES[order.chore]?.tool === 'hoe' && allWorn(household, 'hoe');", 'const hoe = false;')] },
   { name: 'work done once replaces the task', expect: T.once, edits: [one(AUTO, "export function noteOrder(entity, choreId, mode, extra = {}, household = null) {\n  if (!REPEATED.includes(choreId)) return;", "export function noteOrder(entity, choreId, mode, extra = {}, household = null) {\n  if (!REPEATED.includes(choreId) && choreId !== 'practise-shooting') return;"), one(AUTO, "  'clear-plot', 'fence-plot', 'make-carreta', 'make-furniture', 'mend-hoe',\n]);", "  'clear-plot', 'fence-plot', 'make-carreta', 'make-furniture', 'mend-hoe', 'practise-shooting',\n]);")] },
   { name: "the director's orders become the student's task", expect: T.once, edits: [one(AUTO, '  if (household?.absent) return;\n', '')] },

@@ -9,7 +9,7 @@
 // in the spring (`period` 3), and the first test is the open market before it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSettledWorld, modestMeans, taught } from './support/settled.mjs';
+import { createSettledWorld, modestMeans } from './support/settled.mjs';
 import { applyAction, errandFor, projectWorld, stepWorld, validateWorld } from '../sim/world.mjs';
 import { TRADES } from '../sim/shops.mjs';
 import { MARKET, SELLS_ON_DAYS, familiesAt, foodKept, heldAt, limited, marketRefusal, marketSale, marketWords, recordSale, spareFood, tierAt, wantAt } from '../sim/market.mjs';
@@ -19,7 +19,7 @@ const DAY = 1440;
 const round2 = value => Math.round(value * 10000) / 10000;
 const offer = (trade, good) => TRADES[trade].offers.find(one => one.kind === 'buy' && one.good === good);
 function running(seed, { spring = true } = {}) {
-  const world = modestMeans(taught(createSettledWorld(seed, 5)));
+  const world = modestMeans(createSettledWorld(seed, 5));
   world.status = 'running';
   world.households['hh-1'].played = true;
   // The spring of 1836, the Runaway Scrape's period, when the stores are limited.

@@ -20,7 +20,6 @@ import { expireCalls } from './calls.mjs';
 import { momentOf } from './directors.mjs';
 import { eatenADay } from './family.mjs';
 import { recoverOverWinter } from './hunger.mjs';
-import { closeLessons } from './lesson.mjs';
 import { settleExpresses } from './expresses.mjs';
 import { tellStorming } from './army.mjs';
 
@@ -118,9 +117,6 @@ export function beginSecondPeriod(world) {
   settleExpresses(world, 'Word that came over the winter');
   // An offer is a thing said face to face (sim/trade.mjs), and nobody stood together over the winter.
   world.offers = {};
-  // The guided start is the first period's (owner, 2026-09-28: "end the tutorial for a family when the first period ends"):
-  // every family still on a step is let go, and the winter's choices are never met with "Not yet" (sim/lesson.mjs).
-  closeLessons(world);
 
   // Everyone who went home arrives home; anyone still lying wounded stays where the surgeon has them until the wound mends.
   const lying = [];

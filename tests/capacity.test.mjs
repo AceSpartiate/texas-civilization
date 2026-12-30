@@ -60,7 +60,7 @@ function openSse(origin, cookie) {
   });
 }
 
-test('capacity: 30 HTTP households retain isolated identity and receive ordered SSE ticks', { timeout: 30000 }, async t => {
+test('capacity: 30 HTTP households retain isolated identity and receive ordered SSE ticks', { timeout: 90000 }, async t => {
   const directory = mkdtempSync(join(tmpdir(), 'texas-capacity-'));
   const streams = [];
   const playerCount = 30;

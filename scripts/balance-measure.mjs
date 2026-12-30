@@ -126,9 +126,7 @@ export async function runClass({ seed, size }, { keepWorld = false } = {}) {
   const view = id => projectWorld(world, id, 'student', { includeMap: false });
   const tryAct = (household, input) => { try { applyAction(world, household.id, input); return true; } catch { return false; } };
   const tryActOuter = tryAct;
-  // The guided start: stopped with the student's own X (sim/lesson.mjs `stopLesson`), once, before anybody moves. Then every
-  // family is `absent` for the rest of the class (above: the harness, not a rule), and the crop it was rolled with is noted.
-  for (const household of households) tryAct(household, { action: 'stop-lesson' });
+  // Every family is `absent` for the whole of the class (above: the harness, not a rule), and the crop it was rolled with is noted.
   for (const household of households) household.absent = true;
   const rolledCrop = Object.fromEntries(households.map(household => [household.id, household.field?.crop || 'corn']));
   // Cotton, as a student who answered "Plant cotton" at the field leaves the family: its own crop cotton, which silence plants from

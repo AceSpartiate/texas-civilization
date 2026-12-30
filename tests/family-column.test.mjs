@@ -3,7 +3,7 @@
 // At 1024x768 a two-row ability bar rose above the column's fixed `bottom:200px` and covered its foot, and the auto lines made
 // the column taller. The column is its own scroll region now, and its foot is the bar's measured top (`columnRoom`); the main
 // person is scrolled into view in it (`scrollToShow`). Both are pure and tested here against a model of the screen built from
-// the stylesheet's own numbers - the bar's tiles, its lift during the guided start, the column's width, the Journal and Land
+// the stylesheet's own numbers - the bar's tiles, its lift, the column's width, the Journal and Land
 // buttons - at the two supported sizes, with the bar absent, one row and two, and families of 4, 12 and 20. What only a
 // browser can show (the real boxes, the real scroll, the screenshots) is `npm run test:panels`.
 import test from 'node:test';
@@ -13,8 +13,8 @@ import { columnRoom, scrollToShow } from '../public/family-panel.js';
 const SCREENS = [{ width: 1366, height: 768 }, { width: 1024, height: 768 }];
 /** public/style.css: a named tile is 70px high, the grid's gap 4px and its padding 12px above and 4px below; each column 62px. */
 const TILE = 70, GAP = 4, PAD = 16, COLUMN_WIDE = 62;
-/** The bar stands 64px up, 104px while the guided start names the icons (`body[data-lesson=true]`). */
-const LIFT = { plain: 64, lesson: 104 };
+/** The bar stands 64px up; 104px is as high as it has ever been lifted, kept as the hard case. */
+const LIFT = { plain: 64, lifted: 104 };
 /** The column: 12px in, 19rem wide, under four status lines. A row is a 48px portrait and a 5px gap, 70px with an auto line. */
 const COLUMN = { left: 12, right: 12 + 304, top: 12 + 4 * 31 + 3 * 6 };
 const ROW = 53, AUTO_ROW = 70;
@@ -77,7 +77,7 @@ test('the column stops above the bottom buttons only where they stand across it,
 
 test('the main person is scrolled into view in the column, whoever they are and whatever the family\'s size', () => {
   for (const screen of SCREENS) for (const barRows of [0, 1, 2]) for (const size of [4, 12, 20]) {
-    const bar = barBox(screen, barRows, LIFT.lesson);
+    const bar = barBox(screen, barRows, LIFT.lifted);
     const room = columnRoom({ height: screen.height, column: COLUMN, bar, others: [toolsBox(screen)] });
     const { rows, content } = rowsOf(size);
     const view = Math.min(content, screen.height - room - COLUMN.top);

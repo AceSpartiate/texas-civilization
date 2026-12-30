@@ -8,16 +8,16 @@ import assert from 'node:assert/strict';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction, projectWorld, stepWorld, validateWorld } from '../sim/world.mjs';
 import { settleMeans } from '../sim/means.mjs';
-import { createSettledWorld, settle, taught } from './support/settled.mjs';
+import { createSettledWorld, settle } from './support/settled.mjs';
 import { CROPS, RIPEN_TICKS, STUDY_TICK_MS, WINTER_SLOWER, growCrop, growMs, inWinter, minutesNow } from '../sim/crops.mjs';
 import { CORN_YIELD_PER_PLOT, YIELD_PER_PLOT, clearedOf, standingCrop } from '../sim/improvements.mjs';
 
 const MINUTE = 60000;
 const view = (world, householdId) => projectWorld(world, householdId, 'student', { includeMap: false });
-const running = seed => { const world = taught(createSettledWorld(seed, 5)); world.status = 'running'; return world; };
+const running = seed => { const world = createSettledWorld(seed, 5); world.status = 'running'; return world; };
 function realLand(seed) {
   const world = createGonzalesWorld(seed, 5, { map: 'colonies' });
-  settleMeans(world); settle(world); taught(world);
+  settleMeans(world); settle(world);
   for (const household of Object.values(world.households)) delete household.choosingSite;
   world.status = 'running';
   return world;

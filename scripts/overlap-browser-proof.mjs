@@ -28,7 +28,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createClassroom } from '../server/app.mjs';
-import { createSettledWorld, keepFoundingFamilies, taught } from '../tests/support/settled.mjs';
+import { createSettledWorld, keepFoundingFamilies } from '../tests/support/settled.mjs';
 import { gonzalesClass, stepUntil } from '../tests/support/battle.mjs';
 import { battleState } from '../sim/battle-stage.mjs';
 import { spotlight } from '../sim/host.mjs';
@@ -151,7 +151,7 @@ const askedOfTheFirst = world => militaryNotices(projectWorld(world, 'hh-1', 'st
  * (about ninety ticks in): the rooms of the house can be opened while the army's rider waits (triage 2026-09-29, 2.2).
  */
 function housedWithARider(seed, playerCount) {
-  const world = taught(keepFoundingFamilies(createSettledWorld(seed, playerCount)));
+  const world = keepFoundingFamilies(createSettledWorld(seed, playerCount));
   world.status = 'running';
   for (let i = 0; i < 3000 && !askedOfTheFirst(world); i++) stepWorld(world);
   world.status = 'lobby';
@@ -340,18 +340,22 @@ try {
       await page.locator('#journal-toggle').click().catch(() => {});
       await page.waitForTimeout(400);
       if (await page.locator('#family-journal[data-open=true]').isVisible()) await walk(page, 'journal', { sizes: STUDENT_SIZES, furniture: STUDENT_FURNITURE, expect: 'journal' });
-      else notReached.push('student journal (guided start): did not open');
+      else notReached.push('student journal: did not open');
       await page.locator('#journal-close').click({ force: true }).catch(() => {});
 
-      // The guided start stopped with its X: "Resume tutorial" where the strip was, for five minutes (docs/LESSON.md).
+      // "First days" (public/first-days.js) with its whole list open, the tallest it stands; it is on every scene above as it opens.
       await page.setViewportSize(STUDENT_SIZES[0]);
-      if (await page.locator('#lesson-stop').isVisible().catch(() => false)) {
-        await page.locator('#lesson-stop').click();
-        await page.locator('#lesson-stop-yes').click();
-        await page.locator('#lesson-resume').waitFor({ state: 'visible', timeout: 20000 }).catch(() => {});
-        if (await page.locator('#lesson-resume').isVisible()) await walk(page, 'resume-offered', { sizes: STUDENT_SIZES, furniture: STUDENT_FURNITURE, expect: 'resume tutorial' });
-        else notReached.push('student resume-offered: no "Resume tutorial" after the X');
-      } else notReached.push('student resume-offered: the guided start has no X');
+      if (await page.locator('#first-days').isVisible().catch(() => false)) {
+        // A message being read has the corner: fold it, as a student who wants the list does.
+        const message = page.locator('#military-toggle[aria-expanded=true]');
+        if (await message.isVisible().catch(() => false)) { await message.click(); await page.waitForTimeout(300); }
+        // One press from the card, two from its folded line.
+        for (let press = 0; press < 2 && (await page.locator('#first-days').getAttribute('data-view')) !== 'all'; press++) { await page.locator('#first-days-toggle').click(); await page.waitForTimeout(200); }
+        const why = await page.evaluate(() => ({ view: document.querySelector('#first-days').dataset.view, notice: !document.querySelector('#military-notice').hidden }));
+        assert.ok(await page.locator('#first-days-list').isVisible(), `the whole list did not open: ${JSON.stringify(why)}`);
+        await walk(page, 'first-days-list', { sizes: STUDENT_SIZES, furniture: STUDENT_FURNITURE, expect: 'first days' });
+        await page.locator('#first-days-toggle').click();
+      } else notReached.push('student first-days-list: the list is not on the screen');
       errors.push(...pageErrors);
       await context.close();
     } finally { await room.app.close(); }
@@ -423,7 +427,7 @@ try {
     // memory does not.
     const saves = mkdtempSync(join(tmpdir(), 'texas-overlap-'));
     const app = createClassroom({ seed: 'overlap-home', playerCount: 5, tickMs: 700, savePath: join(saves, 'classroom.json'), worldFactory: (seed, count) => {
-      const world = taught(keepFoundingFamilies(createSettledWorld(seed, count)));
+      const world = keepFoundingFamilies(createSettledWorld(seed, count));
       spotlight(world, { key: 'gonzales-dawn', text: 'Gonzales, first light on October 2: the Texian volunteers go out of the timber on Williams’s land against Castañeda’s dragoons.', siteId: 'gonzales', claimId: 'HIST-TEX-473' });
       return world;
     } });
@@ -460,7 +464,6 @@ try {
       await page.setViewportSize(STUDENT_SIZES[0]);
       await send('/api/command', { id: `overlap-start-${Date.now()}`, action: 'start', anyway: true });
       await page.waitForFunction(() => window.__snapshot?.world.status === 'running', null, { timeout: 20000 });
-      if (await page.locator('#tutorial-skip').isVisible().catch(() => false)) await page.locator('#tutorial-skip').click();
       await page.waitForFunction(() => document.querySelector('.panel-row[data-focused=true] .panel-icons'), null, { timeout: 30000 });
       await page.waitForTimeout(800);
       await walk(page, 'at-home', { sizes: STUDENT_SIZES, furniture: STUDENT_FURNITURE, expect: 'ability bar' });
@@ -613,11 +616,6 @@ try {
       if (await page.locator('#wagon-done').isVisible().catch(() => false)) await page.locator('#wagon-done').click();
       await poster(url, hostCookie)('/api/command', { id: `overlap-town-start-${Date.now()}`, action: 'start', anyway: true });
       await page.waitForFunction(() => window.__snapshot?.world.status === 'running', null, { timeout: 20000 });
-      if (await page.locator('#lesson-stop').isVisible().catch(() => false)) {
-        await page.locator('#lesson-stop').click();
-        await page.locator('#lesson-stop-yes').click();
-        await page.waitForFunction(() => !window.__snapshot.world.lesson, null, { timeout: 15000 }).catch(() => {});
-      }
       if (await page.locator('#selection-close').isVisible().catch(() => false)) await page.locator('#selection-close').click();
       await page.locator('#map-nav [data-view=gonzales]').click();
       await page.waitForFunction(() => window.__camera?.scale >= 200, null, { timeout: 10000 }).catch(() => {});

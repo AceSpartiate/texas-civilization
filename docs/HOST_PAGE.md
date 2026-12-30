@@ -98,23 +98,10 @@ the family's own page is told (`household.absent`). `absent` is true or absent, 
 the director was running when the class ended can finish first, and the Host's table marks it *(finished by the computer)*,
 never *(nobody played them)*; it stays in the class's own debrief. See [MONEY_AND_GLORY.md](MONEY_AND_GLORY.md) §5, *Who can finish first*.
 
-### 2.5 The guided start, stopped and resumed (2026-09-22)
+### 2.5 The guided start, stopped and resumed (removed)
 
-The owner: *"After closing the tutorial, show a small 'Resume tutorial' button for five real minutes from the original
-dismissal, including across reloads. Resume existing progress; quietly show dismissal/resumption to the teacher."*
-
-A family's row carries **one line in words** under its name, and only once its student has pressed the X on the guided
-start or taken it back up (`guided` in `familiesOverview`, `lessonHostWords` in `sim/lesson.mjs`; `.host-guided` on the
-page): *stopped the guided start at step 3*, *resumed the guided start: on step 3 of 10*, *stopped the guided start at
-step 4, after resuming it once*. A family working through its steps, or one that finished them, has no line. It is
-quiet on purpose: small italic words, no banner, no sound, no alert, not a live region; the row is rewritten as any
-other change to it is. Each stop and resume is also written to the world's events as `lesson-stopped` /
-`lesson-resumed` with `visibility: 'host'` and `about` naming the family and no `householdId`, so neither the family's
-own journal nor any public record carries it. See [LESSON.md](LESSON.md) §1, second amendment.
-
-The line is to be read, not acted on: **the teacher cannot reopen a family's guided start** once its five minutes are gone
-(owner, 2026-09-27, verbatim: *"no, the teacher can not reopen the tutorial."*). The Host page has no such control and is
-not to be given one ([LESSON.md](LESSON.md) §6).
+The line saying a family had stopped the guided start went with the guided start, 2026-12-30 ([FIRST_DAYS.md](FIRST_DAYS.md)). Its
+checklist sends the Host nothing: it is the student's own, and the class panel already says who is without work.
 
 ### 2.6 Sickness on the class panel (2026-09-27)
 
@@ -542,8 +529,6 @@ pause and ask. All of it is in docs/TEACHING.md. Students' answers are never sen
 - `tests/host-page.test.mjs` (4): the page's words.
 - §2.15: `tests/battle-cinema.test.mjs`, `tests/host-battle-knowledge.test.mjs`, `tests/battle-floor.test.mjs`; `npm run
   test:battle-cinema` (docs/BATTLES.md §15.3).
-- `tests/lesson.test.mjs`, *the Host's class panel says quietly that a family stopped and resumed the guided start; no
-  student is told* (§2.5), proven by two injections in `scripts/lesson-injections.mjs`.
 - `tests/lifecycle.test.mjs`, *Stop for today saves the class paused and stops the server; the next launch opens the same class
   paused, and Resume goes on* and *… on a server that cannot close itself …* (§2.7); `npm run test:host-bell`
   (`scripts/host-bell-browser-proof.mjs`, same computer): End Game pressed once ends nothing and says what it does, then disarms;

@@ -16,7 +16,6 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createClassroom } from '../server/app.mjs';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { meetFamily } from './support/meet-family.mjs';
-import { holdLesson, installLessonStub, stubStep } from './support/lesson-stub.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -32,7 +31,7 @@ const SCREEN = { width: 1366, height: 768 };
 const PARTS = [
   '#session', '#world', '#food', '#supplies', '#field-summary', '#connection', '#wagon-open', '#house-open',
   '.panel-row .panel-portrait', '.panel-row .panel-body', '.panel-icons', '.panel-attention',
-  '#family-collapse', '#lesson', '#tutorial', '#selection', '#panel-tip', '#call-menu', '#encounter',
+  '#family-collapse', '#first-days', '#selection', '#panel-tip', '#call-menu', '#encounter',
   '#map-tools', '#host-controls', '#host-pace', '#recover', '#join-links', '#error', '#host-live', '#host-spotlight',
   '#wagon-load', '#house-plan', '#house-plot', '#survey-choose', '#site-choose', '#family-roll',
 ];
@@ -73,9 +72,6 @@ const coverage = async page => page.evaluate(({ parts, screen }) => {
 const record = { record: 'screen-measure', label, date: new Date().toISOString().slice(0, 10), screen: SCREEN, browser: await browser.version(), scenes: {} };
 try {
   const context = await browser.newContext({ reducedMotion: 'reduce', viewport: SCREEN });
-  // The lesson the server will send (scripts/support/lesson-stub.mjs). Installed but not held: the scenes below are the
-  // page without one until the last, which is the page with one.
-  try { await installLessonStub(context); } catch { /* a build before the stub */ }
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -102,28 +98,6 @@ try {
   record.scenes.chosen = await coverage(page);
   await page.screenshot({ path: `test-results/screen-${label}-chosen.png` });
 
-  // The guided start running, which is what a student who has just joined will see: the strip instead of the walk-through
-  // card. Skipped on a build that has neither, so the "before" and the "after" are read from the same script.
-  if (await page.evaluate(() => typeof window.__render === 'function')) {
-    // A step whose one open action is one the server is really offering this family now, so the scene is the scene a
-    // student meets rather than a stub arguing with the world.
-    const open = await page.evaluate(() => document.querySelector('.panel-row[data-focused=true] .panel-icon:not([aria-disabled=true])[data-action=chore]')?.dataset.key || null);
-    const step = stubStep(2, 'Your family reached their land.');
-    await holdLesson(page, open ? { ...step, allow: [`chore:${open}`] } : step);
-    await page.waitForTimeout(700);
-    record.scenes.lesson = await coverage(page);
-    await page.screenshot({ path: `test-results/screen-${label}-lesson.png` });
-    // And with nobody chosen, which is what a student who has not pressed a face sees: the strip, the rows and the bar,
-    // and no card at all. Both are recorded because the card is a quarter of the right of the screen and whether it is
-    // open is the student's doing, not the interface's.
-    if (await page.locator('#selection-close').isVisible()) {
-      await page.locator('#selection-close').click();
-      await page.waitForTimeout(500);
-      record.scenes.lessonNoCard = await coverage(page);
-      await page.screenshot({ path: `test-results/screen-${label}-lesson-no-card.png` });
-    }
-    await holdLesson(page, 'none').catch(() => holdLesson(page, null));
-  }
   record.pageErrors = errors;
   for (const [name, scene] of Object.entries(record.scenes)) {
     console.log(`${label} ${name}: ${(scene.share * 100).toFixed(1)}% of 1366x768 covered; the left column reaches ${scene.leftColumnWidth}px`);

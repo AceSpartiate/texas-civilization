@@ -148,9 +148,7 @@ export function waitingOn(world, household) {
 export const readyInLobby = (world, household) => world.status === 'lobby' && Boolean(household.played && household.roll && household.packed) && !familyMaking(world, household);
 
 /** Every family, in words: who plays it and whether they are here is the server's to add (presence); the rest is the world's. */
-// `guidedOf` is sim/lesson.mjs `lessonHostWords`, handed in by `projectWorld` rather than imported: this file importing
-// the lesson closes a loop through sim/chores.mjs that leaves `CHORES` unread when the server starts.
-export function familiesOverview(world, guidedOf = () => null) {
+export function familiesOverview(world) {
   return Object.values(world.households).map(household => ({
     id: household.id,
     name: householdName(world, household),
@@ -162,9 +160,6 @@ export function familiesOverview(world, guidedOf = () => null) {
     // teacher sees who is still packing before Start; Start itself waits for nobody.
     ...(readyInLobby(world, household) && { ready: true }),
     waiting: waitingOn(world, household),
-    // Whether the student pressed the X on the guided start, or took it back up (owner, 2026-09-22: "quietly show
-    // dismissal/resumption to the teacher"): a line of words on the row, absent for every family that did neither.
-    ...(guidedOf(household) && { guided: guidedOf(household) }),
     // A child who died of a sickness is never named on the projector (the owner, 2026-09-27, docs/DISEASE.md §4): the family's
     // own record has the one plain sentence, and the class panel only counts it.
     people: household.members.map(id => world.entities[id]).filter(person => person?.kind === 'person' && !diedAChild(person)).map(person => ({
@@ -177,8 +172,8 @@ export function familiesOverview(world, guidedOf = () => null) {
 }
 
 /** What the Host's live page is sent, beside the map: never a student. */
-export function hostLiveProjection(world, guidedOf) {
+export function hostLiveProjection(world) {
   // The class's sickness counted in words (sim/disease.mjs `classSickness`): how many, never who.
   const sickness = classSickness(world);
-  return { families: familiesOverview(world, guidedOf), story: rumourStory(world), ...(spotlightProjection(world) && { spotlight: spotlightProjection(world) }), ...((sickness.lines.length || sickness.died) && { sickness }) };
+  return { families: familiesOverview(world), story: rumourStory(world), ...(spotlightProjection(world) && { spotlight: spotlightProjection(world) }), ...((sickness.lines.length || sickness.died) && { sickness }) };
 }

@@ -19,7 +19,6 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createClassroom } from '../server/app.mjs';
 import { spring, SPRING_SEED } from '../tests/support/scrape-spring.mjs';
 import { sceneFor } from '../tests/support/scrape-scene.mjs';
-import { taught } from '../tests/support/settled.mjs';
 import { houstonCamp } from '../sim/houston.mjs';
 import { chooseSite } from '../sim/homesite.mjs';
 import { meetFamily } from './support/meet-family.mjs';
@@ -51,7 +50,7 @@ let live = null;
 /** The spring class at the start of its third period, the first family's house site chosen, its guided start behind it. */
 function inTheSpring(prepare) {
   return () => {
-    const world = live = taught(spring());
+    const world = live = spring();
     const household = world.households['hh-1'];
     if (household.choosingSite) { const mark = world.map.sites[household.homeSiteId]; chooseSite(world, household, { x: mark.x, y: mark.y }); }
     household.resources = { ...household.resources, food: 40 };
@@ -90,7 +89,6 @@ async function run({ tag, prepare, prove }) {
     await host.waitForFunction(() => window.__snapshot?.world.role === 'host');
     await host.getByRole('button', { name: 'Start' }).click();
     await student.waitForFunction(() => window.__snapshot?.world.status === 'running');
-    if (await student.locator('#tutorial-skip').isVisible().catch(() => false)) await student.locator('#tutorial-skip').click();
     await prove({ app, student, world, household, shot, noSideways });
   } finally {
     await app.close?.();

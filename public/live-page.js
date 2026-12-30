@@ -46,9 +46,6 @@ export function familyRows(live, presence) {
     // Minutes of play since this student last gave an order, once it is ten (server/app.mjs `quietFor`, 2026-12-28).
     quiet: presence?.quiet?.[family.id] || 0,
     summary: familySummary(family.people),
-    // "stopped the guided start at step 4", "resumed the guided start: on step 4 of 10" (sim/lesson.mjs `lessonHostWords`):
-    // said quietly under the family's name, and empty for every family whose student did neither.
-    guided: family.guided || '',
     people: family.people.map(person => ({ name: person.name, role: person.role, where: person.where })),
     // A child who died of a sickness is counted and never named (sim/host.mjs, the owner 2026-09-27).
     ...(family.lost && { lost: family.lost }),

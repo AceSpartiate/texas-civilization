@@ -28,8 +28,8 @@
 // be repeated (`REPEATED`) - and each tick they are home and free:
 //
 //   - **it can be done**: they take it up again (the way of going chosen again by the one rule, sim/going.mjs `quickestWay`);
-//   - **it cannot be done right now** - the field not ready, no seed, the rifle out with somebody else, the lesson's step
-//     not come to it - they **work about the place** (`task: 'work'`, sim/routines.mjs: no food since 2026-10-02), the reason is
+//   - **it cannot be done right now** - the field not ready, no seed, the rifle out with somebody else
+//     - they **work about the place** (`task: 'work'`, sim/routines.mjs: no food since 2026-10-02), the reason is
 //     written down once, and the next tick asks again. The one exception is the hoe: work that wants it, refused because
 //     every hoe is worn out, sends them to mend it first, which is work about the house that makes the task possible again.
 //
@@ -61,7 +61,6 @@ import { flightLimitKey, flightOnLimit, limitLeft, limitOut } from './decision-b
 import { ORDER_GRACE_MINUTES } from './advance.mjs';
 import { calendarMinutes } from './clock.mjs';
 import { STUDY_TICK_MS } from './crops.mjs';
-import { lessonRefusal } from './lesson.mjs';
 import { autoFlee } from './scrape.mjs';
 import { answerRoad, roadAutoAnswer } from './road.mjs';
 import { allWorn } from './tools.mjs';
@@ -80,7 +79,7 @@ function houseworkMeanwhile(world, household, person, deps) {
     const own = { women: 'female', men: 'male' }[customOf(chore)];
     // Who keeps it: a grown woman, or a daughter of twelve with none home (owner, 2026-10-05, sim/custom.mjs `customKeepers`).
     if (own && sexOf(person) !== own && customKeepers(world, household, own, homeWork).some(other => other.id !== person.id)) continue;
-    if (!CHORES[chore] || !choreAvailability(world, household, person, chore).can || lessonRefusal(world, household, { action: 'chore', chore, entityId: person.id })) continue;
+    if (!CHORES[chore] || !choreAvailability(world, household, person, chore).can) continue;
     try { beginChore(world, household, person, chore, deps); return true; } catch { /* refused: the next */ }
   }
   return false;
@@ -185,8 +184,7 @@ export function plotFor(world, household, order) {
  * the harvest cannot be done - the field is not ready - and an order that cannot be done was always refused. For somebody on
  * auto it is taken as their task instead: remembered, waited for about the place, and done when it can be. True when it was
  * taken, and the refusal is then not thrown. Only work that repeats, and not the hunt on the family's land, whose place is
- * chosen on the map and is refused for the place itself. The guided start has already refused anything its step does not
- * allow before this is asked (sim/world.mjs `applyAction`), so the lesson is never walked round.
+ * chosen on the map and is refused for the place itself.
  */
 export function waitForTask(world, household, entity, choreId, mode, error) {
   if (!entity.auto || !REPEATED.includes(choreId) || ON_MAP.includes(choreId) || household.absent) return false;
@@ -251,13 +249,9 @@ const WANTS_LOGS = Object.freeze({
   'make-carreta': (world, household, why) => /logs from the pile/.test(why),
 });
 
-/** Why this person cannot take their task up right now, or null: the lesson's step, the work's own refusal, the powder. */
+/** Why this person cannot take their task up right now, or null: the work's own refusal, the powder. */
 function heldWhy(world, household, person, order) {
   const chore = CHORES[order.chore];
-  // The guided start holds the gate for auto exactly as for a student's hand (sim/lesson.mjs, docs/LESSON.md): a task given
-  // on one step is not taken up again on a step that does not allow it, and the step's own words say why.
-  const notYet = lessonRefusal(world, household, { action: 'chore', chore: order.chore, entityId: person.id });
-  if (notYet) return notYet;
   if (chore?.offered && !chore.offered(world, household, person)) return 'There is none of that work to be had here now.';
   const enough = ENOUGH[order.chore]?.(world, household);
   if (enough) return enough;
@@ -318,7 +312,7 @@ const FOOD_NEAR = Object.freeze(['fish-the-water', 'gather-oysters', 'cut-bee-tr
 function lookForFood(world, household, person, deps) {
   if (!watchedFamily(household) || (household.resources?.food ?? 0) > 0 || livingOnFound(world, household)) return false;
   for (const chore of FOOD_NEAR) {
-    if (!CHORES[chore].offered(world, household, person) || !choreAvailability(world, household, person, chore).can || lessonRefusal(world, household, { action: 'chore', chore, entityId: person.id })) continue;
+    if (!CHORES[chore].offered(world, household, person) || !choreAvailability(world, household, person, chore).can) continue;
     try { beginChore(world, household, person, chore, deps, quickestForChore(world, household, person, chore, deps.modeAvailability)); } catch { continue; }
     person.chore.hungry = true;
     if (!household.found) record(world, 'consequence', { actorId: person.id, householdId: household.id, importance: 2, classification: 'FICTIONAL FOR GAMEPLAY', claimId: 'FIC-GONZ-1249',
@@ -412,7 +406,7 @@ function takeUp(world, household, id, { beginTravel, modeAvailability }) {
     // Every hoe worn out: mending one is the work about the house that makes the task possible again, and one person mends.
     const hoe = CHORES[order.chore]?.tool === 'hoe' && allWorn(household, 'hoe');
     const mending = household.members.some(other => world.entities[other]?.chore?.id === 'mend-hoe');
-    if (hoe && !mending && choreAvailability(world, household, person, 'mend-hoe').can && !lessonRefusal(world, household, { action: 'chore', chore: 'mend-hoe', entityId: id })) {
+    if (hoe && !mending && choreAvailability(world, household, person, 'mend-hoe').can) {
       try { beginChore(world, household, person, 'mend-hoe', { beginTravel, modeAvailability }); order.held = why; return; } catch { /* refused: about the place instead */ }
     }
     // Working about the place, for whoever keeps the house by custom (owner, 2026-10-03: "a woman on auto at home keeps house";

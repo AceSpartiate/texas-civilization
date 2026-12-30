@@ -180,11 +180,10 @@ const files = new Map([
   ['/hunt-aim.js', ['../public/hunt-aim.js', 'text/javascript']],
   ['/hunt-art.js', ['../public/hunt-art.js', 'text/javascript']],
   ['/sim/hunt-aim.mjs', ['../sim/hunt-aim.mjs', 'text/javascript']],
-  // The guided start, on the screen (docs/FAMILY_PANEL.md §12, public/lesson.js): what the server's `world.lesson` shuts,
-  // points at and says. It decides nothing; the lesson itself is the world's.
   // The hour's light and the shadows (docs/LIGHT.md).
   ['/light.js', ['../public/light.js', 'text/javascript']],
-  ['/lesson.js', ['../public/lesson.js', 'text/javascript']],
+  // "First days", the new student's checklist (docs/FIRST_DAYS.md): its words and what each item points at. The ticks are the world's.
+  ['/first-days.js', ['../public/first-days.js', 'text/javascript']],
   // Tips at first meeting (owner, 2026-09-28; public/tips.js): the words, and when each thing has first appeared. Decides nothing.
   ['/tips.js', ['../public/tips.js', 'text/javascript']],
   // The short bar and "More" (owner, 2026-10-09; public/short-bar.js): which of a person's works wait behind one press. Decides nothing.
@@ -367,11 +366,9 @@ export const EMPTY_PAUSE_MS = 180000;
 /** The most woods tiles one request may ask for. */
 export const WOODS_BATCH_MAX = 64;
 /**
- * `now` is the server's real clock and `lessonResumeMs` the window after the X on the guided start (sim/lesson.mjs
- * `LESSON_RESUME_MS`, five minutes when not given). Both are options only so a test or a browser proof can hold the clock,
- * jump it, or shorten the window; a real class passes neither.
+ * `now` is the server's real clock, an option only so a test or a browser proof can hold it or jump it; a real class does not pass it.
  */
-export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tickMs = 200, savePath, joinUrls = [], worldFactory = createWorld, onStopRequested = null, stopDelayMs = 250, solo = false, absentMs = ABSENT_MS, quietMs = 10 * 60000, soloGamesDir = null, timings = null, saveWithinMs = SAVE_WITHIN_MS, decisionBudgetMs = DECISION_BUDGET_MS, callBudgetMs = CALL_BUDGET_MS, questionBudgets = null, now = Date.now, lessonResumeMs, soloWatch = null, flashbackDir, streamTimings = STREAMS, emptyPauseMs = null, voice: givenVoice, battleFloors = false } = {}) {
+export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tickMs = 200, savePath, joinUrls = [], worldFactory = createWorld, onStopRequested = null, stopDelayMs = 250, solo = false, absentMs = ABSENT_MS, quietMs = 10 * 60000, soloGamesDir = null, timings = null, saveWithinMs = SAVE_WITHIN_MS, decisionBudgetMs = DECISION_BUDGET_MS, callBudgetMs = CALL_BUDGET_MS, questionBudgets = null, now = Date.now, soloWatch = null, flashbackDir, streamTimings = STREAMS, emptyPauseMs = null, voice: givenVoice, battleFloors = false } = {}) {
   const { perFamily: streamsPerFamily, pingMs: streamPingMs, staleMs: streamStaleMs } = { ...STREAMS, ...streamTimings };
   if (!Number.isInteger(streamsPerFamily) || streamsPerFamily < 1 || !(streamPingMs > 0) || !(streamStaleMs > streamPingMs)) throw new Error('Stream timings must be a positive count, a ping and a longer stale time');
   if (!Number.isInteger(playerCount) || playerCount < 5 || playerCount > 30) throw new Error('Class size must be 5–30');
@@ -689,8 +686,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
    * then on (`markPlayed`), exactly as if they had joined in the lobby, and the class is told on its public record.
    *
    * A family with nobody left alive or free in it is not offered: there is nothing in it to play.
-   * ceiling: a latecomer is never given the guided start once their family has arrived (docs/LESSON.md §6's own ceiling);
-   * a family taken while still on the road is walked through it as any family is.
+   * A latecomer's "First days" (sim/first-days.mjs) ticks at once whatever their family has already done.
    */
   const householdNumber = id => Number(String(id).split('-').at(-1)) || 0;
   const livingIn = household => household.members.some(id => {
@@ -1051,7 +1047,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     // until the teacher starts; which actions that means is `LOBBY_ACTIONS`, beside the actions themselves.
     // Nor is a pause: names, looks and the family's roll move nothing in the world (the study, 2026-12-30).
     if (!['running', 'lobby'].includes(s.world.status) && !(s.world.status === 'paused' && PAUSED_ACTIONS.has(input.action))) throw new Error('Wait until the class is running.');
-    applyAction(s.world, identity.householdId, input, { now: at, ...(lessonResumeMs !== undefined && { resumeWindowMs: lessonResumeMs }) });
+    applyAction(s.world, identity.householdId, input, { now: at });
     client.commands.push(input.id); if (client.commands.length > 256) client.commands.shift();
     return { ok: true };
   }

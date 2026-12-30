@@ -89,7 +89,6 @@ try {
     if (await student.locator('#wagon-done').isVisible()) await student.locator('#wagon-done').click().catch(() => {});
     await student.waitForTimeout(300);
   }
-  if (await student.locator('#tutorial-skip').isVisible()) await student.locator('#tutorial-skip').click();
   assert.equal(Object.values(world().households).filter(h => h.played).length, 1, 'more than one family is played');
   ok(`the solo game opens joined as hh-1 in ${world().households['hh-1'].settlementId}, rolled, and running once the wagon was packed, no join form, no teacher's Start; the other four families automatic`);
 

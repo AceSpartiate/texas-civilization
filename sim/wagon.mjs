@@ -68,7 +68,7 @@ export const CARRETA_SPACE = 10;
  * How much room a family with no vehicle has for its load (owner, 2026-09-25: "yes, it should be possible to start with no
  * wagon"; sim/means.mjs, `FIC-GONZ-397`): what its one ox carries under a pack - seven, which is the hoe, the felling axe, the
  * seed its first planting wants (two sacks, or three for cotton) and a shot of powder, with a space to spare for corn: the
- * least the first steps want, the hunt among them (docs/LESSON.md). The family's food goes on its own backs (`household.packs`). Invented.
+ * least the first steps want, the hunt among them (docs/FIRST_DAYS.md). The family's food goes on its own backs (`household.packs`). Invented.
  */
 export const PACK_SPACE = 7;
 /** Whether this family's one vehicle is a cart (sim/means.mjs marks it, and the entity with it: `cart: true`). */
@@ -282,7 +282,7 @@ export function loadForWagons(world, household) {
  * packed a wagon's worth to each wagon (as `loadForWagons` packs them), and then, where a cart has less room than the load, a barrel of meal out
  * at a time down to one, then the powder down to one shot, then the last barrel, then the bedding and the pot - what a family of
  * the poorest means leaves behind to bring the hoe, the axe and the seed. Tools and seed are never taken out: the family's first
- * steps need them (docs/LESSON.md). Returns the load.
+ * steps need them (docs/FIRST_DAYS.md). Returns the load.
  * ceiling: the order things come out is the game's own; a student repacks the cart as they like before Start.
  */
 export const TRIM_ORDER = Object.freeze([['provisions', 1], ['powder', 1], ['provisions', 0], ['bedding', 0], ['pot', 0], ['powder', 0]]);

@@ -77,7 +77,6 @@ const FIGHTS = {
         if (rollFates(world, [a.id], { event: 'coleto', ...COLETO })[0].fate === 'unhurt') break;
       }
       for (const man of [a, b]) { man.health = { condition: 'well' }; withFannin(world, man); }
-      for (const id of ['hh-1', 'hh-2']) world.households[id].lesson = { ...world.households[id].lesson, step: 'done', stopped: true, at: world.minute };
       feed(world);
       world.status = 'lobby';
       return world;

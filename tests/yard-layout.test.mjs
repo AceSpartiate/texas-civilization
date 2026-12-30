@@ -52,7 +52,6 @@ function homestead(seed, { map = 'colonies' } = {}) {
     applyAction(world, 'hh-1', { action: 'choose-site', ...sites.find(point => Math.hypot(point.x - mid.x, point.y - mid.y) > 0.01 && siteFactsFor(world, household, point).can) });
     settle(world);
   }
-  for (const one of Object.values(world.households)) one.lesson = { step: 'done' };
   household.improvements.cabin = 'none';
   return { world, household };
 }

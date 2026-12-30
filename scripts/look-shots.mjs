@@ -22,7 +22,7 @@ try {
   await page.goto(url + app.newSoloGame('Look').path);
   await page.waitForFunction(() => window.__snapshot?.world?.householdId, null, { timeout: 20000 });
   await meetFamily(page);
-  const close = async () => { for (const id of ['#journal-close', '#wagon-done', '#tutorial-skip', '#house-close', '#plot-close', '#selection-close', '#tip-close']) if (await page.locator(id).isVisible().catch(() => false)) await page.locator(id).click({ timeout: 2000 }).catch(() => {}); };
+  const close = async () => { for (const id of ['#journal-close', '#wagon-done', '#house-close', '#plot-close', '#selection-close', '#tip-close']) if (await page.locator(id).isVisible().catch(() => false)) await page.locator(id).click({ timeout: 2000 }).catch(() => {}); };
   for (let i = 0; i < 40 && !(await page.evaluate(() => window.__snapshot?.world?.status === 'running')); i++) { await close(); await page.waitForTimeout(300); }
   for (const until = Date.now() + 60000; Date.now() < until; await page.waitForTimeout(250)) {
     const land = await page.evaluate(() => window.__snapshot.world.land);

@@ -40,9 +40,7 @@ export const DECISION_BUDGET_MS = 90_000;
  * Real milliseconds a settlement's call to turn out stays open to a played family (owner, 2026-09-27, by multiple choice:
  * "Lapse after a while", with the option's own example of five minutes after the rider arrives; `FIC-GONZ-636`). Counted
  * from when the call is put to the family - for a far family that is the moment the rider's word reaches it - on the same
- * clock as the military questions: suspended while the Host has paused the class, kept in the save, and **not counted while
- * that family's student is still in the guided start** (`heldFor`, which sim/world.mjs answers with sim/lesson.mjs `inLesson`: on a step, not finished and not
- * closed with the X), so nobody is shut out of the war while learning to farm. A server option (`callBudgetMs`) or
+ * clock as the military questions: suspended while the Host has paused the class, and kept in the save. A server option (`callBudgetMs`) or
  * `CALL_BUDGET_MS` in the environment overrides it. On lapse nothing is chosen (sim/calls.mjs `lapseCall`).
  */
 export const CALL_BUDGET_MS = 5 * 60_000;
@@ -53,7 +51,7 @@ export const PRESSING_SHARE = 2 / 3;
 const attended = (world, person) => Boolean(world.households?.[person.householdId]?.played) && answeredFor(world, person);
 
 /** Every military question open to somebody a student is answering for, each with what happens if nobody answers. */
-export function openDecisions(world, { heldFor, fightUp } = {}) {
+export function openDecisions(world, { fightUp } = {}) {
   const open = [];
   const army = world.army;
   for (const person of Object.values(world.entities || {})) {
@@ -69,7 +67,7 @@ export function openDecisions(world, { heldFor, fightUp } = {}) {
     }
   }
   // A settlement's call to turn out (sim/calls.mjs), put to a played family whose student is at the screen: `CALL_BUDGET_MS`
-  // from when the word reached them, not counted while that student is still in the guided start (`held`), nor while the call
+  // from when the word reached them, not counted while the call
   // waits behind the rider who brought the word (sim/encounters.mjs `questionWaits`, owner 2026-09-29, `FIC-GONZ-909`): its
   // five minutes start when it is shown, so a call that queued is never short of time for it.
   for (const [householdId, call] of Object.entries(world.calls || {})) {
@@ -77,7 +75,7 @@ export function openDecisions(world, { heldFor, fightUp } = {}) {
     if (call?.status !== 'open' || !household?.played || household.absent) continue;
     const personId = [household.mainId, household.principalId, ...(household.members || [])].find(id => world.entities[id]);
     if (!personId) continue;
-    open.push({ key: `call:${householdId}`, personId, call: true, held: Boolean(heldFor?.(household)) || questionWaits(world, householdId, call), expire: () => { lapseCall(world, householdId); sendOnFrom(world, householdId); } });
+    open.push({ key: `call:${householdId}`, personId, call: true, held: questionWaits(world, householdId, call), expire: () => { lapseCall(world, householdId); sendOnFrom(world, householdId); } });
   }
   // What the army before Béxar asks of a played family at its screen (sim/supplies.mjs, owner 2026-09-29, D5): on the call's own
   // clock and by its rules - five real minutes from when it is shown, none of them while it waits behind a rider.
@@ -89,7 +87,7 @@ export function openDecisions(world, { heldFor, fightUp } = {}) {
     // Nor while the family's own man's fight is on its page (owner, 2026-09-30, "Watch goes over it"): the fight's card goes up
     // over the request (public/military-attention.js), and a student watching it is not spending the request's minutes, so they
     // stand where they were until the card is down and the request is in front of them again.
-    open.push({ key: `call:supply:${householdId}:${ask.askId}`, personId, call: true, held: Boolean(heldFor?.(household)) || questionWaits(world, householdId, ask) || Boolean(fightUp?.(household)), expire: () => { lapseSupply(world, householdId); sendOnFrom(world, householdId); } });
+    open.push({ key: `call:supply:${householdId}:${ask.askId}`, personId, call: true, held: questionWaits(world, householdId, ask) || Boolean(fightUp?.(household)), expire: () => { lapseSupply(world, householdId); sendOnFrom(world, householdId); } });
   }
   // The muster's question (sim/muster.mjs, owner 2026-10-06), on the call's clock: five real minutes from when it is shown, and then
   // every man not answered for joins the army - what most did, and what the class did before anybody was asked.
@@ -97,16 +95,16 @@ export function openDecisions(world, { heldFor, fightUp } = {}) {
     const household = world.households?.[householdId], ask = musterAskFor(world, householdId);
     if (!ask || !household?.played || household.absent) continue;
     const personId = Object.keys(ask.asks).find(id => ask.asks[id] === 'open' && world.entities[id]) || household.principalId;
-    open.push({ key: `call:muster:${householdId}`, personId, call: true, held: Boolean(heldFor?.(household)) || questionWaits(world, householdId, ask) || Boolean(fightUp?.(household)), expire: () => lapseMuster(world, householdId) });
+    open.push({ key: `call:muster:${householdId}`, personId, call: true, held: questionWaits(world, householdId, ask) || Boolean(fightUp?.(household)), expire: () => lapseMuster(world, householdId) });
   }
-  // What the family is asked at home (sim/home-asks.mjs, 2026-12-28), on the same clock and by the same rules: held behind a rider,
-  // in the guided start, and while the family's own fight is on its page.
+  // What the family is asked at home (sim/home-asks.mjs, 2026-12-28), on the same clock and by the same rules: held behind a rider
+  // and while the family's own fight is on its page.
   for (const householdId of Object.keys(world.homeAsks || {})) {
     const household = world.households?.[householdId], ask = homeAskFor(world, householdId);
     if (!ask || !household?.played || household.absent) continue;
     const personId = [household.mainId, household.principalId, ...(household.members || [])].find(id => world.entities[id]);
     if (!personId) continue;
-    open.push({ key: `call:ask:${householdId}:${ask.askId}`, personId, call: true, held: Boolean(heldFor?.(household)) || questionWaits(world, householdId, ask) || homeAskWaits(world, householdId) || Boolean(fightUp?.(household)), expire: () => lapseHomeAsk(world, householdId) });
+    open.push({ key: `call:ask:${householdId}:${ask.askId}`, personId, call: true, held: questionWaits(world, householdId, ask) || homeAskWaits(world, householdId) || Boolean(fightUp?.(household)), expire: () => lapseHomeAsk(world, householdId) });
   }
   return open;
 }
@@ -115,8 +113,8 @@ export function openDecisions(world, { heldFor, fightUp } = {}) {
  * Spend this tick's real milliseconds on every open question, and decide the ones whose budget is gone. Returns the keys
  * decided. A question answered or closed since the last tick is forgotten, so a new one opened later starts at nothing.
  */
-export function spendDecisionBudget(world, realMs, { budgetMs = DECISION_BUDGET_MS, callBudgetMs = CALL_BUDGET_MS, heldFor, fightUp, beginTravel, questionBudgets } = {}) {
-  const open = openDecisions(world, { heldFor, fightUp });
+export function spendDecisionBudget(world, realMs, { budgetMs = DECISION_BUDGET_MS, callBudgetMs = CALL_BUDGET_MS, fightUp, beginTravel, questionBudgets } = {}) {
+  const open = openDecisions(world, { fightUp });
   const limited = openLimits(world);
   const keys = new Set([...open, ...limited].map(decision => decision.key));
   for (const key of Object.keys(world.decisionClock || {})) if (!keys.has(key)) delete world.decisionClock[key];
@@ -124,7 +122,7 @@ export function spendDecisionBudget(world, realMs, { budgetMs = DECISION_BUDGET_
   const decided = [];
   if (Number.isFinite(realMs) && realMs > 0) {
     for (const decision of open) {
-      // A family whose student is still being walked through the guided start: the call waits, and none of its time goes.
+      // Waiting behind a rider or the family's own fight: none of its time goes.
       if (decision.held) continue;
       const of = decision.call ? (callBudgetMs ?? CALL_BUDGET_MS) : (budgetMs ?? DECISION_BUDGET_MS);
       world.decisionClock ??= {};

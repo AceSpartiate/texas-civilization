@@ -16,7 +16,6 @@ import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createClassroom } from '../server/app.mjs';
 import { spring, SPRING_SEED } from '../tests/support/scrape-spring.mjs';
-import { taught } from '../tests/support/settled.mjs';
 import { chooseSite } from '../sim/homesite.mjs';
 import { meetFamily } from './support/meet-family.mjs';
 
@@ -36,7 +35,7 @@ async function until(page, message, fn, arg, options) {
 let live = null;
 function inTheSpring(prepare) {
   return () => {
-    const world = live = taught(spring());
+    const world = live = spring();
     const household = world.households['hh-1'];
     if (household.choosingSite) { const mark = world.map.sites[household.homeSiteId]; chooseSite(world, household, { x: mark.x, y: mark.y }); }
     household.resources = { ...household.resources, food: 40 };
@@ -75,7 +74,6 @@ async function run({ tag, prepare, prove, viewport = { width: 1366, height: 768 
     await host.waitForFunction(() => window.__snapshot?.world.role === 'host');
     await host.getByRole('button', { name: 'Start' }).click();
     await student.waitForFunction(() => window.__snapshot?.world.status === 'running');
-    if (await student.locator('#tutorial-skip').isVisible().catch(() => false)) await student.locator('#tutorial-skip').click();
     await prove({ app, student, world, household, shot, noSideways });
   } finally {
     await app.close?.();

@@ -92,7 +92,7 @@ async function play(name, { worldFactory, tickMs }) {
     }
     await post('/api/command', { id: `start-${crypto.randomUUID()}`, action: 'start' }, hostCookie);
     await page.waitForFunction(() => window.__snapshot?.world.status === 'running');
-    for (const id of ['#journal-close', '#wagon-done', '#tutorial-skip', '#house-close', '#plot-close']) {
+    for (const id of ['#journal-close', '#wagon-done', '#house-close', '#plot-close']) {
       if (await page.locator(id).isVisible().catch(() => false)) await page.locator(id).click().catch(() => {});
     }
     await page.getByRole('button', { name: /No thanks/ }).click().catch(() => {});

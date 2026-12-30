@@ -51,12 +51,10 @@ export const STUDENT_FURNITURE = [
   { name: 'tips list', selector: '#tips-list', kind: 'popup' },
   { name: 'ending button', selector: '#ending-open', kind: 'control' },
   { name: 'map framing', selector: '#map-framing', kind: 'caption' },
-  // Top right: the connection line, Play Solo's own controls, the guided start and the messages.
+  // Top right: the connection line, Play Solo's own controls, "First days" and the messages.
   { name: 'connection', selector: '#connection', kind: 'status' },
   { name: 'solo controls', selector: '#solo-controls', kind: 'control' },
-  { name: 'guided start', selector: '#lesson', kind: 'lesson' },
-  { name: 'resume tutorial', selector: '#lesson-resume', kind: 'lesson' },
-  { name: 'walk-through', selector: '#tutorial', kind: 'lesson' },
+  { name: 'first days', selector: '#first-days', kind: 'control' },
   { name: 'messages', selector: '#military-notice', kind: 'notice' },
   // The lines the page says: top middle.
   { name: 'error line', selector: '#error', kind: 'notice' },

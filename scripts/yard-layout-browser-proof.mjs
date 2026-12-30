@@ -22,7 +22,7 @@ import { houseSettled, planHouse } from '../sim/houses.mjs';
 import { PIECES } from '../sim/houseplot.mjs';
 import { pitchTent } from '../sim/settling.mjs';
 import { gardenPoint } from '../sim/housework.mjs';
-import { keepFoundingFamilies, taught } from '../tests/support/settled.mjs';
+import { keepFoundingFamilies } from '../tests/support/settled.mjs';
 import { housesOnLand } from '../sim/house-placement.mjs';
 import { pictureBox, yardLayout } from '../sim/yard-layout.mjs';
 
@@ -52,7 +52,6 @@ function yardWorld(seed, count, state) {
   sites.sort((a, b) => Math.hypot(a.x - mid.x, a.y - mid.y) - Math.hypot(b.x - mid.x, b.y - mid.y));
   applyAction(world, 'hh-1', { action: 'choose-site', ...sites.find(point => siteFactsFor(world, household, point).can) });
   for (let tick = 0; tick < 60 && household.members.some(id => world.entities[id].travel); tick++) stepWorld(world);
-  for (const one of Object.values(world.households)) one.lesson = { step: 'done' };
   household.logs = { wall: 24, sill: 4, poor: 3 };
   household.herd = { cattle: 4, hogs: 3 };
   household.garden = { ...gardenPoint(world, household), laid: 0, worked: 0 };
@@ -71,7 +70,7 @@ function yardWorld(seed, count, state) {
   // A few ticks, as a class runs: the beasts walked to their stands (sim/yard-layout.mjs `settleStands`), the ways trodden.
   for (let i = 0; i < 3; i++) stepWorld(world);
   world.status = 'lobby';
-  return taught(keepFoundingFamilies(world));
+  return keepFoundingFamilies(world);
 }
 
 const browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_EXECUTABLE && { executablePath: process.env.BROWSER_EXECUTABLE }) });
@@ -96,7 +95,7 @@ try {
       await page.waitForFunction(() => window.__snapshot?.world.householdId === 'hh-1');
       await meetFamily(page);
       for (let i = 2; i <= 5; i++) await post('/api/join', { name: `Reader ${i}`, code: app.state.sessionCode });
-      for (const button of ['#wagon-done', '#tutorial-skip']) if (await page.locator(button).isVisible()) await page.locator(button).click({ timeout: 5000 }).catch(() => {});
+      for (const button of ['#wagon-done']) if (await page.locator(button).isVisible()) await page.locator(button).click({ timeout: 5000 }).catch(() => {});
       await post('/api/command', { id: `proof-start-${crypto.randomUUID()}`, action: 'start' }, hostCookie);
       await page.waitForFunction(() => window.__snapshot?.world.status === 'running', null, { timeout: 20000 });
       // Two ticks run, as a class's first moments do: whatever Start changed on the land (the family's means, its stock) is settled.

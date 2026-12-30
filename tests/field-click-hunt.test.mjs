@@ -17,7 +17,7 @@ import { CHORES, choreAvailability, choreCatalogue, choresFor } from '../sim/cho
 import { beastsOf } from '../sim/beasts.mjs';
 import { TRADES, RAWHIDE_COIN, RAWHIDE_FOOD, counterRefusal, tradesAt } from '../sim/shops.mjs';
 import { errandOffers } from '../sim/errands.mjs';
-import { settle, taught } from './support/settled.mjs';
+import { settle } from './support/settled.mjs';
 import { barIcons, goalRoom, needsFor, nextStep, nextSteps, panelActions, plotHand, plotHands, plotJobFor, plotStage, plotWorkFor, WANT_FROM } from '../public/family-panel.js';
 import { tipsPresent } from '../public/tips.js';
 
@@ -26,7 +26,7 @@ function home(seed = 'field-click') {
   const world = createGonzalesWorld(seed, 5, { map: 'colonies' });
   const household = world.households['hh-1'];
   rollFamily(world, household);
-  taught(settle(world));
+  settle(world);
   world.status = 'running';
   household.played = true;
   delete household.choosingSite;

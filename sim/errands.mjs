@@ -50,6 +50,7 @@
  * ceiling: what is bought is the family's at the counter, as every errand has always paid out (the house is one ledger); the
  * goods are not carried as a separate load that could be lost on the road home. A load held on the road is the way out.
  */
+import { noteTrade } from './first-days.mjs';
 import { record } from './events.mjs';
 import { MILL_RETURN, OUTSIDE_PURSE, TRADES, counterRefusal, tradesAt } from './shops.mjs';
 import { marketSale, marketWords, priceNow, recordSale } from './market.mjs';
@@ -406,6 +407,7 @@ export function carryOutErrand(world, household, entity, state) {
         // Dearer for the state of their clothes (sim/housework.mjs `askedOf`): said, with what it would have been.
         const dearer = paidOut > plain + 1e-9 ? ` - ${line.pay === 'coin' ? reales(plain) : `${plain} food`} to a clean customer, but ${keeper.name} looked at ${entity.name}'s clothes and asked more` : '';
         const text = offer.brings ? `${entity.name} bought ${Object.entries(offer.brings).map(([good, amount]) => goodWords(good, amount * done)).join(', ')} at ${shop} for ${paid}${dearer}.` : `${entity.name} paid ${paid} at ${shop}${dearer}.`;
+        noteTrade(household);
         say(text, line.pay === 'coin' ? { coin: -paidOut, ...(dearer && { claimId: 'FIC-GONZ-1156' }) } : dearer ? { claimId: 'FIC-GONZ-1156' } : {});
       }
       if (done < line.n) say(`${entity.name} could ${done ? `do only ${done} of ${line.n}` : 'not'}: ${offer.label.toLowerCase()} - ${why || 'it could not be done'}${done ? '' : ' Nothing was paid for it.'}`);
@@ -421,6 +423,7 @@ export function carryOutErrand(world, household, entity, state) {
         if (!Object.keys(entity.drives).length) delete entity.drives;
       }
       if (sale.sold) {
+        noteTrade(household);
         household.resources.money = (household.resources.money ?? 0) + sale.got;
         say(`${entity.name} sold ${sale.sold} ${headWords(kind, sale.sold)}, ${sale.condition}, to ${keeper.name} at the stock pens for ${reales(sale.got)}.`, { coin: sale.got, claimId: 'FIC-GONZ-1134' });
       }
@@ -444,6 +447,7 @@ export function carryOutErrand(world, household, entity, state) {
       if (sale.sold > 0) sale.got = paidTo(world, entity, sale.got, line.pay);
       const less = sale.got < fair - 1e-9 ? ` - ${line.pay === 'coin' ? reales(fair) : `${fair} food`} to a clean customer, and less for the state of ${entity.name}'s clothes` : '';
       if (sale.sold > 0) {
+        noteTrade(household);
         const units = sale.sold;
         household.resources[offer.good] = round((household.resources[offer.good] ?? 0) - units);
         if (line.pay === 'coin') {
@@ -466,6 +470,7 @@ export function carryOutErrand(world, household, entity, state) {
     if (units < 1) { say(`${entity.name} had no corn left to take to the mill.`); continue; }
     const gained = round(units * (MILL_RETURN - 1));
     household.resources.food = round((household.resources.food ?? 0) + gained);
+    noteTrade(household);
     carried = true;
     say(`${entity.name} had ${units} food ground at the mill, and it goes ${gained} further as meal.${units < line.n ? ` There was not the ${line.n} food meant for it.` : ''}`);
   }

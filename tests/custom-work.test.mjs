@@ -8,6 +8,7 @@
 // Each test here was proved by injecting the regression it guards (scripts/custom-work-injections.mjs,
 // docs/evidence/custom-work-injections.json).
 import test from 'node:test';
+import { ITEMS } from '../public/first-days.js';
 import assert from 'node:assert/strict';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction, projectWorld, rollFamily, stepWorld, validateWorld } from '../sim/world.mjs';
@@ -15,7 +16,6 @@ import { CHORES, beginChore, choreAvailability, homeWork } from '../sim/chores.m
 import { BOY_KEEPS_FROM, CUSTOM, GIRL_KEEPS_FROM, customOf, customRefusal } from '../sim/custom.mjs';
 import { houseCue } from '../sim/housework.mjs';
 import { herdWorkHere } from '../sim/chores.mjs';
-import { STEPS } from '../sim/lesson.mjs';
 import { advanceAuto } from '../sim/auto.mjs';
 import { createSettledWorld, settle } from './support/settled.mjs';
 import { houseBuilt } from '../sim/houses.mjs';
@@ -216,23 +216,18 @@ test('a lone mother may do every work the family lives by; a lone father may mil
   assert.ok(alone.world.events.some(event => event.text === `With no grown woman in the family, ${father.name} did the wash himself.`));
 });
 
-test('the guided start\'s every step has somebody who may do it, in a two-parent family, a lone mother\'s and a lone father\'s', () => {
+test('everything on the First days list has somebody who may do it, in a two-parent family, a lone mother\'s and a lone father\'s', () => {
   for (const shape of ['both', 'mother', 'father']) {
     const { world, household } = rolled(shape, { seed: `custom-lesson-${shape}` });
     const grown = household.members.map(id => world.entities[id]).filter(person => person.age >= 16);
-    for (const step of STEPS) {
-      const works = step.allow(world, household).filter(id => id.startsWith('chore:')).map(id => id.slice(6)).concat(step.allow(world, household).filter(id => CHORES[id]));
-      if (!works.length) continue;
-      // Somebody grown the custom allows to each of the step's works - not the work's other wants (a plot, a ripe crop), which
-      // the step itself is about.
-      for (const work of works) {
-        assert.ok(grown.some(person => !customRefusal(world, household, person, work)), `${shape}: nobody may do ${work} on the step ${step.id}`);
-      }
+    // Somebody grown the custom allows to each - not the work's other wants (a plot, a ripe crop), which the list itself is about.
+    for (const [item, { keys }] of Object.entries(ITEMS)) for (const work of (keys || []).filter(id => CHORES[id])) {
+      assert.ok(grown.some(person => !customRefusal(world, household, person, work)), `${shape}: nobody may do ${work} for "${item}"`);
     }
   }
 });
 
-test('the guided start\'s work, played through by whoever the custom allows, in all three shapes: a house, a field, a crop, a hunt', () => {
+test('the first days\' work, played through by whoever the custom allows, in all three shapes: a house, a field, a crop, a hunt', () => {
   for (const shape of ['both', 'mother', 'father']) {
     const { world, household } = rolled(shape, { seed: `custom-play-${shape}` });
     household.resources.seed = 12;

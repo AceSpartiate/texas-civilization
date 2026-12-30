@@ -33,9 +33,7 @@
     <li><span>03</span> Name each person</li>
     <li><span>04</span> Choose the parents' looks</li>
   </ol>
-  <!-- The guided start is switched off (owner, 2026-09-28: "The starting tutorial needs to be removed for now"; sim/lesson.mjs
-       LESSON_ENABLED), so the card promises no guide: short tips come up the first time each new thing appears (public/tips.js). -->
-  <p class="creation-begin-after">The first time something new happens, a short tip says what to do and what it costs.</p>
+  <p class="creation-begin-after">A short list of first things to do will be waiting on the map, and the first time something new happens, a tip says what it costs.</p>
   <button type="button" id="creation-begin-button">Make my family <span aria-hidden="true">→</span></button>
 </section>
 <!-- Everybody's first name, on one card, already filled in with the names the game dealt (owner, 2026-09-17). -->
@@ -133,7 +131,7 @@
       </div>
       <!-- The lines the page says - a refusal in the server's words, a save fault, the server stopping, the Host's notice - stand
            in this column under the status lines, where nothing else is (owner, 2026-09-28: "Check for UI elements that block
-           others"). In the middle of the top they fell under the guided start's strip, the card and the land chooser. -->
+           others"). In the middle of the top they fell under "First days", the card and the land chooser. -->
       <p id="error" role="alert"></p>
       <p id="save-fault" role="alert" hidden></p>
       <p id="lifecycle" role="status" hidden></p>
@@ -246,6 +244,17 @@
         <button type="button" data-solo="solo-save" title="The game also saves itself every few seconds, and closing this window saves it, pauses it and stops the server.">Save</button>
         <span id="solo-saved" role="status"></span>
       </nav>
+      <!-- "First days", the new student's checklist (owner, 2026-12-30; public/first-days.js, docs/FIRST_DAYS.md). It ticks itself from what
+           the world says has happened, locks nothing, and goes when it is done, when the family leaves home or when the winter comes. -->
+      <section id="first-days" hidden aria-labelledby="first-days-title" data-view="next">
+        <header>
+          <button type="button" id="first-days-toggle" aria-expanded="false" aria-controls="first-days-list"><strong id="first-days-title">First days</strong><span id="first-days-count"></span></button>
+          <button type="button" id="first-days-fold" aria-label="Fold the list away" title="Fold the list away">&minus;</button>
+        </header>
+        <div id="first-days-next"><strong></strong><p></p><button type="button" id="first-days-show">Show me</button></div>
+        <ol id="first-days-list"></ol>
+        <p id="first-days-read" class="sr-only" role="status"></p>
+      </section>
       <!-- How fast the class watches its own afternoon. The day, the distances and the
            arrivals are identical in all three; only the number of real minutes spent
            watching them changes. Study is the honest one and the default: at that pace a
@@ -342,7 +351,7 @@
            it was drawn over Gonzales, + and - (scripts/overlap-browser-proof.mjs, owner 2026-09-28). -->
       <button id="ending-open" hidden>How it ended</button>
       <!-- The tips already seen, to read again (owner, 2026-09-29, triage D16; public/tips.js `tipsToReread`). A reference that
-           gates nothing: it shows no tip again, sends nothing, and never brings back the suspended guided start. -->
+           gates nothing: it shows no tip again and sends nothing. -->
       <button id="tips-toggle" type="button" aria-expanded="false" aria-controls="tips-list" title="Read again the tips you have seen" hidden>
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z"/></svg>
         <span>Tips</span>
@@ -647,45 +656,6 @@
       <div class="suggested" id="site-suggested" role="group" aria-label="Suggested places" hidden></div>
       <p id="site-note" role="alert"></p>
       <button type="button" id="site-build" hidden>Set the house here</button>
-    </section>
-
-    <!-- The guided start (public/lesson.js, owner 2026-09-21): one task at a time, over the map. Everything in it is the
-         server's `world.lesson` - where the student is, the one sentence of what to do, what just happened - and nothing
-         on it finishes a step, because only the world says a step is finished. The X stops the whole guided start for this
-         family (owner, 2026-09-22: "i should be able to X off the tutorial to stop it and just do what i want"); it asks
-         once, here in the strip, and for five real minutes after, "Resume tutorial" can take it back up (below). -->
-    <section id="lesson" hidden aria-labelledby="lesson-title">
-      <button type="button" id="lesson-stop" class="lesson-stop-control" aria-label="Stop the guided start" title="Stop the guided start">×</button>
-      <span class="eyebrow" id="lesson-step"></span>
-      <h2 id="lesson-title"></h2>
-      <p id="lesson-says"></p>
-      <div id="lesson-stop-ask" hidden role="group" aria-labelledby="lesson-stop-words">
-        <p id="lesson-stop-words">Stop the guided start? You won’t be walked through the rest. For five minutes, a “Resume tutorial” button can bring it back.</p>
-        <button type="button" id="lesson-stop-yes" class="lesson-stop-control">Yes, stop it</button>
-        <button type="button" id="lesson-stop-no" class="lesson-stop-control">Keep going</button>
-      </div>
-      <p id="lesson-help"></p>
-      <button type="button" id="lesson-action" hidden>Show the next action</button>
-      <p id="lesson-did" hidden></p>
-      <div id="lesson-pips" aria-hidden="true"></div>
-      <p id="lesson-read" class="sr-only" role="status"></p>
-    </section>
-    <!-- Where the strip was, for five real minutes after the X (owner, 2026-09-22: "show a small 'Resume tutorial' button
-         for five real minutes from the original dismissal, including across reloads"). Shown only while the server's
-         snapshot carries `lessonResume`; it takes itself away when the window ends, with no reload. -->
-    <button type="button" id="lesson-resume" hidden title="Take the guided start up again, on the step where you stopped it">Resume tutorial</button>
-
-    <section id="tutorial" hidden aria-labelledby="tutorial-title">
-      <header>
-        <span class="eyebrow" id="tutorial-step"></span>
-        <h2 id="tutorial-title"></h2>
-      </header>
-      <p id="tutorial-text"></p>
-      <p id="tutorial-doing" hidden></p>
-      <div id="tutorial-buttons">
-        <button id="tutorial-next"></button>
-        <button id="tutorial-skip" class="tutorial-quiet"></button>
-      </div>
     </section>
 
     <!-- The end of the game as the class goes through it together (public/flashback.js `renderFinale`, sim/end-sequence.mjs; owner,

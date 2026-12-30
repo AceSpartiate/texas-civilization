@@ -1,7 +1,7 @@
 // Tips at first meeting (owner, 2026-09-28, by multiple choice: "Short tips at first meeting" - the first time each new thing
 // appears, a one-line tip shows what to do and what it costs; nothing blocks play; each tip shown once). public/tips.js says
 // when a thing has appeared and what the tip says; sim/tips.mjs keeps which tips a family has seen, so a reload never repeats
-// one. docs/LESSON.md §9.
+// one. docs/FIRST_DAYS.md §4.
 //
 // Each test here was proven by injecting the regression it guards (scripts/tips-injections.mjs).
 import test from 'node:test';
@@ -89,8 +89,7 @@ test('putting a tip away works in the lobby before the class begins, and in the 
   lobby.households['hh-1'].played = true;
   send(lobby, 'hh-1', { action: 'seen-tip', tip: 'star' });
   assert.deepEqual(lobby.households['hh-1'].tipsSeen, ['star']);
-  // The wagon still on the track in - where the guided start stood until the owner switched it off (2026-09-28), and where
-  // `seen-tip` is on its `ALWAYS` should it come back.
+  // The wagon still on the track in.
   const world = createGonzalesWorld('tips-first-minute', 5);
   world.households['hh-1'].played = true;
   world.status = 'running';
@@ -104,8 +103,6 @@ test('each tip is due when its thing is on the family\'s own screen, and never o
   const world = running('tips-present');
   const seen = view(world, 'hh-1');
   const [first] = seen.household.members;
-  // A quiet farm with the guided start running: nothing is due but what the farm shows.
-  assert.deepEqual(tipsPresent({ ...seen, lesson: { step: 'house', done: false } }).filter(id => id !== 'star'), []);
   const cases = {
     alto: { flight: { status: 'fled', ask: { id: 'alto', text: '¡Alto!' } } },
     road: { flight: { status: 'fled', ask: { id: 'bog', text: 'Stuck.' } } },
@@ -114,7 +111,6 @@ test('each tip is due when its thing is on the family\'s own screen, and never o
     call: { request: { status: 'open', kind: 'call', answerers: { [first]: [{ id: 'turn-out', can: true }] } } },
     army: { army: { ours: [{ id: first, questions: [{ key: 'storm', answer: 'open' }] }] } },
     watch: { battleAlert: { id: 'b', entityId: first, title: 'Béxar', text: 'The fight is starting.', field: {} } },
-    resume: { lessonResume: { until: 1, ms: 60_000 } },
     rest: { work: { [first]: [{ id: 'rest-road', can: true }] } },
     cow: { work: { [first]: [{ id: 'flee-cow', can: true }] } },
     milk: { flight: { status: 'fled', cow: { by: first } } },
@@ -127,7 +123,7 @@ test('each tip is due when its thing is on the family\'s own screen, and never o
   assert.ok(tipsPresent(person({ baby: { state: 'cry' } })).includes('baby'));
   assert.ok(tipsPresent(person({ talk: { with: 'x', phase: 'talking' } })).includes('child'));
   assert.ok(tipsPresent(seen, { errandOpen: true }).includes('store'));
-  // The start of the game - the only guidance a new student has since the guided start was switched off (2026-09-28): on the
+  // The start of the game - the only guidance a new student has beside "First days": on the
   // road in, and then how to give an order, before the star.
   assert.ok(tipsPresent({ ...seen, land: { ...seen.land, arriving: true, tent: undefined } }).includes('arrive'));
   assert.ok(tipsPresent({ ...seen, land: { ...seen.land, arriving: true, choosingSite: { can: false } } }).includes('arrive'), 'the drive in to land with a site to choose has no arrival tip');
@@ -135,11 +131,9 @@ test('each tip is due when its thing is on the family\'s own screen, and never o
   // The camp moved to the house site once it is chosen drives the wagon again (sim/homesite.mjs): that is not the arrival (owner,
   // 2026-10-09: the play-through's proof met "Your family is on its way to its own land" after the site was set).
   assert.ok(!tipsPresent({ ...seen, land: { ...seen.land, arriving: true, tent: { x: 1, y: 1 }, choosingSite: undefined } }).includes('arrive'), 'the camp moving to the house site was told it is on its way to its land');
-  const start = tipsPresent({ ...seen, lesson: undefined });
+  const start = tipsPresent(seen);
   assert.ok(start.indexOf('order') >= 0 && start.indexOf('order') < start.indexOf('star'), `the order comes after the star: ${start.join(', ')}`);
-  // The star waits until the farm is the student's: not during the guided start.
-  assert.ok(!tipsPresent({ ...seen, lesson: { step: 'house', done: false } }).includes('star'));
-  assert.ok(tipsPresent({ ...seen, lesson: undefined }).includes('star'));
+  assert.ok(tipsPresent(seen).includes('star'));
   // A call the family's people cannot answer is not the family's first meeting with a call.
   assert.ok(!tipsPresent(withThing(seen, { request: { status: 'open', kind: 'call', answerers: {} } })).includes('call'));
   // The Host has no family: nothing is ever due on the projector, whatever is going on.
@@ -149,7 +143,7 @@ test('each tip is due when its thing is on the family\'s own screen, and never o
   // Nor before the teacher begins, nor over the ending.
   for (const status of ['lobby', 'ended']) assert.deepEqual(tipsPresent({ ...seen, ...cases.alto, ...cases.enlist, status }), [], `a tip was due with the class ${status}`);
   // Most urgent first when several are due at once.
-  assert.deepEqual(tipsPresent(withThing(seen, { ...cases.call, ...cases.alto, lessonResume: cases.resume.lessonResume })).slice(0, 3), ['alto', 'call', 'resume']);
+  assert.deepEqual(tipsPresent(withThing(seen, { ...cases.call, ...cases.alto })).slice(0, 2), ['alto', 'call']);
 });
 
 // ------------------------------------------------------------- the house, the field and the town (owner, 2026-09-28: "Yes, add them")
@@ -202,7 +196,27 @@ test('the house, the field and going to town each have a tip the first time the 
   assert.ok(!due.includes('tent'));
   // Never on the Host's page, and never over the errand: its own tip, or nothing.
   assert.deepEqual(tipsPresent({ ...seen, role: 'host' }), []);
-  assert.deepEqual(tipToShow({ ...seen, lesson: undefined }, { seen: ['store'], errandOpen: true }), { show: null, retire: null });
+  assert.deepEqual(tipToShow(seen, { seen: ['store'], errandOpen: true }), { show: null, retire: null });
+});
+
+test('the farm\'s later tips: the ripe crop, a second field and a well when somebody can be put to them, and food running out as the pantry says it', () => {
+  const seen = view(running('tips-later'), 'hh-1');
+  const bar = Object.keys(seen.work)[0];
+  const offering = (ids, land = {}, food = seen.household.resources.food) => tipsPresent({ ...seen, land: { ...seen.land, ...land }, household: { ...seen.household, resources: { ...seen.household.resources, food } }, work: { [bar]: ['harvest-field', 'survey-plot', 'dig-well'].map(id => ({ id, can: ids.includes(id) })) } });
+  assert.ok(offering(['harvest-field']).includes('harvest'));
+  assert.ok(!offering([]).includes('harvest'), 'the harvest tip came over a crop nobody can bring in');
+  // The second field and the well can wait: neither is brought up while the family still camps.
+  for (const [tip, work] of [['clear', 'survey-plot'], ['well', 'dig-well']]) {
+    assert.ok(offering([work], { shelter: 'house' }).includes(tip), `${tip} never comes`);
+    assert.ok(!offering([work], { shelter: 'camp' }).includes(tip), `the ${tip} tip came before the house was up`);
+    assert.ok(!offering([], { shelter: 'house' }).includes(tip), `the ${tip} tip came with nobody to do it`);
+  }
+  // Food: due when the pantry is short or worse, before anything about the farm; not with a full one, and not on the road in.
+  const short = offering([], {}, 0);
+  assert.ok(short.includes('hungry'), 'an empty house said nothing');
+  assert.ok(short.indexOf('hungry') < short.indexOf('star'), `food running out waits behind the farm: ${short.join(', ')}`);
+  assert.ok(!offering([], {}, 400).includes('hungry'), 'a full pantry was told it was hungry');
+  assert.ok(!offering([], { arriving: {} }, 0).includes('hungry'));
 });
 
 // ---------------------------------------------------------------------------------------------- shown once, one at a time
@@ -243,19 +257,19 @@ test('while the town errand is open only its own tip stands, and the one over th
   const seen = view(world, 'hh-1');
   const call = { request: { status: 'open', kind: 'call', answerers: { [world.households['hh-1'].members[0]]: [{ id: 'turn-out', can: true }] } } };
   // The order tip stands over the map, and the student opens the errand: the store's tip, inside the popup, and not the order's.
-  assert.deepEqual(tipToShow({ ...seen, lesson: undefined }, { showing: 'order', errandOpen: true }), { show: 'store', retire: null });
+  assert.deepEqual(tipToShow(seen, { showing: 'order', errandOpen: true }), { show: 'store', retire: null });
   // The store's put away, and something more urgent due: still nothing over the popup, and nothing retired or seen.
   assert.deepEqual(tipToShow(withThing(seen, call), { seen: ['store'], showing: 'call', errandOpen: true }), { show: null, retire: null });
   // The popup closed: the store's is retired, and the order tip, still due and never put away, waits the gap after a tip is put away
   // (owner, 2026-10-09) and then stands again.
-  assert.deepEqual(tipToShow({ ...seen, lesson: undefined }, { showing: 'store' }), { show: null, retire: 'store', waiting: 'order' });
-  assert.deepEqual(tipToShow({ ...seen, lesson: undefined }, { seen: ['store'], now: 20000, quietUntil: 15000 }), { show: 'order', retire: null });
+  assert.deepEqual(tipToShow(seen, { showing: 'store' }), { show: null, retire: 'store', waiting: 'order' });
+  assert.deepEqual(tipToShow(seen, { seen: ['store'], now: 20000, quietUntil: 15000 }), { show: 'order', retire: null });
 });
 
 // The tent's tip went with its button (owner, 2026-10-03, "Automatic on arrival"): a class saved having seen it still opens, and
 // nobody can mark it seen again.
 test('a retired tip saved as seen still opens, and is never shown or marked again', () => {
-  assert.deepEqual(RETIRED_TIPS, ['tent']);
+  assert.deepEqual(RETIRED_TIPS, ['tent', 'resume']);
   assert.ok(!TIP_IDS.includes('tent') && !TIP_ORDER.includes('tent') && TIPS.tent === undefined);
   assert.equal(tipsInvalid({ tipsSeen: ['house', 'tent'] }), null, 'a class that saw the tent tip does not open');
   assert.equal(tipsInvalid({ tipsSeen: ['nonsense'] }), 'Invalid tips seen');

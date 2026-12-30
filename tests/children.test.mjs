@@ -8,15 +8,14 @@ import assert from 'node:assert/strict';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction, projectWorld, rollFamily, stepWorld, validateWorld } from '../sim/world.mjs';
 import { choresFor } from '../sim/chores.mjs';
-import { LESSON_ENABLED, lessonRefusal } from '../sim/lesson.mjs';
 import { mindingBaby } from '../sim/furniture.mjs';
 import { CHILD_WORKS, CHILD_WORK_FROM, PLAYS, childWorks, childrenInvalid, eggsFor } from '../sim/children.mjs';
 import { SENT_FROM_AGE } from '../sim/family.mjs';
-import { settle, taught } from './support/settled.mjs';
+import { settle } from './support/settled.mjs';
 
 /** A class already on its land, one family played, and that family's people to hand. */
 function family(seed, { children = 1 } = {}) {
-  const world = taught(settle(createGonzalesWorld(seed, 8, { map: 'colonies' })));
+  const world = settle(createGonzalesWorld(seed, 8, { map: 'colonies' }));
   for (const household of Object.values(world.households)) rollFamily(world, household);
   const people = household => household.members.map(id => world.entities[id]);
   const household = Object.values(world.households).find(h => people(h).filter(p => ['son', 'daughter'].includes(p.kin?.role)).length >= children
@@ -245,24 +244,16 @@ test('the rule: the four works that say they add nothing to the family’s store
   assert.deepEqual(hours('children-play'), said, 'the same class did not replay the same hours');
 });
 
-test('the rule: the lesson never refuses a child their own work, and a saved class with one holds together', () => {
+test('the rule: a child is given their own work, and a saved class with one at it holds together', () => {
   const world = settle(createGonzalesWorld('children-lesson', 8, { map: 'colonies' }));
   const household = Object.values(world.households)[0];
   rollFamily(world, household);
   household.played = true;
-  delete household.lesson;
   world.status = 'running';
   const kid = household.members.map(id => world.entities[id]).find(p => ['son', 'daughter'].includes(p.kin?.role));
   assert.ok(kid, 'no child in the family');
   kid.age = 8;
   stepWorld(world);
-  // The guided start's part only while there is one (switched off by the owner, 2026-09-28; sim/lesson.mjs LESSON_ENABLED).
-  if (LESSON_ENABLED) {
-    assert.ok(household.lesson && household.lesson.step !== 'done', 'the family is not on the lesson, so this proves nothing');
-    // An adult work not on this step is refused, which is the lesson doing its job; the child's is not.
-    assert.match(lessonRefusal(world, household, { action: 'chore', entityId: kid.id, chore: 'harvest-field' }) || '', /Not yet/);
-  }
-  for (const id of CHILD_WORKS) assert.equal(lessonRefusal(world, household, { action: 'chore', entityId: kid.id, chore: id }), null, `the lesson refused ${id}`);
   applyAction(world, household.id, { action: 'chore', entityId: kid.id, chore: 'child-play' });
   validateWorld(world);
   const reloaded = JSON.parse(JSON.stringify(world));

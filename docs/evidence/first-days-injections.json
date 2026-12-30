@@ -1,0 +1,218 @@
+{
+ "record": "first-days-injections",
+ "date": "2026-12-30",
+ "files": [
+  "tests/first-days.test.mjs",
+  "tests/afoot.test.mjs",
+  "tests/tips.test.mjs"
+ ],
+ "caught": 22,
+ "of": 22,
+ "injections": [
+  {
+   "name": "an item the page has no words for",
+   "file": "public/first-days.js",
+   "expected": "the page has words for every item",
+   "caught": true,
+   "failed": [
+    "the page has words for every item the server ticks, short enough for the card, and every button it names is on the screen"
+   ]
+  },
+  {
+   "name": "the card names a button the screen calls something else",
+   "file": "public/first-days.js",
+   "expected": "the page has words for every item",
+   "caught": true,
+   "failed": [
+    "the page has words for every item the server ticks, short enough for the card, and every button it names is on the screen"
+   ]
+  },
+  {
+   "name": "\"Show me\" looks for a job that does not exist",
+   "file": "public/first-days.js",
+   "expected": "the page has words for every item",
+   "caught": true,
+   "failed": [
+    "the page has words for every item the server ticks, short enough for the card, and every button it names is on the screen"
+   ]
+  },
+  {
+   "name": "an order is held back until the list comes to it",
+   "file": "sim/world.mjs",
+   "expected": "nothing is locked",
+   "caught": true,
+   "failed": [
+    "a family with no vehicle does everything on its First days list, and trades in town on foot",
+    "nothing is locked: every order goes through whatever the list says, and in any order",
+    "a tick is the world's and stays: bringing in the crop, spending the food or losing the job unticks nothing"
+   ]
+  },
+  {
+   "name": "food is ticked from what stands in the house now, and spending it unticks it",
+   "file": "sim/first-days.mjs",
+   "expected": "a tick is the world's and stays",
+   "caught": true,
+   "failed": [
+    "a family with no vehicle does everything on its First days list, and trades in town on foot",
+    "a tick is the world's and stays: bringing in the crop, spending the food or losing the job unticks nothing",
+    "the wagon being unloaded on the road in is not a meal found"
+   ]
+  },
+  {
+   "name": "the ticks are read afresh each time instead of kept",
+   "file": "sim/first-days.mjs",
+   "expected": "a tick is the world's and stays",
+   "caught": true,
+   "failed": [
+    "a tick is the world's and stays: bringing in the crop, spending the food or losing the job unticks nothing",
+    "finished, it says so for a while and then is gone for good"
+   ]
+  },
+  {
+   "name": "eating down the store counts as a meal found",
+   "file": "sim/first-days.mjs",
+   "expected": "a tick is the world's and stays",
+   "caught": true,
+   "failed": [
+    "a family with no vehicle does everything on its First days list, and trades in town on foot",
+    "a tick is the world's and stays: bringing in the crop, spending the food or losing the job unticks nothing"
+   ]
+  },
+  {
+   "name": "unloading the wagon on the road in counts as a meal found",
+   "file": "sim/first-days.mjs",
+   "expected": "the wagon being unloaded",
+   "caught": true,
+   "failed": [
+    "the wagon being unloaded on the road in is not a meal found"
+   ]
+  },
+  {
+   "name": "no list until the first tick has gone by",
+   "file": "sim/first-days.mjs",
+   "expected": "the wagon being unloaded",
+   "caught": true,
+   "failed": [
+    "the wagon being unloaded on the road in is not a meal found"
+   ]
+  },
+  {
+   "name": "the student is sent to bring in a crop still growing",
+   "file": "sim/first-days.mjs",
+   "expected": "the list points past",
+   "caught": true,
+   "failed": [
+    "the list points past what cannot be worked at yet: a crop still growing is not the next thing"
+   ]
+  },
+  {
+   "name": "a family nobody plays is given a list",
+   "file": "sim/first-days.mjs",
+   "expected": "only the family's own page",
+   "caught": true,
+   "failed": [
+    "only the family's own page is sent it: not the Host, not a neighbour, not a family nobody plays, one that has fled or gone, nor after the first period"
+   ]
+  },
+  {
+   "name": "the list goes on after the family has fled",
+   "file": "sim/first-days.mjs",
+   "expected": "only the family's own page",
+   "caught": true,
+   "failed": [
+    "only the family's own page is sent it: not the Host, not a neighbour, not a family nobody plays, one that has fled or gone, nor after the first period"
+   ]
+  },
+  {
+   "name": "the list comes back in the winter",
+   "file": "sim/first-days.mjs",
+   "expected": "only the family's own page",
+   "caught": true,
+   "failed": [
+    "only the family's own page is sent it: not the Host, not a neighbour, not a family nobody plays, one that has fled or gone, nor after the first period"
+   ]
+  },
+  {
+   "name": "the finished list never goes",
+   "file": "sim/first-days.mjs",
+   "expected": "finished, it says so",
+   "caught": true,
+   "failed": [
+    "finished, it says so for a while and then is gone for good"
+   ]
+  },
+  {
+   "name": "the list's own bookkeeping, and an old guided start, reach the page",
+   "file": "sim/world.mjs",
+   "expected": "an old class opens",
+   "caught": true,
+   "failed": [
+    "an old class opens: no list saved, an old guided start still in the save, and only a mark that cannot be is refused"
+   ]
+  },
+  {
+   "name": "a mark that cannot be opens",
+   "file": "sim/first-days.mjs",
+   "expected": "an old class opens",
+   "caught": true,
+   "failed": [
+    "an old class opens: no list saved, an old guided start still in the save, and only a mark that cannot be is refused"
+   ]
+  },
+  {
+   "name": "\"Show me\" points at a job somebody is already doing",
+   "file": "public/first-days.js",
+   "expected": "the card and \"Show me\"",
+   "caught": true,
+   "failed": [
+    "the card and \"Show me\": the count, the next thing, the person on the bar first, and never a job somebody is already at"
+   ]
+  },
+  {
+   "name": "the projector is given a card",
+   "file": "public/first-days.js",
+   "expected": "the card and \"Show me\"",
+   "caught": true,
+   "failed": [
+    "the card and \"Show me\": the count, the next thing, the person on the bar first, and never a job somebody is already at"
+   ]
+  },
+  {
+   "name": "a trade in town is never noticed",
+   "file": "sim/first-days.mjs",
+   "expected": "a tick is the world's and stays",
+   "caught": true,
+   "failed": [
+    "a family with no vehicle does everything on its First days list, and trades in town on foot",
+    "a tick is the world's and stays: bringing in the crop, spending the food or losing the job unticks nothing"
+   ]
+  },
+  {
+   "name": "a crop brought in on foot is never ticked",
+   "file": "sim/first-days.mjs",
+   "expected": "a family with no vehicle does everything on its First days list",
+   "caught": true,
+   "failed": [
+    "a family with no vehicle does everything on its First days list, and trades in town on foot"
+   ]
+  },
+  {
+   "name": "the well's tip comes while the family still camps",
+   "file": "public/tips.js",
+   "expected": "the farm's later tips",
+   "caught": true,
+   "failed": [
+    "the farm's later tips: the ripe crop, a second field and a well when somebody can be put to them, and food running out as the pantry says it"
+   ]
+  },
+  {
+   "name": "an empty house says nothing",
+   "file": "public/tips.js",
+   "expected": "the farm's later tips",
+   "caught": true,
+   "failed": [
+    "the farm's later tips: the ripe crop, a second field and a well when somebody can be put to them, and food running out as the pantry says it"
+   ]
+  }
+ ]
+}

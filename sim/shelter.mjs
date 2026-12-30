@@ -40,7 +40,6 @@ import { houseFront } from './house-placement.mjs';
 import { stepTo } from './land-paths.mjs';
 import { calendarMinutes } from './clock.mjs';
 import { TALK_SCALE, awake, endTalk } from './childhood.mjs';
-import { inLesson } from './lesson.mjs';
 
 /** The kinds of day that send people in (sim/weather.mjs): rain, a storm, and a norther whether it carried rain or not. Not fog. */
 export const INCLEMENT = Object.freeze(['rain', 'storm', 'norther']);
@@ -227,10 +226,10 @@ export function advanceShelter(world, travel = null) {
     }
     // The children's companion.
     const children = people.filter(person => person.shelter && child(person));
-    // Only in a family somebody plays, awake, on a calendar slow enough to stop for, and not in a guided start - the children's talk and
+    // Only in a family somebody plays, awake, on a calendar slow enough to stop for - the children's talk and
     // the crying baby's own terms (sim/childhood.mjs, sim/babies.mjs): a family nobody plays is run by its director, and a pause nobody
     // can see is a cost nobody chose. Its children still go in; they keep each other company.
-    const quiet = !household.played || household.absent || inLesson(world, household) || !awake(world) || calendarMinutes(world) > TALK_SCALE;
+    const quiet = !household.played || household.absent || !awake(world) || calendarMinutes(world) > TALK_SCALE;
     let companion = people.find(person => person.aside?.kind === 'shelter');
     if (companion && (quiet || !here(household, companion) || !children.length || companion.health?.grave || companion.health?.condition === 'wounded')) { letCompanionGo(companion, household.homeSiteId, { world }); companion = null; }
     // A student's order wins: somebody sent to new work goes to it, and is not called in again today; somebody else comes in.

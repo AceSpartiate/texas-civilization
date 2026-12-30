@@ -55,10 +55,6 @@ function inTheWinter(seed, playerCount) {
   beginSecondPeriod(world);
   world.status = 'running';
   for (let i = 0; i < 400 && !world.director.milestones['winter-news']; i++) stepWorld(world);
-  // Every family finished its guided start in the first period, as a real class's have by the winter (sim/lesson.mjs): a family
-  // whose house site the first period's automation never chose would otherwise be walked back to the wagon, every order but
-  // the lesson's shut (found 2026-09-25: the winter proof had failed on this since the guided start of 2026-09-21).
-  for (const household of Object.values(world.households)) household.lesson = { step: 'done', at: 0 };
   // The three families the students play are fed (planted, and said so; tests/support/fed.mjs): the director ran them to here,
   // which never starves a family nobody plays and leaves every store empty, and the students give no orders for food. Unfed, a
   // played family starves by the end of February (owner, 2026-09-30, sim/hunger.mjs: "Keep it"), and its student is given its

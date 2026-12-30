@@ -421,11 +421,6 @@ export function panelActions({ entity, offered = [], catalogue = new Map(), main
  * server put on every piece of work it offered them. The orders beside the work (travel, rest, call off) carry no reason
  * of their own, so they are not read while there is work to read.
  *
- * **A bar the guided start has shut is not this.** `sim/lesson.mjs` refuses in `applyAction` and leaves `world.work`
- * alone, so a step that shuts the bar leaves every icon `can: true` and `icons.some(icon => icon.can)` sends this back
- * null - a student mid-lesson reads the step's own words on the icons, never "there is nothing for them to do". A child
- * under ten in the same tick still gets their own line, because the server really did refuse them.
- *
  * `entity` and `offered` are the row's person and `world.work[id]` as the server sent it. They are read for one case only:
  * somebody dead or captured, whose row `panelActions` empties outright, so no icon is left to carry the reason the server
  * did send with the work it refused them.
@@ -1510,7 +1505,7 @@ export const goalRoom = (pressable, width = 1146) => Math.max(0, Math.min(GOALS_
 
 /**
  * What the bar draws of a row's icons: what can be pressed or is going on, as since 2026-09-22 (`pressable`, the page's own test of
- * that, the guided start's included), and - beside them - the goals refused only for something the family has not got (`goal`, the
+ * that), and - beside them - the goals refused only for something the family has not got (`goal`, the
  * server's `short`). A row with nothing to press keeps its one line of reason (§14) and no goals, so a person who can do nothing is
  * not shown a greyed carreta in place of why.
  */

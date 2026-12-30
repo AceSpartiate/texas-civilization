@@ -38,7 +38,7 @@ const layout = page => page.evaluate(() => {
   const panel = document.querySelector('#family-panel'), box = panel.getBoundingClientRect();
   // On a phone the guided start's strip runs across the top (docs/FAMILY_PANEL.md §12.11); what the map is asked of is the
   // screen below it, as in test:family-panel, so the number is the panel's and not the lesson's.
-  const strip = document.querySelector('#lesson');
+  const strip = document.querySelector('#first-days');
   const stripBottom = strip && !strip.hidden && window.innerWidth <= 760 ? strip.getBoundingClientRect().bottom : 0;
   const grid = [];
   for (let gx = 0; gx < 16; gx++) for (let gy = 0; gy < 12; gy++) {
@@ -115,7 +115,6 @@ try {
   await page.locator('#names').waitFor({ state: 'hidden', timeout: 15000 });
   await meetFamily(page);
   if (await page.locator('#wagon-done').isVisible()) await page.locator('#wagon-done').click();
-  if (await page.locator('#tutorial-skip').isVisible()) await page.locator('#tutorial-skip').click();
   await page.locator('#family-panel').waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.querySelectorAll('#family-rows .panel-row').length === 20, null, { timeout: 15000 });
   if (await page.locator('#selection-close').isVisible()) await page.locator('#selection-close').click();
@@ -236,7 +235,6 @@ try {
   await small.locator('#family-panel').waitFor({ state: 'visible' });
   // The class is still in its lobby, so a page opened afresh shows the wagon again; it is put away as on the desktop.
   if (await small.locator('#wagon-done').isVisible()) await small.locator('#wagon-done').click();
-  if (await small.locator('#tutorial-skip').isVisible()) await small.locator('#tutorial-skip').click();
   if (await small.locator('#selection-close').isVisible()) await small.locator('#selection-close').click();
   await small.waitForTimeout(600);
   const mobile = await layout(small);

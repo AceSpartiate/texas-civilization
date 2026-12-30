@@ -5,7 +5,6 @@
 // Each test is named for a rule. Every one was seen failing alone against the regression it guards -
 // `node scripts/childhood-injections.mjs`.
 import test from 'node:test';
-import { LESSON_ENABLED } from '../sim/lesson.mjs';
 import assert from 'node:assert/strict';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction, projectWorld, rollFamily, stepWorld, validateWorld } from '../sim/world.mjs';
@@ -18,13 +17,13 @@ import { CHORES } from '../sim/chores.mjs';
 import { needsOf } from '../public/family-panel.js';
 import { OBEDIENCE_RATES, autoOffChance, dawdleChance, wanderChance, wandersOff, tiresOfAuto } from '../sim/obedience.mjs';
 import { stirredShare } from '../sim/shares.mjs';
-import { settle, taught } from './support/settled.mjs';
+import { settle } from './support/settled.mjs';
 import { fairWeather } from './support/weather.mjs';
 
 /** A class already on its land, one family played, with both parents and a child of `age` to hand. */
 function family(seed, age = 6) {
   // Fair weather: in rain or a norther every child goes in out of it (sim/shelter.mjs), and these are the rules of an ordinary day.
-  const world = fairWeather(taught(settle(createGonzalesWorld(seed, 8, { map: 'colonies' }))));
+  const world = fairWeather(settle(createGonzalesWorld(seed, 8, { map: 'colonies' })));
   for (const household of Object.values(world.households)) rollFamily(world, household);
   const people = household => household.members.map(id => world.entities[id]);
   const household = Object.values(world.households).find(h => people(h).some(p => p.kin?.role === 'father') && people(h).some(p => p.kin?.role === 'mother')
@@ -153,14 +152,7 @@ test('the rule: with no parent at home a child goes to the nearest of age, and w
   assert.ok(world.events.some(event => event.actorId === kid.id && /went off to play by themself/.test(event.text)), 'the family was not told');
 });
 
-test('the rule: nobody is stopped by a child in the guided start, at night, on a calendar too fast to stop for, or in a family nobody plays', () => {
-  // The guided start's part only while there is one (switched off by the owner, 2026-09-28; sim/lesson.mjs LESSON_ENABLED).
-  if (LESSON_ENABLED) {
-    const lesson = family('childhood-quiet');
-    lesson.household.lesson = { step: 'survey' };
-    step(lesson.world, IDLE_TICKS + 3);
-    assert.equal(lesson.kid.talk, undefined, 'a child stopped a parent in the middle of the guided start');
-  }
+test('the rule: nobody is stopped by a child at night, on a calendar too fast to stop for, or in a family nobody plays', () => {
   const unplayed = family('childhood-quiet');
   unplayed.household.played = false;
   step(unplayed.world, IDLE_TICKS + 3);

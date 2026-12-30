@@ -359,7 +359,6 @@ try {
     // Twin Sisters' April 20 and the Napoleon of the West are in them. The lesson is past for both families the proof plays.
     const man = grownMen(world).find(one => one.householdId === 'hh-1');
     serve(world, man, 'lynchburg');
-    for (const id of ['hh-1', 'hh-2']) world.households[id].lesson = { ...world.households[id].lesson, step: 'done', stopped: true, at: world.minute };
     // The family kept far off has nobody with the army: any man of it serving is back with his family (in process, said here).
     // Since work was halved (834966aa) this family has fled Lynch's ferry ahead of Santa Anna by now and is on the road to
     // Liberty, so "with his family" is on that road: he takes a copy of their journey, not their place on it without one (a

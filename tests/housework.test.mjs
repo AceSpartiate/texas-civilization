@@ -12,7 +12,7 @@ import { applyAction, projectWorld, stepWorld, validateWorld } from '../sim/worl
 import { beginChore, choreAvailability } from '../sim/chores.mjs';
 import { errandOffers } from '../sim/errands.mjs';
 import { CLEAN_DAYS, GARDEN_FOOD, REMARKS, WASH_AGAIN_DAYS, advanceWash, dirty, houseSaving, remarkLines } from '../sim/housework.mjs';
-import { createSettledWorld, modestMeans, taught } from './support/settled.mjs';
+import { createSettledWorld, modestMeans } from './support/settled.mjs';
 import { housekeepingSaving } from '../sim/family.mjs';
 import { panelActions } from '../public/family-panel.js';
 
@@ -22,7 +22,7 @@ const washDue = (world, household, person) => !/once a week/.test(choreAvailabil
 const view = (world, householdId) => projectWorld(world, householdId, 'student', { includeMap: false });
 const dayOf = world => Math.floor(world.minute / DAY);
 function running(seed) {
-  const world = modestMeans(taught(createSettledWorld(seed, 5)));
+  const world = modestMeans(createSettledWorld(seed, 5));
   world.status = 'running';
   const household = world.households['hh-1'];
   household.played = true;

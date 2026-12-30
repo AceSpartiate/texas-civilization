@@ -22,7 +22,7 @@ import { choreAvailability } from '../sim/chores.mjs';
 import { userOf } from '../sim/keeping.mjs';
 import { toolCount } from '../sim/tools.mjs';
 import { readSave, writeSave } from '../server/storage.mjs';
-import { createSettledWorld, taught, modestMeans } from './support/settled.mjs';
+import { createSettledWorld, modestMeans } from './support/settled.mjs';
 import { heardOut } from './support/heard-out.mjs';
 import { sexOf } from '../sim/family.mjs';
 
@@ -194,7 +194,7 @@ test('leaving to join the garrison takes the rifle', () => {
 // ------------------------------------------------------------------------------------------------ the felling axe
 function axeWorld(seed) {
   // A family of one wagon, whose load has room for the stock this sets it driving (sim/means.mjs: a cart has less).
-  const world = modestMeans(taught(createSettledWorld(seed, 5)));
+  const world = modestMeans(createSettledWorld(seed, 5));
   world.status = 'running';
   const household = world.households['hh-1'];
   household.played = true;

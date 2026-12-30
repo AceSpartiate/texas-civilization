@@ -51,7 +51,7 @@ import { FAMILY_DECISIONS, actingFor, actingInvalid, advanceStragglers, advanceT
 import { projectWatching, watchOf, watchRefusal } from './watching.mjs';
 registerActingChores(registerChores);
 registerTakenInLedger({ owes: (world, debtorId, creditorId) => owes(standings(world), debtorId, creditorId), recorded: (world, takerId, familyId, ids) => recordTakenIn(world, takerId, familyId, ids, { quiet: true }) });
-import { advanceLesson, advanceLessons, inLesson, lessonHostWords, lessonInvalid, lessonProjection, lessonRefusal, lessonResumeOffer, resumeLesson, stopLesson } from './lesson.mjs';
+import { firstDaysInvalid, firstDaysProjection, markAllFirstDays, markFirstDays } from './first-days.mjs';
 import { FLIGHT_IF_UNANSWERED, REPEATED, advanceAuto, flightLeftMs, autoShown, autoJobs, giveJob, noteOrder, setAuto, waitForTask, waitingWork } from './auto.mjs';
 import { advanceCamp, answerCampQuestion, campInvalid } from './camp.mjs';
 // The children's own works (sim/children.mjs, docs/FAMILY_CREATION.md §3's amendment of 2026-09-21). Imported here as well
@@ -749,7 +749,7 @@ export function stepWorld(world, { realMs = null, decisionBudgetMs, callBudgetMs
   // with somebody away from home can have one (a volunteer in camp carries no `service`), so no other family's view is worked out.
   const fightUp = household => household.members.some(id => { const one = world.entities[id]; return one?.location && (one.travel || one.location.siteId !== household.homeSiteId); })
     && Boolean(directorProjection(world, household.id, 'student').battleAlert);
-  spendDecisionBudget(world, realMs, { budgetMs: decisionBudgetMs, callBudgetMs, heldFor: household => inLesson(world, household), fightUp, beginTravel, questionBudgets });
+  spendDecisionBudget(world, realMs, { budgetMs: decisionBudgetMs, callBudgetMs, fightUp, beginTravel, questionBudgets });
   for (const entity of Object.values(world.entities)) progressTravel(world, entity);
   // The sick mend by what they did this tick - rested where the road held them, rode or walked where it did not - wherever they
   // are (sim/disease.mjs `mendSickness`, docs/DISEASE.md build step 0 and §3.7).
@@ -841,9 +841,9 @@ export function stepWorld(world, { realMs = null, decisionBudgetMs, callBudgetMs
   // Last of what happens to people this tick: the dead and the taken let go of the little ones, and the very sick and the wounded
   // are put to bed, their work in hand stopped (sim/babies.mjs `settleTheUnable`, interactions M1 and S6).
   settleTheUnable(world);
-  // Each student's own guided beginning moves on by what the tick actually did (sim/lesson.mjs): a house that now
-  // stands, ground now cleared, a crop now in. Last, so a step is never called finished a tick before it is.
-  advanceLessons(world);
+  // Each student's "First days" ticks what the tick actually did (sim/first-days.mjs): a house that now stands, a crop now in. Last,
+  // so nothing is ticked before it is so.
+  markAllFirstDays(world);
   // Families that owe a family in need offer help back (sim/neighbourly.mjs), before the families nobody plays think, so one
   // told to leave this tick holds its going for an answer about room in its wagon.
   advanceNeighbourly(world);
@@ -989,38 +989,27 @@ export const LOBBY_ACTIONS = new Set(['survey-plot', 'hunt-land', 'fell-trees', 
 /**
  * One order from a student's family.
  *
- * The guided beginning is read first and refuses before anything moves (sim/lesson.mjs,
- * docs/LESSON.md): while a family is being walked through its first ten steps, the server - not the
- * page - is what says an order is not this step's. Then the order itself, and then the lesson moves
- * on as far as the order carried it, because a step can be finished by an order as well as by a
- * tick.
+ * The order itself, and then the family's "First days" list is read again (sim/first-days.mjs), because an item can be done by an
+ * order as well as by a tick.
  *
- * `realTime` is the server's own clock, for the one thing in the world measured in the student's minutes rather than
- * 1835's: the five minutes after the X in which the guided start can be taken back up (sim/lesson.mjs
- * `LESSON_RESUME_MS`). `now` is real milliseconds; `resumeWindowMs` the length of that window. Nothing else reads it.
+ * `now` is the server's own clock in real milliseconds, for the shot a student aims by hand (sim/hunt-aim.mjs).
  */
-export function applyAction(world, householdId, input, realTime = {}) {
+export function applyAction(world, householdId, input, { now = Date.now() } = {}) {
   const household = world.households[householdId];
   // Watching another family, with nobody of their own to order (owner, 2026-09-29; sim/watching.mjs): refused in words.
   const watching = household && watchRefusal(world, household, input);
   if (watching) throw new Error(watching);
   // *Cut a path* from a page loaded before every path went automatic (owner, 2026-10-03, "All automatic"; sim/land-paths.mjs):
-  // refused in words, before the lesson or the lobby can say anything else of it.
+  // refused in words, before the lobby can say anything else of it.
   const trodden = pathOrderRefusal(input);
   if (trodden) throw new Error(trodden);
-  const notYet = lessonRefusal(world, household, input);
-  if (notYet) throw new Error(notYet);
-  applyOneAction(world, householdId, input, realTime);
-  advanceLesson(world, household);
+  applyOneAction(world, householdId, input, now);
+  if (household) markFirstDays(world, household);
 }
-function applyOneAction(world, householdId, input, { now = Date.now(), resumeWindowMs } = {}) {
+function applyOneAction(world, householdId, input, now) {
   const entity = world.entities[input.entityId];
   const household = world.households[householdId];
   if (input.action === 'rename' && !input.entityId) { rename(world, household, input); return; }
-  // The X on the guided start (sim/lesson.mjs `stopLesson`): the family's own, and it names nobody in it. And taking it
-  // back up inside the five real minutes after (`resumeLesson`), by the same rule.
-  if (input.action === 'stop-lesson') { stopLesson(world, household, { now, ...(resumeWindowMs !== undefined && { windowMs: resumeWindowMs }) }); return; }
-  if (input.action === 'resume-lesson') { resumeLesson(world, household, { now }); return; }
   // A tip put away (sim/tips.mjs, owner 2026-09-28): the family's own, naming nobody in it, and kept so it is never shown again.
   if (input.action === 'seen-tip') { markTipSeen(world, household, input.tip); return; }
   // The lone parent's path (sim/courtship.mjs): the family sets out together to ask the neighbours, and the student's page has
@@ -1128,7 +1117,7 @@ function applyOneAction(world, householdId, input, { now = Date.now(), resumeWin
   if (input.action === 'road-answer') { answerRoad(world, household, input.option); return; }
   // Farm work is open to the whole family; the historical choice is the principal's.
   // Keeping that split explicit is the point: everyone can be sent to the field, but
-  // the decision the lesson turns on still belongs to one named person.
+  // the decision the story turns on still belongs to one named person.
   // Naming is the household's own, belongs to no one member of it, and is checked before
   // the "choose one of your family" rule below because renaming the *family* names nobody.
   if (input.action === 'rename') { rename(world, household, input); return; }
@@ -1321,13 +1310,13 @@ function applyOneAction(world, householdId, input, { now = Date.now(), resumeWin
  * The errand popup's facts for one of this family (sim/errands.mjs, docs/TOWNS.md §4b): what the family's own town deals in
  * today, the family's stock, and - for a list - whether it can be sent, the load and how the person would go. Fetched when the
  * popup opens and as the list changes, never on the tick. `shut` is why nobody can be sent at all right now, in the server's
- * words: the person's own refusal, or the guided start's. Only the family's own person, and only its own town.
+ * words: the person's own refusal. Only the family's own person, and only its own town.
  */
 export function errandFor(world, householdId, entityId, list = null, mode = null) {
   const household = world.households[householdId], entity = world.entities[entityId];
   if (!household || !entity || entity.householdId !== householdId || entity.kind !== 'person') throw new Error('Choose one of your family.');
   const open = choreAvailability(world, household, entity, 'visit-shop');
-  const shut = lessonRefusal(world, household, { action: 'chore', chore: 'visit-shop', entityId }) || (open.can ? null : open.why);
+  const shut = open.can ? null : open.why;
   return {
     person: { id: entity.id, name: entity.name }, ...errandOffers(world, household, entity), ...(shut && { shut }),
     ...(Array.isArray(list) && list.length && { quote: errandQuote(world, household, entity, list, { modeAvailability, mode }) }),
@@ -1376,7 +1365,7 @@ export function autoJobsFor(world, householdId, entityId) {
  * The chooser's facts for one order (owner, 2026-09-24: "when sending someone to travel, the game should ask how they'll
  * travel"): every way of going for its journey, quickest first, with the server's facts and, for any that cannot go, why in
  * the holder's own name; `quickest`, which the page marks and chooses; `shut`, why the order itself cannot be given now (the
- * guided start's refusal, the work's own). `journey` is null when the order starts no journey from here, and the page then
+ * work's own refusal). `journey` is null when the order starts no journey from here, and the page then
  * sends it as it is. Only the family's own person. Fetched when the chooser opens and whenever the family's beasts move, never
  * on the tick (`GET /api/ways`).
  */
@@ -1389,7 +1378,7 @@ export function goingFor(world, householdId, entityId, input) {
   if (!journey) return { person, journey: null };
   const ways = waysFor(world, entity, journey, modeAvailability);
   const own = order.action === 'chore' ? choreAvailability(world, household, entity, order.chore) : { can: true };
-  const shut = lessonRefusal(world, household, order) || (own.can ? null : own.why) || (entity.travel ? 'Still on the road.' : null);
+  const shut = (own.can ? null : own.why) || (entity.travel ? 'Still on the road.' : null);
   // One way that can go, and nothing shutting the order (owner, 2026-09-25: "When a journey has only one possible way, skip the
   // 'how will they go?' chooser"): the page sends it that way without asking. The order still carries the way, and the server
   // still checks it where the journey begins. None that can go is still asked, so the refusal is read on the chooser.
@@ -1448,6 +1437,8 @@ function projectHousehold(world, household) {
   delete shown.heritage;
   // What the story has already said of the family's hunger (sim/hunger.mjs): the server's bookkeeping; the rows carry the stage.
   delete shown.hungerTold;
+  // Nor its bookkeeping of the first days (`firstDays` at the top of the view is what the page reads), nor an old save's guided start.
+  delete shown.firstDays; delete shown.lesson;
   delete shown.handoverFed;
   // The teacher's Remove (server/app.mjs `remove-student`): a mark for the seats, gone as soon as anybody plays the family.
   delete shown.unseated;
@@ -1482,7 +1473,7 @@ function choreShown(world, household, e) {
   const { with: held, shares, errand, allDay, ...shown } = e.chore;
   return e.chore.ask ? { ...shown, ask: askProjection(world, household, e) } : (held || shares || errand || allDay ? shown : e.chore);
 }
-export function projectWorld(world, householdId, role, { includeMap = true, copy = true, now = Date.now() } = {}) {
+export function projectWorld(world, householdId, role, { includeMap = true, copy = true } = {}) {
   const household = world.households[householdId];
   // The last few a family can see, not every one it has ever seen.
   //
@@ -1592,21 +1583,16 @@ export function projectWorld(world, householdId, role, { includeMap = true, copy
   const offers = offersFor(world, householdId);
   const encounter = encounterProjection(world, householdId, role);
   const armies = armiesSeen(world, householdId, role);
-  // The guided beginning, for a student's own family and nobody else's (sim/lesson.mjs, docs/LESSON.md): which step this
-  // family is on, what it is being asked to do, and every action the server will let through while it is. Absent once the
-  // lesson is over, which is how the page knows the game is the student's now.
-  const lesson = household && role !== 'host' ? lessonProjection(world, household) : null;
-  // And, for the five real minutes after the X, the offer to take it back up (owner, 2026-09-22): when the window shuts by
-  // the server's clock and how long that is from now. Absent the rest of the time, which is the whole of the page's cue.
-  const lessonResume = household && role !== 'host' && !lesson ? lessonResumeOffer(world, household, now) : null;
+  // The "First days" checklist, for a student's own family and nobody else's (sim/first-days.mjs): the ids, which are done and the one
+  // to point at. It locks nothing. Absent once the list is finished, the family has left home or the first period is over.
+  const firstDays = household && role !== 'host' ? firstDaysProjection(world, household) : null;
   const view = { tick: world.tick, minute: world.minute, status: world.status, role, householdId, ...(includeMap && { map: mapForPage(world.map) }), household: household && { ...projectHousehold(world, household), ...wants }, entities, others, offers, encounter, events, work, travelModes, land, wagon, toolCondition, reports: reportsFor(world, role === 'host' ? 'public' : householdId), ...directorProjection(world, householdId, role, { seen: (others || []).map(other => other.id) }),
     // The weather, region by region (sim/weather.mjs, docs/WEATHER.md): what kind of day it is in each of the three
     // countries, how high their rivers are running, and where the wind is from. The page draws it and says nothing
     // (owner, 2026-09-20: "Players should see the weather. If implemented correctly, no text should be required"), so the
     // whole map goes to every page - the Host looks at all three countries at once, and a student's family may be in any.
     weather: weatherOn(world),
-    ...(lesson && { lesson }),
-    ...(lessonResume && { lessonResume }),
+    ...(firstDays && { firstDays }),
     // Gonzales in the days before the fight (sim/town-scenes.mjs): what the town is doing and saying now, sent only while
     // one of this family is standing where it can be seen, and to the Host. Absent otherwise, which is also a class saved
     // before it existed.
@@ -1641,7 +1627,7 @@ export function projectWorld(world, householdId, role, { includeMap = true, copy
     // Every family's land as it truly stands, and where the army is, for the Host's map only (sim/overview.mjs).
     ...(overview && { overview: { lands: overview.lands, ...(overview.army && { army: overview.army }) } }),
     // The Host's live page (sim/host.mjs): the class in words, the Rumor Mill and the spotlight. Never a student's.
-    ...(role === 'host' && { live: hostLiveProjection(world, lessonHostWords) }),
+    ...(role === 'host' && { live: hostLiveProjection(world) }),
     // Every family's chase on the Scrape, for the Host's map (sim/pursuit.mjs): the family's own is on its flight. Absent when
     // there is none, which is also every class saved before.
     ...(() => { if (role !== 'host') return {}; const chases = chasesForHost(world); return chases.length ? { chases } : {}; })(),
@@ -1851,9 +1837,9 @@ export function validateWorld(world) {
     for (const wear of Object.values(household.tools)) if (!Number.isInteger(wear) || wear < 0) throw new Error('Invalid tool condition');
     // Absent on a class saved before the wagon was packed by choice (sim/wagon.mjs), which is the
     // correct empty value: it has what it was founded with. So no save version moved.
-    // Absent on every class saved before the guided beginning (sim/lesson.mjs), which is the correct empty value: a family
-    // standing in its own house has nothing to be walked through, so no save version moved.
-    const badLoad = loadInvalid(household) || houseInvalid(world, household) || grantInvalid(world, household) || siteInvalid(world, household) || plotsInvalid(world, household) || lessonInvalid(world, household)
+    // Absent on every class saved before "First days" (sim/first-days.mjs, 2026-12-30): the list reads the world, so no save version
+    // moved. A `lesson` in an older save is the tutorial it replaced, kept and read by nothing.
+    const badLoad = loadInvalid(household) || houseInvalid(world, household) || grantInvalid(world, household) || siteInvalid(world, household) || plotsInvalid(world, household) || firstDaysInvalid(household)
       // Absent on every class saved before tips (sim/tips.mjs, 2026-09-28): "seen none", so no save version moved.
       || tipsInvalid(household)
       // Absent on every family that has not taken the lone parent's path, and every save before it (sim/courtship.mjs).

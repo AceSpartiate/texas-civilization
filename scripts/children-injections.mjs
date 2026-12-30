@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 const FILES = ['tests/children.test.mjs'];
-const CHILDREN = 'sim/children.mjs', CHORES = 'sim/chores.mjs', WORLD = 'sim/world.mjs', FURNITURE = 'sim/furniture.mjs', LESSON = 'sim/lesson.mjs';
+const CHILDREN = 'sim/children.mjs', CHORES = 'sim/chores.mjs', WORLD = 'sim/world.mjs', FURNITURE = 'sim/furniture.mjs';
 const INJECTIONS = [
   // 1. The age ladder.
   {
@@ -123,11 +123,7 @@ const INJECTIONS = [
     file: CHILDREN, from: 'const playLine = (world, entity) => Math.floor(share(world, entity.id, `play:${Math.floor(world.minute / 60)}`) * PLAYS.length) % PLAYS.length;',
     to: 'const playLine = (world, entity) => Math.floor(Math.random() * PLAYS.length) % PLAYS.length;',
   },
-  // 6. The lesson, and a save that cannot be.
-  {
-    name: 'the guided beginning refuses a child their hour because the house is not raised yet',
-    file: LESSON, from: "  'chore:child-play', 'chore:child-kindling', 'chore:child-birds', 'chore:child-eggs', 'chore:child-water', 'chore:child-mind',\n", to: '',
-  },
+  // 6. A save that cannot be.
   {
     name: 'a saved class saying a one-year-old was at play opens without a word',
     file: CHILDREN, from: "    if (entity.chore && isChildWork(entity.chore.id) && !oldEnoughFor(entity, entity.chore.id)) return 'Child work by somebody it is not for';\n", to: '',

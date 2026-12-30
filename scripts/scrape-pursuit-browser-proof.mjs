@@ -157,7 +157,6 @@ async function run({ width, height, answer }) {
     await student.locator('#flight-route-open').click();
     await student.locator('#flight-route-editor').waitFor({ state: 'visible' });
     // The lesson's own tips put away, as a student who knows the game would.
-    if (await student.locator('#tutorial-skip').isVisible().catch(() => false)) await student.locator('#tutorial-skip').click();
     // A stop from the list, for the keyboard and the screen reader.
     await student.locator('#flight-route-place').selectOption('lynchburg');
     await student.locator('#flight-route-add').click();

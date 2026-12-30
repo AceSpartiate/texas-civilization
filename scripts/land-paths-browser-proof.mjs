@@ -22,7 +22,7 @@ import { createClassroom } from '../server/app.mjs';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction } from '../sim/world.mjs';
 import { settleMeans } from '../sim/means.mjs';
-import { keepFoundingFamilies, settle, taught } from '../tests/support/settled.mjs';
+import { keepFoundingFamilies, settle } from '../tests/support/settled.mjs';
 import { treeCellAt, treesInBox, yardBox, yardGate } from '../sim/land-paths.mjs';
 import { plotsOf } from '../sim/fields.mjs';
 import { meetFamily } from './support/meet-family.mjs';
@@ -57,7 +57,7 @@ const worldFactory = (seed, count) => {
   // A little one of the family to play in the yard: the youngest made six, a child of the yard's age.
   const young = household.members.map(id => world.entities[id]).filter(one => one.kind === 'person' && one.kin?.role !== 'father' && one.kin?.role !== 'mother').sort((a, b) => a.age - b.age)[0];
   if (young && !(young.age >= 2 && young.age < 10)) young.age = 6;
-  return taught(keepFoundingFamilies(world));
+  return keepFoundingFamilies(world);
 };
 
 const app = createClassroom({ seed: SEED, playerCount: 5, tickMs: 700, worldFactory });
@@ -149,7 +149,7 @@ try {
     const response = await fetch(`${url}/api/join`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: `Reader ${i}`, code: app.state.sessionCode }) });
     assert.equal(response.status, 200);
   }
-  for (const button of ['#wagon-done', '#tutorial-skip']) if (await page.locator(button).isVisible()) await page.locator(button).click({ timeout: 5000 }).catch(() => {});
+  for (const button of ['#wagon-done']) if (await page.locator(button).isVisible()) await page.locator(button).click({ timeout: 5000 }).catch(() => {});
   const host = await (await browser.newContext({ viewport: { width: 1366, height: 768 } })).newPage();
   host.on('pageerror', error => errors.push(`host: ${error.message}`));
   await host.goto(`${url}/host#${app.state.hostKey}`);

@@ -111,21 +111,12 @@ try {
   });
   assert.deepEqual(packed.slice(0, 2), [200, 200], `the wagon was not packed with seed: ${JSON.stringify(packed)}`);
   if (await page.locator('#wagon-done').isVisible()) await page.locator('#wagon-done').click();
-  if (await page.locator('#tutorial-skip').isVisible()) await page.locator('#tutorial-skip').click();
   await page.locator('#family-panel').waitFor({ state: 'visible' });
   await page.waitForFunction(() => window.__familyPanel?.length >= 3);
   await post('/api/command', { id: `proof-start-${crypto.randomUUID()}`, action: 'start' }, hostCookie);
   await page.waitForFunction(() => window.__snapshot?.world.status === 'running', null, { timeout: 15000 });
   // (No powder is handed over here: `app.state` is a copy, and the family's own three shots are what the hunts below use.)
-  // The guided start stopped with its X, as a student may (docs/LESSON.md, owner 2026-09-22): since 2026-09-25 auto keeps the
-  // lesson's gate as a student's hand does (sim/auto.mjs), and a hunt given on the step that allows any work is not repeated on
-  // the house's step. That rule is tests/auto-repeat.test.mjs's; this proof is the panel's.
-  await page.waitForFunction(() => window.__snapshot?.world?.status === 'running' && ('lesson' in window.__snapshot.world ? !document.querySelector('#lesson-stop')?.hidden : true), null, { timeout: 15000 });
-  if (await page.evaluate(() => 'lesson' in window.__snapshot.world)) {
-    await page.locator('#lesson-stop').click();
-    await page.locator('#lesson-stop-yes').click();
-    await page.waitForFunction(() => window.__snapshot?.world && !('lesson' in window.__snapshot.world), null, { timeout: 20000 });
-  }
+  await page.waitForFunction(() => window.__snapshot?.world?.status === 'running', null, { timeout: 20000 });
 
   // ------------------------------------------------------------------------------------------- the switch, off then on
   const rows = await page.evaluate(() => window.__familyPanel);

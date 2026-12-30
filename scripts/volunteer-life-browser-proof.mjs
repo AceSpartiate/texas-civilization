@@ -73,7 +73,6 @@ try {
   await meetFamily(student);
   for (let i = 2; i <= 5; i++) await fetch(`${url}/api/join`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: `Reader ${i}`, code: app.state.sessionCode }) });
   if (await student.locator('#wagon-done').isVisible()) await student.locator('#wagon-done').click();
-  if (await student.locator('#tutorial-skip').isVisible()) await student.locator('#tutorial-skip').click().catch(() => {});
   const host = await (await browser.newContext({ viewport: { width: 1366, height: 768 } })).newPage();
   host.on('pageerror', error => errors.push(`host: ${error.message}`));
   await host.goto(`${url}/host#${app.state.hostKey}`);

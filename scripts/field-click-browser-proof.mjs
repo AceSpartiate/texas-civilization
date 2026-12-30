@@ -31,7 +31,7 @@ import { holdingOf } from '../sim/grants.mjs';
 import { GAME, huntFacts } from '../sim/hunting.mjs';
 import { rainingAt } from '../sim/weather.mjs';
 import { tradesAt } from '../sim/shops.mjs';
-import { settle, taught } from '../tests/support/settled.mjs';
+import { settle } from '../tests/support/settled.mjs';
 import { meetFamily } from './support/meet-family.mjs';
 
 import { keepMoreOpen } from './support/short-bar.mjs';
@@ -49,7 +49,7 @@ function fixture(seed) {
   settleMeans(world);
   const household = world.households['hh-1'];
   rollFamily(world, household);
-  taught(settle(world));
+  settle(world);
   delete household.choosingSite;
   const home = world.map.sites[household.homeSiteId];
   const bounds = holdingOf(world, household).bounds;

@@ -1,0 +1,269 @@
+{
+ "proof": "first-days",
+ "date": "2026-12-30",
+ "pass": [
+  "on the road in: the list is at the top right, says what comes first, and the projector has none",
+  "the site chosen ticks itself, and a job is next",
+  "\"Show me\" for a job rings one button, \"plant-field\", where it can be pressed",
+  "the whole list and the next thing both clear of everything the family needs at 1366x768, 1366x633, 1280x600, 1024x600",
+  "folded to one line, still folded after a reload, and one press brings it back",
+  "a job given ticks at once; \"Show me\" for the house opens the houses, and the list steps aside",
+  "finished, it says so, and then it goes"
+ ],
+ "observed": {
+  "road": {
+   "shown": true,
+   "box": {
+    "left": 1086,
+    "top": 12,
+    "right": 1354,
+    "bottom": 119
+   },
+   "view": "next",
+   "count": "0 of 8",
+   "next": "Choose where your house stands",
+   "how": "Your family is on the road in. When they stop, you pick the spot.",
+   "list": null,
+   "showMe": false,
+   "covers": [],
+   "inView": true,
+   "pointed": []
+  },
+  "ringed": {
+   "shown": true,
+   "box": {
+    "left": 1086,
+    "top": 12,
+    "right": 1354,
+    "bottom": 160
+   },
+   "view": "next",
+   "count": "1 of 9",
+   "next": "Give someone a job",
+   "how": "Tap a face on the left, then tap a job along the bottom.",
+   "list": null,
+   "showMe": true,
+   "covers": [],
+   "inView": true,
+   "pointed": [
+    "plant-field"
+   ]
+  },
+  "1366x768, all": {
+   "shown": true,
+   "box": {
+    "left": 1086,
+    "top": 12,
+    "right": 1354,
+    "bottom": 372
+   },
+   "view": "all",
+   "count": "1 of 9",
+   "next": "Give someone a job",
+   "how": "Tap a face on the left, then tap a job along the bottom.",
+   "list": [
+    "x site",
+    "- job",
+    "- house",
+    "- food",
+    "- plant",
+    "- trade",
+    "- harvest",
+    "- clear",
+    "- well"
+   ],
+   "showMe": true,
+   "covers": [],
+   "inView": true,
+   "pointed": [
+    "plant-field"
+   ]
+  },
+  "1366x768, next": {
+   "shown": true,
+   "box": {
+    "left": 1086,
+    "top": 12,
+    "right": 1354,
+    "bottom": 160
+   },
+   "view": "next",
+   "count": "1 of 9",
+   "next": "Give someone a job",
+   "how": "Tap a face on the left, then tap a job along the bottom.",
+   "list": null,
+   "showMe": true,
+   "covers": [],
+   "inView": true,
+   "pointed": [
+    "plant-field"
+   ]
+  },
+  "1366x633, all": {
+   "shown": true,
+   "box": {
+    "left": 1086,
+    "top": 12,
+    "right": 1354,
+    "bottom": 372
+   },
+   "view": "all",
+   "count": "1 of 9",
+   "next": "Give someone a job",
+   "how": "Tap a face on the left, then tap a job along the bottom.",
+   "list": [
+    "x site",
+    "- job",
+    "- house",
+    "- food",
+    "- plant",
+    "- trade",
+    "- harvest",
+    "- clear",
+    "- well"
+   ],
+   "showMe": true,
+   "covers": [],
+   "inView": true,
+   "pointed": [
+    "plant-field"
+   ]
+  },
+  "1366x633, next": {
+   "shown": true,
+   "box": {
+    "left": 1086,
+    "top": 12,
+    "right": 1354,
+    "bottom": 160
+   },
+   "view": "next",
+   "count": "1 of 9",
+   "next": "Give someone a job",
+   "how": "Tap a face on the left, then tap a job along the bottom.",
+   "list": null,
+   "showMe": true,
+   "covers": [],
+   "inView": true,
+   "pointed": [
+    "plant-field"
+   ]
+  },
+  "1280x600, all": {
+   "shown": true,
+   "box": {
+    "left": 1000,
+    "top": 12,
+    "right": 1268,
+    "bottom": 372
+   },
+   "view": "all",
+   "count": "1 of 9",
+   "next": "Give someone a job",
+   "how": "Tap a face on the left, then tap a job along the bottom.",
+   "list": [
+    "x site",
+    "- job",
+    "- house",
+    "- food",
+    "- plant",
+    "- trade",
+    "- harvest",
+    "- clear",
+    "- well"
+   ],
+   "showMe": true,
+   "covers": [],
+   "inView": true,
+   "pointed": [
+    "plant-field"
+   ]
+  },
+  "1280x600, next": {
+   "shown": true,
+   "box": {
+    "left": 1000,
+    "top": 12,
+    "right": 1268,
+    "bottom": 160
+   },
+   "view": "next",
+   "count": "1 of 9",
+   "next": "Give someone a job",
+   "how": "Tap a face on the left, then tap a job along the bottom.",
+   "list": null,
+   "showMe": true,
+   "covers": [],
+   "inView": true,
+   "pointed": [
+    "plant-field"
+   ]
+  },
+  "1024x600, all": {
+   "shown": true,
+   "box": {
+    "left": 744,
+    "top": 12,
+    "right": 1012,
+    "bottom": 372
+   },
+   "view": "all",
+   "count": "1 of 9",
+   "next": "Give someone a job",
+   "how": "Tap a face on the left, then tap a job along the bottom.",
+   "list": [
+    "x site",
+    "- job",
+    "- house",
+    "- food",
+    "- plant",
+    "- trade",
+    "- harvest",
+    "- clear",
+    "- well"
+   ],
+   "showMe": true,
+   "covers": [],
+   "inView": true,
+   "pointed": [
+    "plant-field"
+   ]
+  },
+  "1024x600, next": {
+   "shown": true,
+   "box": {
+    "left": 744,
+    "top": 12,
+    "right": 1012,
+    "bottom": 160
+   },
+   "view": "next",
+   "count": "1 of 9",
+   "next": "Give someone a job",
+   "how": "Tap a face on the left, then tap a job along the bottom.",
+   "list": null,
+   "showMe": true,
+   "covers": [],
+   "inView": true,
+   "pointed": [
+    "plant-field"
+   ]
+  }
+ },
+ "shots": [
+  "docs/evidence/first-days-road.png",
+  "docs/evidence/first-days-ringed.png",
+  "docs/evidence/first-days-1366x768-all.png",
+  "docs/evidence/first-days-1366x768-next.png",
+  "docs/evidence/first-days-1366x633-all.png",
+  "docs/evidence/first-days-1366x633-next.png",
+  "docs/evidence/first-days-1280x600-all.png",
+  "docs/evidence/first-days-1280x600-next.png",
+  "docs/evidence/first-days-1024x600-all.png",
+  "docs/evidence/first-days-1024x600-next.png",
+  "docs/evidence/first-days-folded.png",
+  "docs/evidence/first-days-house-open.png",
+  "docs/evidence/first-days-finished.png"
+ ],
+ "environment": "Same computer only, headless Chrome"
+}

@@ -11,7 +11,6 @@
 // families nobody plays get means on the first tick and live their lives; a class made before opens as it was; nothing hidden
 // is read or sent, no other family's seats reach a student, and the seats cost the tick little.
 import test from 'node:test';
-import { LESSON_ENABLED } from '../sim/lesson.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -29,7 +28,7 @@ import { choreAvailability } from '../sim/chores.mjs';
 import { hostOverview } from '../sim/overview.mjs';
 import { carriedWithRider, passengersOf, seatOf, walksBeside, wagonTeams } from '../public/motion.js';
 import { readSave, writeSave } from '../server/storage.mjs';
-import { settle, taught } from './support/settled.mjs';
+import { settle } from './support/settled.mjs';
 
 /** A seed whose first family rolls `size` people and a means roll in this band. */
 function seedFor(bandId, size = null, stem = 'means') {
@@ -335,7 +334,7 @@ test('a family of many small children in one cart comes in at the ox\'s pace, it
 
 /** A family on its land in the spring, told to leave (sim/scrape.mjs), without playing two periods to get there. */
 function toldToLeave(bandId, size) {
-  const world = taught(settle(rolled(bandId, size, { map: 'colonies', stem: 'flight' })));
+  const world = settle(rolled(bandId, size, { map: 'colonies', stem: 'flight' }));
   world.status = 'running';
   world.period = 3;
   const household = world.households['hh-1'];
@@ -385,8 +384,8 @@ test('a family whose vehicle is gone flees on foot at the pace of its smallest w
   validateWorld(world);
 });
 
-test('a family with a cart does its first steps, brings in a crop that wants the wagon, and keeps the whole of its lesson', () => {
-  const world = taught(settle(rolled('poor', 5)));
+test('a family with a cart does its first steps, brings in a crop that wants the wagon, and has its list of first days', () => {
+  const world = settle(rolled('poor', 5));
   world.status = 'running';
   const household = world.households['hh-1'];
   household.played = true;
@@ -397,14 +396,13 @@ test('a family with a cart does its first steps, brings in a crop that wants the
   applyAction(world, 'hh-1', { action: 'chore', entityId: worker.id, chore: 'harvest-field' });
   assert.deepEqual(worker.chore?.with, ['ox', 'wagon'], 'a crop that wants the wagon could not use the cart');
   validateWorld(world);
-  // The lesson, from its first step, for a family on the road in with a cart (sim/lesson.mjs).
+  // The drive in to the land, for a family on the road with a cart, and its "First days" begun.
   const fresh = rolled('poor', 5, { stem: 'lesson' });
   fresh.households['hh-1'].played = true;
   fresh.status = 'running';
   for (let t = 0; t < 300 && fresh.households['hh-1'].arriving; t++) stepWorld(fresh);
   assert.equal(fresh.households['hh-1'].arriving, undefined);
-  // Given the lesson only while there is one (switched off by the owner, 2026-09-28; sim/lesson.mjs LESSON_ENABLED).
-  if (LESSON_ENABLED) assert.ok(fresh.households['hh-1'].lesson, 'the cart family was given no lesson');
+  assert.ok(fresh.households['hh-1'].firstDays, 'the cart family was given no list of first days');
   validateWorld(fresh);
 });
 

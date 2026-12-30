@@ -16,7 +16,7 @@ import { weatherAt } from '../sim/weather.mjs';
 import { CANNOT_LEAVE, INCLEMENT, inclement, leavable, shelterPlace, tentPoint } from '../sim/shelter.mjs';
 import { choresFor } from '../sim/chores.mjs';
 import { readSave, writeSave } from '../server/storage.mjs';
-import { settle, taught } from './support/settled.mjs';
+import { settle } from './support/settled.mjs';
 import { holdingOf } from '../sim/grants.mjs';
 import { siteFactsFor } from '../sim/homesite.mjs';
 
@@ -31,7 +31,7 @@ const grid = (bounds, side = 7) => {
  * on the class's first day and fair weather the next (`weatherAt`, asserted, so a change to the weather fails here and not later).
  */
 function family({ seed = 'shelter-16', id = 'hh-1', housed = false } = {}) {
-  const world = taught(settle(createGonzalesWorld(seed, 5, { map: 'colonies' })));
+  const world = settle(createGonzalesWorld(seed, 5, { map: 'colonies' }));
   for (const household of Object.values(world.households)) rollFamily(world, household);
   const household = world.households[id];
   // A second felling axe, so one may fell while another makes furniture by the house (docs/TOWNS.md §4c: one copy a person).

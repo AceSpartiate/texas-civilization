@@ -71,7 +71,6 @@ async function classroom({ seed, tickMs, worldFactory, viewport }) {
     assert.equal(response.status, 200);
   }
   if (await page.locator('#wagon-done').isVisible()) await page.locator('#wagon-done').click();
-  if (await page.locator('#tutorial-skip').isVisible()) await page.locator('#tutorial-skip').click();
   const host = await (await browser.newContext({ viewport: { width: 1366, height: 768 } })).newPage();
   host.on('pageerror', error => errors.push(`host: ${error.message}`));
   await host.goto(`${url}/host#${app.state.hostKey}`);
@@ -149,12 +148,7 @@ const send = (page, input) => page.evaluate(async input => {
 try {
   // Seed chosen for a family of four or more on the invented country, whose calendar stays at twenty minutes a tick.
   const { app, page } = await classroom({ seed: 'work-proof-3', tickMs: 500, worldFactory: seed => createGonzalesWorld(seed, 5), viewport: { width: 1366, height: 768 } });
-  await page.waitForFunction(() => window.__snapshot?.world?.status === 'running' && ('lesson' in window.__snapshot.world ? !document.querySelector('#lesson-stop')?.hidden : true), null, { timeout: 20000 });
-  if (await page.evaluate(() => 'lesson' in window.__snapshot.world)) {
-    await page.locator('#lesson-stop').click();
-    await page.locator('#lesson-stop-yes').click();
-    await page.waitForFunction(() => !('lesson' in window.__snapshot.world), null, { timeout: 20000 });
-  }
+  await page.waitForFunction(() => window.__snapshot?.world?.status === 'running', null, { timeout: 20000 });
   const family = await page.evaluate(() => window.__snapshot.world.entities.filter(one => one.kind === 'person').map(one => ({ id: one.id, name: one.name, age: one.age, band: one.band, sex: one.sex })));
   observed.family = family;
   await page.waitForFunction(ids => ids.every(id => { const one = window.__snapshot.world.entities.find(e => e.id === id); return one && !one.travel && one.location?.siteId === window.__snapshot.world.household.homeSiteId; }) && !window.__snapshot.world.household.arriving, family.map(one => one.id), { timeout: 90000 });

@@ -64,7 +64,6 @@ try {
   // The family's last name and how the parents look, asked for after the roll (owner, 2026-09-17).
   await meetFamily(student);
   if (await student.locator('#wagon-done').isVisible()) await student.locator('#wagon-done').click();
-  if (await student.locator('#tutorial-skip').isVisible()) await student.locator('#tutorial-skip').click();
   await student.locator('#family-panel').waitFor({ state: 'visible' });
   await student.waitForFunction(() => window.__familyPanel?.length >= 1);
   const people = household().members.map(id => world().entities[id]).filter(one => one.kind === 'person');

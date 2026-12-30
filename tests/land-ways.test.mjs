@@ -38,7 +38,6 @@ function homestead(seed, plan = 'round-log') {
   for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) sites.push({ x: +(bounds.minX + (bounds.maxX - bounds.minX) * (i + 0.5) / 7).toFixed(2), y: +(bounds.minY + (bounds.maxY - bounds.minY) * (j + 0.5) / 7).toFixed(2) });
   applyAction(world, 'hh-1', { action: 'choose-site', ...sites.find(point => siteFactsFor(world, household, point).can) });
   for (let tick = 0; tick < 60 && household.members.some(id => world.entities[id].travel); tick++) stepWorld(world);
-  for (const one of Object.values(world.households)) one.lesson = { step: 'done' };
   household.improvements.cabin = 'none';
   planHouse(world, household, plan);
   for (const piece of household.house.pieces) piece.stage = PIECES[piece.type].stages.length;

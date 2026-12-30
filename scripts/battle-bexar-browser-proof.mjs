@@ -102,8 +102,6 @@ try {
     await page.waitForFunction(id => window.__snapshot?.world.householdId === id, householdId);
     // The family is met the way a student meets it: the title, the die, the name, the looks (scripts/support/meet-family.mjs).
     await meetFamily(page, householdId === 'hh-1' ? 'Soledad' : 'Stayhome');
-    // A family made in December is offered the first hour's lesson; the student stops it, as a student may (docs/LESSON.md).
-    if (await page.locator('#lesson-stop').isVisible().catch(() => false)) { await page.locator('#lesson-stop').click(); await page.locator('#lesson-stop-yes').click().catch(() => {}); }
     students[householdId] = page;
   }
   const { 'hh-1': fighter, 'hh-2': nobody } = students;

@@ -6,25 +6,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TIPS, tipsToReread, NOT_REREAD } from '../public/tips.js';
+import { TIPS, tipsToReread } from '../public/tips.js';
 import { TIP_IDS } from '../sim/tips.mjs';
 import { iconPress } from '../public/family-panel.js';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
-test('the Tips list holds every tip put away, latest first, in its words, and never the suspended guided start', () => {
+test('the Tips list holds every tip put away, latest first, in its words', () => {
   assert.deepEqual(tipsToReread([]), []);
   assert.deepEqual(tipsToReread(['order', 'star', 'house']).map(tip => tip.id), ['house', 'star', 'order'], 'not the latest first');
   assert.deepEqual(tipsToReread(['order']), [{ id: 'order', words: TIPS.order }]);
   // Once each, however the page and the server both hold it.
   assert.deepEqual(tipsToReread(['order', 'star', 'order']).map(tip => tip.id), ['star', 'order']);
-  // "Resume tutorial" is gone with the guided start (owner, 2026-09-28): a list that named it would send a student looking for it.
-  assert.deepEqual(NOT_REREAD, ['resume']);
-  assert.deepEqual(tipsToReread(['order', 'resume', 'star']).map(tip => tip.id), ['star', 'order'], 'the guided start\'s tip is offered again');
+  // A tip retired since (sim/tips.mjs RETIRED_TIPS), still in an old save, is left out.
+  assert.deepEqual(tipsToReread(['order', 'resume', 'tent', 'star']).map(tip => tip.id), ['star', 'order'], 'a retired tip is offered again');
   assert.ok(tipsToReread(TIP_IDS).every(tip => !/tutorial/i.test(tip.words)), 'a tip in the list sends the student to the tutorial');
   // A word nobody wrote is not a tip.
   assert.deepEqual(tipsToReread(['toString', 'nonsense', 'call']).map(tip => tip.id), ['call']);
-  assert.equal(tipsToReread(TIP_IDS).length, TIP_IDS.length - 1);
+  assert.equal(tipsToReread(TIP_IDS).length, TIP_IDS.length);
 });
 
 test('the Tips list gates nothing: its only control closes it, it sends nothing, and it is never the Host\'s', () => {
@@ -36,7 +35,7 @@ test('the Tips list gates nothing: its only control closes it, it sends nothing,
   const app = read('public/app.js');
   const block = app.slice(app.indexOf('let tipsListKey'), app.indexOf("// The sound's button opening its sliders folds the list away"));
   assert.ok(block.length > 200, 'the tips list\'s code was not found');
-  assert.doesNotMatch(block, /\bapi\(|seen-tip|lesson|resume/i, 'reading the tips list sends something or reaches the guided start');
+  assert.doesNotMatch(block, /\bapi\(|seen-tip/i, 'reading the tips list sends something');
   assert.match(block, /world\.role !== 'host'/, 'the Host is given the Tips button');
   assert.match(block, /tipsToReread\(/);
   assert.match(block, /setText\(item, tip\.words\)/, 'a tip\'s words are not written through setText');

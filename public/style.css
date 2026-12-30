@@ -35,8 +35,8 @@ button:disabled{opacity:.4;cursor:default}
 .hud{position:absolute;top:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none;max-width:44%}
 .hud>*{pointer-events:auto}
 #hud-left{left:12px}
-/* The lesson strip shares this corner now, and "reconnecting" must never be the thing it hides. Only the right-hand
-   column is lifted: the left one is the family, which a dimmed panel is meant to cover. */
+/* "Reconnecting" must never be hidden. Only the right-hand column is lifted: the left one is the family, which a dimmed panel is meant to
+   cover. */
 #hud-right{right:12px;align-items:flex-end;text-align:right;z-index:15}
 #session,#world,#food,#supplies,#connection{background:var(--shade);color:#f2f0e2;border-radius:20px;padding:5px 13px;font-size:13px;white-space:nowrap}
 #session{font-weight:650;font-size:15px}
@@ -50,8 +50,6 @@ button:disabled{opacity:.4;cursor:default}
 #solo-controls button{background:rgba(255,252,242,.94);color:var(--ink);border-color:#8fa392;min-height:34px;padding:5px 12px;font-size:14px}
 #solo-saved{background:var(--shade);color:#f2f0e2;border-radius:4px;border:1px solid #8f825b;padding:4px 10px;font-size:13px;white-space:nowrap}
 #solo-saved:empty{display:none}
-/* The card folded while a step of the guided start is running (docs/FAMILY_PANEL.md §12.2): the person and their
-   questions, and one press for how they travel and who the neighbours are. Nothing is shut, only put away. */
 #selection-trade{margin-top:8px}
 #selection-trade .trade-line{display:flex;align-items:center;gap:6px;margin:5px 0;flex-wrap:wrap}
 #selection-trade .trade-line span{font-size:12px;color:#4c5a48}
@@ -227,7 +225,6 @@ button:disabled{opacity:.4;cursor:default}
 .auto-job canvas{flex:none;width:44px;height:44px}
 .auto-job-words{display:flex;flex-direction:column;min-width:0}.auto-job-words strong{font-size:14px}.auto-job-words small{font-size:12px;color:#6b4a2a}
 #auto-ask-why{margin:6px 0 0;font-size:13px;color:#8a3b22}#auto-ask-why:empty{display:none}
-body[data-lesson=true] #auto-ask{top:calc(14px + var(--lesson-room,116px));z-index:15}
 body[data-watching=true] #auto-ask{display:none!important}
 @media (max-width:760px){#auto-ask{left:8px;right:8px;width:auto}#auto-ask-jobs{grid-template-columns:1fr}}
 #going-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -243,8 +240,6 @@ body[data-watching=true] #auto-ask{display:none!important}
 #going-send{background:#c2582c;border-color:#a8471f}
 #going-send:disabled{opacity:.55;cursor:not-allowed}
 #going-cancel{background:#f3ead2;color:#3f3524;border-color:#b09a6d}
-body[data-lesson=true] #going{top:calc(14px + var(--lesson-room,116px));z-index:15}
-body[data-lesson=true] #errand{top:calc(14px + var(--lesson-room,116px));max-height:calc(100% - 14px - var(--lesson-room,116px) - 96px);z-index:15}
 /* The bar steps aside while the list is open, as it does for a rider (owner, 2026-09-22, docs/FAMILY_PANEL.md §12.13): the
    list is the whole of what the moment is for, and the bar is back the instant it closes. The person's card beside it says
    nothing the list does not, and is put away with it. Same specificity as the meeting's rule, for the same reason. */
@@ -355,11 +350,7 @@ button:hover:enabled{background:#60673e}
 
 /* The meeting itself: two people and what passed between them. Never modal, never
    animated open, and it holds its own scroll so the map keeps its height.
-   It is anchored at the bottom and grows upward, so what it grows into is the guided start's strip: at 1366x768 a
-   538px-tall meeting reached y=166 and took the middle out of "Show placement controls", centre and all
-   (docs/evidence/screen-overlap.json). The third term stops it at the strip's own bottom - `--lesson-room` is the
-   strip's measured height and the property is removed when there is no lesson, so a class past the guided start is
-   unchanged. It costs about 62px of conversation on a Chromebook, and the panel already scrolled.
+   Anchored at the bottom, it grows upward and scrolls.
    **What this does not touch**: the meeting still runs straight across the ability bar - 520x48px at 1366, eight of the
    main person's icons and the five controls of the card under it, wholly covered. That is not a placement to be fixed:
    the family's column, a 520px meeting and a 544px strip come to 1380px of a 1366px screen. It is written up with its
@@ -369,12 +360,11 @@ button:hover:enabled{background:#60673e}
    foot - the words on the left, the questions on the right, one column on a narrow screen. */
 #encounter{position:fixed;inset:0;z-index:50;background:#000;display:block;overflow:hidden}
 #encounter-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#encounter-strip{position:absolute;left:50%;bottom:clamp(8px,2.4vh,22px);transform:translateX(-50%);box-sizing:border-box;width:min(1000px,calc(100% - 24px));max-height:min(40vh,calc(100vh - 24px - var(--lesson-room,0px)));overflow-y:auto;
+#encounter-strip{position:absolute;left:50%;bottom:clamp(8px,2.4vh,22px);transform:translateX(-50%);box-sizing:border-box;width:min(1000px,calc(100% - 24px));max-height:min(40vh,calc(100vh - 24px));overflow-y:auto;
   background:linear-gradient(118deg,rgba(255,247,227,.97),rgba(240,228,198,.97));border:1px solid #9c8259;border-radius:12px;box-shadow:0 6px 28px #0008;padding:10px 16px 12px;
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "origin" "said" "asks" "note";transition:opacity .4s}
 #encounter[data-phase=arrive] #encounter-strip{opacity:.86}
-/* During the guided start its strip keeps the top of the screen: the scene starts below it (`--lesson-room`, its measured height). */
-body[data-lesson=true] #encounter{top:calc(8px + var(--lesson-room,82px))}
+
 /* The connection line and a solo game's Pause, Resume and Save stay above the scene's sky, where they always are. */
 body[data-rider-scene=true] #hud-right{z-index:51}
 #encounter-head{grid-area:head;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid #c5b286;padding-bottom:5px}
@@ -432,78 +422,40 @@ body[data-rider-scene=true] #hud-right{z-index:51}
 }
 .report-transcript:hover:enabled{background:#ddd4b6}
 
-/* The walk-through, before the teacher has begun. Same corner the rider prompt used to
-   occupy - which is free now that a rider is something you see rather than read about -
-   cannot be on screen at the same time: a rider outranks a lesson in how to hold a hoe. */
-#tutorial{position:absolute;left:12px;bottom:140px;z-index:8;width:min(23rem,calc(100% - 24px));background:linear-gradient(118deg,#fff7e3,#f0e4c6);border:1px solid #9c8259;border-radius:8px;box-shadow:0 5px 0 #6b583638,0 18px 45px #32291950;padding:12px 14px 13px;color:#3b3427}
-#tutorial h2{font-size:19px;margin:2px 0 0;color:#4b3e28}
-#tutorial p{margin:7px 0 0;font-size:14px;line-height:1.5}
-#tutorial-step{color:#7a6a49}
-#tutorial-doing{color:#6c6046;font-style:italic}
-#tutorial-buttons{display:flex;gap:10px;align-items:center;margin-top:12px}
-#tutorial-next{background:#4b3e28;border-color:#6b5836;min-height:38px;padding:7px 14px;font-size:14px}
-#tutorial-next:hover:enabled{background:#5d4d33}
-.tutorial-quiet{background:none;border:none;color:#6c6046;text-decoration:underline;min-height:0;padding:4px 2px;font-size:13px}
-.tutorial-quiet:hover{background:none;color:#3b3221}
-@media (max-width:760px){#tutorial{left:8px;right:8px;bottom:8px;width:auto}}
-
-/* The guided start (public/lesson.js, owner 2026-09-21): one task at a time, over the top of the map where a projector
-   shows it too, and small - it says one sentence and carries one control, which finds the thing the words name and never
-   finishes a step. It is a strip rather than a card for the same reason the icons lost their panel: the map is the game.
-   **Top right, never over the family (owner, 2026-09-21).** Centred, it landed on the left-hand column at anything under
-   about 1180px wide: at 1024 it covered the father's star outright, and at a phone's width Chrome refused a click on
-   "Choose a house" because the strip was on top of it (docs/evidence/screen-overlap-1024.json, -390.json). The left edge
-   is held clear of the column - which is at most 19rem, or 44% of a narrow screen - and the strip keeps to the right of
-   it, so the two cannot share a pixel at any width down to the phone rule below. */
-#lesson{position:absolute;z-index:14;top:10px;right:12px;left:min(328px,calc(44% + 12px));width:auto;max-width:34rem;margin-left:auto;
-  background:linear-gradient(118deg,#fff7e3,#f0e4c6);border:1px solid #9c8259;border-left:5px solid #c2582c;border-radius:8px;
-  box-shadow:0 4px 0 #6b583630,0 12px 30px #32291955;padding:8px 14px 9px;color:#3b3427;text-align:left}
-#lesson h2{font-family:Georgia,serif;font-size:17px;margin:1px 0 0;color:#4b3e28}
-#lesson p{margin:3px 0 0;font-size:14px;line-height:1.4}
-#lesson-step{display:block;color:#7a6a49}
-#lesson-did{color:#4f6b3f;font-size:12.5px;font-style:italic}
-#lesson-did::before{content:'✓ '}
-#lesson-help{font-size:13px;color:#4d4637;border-top:1px solid #d8c8a2;padding-top:6px}
-#lesson-help:empty{display:none}
-#lesson-action{margin-top:7px;background:#704020;color:#fff9e9;padding:8px 12px;min-height:40px;border-radius:5px}
-/* The X (owner, 2026-09-22: "i should be able to X off the tutorial"). Top right of the strip, 36px - a Chromebook
-   touchpad or a fingertip, never smaller than 32 - and the eyebrow and title keep clear of it so it lands on no word. */
-#lesson-stop{position:absolute;top:4px;right:4px;width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center;
-  background:transparent;color:#5a4a2e;border:1px solid transparent;border-radius:6px;font-size:24px;line-height:1;cursor:pointer}
-#lesson-stop:hover,#lesson-stop:focus-visible{background:#e8d9b4;border-color:#9c8259}
-#lesson-stop[hidden]{display:none}
-#lesson-step,#lesson-title{padding-right:40px}
-#lesson-stop-ask{margin-top:7px;padding:7px 9px;border:1px solid #c2582c;border-radius:6px;background:#fff3dc}
-#lesson-stop-ask[hidden]{display:none}
-#lesson-stop-ask p{margin:0 0 6px;font-weight:600}
-#lesson-stop-ask button{min-height:36px;padding:6px 12px;border-radius:5px;margin:0 6px 0 0}
-#lesson-stop-yes{background:#8a3a1c;color:#fff9e9}
-#lesson-stop-no{background:#efe3c4;color:#3b3427;border:1px solid #9c8259}
-/* "Resume tutorial" (owner, 2026-09-22): small and quiet, where the strip was - the top right corner, clear of the family's
-   column and of the map's own buttons at the bottom right - for the five real minutes after the X. Same paper and edge as
-   the strip so a student knows what it brings back; no motion, no colour that shouts. */
-#lesson-resume{position:absolute;z-index:14;top:10px;right:12px;min-height:36px;padding:6px 12px;border-radius:6px;
-  background:#fff7e3;color:#4b3e28;border:1px solid #9c8259;border-left:4px solid #c2582c;font-size:13px;box-shadow:0 2px 8px #32291933;cursor:pointer}
-#lesson-resume:hover,#lesson-resume:focus-visible{background:#f0e4c6}
-#lesson-resume[hidden]{display:none}
-/* Teach the vocabulary without requiring a hover over unfamiliar pictures. */
-/* Action names now live inside every button, including outside the tutorial. */
-#lesson-pips{display:flex;gap:3px;margin-top:7px}
-.lesson-pip{flex:1 1 0;height:4px;border-radius:2px;background:#d8c8a2}
-.lesson-pip[data-done=true]{background:#c2582c}
-/* The lines the page shouts - an error, a save fault, the lifecycle - share this corner, so while a lesson stands they
-   move below it rather than over it. */
-body[data-lesson=true] #error,body[data-lesson=true] #save-fault,body[data-lesson=true] #lifecycle,body[data-lesson=true] #host-paused,body[data-lesson=true] #host-notice{top:118px}
-/* The call's one menu (§11.2) opens at the top middle too, and a call outranks the lesson rather than hiding under it.
-   The strip moved to the right and above the dimmed panels on 2026-09-21, so the menu is lifted over it again here: it
-   outranked the strip by being the higher number before that move, and nothing about a call changed.
-   **Below the strip, not over it (§12.12).** Outranking it was only ever about which one wins where they meet; a menu
-   drawn across the instruction is the fault §12.11 named when it said the strip stays above the dim *because it is the
-   instruction*. `126px` was a guess at the old centred strip's height, and the strip is taller than that: at 1024 the
-   menu covered "Show placement controls" outright, and at 1366 it took two of its five points and its centre
-   (docs/evidence/screen-overlap-1024.json). `--lesson-room` is the strip's own measured height, written by renderLesson
-   and zero the moment there is no lesson - the same number §12.11 gave the family's column on a phone. */
-body[data-lesson=true] #call-menu{top:calc(18px + var(--lesson-room,116px));max-height:min(62vh,520px);z-index:15}
+/* "First days", the new student's checklist (owner, 2026-12-30; public/first-days.js, docs/FIRST_DAYS.md). In the right-hand column under
+   the connection line and Play Solo's buttons, in the boards and lip of the rest of the frame. It gives way to whatever the student opens:
+   a chooser, a call, a rider, the wagon, the journal. Folded it is one line. */
+#first-days{box-sizing:border-box;width:min(268px,calc(100vw - 24px));text-align:left;color:#fff3dc;background:#2a201c url('assets/ui/boards.webp') -140px -60px/900px auto;
+  border:1px solid #6d4a34;border-image:url('assets/ui/lip.webp') 14/6px/2px stretch;padding:4px 6px 8px 10px;box-shadow:0 3px 10px #1a120e73;font-size:13.5px;line-height:1.4}
+#first-days[hidden],#first-days [hidden]{display:none}
+#first-days header{display:flex;align-items:center;gap:4px}
+#first-days header button{min-height:32px;background:none;border:none;box-shadow:none;color:inherit;padding:2px 4px}
+#first-days-toggle{flex:1;display:flex;align-items:baseline;gap:8px;text-align:left;font-size:14px}
+#first-days-title{font-family:Georgia,serif;font-size:15px}
+#first-days-count{color:#e6c88f;font-size:12.5px;font-variant-numeric:tabular-nums}
+#first-days-toggle::after{content:'';align-self:center;margin-left:auto;width:7px;height:7px;border:solid #e6c88f;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px}
+#first-days[data-view=all] #first-days-toggle::after{transform:rotate(-135deg);margin-top:4px}
+#first-days-fold{width:32px;font-size:18px;line-height:1}
+#first-days header button:hover,#first-days header button:focus-visible{color:#fff;background:#ffe9c01f}
+#first-days-next{margin:2px 4px 0 0}
+#first-days-next strong{display:block;font-size:14px;color:#ffe2a4}
+#first-days-next p{margin:2px 0 0}
+#first-days-show{margin-top:7px;min-height:34px;padding:5px 12px;font-size:13px;border-radius:5px;background:linear-gradient(#d9ae5c,#b1803a);color:#23180f;border:1px solid #6d4a34;font-weight:650}
+#first-days-list{list-style:none;margin:8px 4px 0 0;padding:7px 0 0;border-top:1px solid #8a674670;display:grid;gap:4px;font-size:13px}
+#first-days-list li{display:flex;gap:8px;align-items:center}
+.first-days-tick{flex:none;width:15px;height:15px;box-sizing:border-box;border:1.5px solid #c9a36a;border-radius:3px;position:relative}
+#first-days-list li[data-done=true]{color:#cdbfa3}
+#first-days-list li[data-done=true] .first-days-tick{background:#5f7d4c;border-color:#8fb074}
+#first-days-list li[data-done=true] .first-days-tick::after{content:'';position:absolute;left:3.5px;top:0;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+#first-days-list li[data-next=true]{color:#ffe2a4;font-weight:650}
+#first-days[data-view=folded]{width:auto;padding:0 6px}
+#first-days[data-view=folded] #first-days-next,#first-days:not([data-view=all]) #first-days-list,#first-days[data-view=folded] #first-days-fold,#first-days[data-view=folded] #first-days-toggle::after{display:none}
+body:has(:is(#house-plan,#house-plot,#house-placement,#auto-ask,#going,#errand,#wagon-load,#call-menu,#encounter,#interior,#town-scene,#hunt-aim,#ending,#finale,#family-roll):not([hidden])) #first-days,
+body:has(#family-journal[data-open=true]) #first-days,body[data-meeting=true] #first-days,body[data-film=student] #first-days,body[data-watching=true] #first-days{display:none}
+/* The land choosers stand on the left, clear of it, and are what it is talking about; a phone has room for one of them. */
+@media(max-width:760px){body:has(:is(#site-choose,#survey-choose):not([hidden])) #first-days{display:none}}
+/* A letter or an alarm being read takes the corner: the list stands above it as its one line. Folded to its "Messages" button, it does not. */
+body:has(#military-notice:not([hidden]) #military-toggle[aria-expanded=true]) #first-days:not([data-view=folded]) :is(#first-days-next,#first-days-list){display:none}
 /* Panels that want the whole screen (owner, 2026-09-21): choosing a house, planning it piece by piece, packing the wagon.
    Each is drawn where the family's own column is, and a class found that out the hard way - the guided start said "assign
    a family member to build it" over a panel that had every portrait underneath it (docs/evidence/screen-overlap.json:
@@ -513,26 +465,6 @@ body[data-lesson=true] #call-menu{top:calc(18px + var(--lesson-room,116px));max-
 #panel-backdrop{position:absolute;inset:0;z-index:12;background:#29251b73}
 body[data-panel=true] #house-plan,body[data-panel=true] #house-plot{z-index:13}
 .panel-behind{margin:8px 0 0;font-size:12.5px;color:#6c6046;font-style:italic}
-@media (max-width:760px){
-  /* A phone puts the family across the top rather than down the side, so there is no room to the right of the column and
-     the strip stays over it - at the top, where it covered the column outright and Chrome refused a click on "Choose a
-     house" through it. The bottom of the screen is already three deep here (the bar, the docked card, the walk-through),
-     so the strip keeps the top and the column starts *below* it: `--lesson-room` is the strip's own measured height,
-     written by renderLesson, and zero when there is no lesson. */
-  #lesson{left:8px;right:8px;top:8px;bottom:auto;max-width:none;width:auto;margin-left:0;transform:none;padding:6px 10px 7px}
-  #hud-left{top:calc(12px + var(--lesson-room,0px))}
-  #lesson h2{font-size:15px}
-  #lesson p{font-size:13px}
-  body[data-lesson=true] #error,body[data-lesson=true] #save-fault,body[data-lesson=true] #lifecycle,body[data-lesson=true] #host-paused,body[data-lesson=true] #host-notice{top:108px}
-  /* Everything that opens at the top of a phone goes under the strip by the strip's own height, for the reason the
-     column already does. Each of these four was measured standing *inside* it (docs/evidence/screen-overlap-390.json):
-     the meeting covered the guided start's only control outright, so did the call's menu, `#site-choose` was drawn
-     entirely behind the strip so its words could not be read at all, and the strip covered `#survey-choose`'s own
-     "Not now" - a panel whose one button a student could not press. The fixed tops they had (104, 96, 56) were guesses
-     at a height that varies with what the step says; this is the height itself. */
-  body[data-lesson=true] #call-menu{top:calc(14px + var(--lesson-room,90px));max-height:52vh}
-  body[data-lesson=true] #site-choose,body[data-lesson=true] #survey-choose{top:calc(14px + var(--lesson-room,90px))}
-}
 
 /* The pace ladder, under the teacher's other controls and quieter than them: it changes
    how long the lesson takes to watch, never what happens in it. */
@@ -644,7 +576,7 @@ body[data-panel=true] #house-plan,body[data-panel=true] #house-plot{z-index:13}
 }
 @media(max-width:700px){#family-roll{top:53%;width:calc(100% - 22px);max-height:calc(100dvh - 104px);padding:18px 17px 16px}#family-roll h2{font-size:27px}.roll-heading{margin-bottom:12px}#family-roll p{font-size:12.5px}.family-dice{gap:9px}.roll-die-card{min-height:180px;padding:11px 7px}.roll-die-label{font-size:12px;letter-spacing:.1em}.family-die{width:65px;height:72px;font-size:26px}#family-roll #means-roll-text{font-size:12px;line-height:1.25}.roll-footer{gap:8px;margin-top:11px;padding-top:11px}.roll-footer-note{font-size:12px}#roll-family{min-width:150px;font-size:13px}}
 
-/* Packing the wagon: the same paper as the roll and the walk-through, on the left above the
+/* Packing the wagon: the same paper as the roll, on the left above the
    walk-through's corner, and scrolling inside itself so it never pushes the map away. */
 /* Above the ability bar, which is fixed to the bottom middle at z-index 9 and ran straight across "Done packing"
    (measured 2026-09-21, npm run study:creation, the wagon stage at 1366x768). The wagon is a step of the wizard and
@@ -832,7 +764,6 @@ body[data-panel=true] #house-plan,body[data-panel=true] #house-plot{z-index:13}
 @media (min-width:761px){
   #house-plot{left:auto;right:12px;top:160px;width:340px;max-height:calc(100% - 280px)}
   #site-choose,#survey-choose{left:auto;right:12px;top:160px;width:300px;max-height:calc(100% - 290px);overflow:auto}
-  #tutorial{left:auto;right:12px;bottom:140px}
 }
 #plot-plans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #plot-plans .house-choice{display:flex;flex-direction:column;align-items:center;padding:6px;min-width:0}
@@ -970,15 +901,13 @@ body[data-finale-controls="open"] #hud-right{z-index:61;pointer-events:auto;back
 /* The left column stops above the ability bar (owner, 2026-09-21), which runs across the bottom middle. */
 #hud-left{bottom:150px}
 /* 2026-09-22: 150px was the bar of 48px pictures. The usability pass of 2026-09-21 (the end of this file) made each a
-   98px tile with its name under it, 64px up - about 195px from the foot of the screen, 235px while a lesson lifts it 40px
-   more - and no family of four ever filled the column far enough down to notice. A family of twenty (the owner's roll of
+   98px tile with its name under it, 64px up - about 195px from the foot of the screen - and no family of four ever filled the column far enough down to notice. A family of twenty (the owner's roll of
    2026-09-22) does, and its youngest children's portraits were under the father's work: scripts/family-twenty-browser-proof.mjs.
    2026-09-25 (owner: "Fix it"): the ceiling that stood here - "two fixed heights for the bar rather than its measured one" -
-   was paid. The bar's tiles had changed height again (two rows of named 70px tiles, 160px and more, 64px up or 104px during
-   the guided start), a two-row bar at 1024x768 rose above 200px and covered the foot of a full column, and the auto lines
+   was paid. The bar's tiles had changed height again (two rows of named 70px tiles, 160px and more, 64px up), a two-row bar at 1024x768 rose above 200px and covered the foot of a full column, and the auto lines
    made the column fuller. The foot is now the bar's own measured top, less 8px, or the Journal and Land buttons' where they
    stand across the column, or 12px from the screen's edge: `--column-room`, written by fitColumn in public/app.js from
-   `columnRoom` (public/family-panel.js), the way `--lesson-room` is. The 200px is only the first frame's, before anything
+   `columnRoom` (public/family-panel.js). The 200px is only the first frame's, before anything
    has been measured. Held at 1366x768 and 1024x768 for a family of twenty by `npm run test:panels`. */
 @media (min-width:761px){
   #hud-left{bottom:var(--column-room,200px)}
@@ -1018,7 +947,6 @@ body[data-finale-controls="open"] #hud-right{z-index:61;pointer-events:auto;back
 /* The student's own name and, in the lobby, the ready mark (owner, 2026-09-29: "Show name + ready"). */
 .host-student{font:italic 500 11.5px/1.3 system-ui;color:#f1e6c8}
 .host-ready{font:700 10px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:9px;background:#4f7a3a;color:#f7eed5}
-.host-guided{margin:2px 0 0;font:italic 11.5px/1.35 system-ui;color:#cdbf9c}
 /* The class's sickness counted, and a child lost to it counted, never named (sim/disease.mjs, the owner 2026-09-27). */
 #host-sickness{margin:2px 0 6px;font:600 12px/1.35 system-ui;color:#f3c1a8}
 .host-lost{margin:2px 0 0;font:italic 11.5px/1.35 system-ui;color:#cdbf9c}
@@ -1160,10 +1088,6 @@ body[data-finale-controls="open"] #hud-right{z-index:61;pointer-events:auto;back
    horizontal scrolling rather than shrinking unfamiliar icons. */
 .panel-row[data-focused=true] .panel-icons{position:fixed;z-index:9;left:50%;bottom:74px;transform:translateX(-50%);
   display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:8px;width:max-content;max-width:calc(100vw - 24px)}
-/* While a lesson names the icons underneath them, the bar rides 30px higher: the name drawn under the rightmost icons
-   landed on the Journal and Land buttons otherwise (docs/evidence/screen-overlap.json, "drawn over #map-nav"). It is the
-   same bar in the same place the rest of the time. */
-@media (min-width:761px){body[data-lesson=true] .panel-row[data-focused=true] .panel-icons{bottom:104px}}
 .panel-icon{position:relative;flex:0 1 48px;width:48px;min-width:30px;height:auto;aspect-ratio:1;min-height:0;padding:2px;border-radius:8px;border:1px solid #b09a6d;background:#f3ead2;box-shadow:0 2px 7px #29251b70}
 .panel-icon:hover:enabled{background:#fff6dc}
 .panel-icon canvas{display:block;width:100%;height:100%;pointer-events:none}
@@ -1172,13 +1096,10 @@ body[data-finale-controls="open"] #hud-right{z-index:61;pointer-events:auto;back
 /* The glow: while the server says this person is doing this. */
 .panel-icon[data-active=true]{opacity:1;background:#fff3c4;border-color:#f0b43a;box-shadow:0 0 0 2px #f0b43a,0 0 12px 3px #ffd35ccc;animation:panel-glow 1.6s ease-in-out infinite}
 @keyframes panel-glow{50%{box-shadow:0 0 0 2px #f0b43a,0 0 18px 6px #ffd35c}}
-/* The guided start (public/lesson.js): everything the step does not allow is plainly shut, and the one it asks for carries
-   a ring and a caret over it, so there is one thing on the screen to press. */
-.panel-icon[data-shut=true]{opacity:.28;filter:grayscale(.85)}
+/* The icon "Show me" points at (public/first-days.js): a ring and a caret over it. */
 /* The ring pulses and the caret over it bobs; the button itself never moves. A control a student has to hit with a
    Chromebook touchpad must hold still, and the "!" on a row taught that the other way round.
-   The caret, the ring and the pips below are CSS while Astra's `lesson-point`, `lesson-ring`, `lesson-pip` and `lesson-pip-done`
-   (delivered 2026-10-07) have not loaded; once both of a button's pieces are drawn (`data-lesson-art`) hers take their place. */
+   The caret and the ring below are CSS while Astra's `lesson-point` and `lesson-ring` (delivered 2026-10-07) have not loaded; once both of a button's pieces are drawn (`data-lesson-art`) hers take their place. */
 .panel-icon[data-pointed=true]{opacity:1;filter:none;background:#fff3c4;border-color:#c2582c;box-shadow:0 0 0 3px #c2582c,0 0 16px 4px #f0b43a99;animation:panel-point 1.3s ease-in-out infinite}
 .panel-icon[data-pointed=true]::after{content:'';position:absolute;left:50%;top:-14px;margin-left:-7px;border:7px solid transparent;border-top:9px solid #c2582c;animation:panel-caret 1.3s ease-in-out infinite}
 @keyframes panel-point{50%{box-shadow:0 0 0 4px #c2582c,0 0 22px 7px #f0b43acc}}
@@ -1192,9 +1113,6 @@ body[data-finale-controls="open"] #hud-right{z-index:61;pointer-events:auto;back
 .panel-icon[data-pointed=true][data-lesson-art=true]{box-shadow:none;animation:none}
 .panel-icon[data-pointed=true][data-lesson-art=true]::after{display:none}
 .panel-icon[data-pointed=true] .lesson-ring-art[data-drawn=true],.panel-icon[data-pointed=true] .lesson-point-art[data-drawn=true]{display:block}
-.lesson-pip canvas{display:none}
-.lesson-pip[data-drawn=true]{position:relative;flex:0 0 20px;height:10px;background:transparent}
-.lesson-pip[data-drawn=true] canvas{display:block;position:absolute;width:20px;height:20px;top:-5px;left:0}
 @media(prefers-reduced-motion:reduce){.lesson-point-art{animation:none}}
 .panel-reason{font-size:12px;color:#f7eed5;background:var(--shade);border:1px solid #8f825b;border-radius:8px;padding:5px 9px;white-space:normal;max-width:24rem}
 /* Travelling (owner, 2026-09-22): the same line as a reason, beside the icons rather than in place of them, so the bar
@@ -1226,7 +1144,7 @@ body[data-finale-controls="open"] #hud-right{z-index:61;pointer-events:auto;back
   /* A phone: a column of portraits, only the chosen person's name beside it, and the main person's work along the bottom
      as on every other screen, scrolling sideways when it will not fit. */
   #hud-left{bottom:auto}
-  #family-panel{flex-basis:100%;max-height:calc(100vh - 290px - var(--lesson-room,0px));max-width:calc(100vw - 24px)}
+  #family-panel{flex-basis:100%;max-height:calc(100vh - 290px);max-width:calc(100vw - 24px)}
   #family-rows{gap:4px}
   .panel-portrait{width:44px;height:44px}
   .panel-attention{left:26px;top:-4px;width:24px;height:24px;font-size:15px}
@@ -1235,16 +1153,15 @@ body[data-finale-controls="open"] #hud-right{z-index:61;pointer-events:auto;back
   .panel-body{max-width:calc(100vw - 80px)}
   .panel-name{max-width:9rem}
   /* The box scrolls sideways here, and a box that scrolls shows nothing drawn outside it. The caret over the pointed
-     icon was already given its room with `padding-top`; the name drawn *under* an icon during a lesson was not, and was
+     icon was already given its room with `padding-top`; the name drawn *under* an icon was not, and was
      cut off entirely at this width (docs/evidence/screen-overlap-390.json). It gets the same treatment below: the box
      drops 30px lower and pads 30px back, so the icons do not move and the name is inside the box that scrolls. */
   .panel-row[data-focused=true] .panel-icons{bottom:34px;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;max-width:calc(100vw - 16px);padding-top:16px;margin-bottom:-16px;padding-bottom:30px}
   /* A phone scrolls the row rather than shrinking it to nothing, so the icons keep their size and the caret over the one
      the step asks for keeps its room inside the scrolling box. */
   .panel-icon{flex:none;width:38px;min-width:38px}
-  /* A phone docks the card and the walk-through at the bottom, which is now where the work is: both move up over the bar. */
+  /* A phone docks the card at the bottom, which is now where the work is: it moves up over the bar. */
   #selection[data-docked]{bottom:118px}
-  #tutorial{bottom:118px}
   /* "Watching Keziah" after a portrait is pressed wrapped the map buttons onto a second line, under the docked card. */
   #map-nav{flex-wrap:nowrap}
   #map-nav button[data-view=follow]{flex:0 1 auto;min-width:0;max-width:7.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1514,12 +1431,12 @@ body[data-placing=true] #site-choose,body[data-placing=true] #survey-choose{left
    - The column was given `100vh - 290px`, a height written down for one screen. It is now the room from where it starts to
      the bar's own measured top (`--phone-column`, written by fitColumn in public/app.js), the way `--column-room` is elsewhere. */
 @media(max-width:760px){
-  #family-panel{max-height:var(--phone-column,calc(100vh - 290px - var(--lesson-room,0px)))}
+  #family-panel{max-height:var(--phone-column,calc(100vh - 290px))}
   .panel-row[data-focused=true] .panel-icons{left:8px;right:8px;transform:none;width:auto;max-width:none;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:60px;justify-content:safe center;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin}
   .panel-icons .panel-icon{min-height:64px}
 }
 
-/* Tips at first meeting (owner, 2026-09-28; public/tips.js, docs/LESSON.md §9). One short line over the map above the action
+/* Tips at first meeting (owner, 2026-09-28; public/tips.js, docs/FIRST_DAYS.md §4). One short line over the map above the action
    bar, clear of the family's column (placed by `placeTip` in public/app.js). The words let every click through to the map;
    only "Got it" takes a press. No z-index of its own, so the person's card and every dialog stand over it, never under it. */
 #tip{position:fixed;left:12px;right:12px;bottom:150px;margin:0 auto;width:fit-content;max-width:min(36rem,calc(100% - 24px));box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 11px;background:#fff7e3;color:#3b3427;border:1px solid #9c8259;border-left:5px solid #4f6b3f;border-radius:7px;box-shadow:0 4px 14px #30291f40;font-size:14px;line-height:1.4;pointer-events:none}
@@ -1638,13 +1555,10 @@ body[data-creating=true] #away>button{min-height:50px;background:#355243;border-
   /* The call's menu stood in the top middle over the person being asked, the card, the land chooser's words and the top row
      of the bar. It goes down the right, under the strip, and stops above the bar. */
   #call-menu{left:auto;right:12px;transform:none;width:min(440px,calc(50% - 48px));max-height:min(72vh,600px,calc(100% - 60px - var(--right-foot,74px)))}
-  body[data-lesson=true] #call-menu{max-height:min(62vh,520px,calc(100% - 18px - var(--lesson-room,116px) - var(--right-foot,74px)))}
   /* Packing the wagon stood over the whole family and the status lines above it - the food and the seed it is packed
      against. The lobby has nothing else down the right. */
   #wagon-load{left:auto;right:12px;top:64px;max-height:calc(100% - 72px - var(--right-foot,74px))}
   /* Short, the card does not scroll as a whole: `#wagon-body` scrolls inside it and "Done packing" keeps its foot. */
-  /* The walk-through stands above the bar, not across its right-hand icons (1024x600). */
-  #tutorial{bottom:calc(var(--bar-room,132px) + 8px)}
   /* The small print about the map, from under the map's buttons (they reach the middle at 1024) to the bottom left, which
      the family's column and the Host's class always stop above. */
   #map-framing{left:12px;transform:none}
@@ -1692,8 +1606,6 @@ body[data-watching=true] #selection-flight,body[data-watching=true] #wagon-open,
 body[data-watching=true] #call-menu,body[data-watching=true] #encounter,body[data-watching=true] #site-choose,body[data-watching=true] #survey-choose,
 body[data-watching=true] #house-plan,body[data-watching=true] #house-plot,body[data-watching=true] #house-placement,body[data-watching=true] #errand,
 body[data-watching=true] #going,body[data-watching=true] #wagon-load{display:none!important}
-/* The journal opens under the guided start's strip rather than over its lower half, where "Show placement controls" was. */
-body[data-lesson=true] #family-journal[data-open=true]{top:max(100px,calc(18px + var(--lesson-room,108px)))}
 /* The sound's panel of sliders opens over the right-hand end of the map's buttons, where "How it ended" stands, rather than
    up from the sound button into the ability bar (it covered four to eight of the bar's icons at every size). */
 #sound-control{position:static}

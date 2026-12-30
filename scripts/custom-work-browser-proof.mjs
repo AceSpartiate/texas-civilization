@@ -100,7 +100,6 @@ try {
     assert.equal(response.status, 200);
   }
   if (await page.locator('#wagon-done').isVisible()) await page.locator('#wagon-done').click();
-  if (await page.locator('#tutorial-skip').isVisible()) await page.locator('#tutorial-skip').click();
   const host = await (await browser.newContext({ viewport: { width: 1366, height: 768 } })).newPage();
   host.on('pageerror', error => errors.push(`host: ${error.message}`));
   await host.goto(`${url}/host#${app.state.hostKey}`);

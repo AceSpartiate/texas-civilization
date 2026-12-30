@@ -7,7 +7,7 @@ import { drawFamous, famousArt } from '/famous-view.js';
 import { ProjectionMotion, GaitClock, clipGait, STRIDE, entityClip, drawnClipName, travelHeading, travelDirection, figureScale, carryingInfantClip, mountedInfantClip, carriedWithRider, mountOf, seatOf, teamDrivenBy, wagonTeams, seatedClip, seatLayout, wagonRigClip, openCoverClip, OPEN_WAGON, rigReach, DrawnHeading, passengersOf, bedLayout, passengerClip, SEAT, walksBeside, drawnAlone, mounted, MOUNTED_HEIGHT, figureOf, alongRoute, drawnHeightsPerSecond, drawnMilesASecond, fadeToward, FADE_STALE_MS, GAIT_CEILING, landRuns, paceMilesASecond, travelMilesATick, travelSight, passBegin, passRide, passStep, sameRoad, PASS_BEFORE_MILES, routeIndexAfter, sameJourney, gaitMilesASecond, trailHolds, walkToward, roundCorners } from '/motion.js';
 import { emptyPauseWords, familyRows, PRESENCE_LABELS, sicknessView, storyView, spotlightBanner } from '/live-page.js';
 import { portraitSetsMain, herdMarkOf, actingOf, iconPress, takenInWords, autoLabel, autoLine, callMenu, callPlan, columnRoom, drawIcon, drawMark, drawPortrait, focusFor, isIdle, leftWords, lifeLine, lifeWord, meetingFor, nameToSave, needsOf, storyLines, panelActions, panelOrder, rankNeeds, requestFor, rowReason, scrollToShow, sickLine, standing, travellingLine, awayLine, armyAwayWords, RENAME_PAUSE_MS, barPerson, lightLoad, loadSpace, larderLevel, larderFill, larderLabel, larderWorse, hungerOf, HUNGER_WORDS, feedsNow, barIcons, nextSteps, goalRoom, WANT_NAMES, plotStage, plotJobFor, plotWorkFor, plotHand, plotHands, keepList, pressHold } from '/family-panel.js';
-import { allowsIcon, lessonAnnouncement, lessonLocks, lessonShowing, lessonWords, lockedNote, pointedKey } from '/lesson.js';
+import { firstDaysCard, showMe } from '/first-days.js';
 import { TIPS, TIP_GAP_MS, tipToShow, tipsToReread } from '/tips.js';
 import { drawMoreIcon, litWorks, moreLabel, moreMemory, namedKeys, shortBar } from '/short-bar.js';
 import { CUE_MARKS, paintMarks } from '/painted-marks.js';
@@ -2024,7 +2024,7 @@ function entityAt(point) { return nearestSpot(drawnNow(drawnAt), point); }
 // public/battle-view.js since 2026-09-25, which replaced `drawFormations` here.
 /**
  * Where on the canvas a speech bubble can be read, at a given height: between whatever stands down the left (the status lines,
- * the family's column, a land chooser) and down the right (the teacher's or Play Solo's controls, the guided start, the
+ * the family's column, a land chooser) and down the right (the teacher's or Play Solo's controls, "First days", the
  * messages, the meeting, the call's menu, a town scene, packing the wagon). `drawSpeech` slides a bubble into it (the overlap
  * proof, owner 2026-09-28: a line of the town's talk was 89% under the land chooser at 1280x800). Read once per frame, and
  * only when a bubble is actually drawn.
@@ -2033,7 +2033,7 @@ function speechRoom(canvas) {
   let boxes = null;
   const measure = () => {
     const frame = canvas.getBoundingClientRect(), k = canvas.width / (frame.width || 1);
-    return [...document.querySelectorAll('#hud-left > *, #site-choose, #survey-choose, #hud-right > *, #lesson, #lesson-resume, #military-notice, #encounter, #call-menu, #town-scene, #wagon-load, #tip, #host-spotlight, #map-tools, #selection, #errand, #auto-ask, #going, .panel-row[data-focused=true] .panel-icons')]
+    return [...document.querySelectorAll('#hud-left > *, #site-choose, #survey-choose, #hud-right > *, #military-notice, #encounter, #call-menu, #town-scene, #wagon-load, #tip, #host-spotlight, #map-tools, #selection, #errand, #auto-ask, #going, .panel-row[data-focused=true] .panel-icons')]
       .filter(one => !one.hidden).map(one => one.getBoundingClientRect()).filter(box => box.width && box.height)
       .map(box => ({ left: (box.left - frame.left) * k, right: (box.right - frame.left) * k, top: (box.top - frame.top) * k, bottom: (box.bottom - frame.top) * k }));
   };
@@ -2646,7 +2646,7 @@ function installMapNavigation() {
     }
     selectedId = hit;
     selectionDismissed = !hit;
-    if (window.__snapshot) { drawWorld(window.__snapshot.world); renderSelection(window.__snapshot.world); renderTutorial(window.__snapshot.world); }
+    if (window.__snapshot) { drawWorld(window.__snapshot.world); renderSelection(window.__snapshot.world); }
   };
   const release = (event, mayTap) => {
     if (!active.has(event.pointerId)) return;
@@ -6355,9 +6355,6 @@ function renderFamilyPanel(world) {
   const land = world.land;
   const house = Boolean(land?.interior?.kind);
   const army = new Set((world.army?.ours || []).map(one => one.id));
-  // The guided start, as the server sent it this tick (public/lesson.js). Absent when there is no lesson, and then nothing
-  // below shuts anything: the panel is exactly what it was.
-  const lesson = lessonShowing(world), lessonNote = lockedNote(lesson);
   for (const [id, row] of panelRows) if (!byId.has(id)) { row.item.remove(); panelRows.delete(id); }
   // Every "!" of the column in one order, the most urgent first, with the time each has left where it will lapse
   // (public/family-panel.js `rankNeeds`, docs/audits/2026-09-28-design.md S33). The rows keep the family's own order.
@@ -6511,14 +6508,11 @@ function renderFamilyPanel(world) {
     const icons = panelActions({ entity, offered, catalogue: choreCache || new Map(), main: focused, homeId, homesteads,
       atHome: entity.location?.siteId === homeId, settable, carry, wants: world.watching ? null : household.wants,
       nameOf: other => { const one = (world.entities || []).find(candidate => candidate.id === other); return one ? one.given || one.name : null; } });
-    // The guided start shuts everything the step does not allow, and rings the one it asks for (public/lesson.js). It is
-    // read here rather than decided here: `allow` is the server's list and the server refuses anything else in words.
-    const shutting = lessonLocks(lesson);
-    const pointed = bar ? pointedKey(lesson, icons) : null;
-    const lessonFor = key => (shutting ? { shut: !allowsIcon(lesson, icons.find(one => one.key === key)), note: lessonNote, pointed: key === pointed } : null);
+    // The one icon "Show me" on the First days list points at (public/first-days.js), until it is pressed or a short while has gone.
+    const pointed = bar && firstDaysPoint?.person === id && Date.now() < firstDaysPoint.until ? firstDaysPoint.key : null;
     // Why this person can do nothing at all, in the server's own words (docs/FAMILY_PANEL.md §14, owner 2026-09-21).
     // `offered` and `entity` are read for the row `panelActions` empties outright - somebody dead or captured - which has
-    // no icon left to carry a reason. A bar the guided start has shut is not this: those icons are still `can`.
+    // no icon left to carry a reason.
     const reason = rowReason(icons, { offered, entity });
     // On a journey the row says Travelling (owner, 2026-09-22: "their icon should say 'Travelling' next to it"). It goes
     // where a reason goes, by §14.1's rule, and it outranks the server's "... is on the road." because it is the same fact
@@ -6550,9 +6544,9 @@ function renderFamilyPanel(world) {
     // short of its hide, a hunt whose rifle is at the war - greyed, with what they want (owner, 2026-09-30; docs/FAMILY_PANEL.md §23).
     // As many goals as two rows of the bar's 80 px columns leave room for, at most six (owner, 2026-09-30: "Keep the bar readable at
     // 1024x600"): the bar is as wide as the screen less the column and its margins (public/style.css), or scrolls on a phone.
-    const pressable = icon => icon.active || (icon.can && (!shutting || allowsIcon(lesson, icon)));
+    const pressable = icon => icon.active || icon.can;
     const phone = innerWidth <= 760;
-    const visibleIcons = barIcons(icons, pressable, shutting ? 0 : phone ? 6 : goalRoom(icons.filter(pressable).length + 1, innerWidth - 220));
+    const visibleIcons = barIcons(icons, pressable, phone ? 6 : goalRoom(icons.filter(pressable).length + 1, innerWidth - 220));
     // Somebody with the men in a fight says why nothing can be asked of them (sim/battle-stage.mjs `heldByBattle`).
     // A baby's bar says what the baby is doing (docs/CHILDREN.md §6): it is given no work, and "too young" is not news.
     const visibleReason = visibleIcons.length ? null : travelling || entity.held || (entity.baby && life) || reason || 'No actions available right now.';
@@ -6578,7 +6572,7 @@ function renderFamilyPanel(world) {
     seen.at(-1).more = row.moreKeys;
     seen.at(-1).moreOpen = Boolean(split.more.length && moreOpen);
     // The food gauge's level too: the ways to food glow on it (`feedsNow`), so a change of level redescribes the icons.
-    const key = JSON.stringify([visibleReason, travelling, visibleIcons, shutting ? [lesson.step, lesson.allow, lesson.shut, pointed] : null, makeMain, Boolean(homeIcon), [...lit], row.moreKeys, moreOpen]);
+    const key = JSON.stringify([visibleReason, travelling, visibleIcons, pointed, makeMain, Boolean(homeIcon), [...lit], row.moreKeys, moreOpen]);
     if (row.iconsKey !== key) {
       row.iconsKey = key;
       row.icons.setAttribute('aria-label', `What ${entity.name} can do`);
@@ -6591,7 +6585,7 @@ function renderFamilyPanel(world) {
       const wanted = shownIcons.length ? shownIcons.map(icon => {
         let button = row.made.get(icon.key);
         if (!button) { button = panelIcon(id, icon); row.made.set(icon.key, button); }
-        describeIcon(button, icon, icon === homeIcon ? null : lessonFor(icon.key), lit.has(icon.key));
+        describeIcon(button, icon, icon.key === pointed, lit.has(icon.key));
         return button;
       }) : [];
       if (!visibleIcons.length) {
@@ -6633,7 +6627,7 @@ function renderFamilyPanel(world) {
 /**
  * The column's foot, measured (docs/FAMILY_PANEL.md §17, owner 2026-09-25: "Fix it"). The column is its own scroll region
  * (`#family-panel`, public/style.css), and here its box is bounded above whatever stands along the bottom - the ability bar,
- * one row or two, as tall as its names make it, lifted during the guided start - by that bar's own measured top, written
+ * one row or two, as tall as its names make it - by that bar's own measured top, written
  * into `--column-room`. It replaces `#hud-left{bottom:200px}`, two heights written down for a bar whose tiles then grew.
  *
  * Measured after the frame's changes, not in the middle of them (one animation frame, coalesced): the bar is hidden while a
@@ -6675,7 +6669,7 @@ function fitColumn() {
   if (bar) barRoomWas = stage.bottom - bar.top;
   else if (barRoomWas !== null) bar = { top: stage.bottom - barRoomWas, left: stage.left, right: stage.right, width: stage.width, height: barRoomWas };
   // How far up from the foot of the screen the bar reaches, for the panels over the map that stop above it rather than run
-  // down over its icons (`--bar-room`: the call's menu, the land choosers, the walk-through, packing the wagon; the overlap
+  // down over its icons (`--bar-room`: the call's menu, the land choosers, packing the wagon; the overlap
   // proof, owner 2026-09-28). While the bar steps aside, the height it last had, as the column keeps it.
   const barRoom = bar ? `${Math.round(stage.bottom - bar.top)}px` : '';
   if (document.body.style.getPropertyValue('--bar-room') !== barRoom) { if (barRoom) document.body.style.setProperty('--bar-room', barRoom); else document.body.style.removeProperty('--bar-room'); }
@@ -6769,8 +6763,6 @@ function renderHostLive(snapshot, host) {
       if (row.waiting) { const waiting = element('span', `${row.waiting} waiting`, 'host-waiting'); waiting.title = `${row.waiting} thing${row.waiting === 1 ? '' : 's'} wait${row.waiting === 1 ? 's' : ''} unanswered on this family`; head.append(waiting); }
       const people = element('ul', '', 'host-people');
       people.append(...row.people.map(person => { const line = element('li', ''); line.append(element('span', `${person.name} `), element('span', person.where)); return line; }));
-      // The guided start, only when the student stopped it or took it back up (owner, 2026-09-22): a line of words, never
-      // a banner, a sound or an alert, and not a live region either - the teacher reads it when they look.
       // A child lost to sickness, counted and not named (the owner, 2026-09-27; sim/host.mjs).
       // And of hunger (owner, 2026-09-30; sim/hunger.mjs): the same count, said apart.
       const children = n => (n === 1 ? 'A child' : `${n} children`);
@@ -6787,7 +6779,7 @@ function renderHostLive(snapshot, host) {
         if (now) hostOpen.add(row.id); else hostOpen.delete(row.id);
         toggle.setAttribute('aria-expanded', String(now)); inside.hidden = !now;
       });
-      item.append(toggle, ...(row.guided ? [element('p', row.guided, 'host-guided')] : []), ...lost, inside);
+      item.append(toggle, ...lost, inside);
       return item;
     }));
   }
@@ -6874,11 +6866,11 @@ function goToPerson(id) {
   selectedId = id; selectionDismissed = false;
   // Out of sight on the road (`unseenOnRoad`): what is waiting on them opens - their card, for the "!" and the story cards - but the
   // camera does not go looking for somebody it cannot draw, and their row is not chosen.
-  if (unseenOnRoad.has(id)) { if (world) { watchChase(world); renderSelection(world); renderTutorial(world); } return; }
+  if (unseenOnRoad.has(id)) { if (world) { watchChase(world); renderSelection(world); } return; }
   // Come in close to whoever is chosen, whatever the zoom was before (`familyView`).
   if (watchedId !== id) followScale = null;
   watchedId = id; manualView = null; fieldWatch = null; panelExpanded = id;
-  if (world) { drawWorld(world); renderFamilyPanel(world); renderSelection(world); renderTutorial(world); }
+  if (world) { drawWorld(world); renderFamilyPanel(world); renderSelection(world); }
 }
 /** What an unseen traveller's row says (owner, 2026-09-29): where they are going, and when they are back in view. */
 function awayWords(world, entity) {
@@ -7310,23 +7302,19 @@ function panelIcon(entityId, icon) {
 /**
  * What an icon says this tick: its name, sentence and note, whether it is open, and whether it glows.
  *
- * `lesson` is how the guided start sees this icon (public/lesson.js): `shut` while the step does not allow it, `pointed`
- * on the one the step is asking for. A shut icon is shut the way a refused one is - dimmed, still focusable, still able
- * to say why - because the student is meant to read it, and because the server refuses it in words either way.
+ * `pointed` is the one "Show me" on the First days list points at: ringed, and otherwise like any other.
  */
-function describeIcon(button, icon, lesson = null, lit = false) {
+function describeIcon(button, icon, pointed = false, lit = false) {
   button.dataset.name = icon.name;
   const label = button.querySelector('.panel-action-name');
   if (button.dataset.confirming !== 'true') setText(label, `${icon.active ? 'Now: ' : ''}${icon.name}`);
   button.dataset.summary = icon.summary;
-  const shut = Boolean(lesson?.shut);
   // Somebody at this already is not refused it: they are doing it, and the popup says so rather than giving the busy reason.
-  const note = icon.active ? 'Doing this now.' : shut ? lesson.note : icon.can ? icon.note : icon.why;
+  const note = icon.active ? 'Doing this now.' : icon.can ? icon.note : icon.why;
   button.dataset.note = note;
   // Refused, but still focusable and hoverable so its reason can be read: `aria-disabled`, not `disabled`.
-  if (icon.can && !shut) button.removeAttribute('aria-disabled'); else button.setAttribute('aria-disabled', 'true');
-  setData(button, 'shut', shut ? 'true' : '');
-  setData(button, 'pointed', lesson?.pointed ? 'true' : '');
+  if (icon.can) button.removeAttribute('aria-disabled'); else button.setAttribute('aria-disabled', 'true');
+  setData(button, 'pointed', pointed ? 'true' : '');
   setData(button, 'lessonArt', String([...button.querySelectorAll('.lesson-ring-art,.lesson-point-art')].every(node => node.dataset.drawn === 'true')));
   // Work somebody on auto is given to wait for (sim/auto.mjs `waitingWork`): sent as it is, the way chosen when it goes.
   setData(button, 'waits', icon.waits ? 'true' : '');
@@ -7345,7 +7333,7 @@ function describeIcon(button, icon, lesson = null, lit = false) {
   const needsKey = needs ? JSON.stringify(needs) : '';
   if ((button.dataset.needs || '') !== needsKey) { button.dataset.needs = needsKey; paintNeeds(button, needs); }
   const needWords = needs ? `Has ${needs.map(need => `${WANT_NAMES[need.want] || need.want} ${need.have} of ${need.need}`).join(', ')}.` : '';
-  button.setAttribute('aria-label', [`${icon.name}.`, icon.summary, note, needWords, lesson?.pointed ? 'This is the step to do now.' : ''].filter(Boolean).join(' '));
+  button.setAttribute('aria-label', [`${icon.name}.`, icon.summary, note, needWords, pointed ? 'This is the one to press.' : ''].filter(Boolean).join(' '));
 }
 /** The strip of what a goal wants along an icon's foot: one bead a want, `data-met` lit or ember, no words (the popup has them). */
 function paintNeeds(button, needs) {
@@ -7529,7 +7517,7 @@ function repaintFamilyPanel() {
     for (const icon of row.made.values()) drawIcon(icon.querySelector('canvas'), icon.dataset.key, { drawSprite, spriteFrame });
     if (row.more) drawMoreIcon(row.more.querySelector('canvas'), { drawSprite, spriteFrame });
   }
-  for (const node of document.querySelectorAll('.lesson-ring-art,.lesson-point-art,.lesson-pip[data-mark]')) paintMark(node, node.dataset.mark);
+  for (const node of document.querySelectorAll('.lesson-ring-art,.lesson-point-art')) paintMark(node, node.dataset.mark);
   if (window.__snapshot) renderFamilyPanel(window.__snapshot.world);
 }
 function renderSelection(world) {
@@ -7652,7 +7640,7 @@ const placement = { boxes: null, observer: null, left: null, top: null, docked: 
 const CARD_WIDTH = 260, CARD_LEAST = 190;
 /**
  * The messages fold to their button while a card has no room beside them (`cardCrowding`, the card's person and the screen's
- * size): on a small window, with the guided start's strip over the top and a land chooser down the left, the card the student
+ * size): on a small window, with a panel over the top and a land chooser down the left, the card the student
  * has just asked for and the messages' invitation wanted the same corner (1024x600, the overlap proof, owner 2026-09-28). The
  * card is what the student pressed; the messages are one press away on their button, and open again when the card closes.
  * A student who opens them anyway has chosen (`crowdingRefused`), and they stay open.
@@ -7671,25 +7659,23 @@ function placementBoxes() {
     family: family && !family.hidden ? family.getBoundingClientRect() : null,
     // The ability bar (owner, 2026-09-21) stands across the bottom middle; the card beside a person is kept off it, as it
     // is kept off the map's own buttons.
-    // "How it ended" and the walk-through stand along the bottom too (the overlap proof, owner 2026-09-28).
-    controls: ['#journal-toggle', '#map-nav', '#sound-control', '#sound-panel:not([hidden])', '#ending-open', '#tutorial', '.panel-row[data-focused=true] .panel-icons'].map(selector => document.querySelector(selector)?.getBoundingClientRect()).filter(box => box?.height),
-    // The guided start's strip is **overhead**, not underfoot: it stands across the top middle, so the card is kept
-    // *below* it rather than above it. Counting it among the controls pushed the card up to the top of the screen and
-    // straight under the strip, which is the one thing that has to stay readable while a step is running (2026-09-21).
-    // Play Solo's Pause and Save, the connection line and the lines the page says (in the column above the family) too.
-    overhead: ['#lesson', '#lesson-resume', '#connection', '#solo-controls', '#session', '#world', '#food', '#supplies', '#field-summary', '#error', '#save-fault', '#lifecycle'].map(selector => document.querySelector(selector)?.getBoundingClientRect()).filter(box => box?.height),
-    // Panels that stand down the right-hand side - the messages, packing the wagon, a town scene, the house plot, the
-    // walk-through - are a wall the card turns back from, as it turns back from the screen's edge. (The messages were a
+    // "How it ended" stands along the bottom too (the overlap proof, owner 2026-09-28).
+    controls: ['#journal-toggle', '#map-nav', '#sound-control', '#sound-panel:not([hidden])', '#ending-open', '.panel-row[data-focused=true] .panel-icons'].map(selector => document.querySelector(selector)?.getBoundingClientRect()).filter(box => box?.height),
+    // Play Solo's Pause and Save, the connection line and the lines the page says (in the column above the family) are overhead: the
+    // card is kept below them.
+    overhead: ['#connection', '#solo-controls', '#session', '#world', '#food', '#supplies', '#field-summary', '#error', '#save-fault', '#lifecycle'].map(selector => document.querySelector(selector)?.getBoundingClientRect()).filter(box => box?.height),
+    // Panels that stand down the right-hand side - the messages, packing the wagon, a town scene, the house plot,
+    // "First days" - are a wall the card turns back from, as it turns back from the screen's edge. (The messages were a
     // roof until 2026-09-28, and a card under a long message had 76px left above the map's buttons at 1280x689.)
     // The Host's column down the right (pace, Recover, the join card, class days, late students) is a wall too: the card for a
     // person standing near the right edge opened under the late students' box, its × covered (test:host-view, 2026-10-03).
-    beside: ['#military-notice', '#wagon-load', '#town-scene', '#house-plot', '#house-placement', '#tutorial', ...HOST_COLUMN].map(selector => document.querySelector(selector)).filter(element => element && !element.hidden).map(element => element.getBoundingClientRect()).filter(box => box.height && box.left > innerWidth / 2),
+    beside: ['#military-notice', '#wagon-load', '#town-scene', '#house-plot', '#house-placement', '#first-days', ...HOST_COLUMN].map(selector => document.querySelector(selector)).filter(element => element && !element.hidden).map(element => element.getBoundingClientRect()).filter(box => box.height && box.left > innerWidth / 2),
     // And on the left, a land chooser standing beside the folded faces (docs/FAMILY_PANEL.md §12.13) is part of the family's side.
     aside: ['#site-choose', '#survey-choose'].map(selector => document.querySelector(selector)).filter(element => element && !element.hidden).map(element => element.getBoundingClientRect()).filter(box => box.height && box.right < innerWidth / 2 + 80),
   };
   if (!placement.observer && typeof ResizeObserver === 'function') {
     placement.observer = new ResizeObserver(() => { placement.boxes = null; });
-    for (const element of [canvas, panel, family, $('#journal-toggle'), $('#map-nav'), $('#ending-open'), $('#tutorial'), $('#lesson'), $('#military-notice'), $('#solo-controls'), $('#wagon-load'), $('#town-scene'), $('#house-plot'), $('#house-placement'), $('#error'), $('#site-choose'), $('#survey-choose'), ...HOST_COLUMN.map(selector => $(selector)), ...document.querySelectorAll('.panel-icons')]) if (element) placement.observer.observe(element);
+    for (const element of [canvas, panel, family, $('#journal-toggle'), $('#map-nav'), $('#ending-open'), $('#first-days'), $('#military-notice'), $('#solo-controls'), $('#wagon-load'), $('#town-scene'), $('#house-plot'), $('#house-placement'), $('#error'), $('#site-choose'), $('#survey-choose'), ...HOST_COLUMN.map(selector => $(selector)), ...document.querySelectorAll('.panel-icons')]) if (element) placement.observer.observe(element);
     window.addEventListener('resize', () => { placement.boxes = null; });
   }
   return placement.boxes;
@@ -7750,8 +7736,7 @@ function positionSelection(world, chosen = selectedEntity(world)) {
   // screen put this card over Family, Follow and Land, and the journal could not be opened (found 2026-09-14). Only what
   // stands below the card itself counts, so a card beside the bar is not held up by the bar.
   const floor = Math.min(rect.height - 8, ...controls.filter(across).map(box => box.top - rect.top));
-  // And never up under the guided start's strip: only the part of it the card would actually stand in front of counts, so
-  // a card out at the right edge is not pushed down for a strip that ends in the middle.
+  // And never up under what stands overhead: only the part of it the card would actually stand in front of counts.
   const roof = Math.max(8, ...overhead.filter(across).map(box => box.bottom - rect.top + 8));
   // And never on the person it is about: on a narrow screen, with the family's column on one side and a panel on the other,
   // beside them can be where they stand. Then it goes above them, or below them, whichever has the room.
@@ -7919,70 +7904,6 @@ function renderReportList(world, reports, describe, heard) {
   }));
 }
 /**
- * The first five minutes, before the teacher has begun.
- *
- * A student who joins early used to be able to do nothing whatever, which taught them that
- * the game is something that happens to them. Now the lobby is where a family gets ready,
- * and this walks a student through doing it: pick somebody, give them a job, understand
- * what the job costs. Every step is a real assignment on their own real family, so a
- * student who finishes the walk-through has not practised - they have started.
- *
- * It cannot show a crop growing, because no clock runs until the teacher begins, and it
- * says so rather than pretending. Skipping is one press and is never asked about again.
- */
-const TUTORIAL = [
-  {
-    id: 'family',
-    // Somebody is always selected - the panel opens on the principal - so a step that
-    // waited for a selection was a step that had already finished before it was read.
-    // It says what is true instead: this is the panel, and it follows whoever you click.
-    title: 'This is your family',
-    text: 'Your family is down the left of the map: father and mother first, then the children, oldest first. Press a face to go to that person on the map; the card beside them follows whoever you choose. The ox and the wagon are yours too.',
-    arriving: 'Your family is on the road in with the wagon, the ox and the horse. When your teacher begins they drive onto their own land, where there is no house yet, and camp by the wagon. Press a face on the left to go to that person.',
-    next: 'Go on',
-  },
-  {
-    id: 'work',
-    title: 'Give them something to do',
-    text: 'The pictures beside each face are what that person can do today: hold the pointer over one to read what it is, and press it to set them to it. It glows while they are at it. Plant the field turns the rows and puts in seed, and it is where a year on this land starts.',
-    doing: 'Waiting for somebody to be set to work.',
-    done: world => entitiesOf(world).some(person => person.chore),
-    // Nobody can start work on the road, so a family still coming in is told what to do once it
-    // is there instead of being left waiting on a step it cannot finish.
-    arriving: 'The pictures beside each face are what that person can do: hold the pointer over one to read what it is. None of it can start on the road: once they are on their land, press one to set somebody to it. Plant the field turns the rows and puts in seed, and it is where a year on this land starts.',
-  },
-  {
-    id: 'cost',
-    title: 'Everything costs something',
-    text: 'Planting spends two of your seed and wears the hoe a little. A worn hoe can be mended; seed that has run out has to be fetched from Gonzales, and that is a long walk from some homesteads. Nothing here is free, and nothing is hidden from you.',
-    next: 'I see',
-  },
-  {
-    id: 'year',
-    title: 'What the land does',
-    text: 'A planted field ripens on its own, and then somebody has to bring the crop in before it is food. Food feeds the family; seed plants the next field. Hunting in the timber brings food without spending seed, and takes most of a day.',
-    next: 'I see',
-  },
-  {
-    id: 'start',
-    title: 'Nothing moves until your teacher begins',
-    text: 'No time is passing yet. Everything you have set out here starts the moment your teacher presses Start — and so does everybody else\u2019s, at the same minute. You can keep changing your mind until then.',
-    arriving: 'No time is passing yet. The moment your teacher presses Start, every family\u2019s wagon starts in along its own track, all at the same minute, and nothing but the farm and the neighbours will need you for the first day.',
-    next: 'Ready',
-  },
-];
-// Remembered per family and per browser, so a reload does not ask again and a student who
-// said no is not asked twice. It is a convenience and nothing depends on it: a browser that
-// refuses storage simply gets the offer again, which is a much smaller harm than nagging.
-const tutorialKey = world => `tr_tutorial_${world?.householdId || 'none'}`;
-function tutorialSeen(world) {
-  try { return localStorage.getItem(tutorialKey(world)) === 'done'; } catch { return false; }
-}
-function rememberTutorial(world) {
-  try { localStorage.setItem(tutorialKey(world), 'done'); } catch { /* a private window is allowed to forget */ }
-}
-let tutorialStep = null;
-/**
  * Rolling for a family. The number comes from the server; the tumbling is only the dice
  * being thrown, and it stops on whatever the server says. The rule turning the number into
  * people is the server's and is not explained here or anywhere a student reads.
@@ -8111,8 +8032,7 @@ $('#roll-family')?.addEventListener('click', async () => {
 /**
  * Packing the wagon (docs/SETTLING_IN.md step 3).
  *
- * Comes after the die and before the walk-through: who the family is decides what it needs, and
- * the walk-through sets people to work with what was packed. Everything on it is the server's -
+ * Comes after the die: who the family is decides what it needs, and it sets to work with what was packed. Everything on it is the server's -
  * the list and each thing's space and words from the catalogue, what is loaded from the family's
  * own household, whether it can still be changed from `world.wagon` - and a change the server
  * refuses is shown in the server's own sentence. The panel is rebuilt only when what it shows has
@@ -8309,7 +8229,7 @@ function houseCard({ shown, quiet = false, title = 'Choose your house', note = '
   const card = $('#house-card'), open = $('#house-open');
   if (!card) return;
   if (card.hidden !== !shown) { card.hidden = !shown; queueColumnFit(); }
-  // The button's own `hidden` follows the card, as the pill's did: what reads `#house-open` (the tips, the guided start) reads it.
+  // The button's own `hidden` follows the card, as the pill's did: what reads `#house-open` (the tips, "First days") reads it.
   if (open.hidden !== !shown) open.hidden = !shown;
   if (!shown) return;
   setData(card, 'quiet', String(quiet));
@@ -8733,262 +8653,69 @@ $('#house-card-icon')?.addEventListener('click', () => { if (!$('#house-open').d
 $('#plot-close')?.addEventListener('click', () => { housePlanOpen = false; if (window.__snapshot) render(window.__snapshot); $('#house-open')?.focus(); });
 $('#house-close')?.addEventListener('click', () => { housePlanOpen = false; if (window.__snapshot) render(window.__snapshot); $('#house-open')?.focus(); });
 /**
- * The guided start over the map (public/lesson.js, owner 2026-09-21): one task at a time, said in the server's words,
- * with no control of its own.
- *
- * The guide button locates an existing control; it never advances a lesson. The world
- * is what says a step is finished. The strip is rewritten
- * only when its words change, because it is redrawn on every tick like everything else on this page.
+ * "First days" (owner, 2026-12-30, "Yes, as the new tutorial"; public/first-days.js, docs/FIRST_DAYS.md): the new student's checklist at the
+ * top right. The server says what is done; this draws it, remembers how the student likes it (the next thing, the whole list, or folded
+ * to one line) for the session, and "Show me" brings them to the button. It locks nothing and sends nothing.
  */
-let lessonKey = null;
-let lessonTarget = null;
-/**
- * How much room the strip is taking, for the one screen where nothing can be put beside it. On a phone the family is a
- * band across the top rather than a column down the side, so the strip and the family want the same place; the column
- * starts below the strip instead, by this much. Zero - the property removed - the moment there is no lesson, so a class
- * that has finished the ten gets its whole screen back.
- */
-const lessonRoom = () => {
-  const panel = $('#lesson');
-  if (!panel || panel.hidden) { document.body.style.removeProperty('--lesson-room'); return; }
-  document.body.style.setProperty('--lesson-room', `${Math.round(panel.getBoundingClientRect().height)}px`);
-};
-addEventListener('resize', lessonRoom);
-/** What a paused game says to its player: a class waits for its teacher; Play Solo's player resumes it themselves. */
-function pausedWords() {
-  return window.__snapshot?.solo ? 'The game is paused. Press Resume, top right, to go on.' : 'The class is paused. Work continues when the teacher resumes.';
+let firstDaysKey = '', firstDaysPoint = null, firstDaysTimer = null;
+const FIRST_DAYS_VIEWS = ['next', 'all', 'folded'];
+const firstDaysStore = () => { try { return sessionStorage; } catch { return null; } };
+// On a phone the family has the top of the screen: the list starts as its one line there.
+let firstDaysView = FIRST_DAYS_VIEWS.find(view => view === firstDaysStore()?.getItem('tr_first_days')) || (innerWidth <= 760 ? 'folded' : 'next');
+function viewFirstDays(view) {
+  firstDaysView = view;
+  try { firstDaysStore()?.setItem('tr_first_days', view); } catch { /* a private window is allowed to forget */ }
+  // The messages stand below the list, wherever that now ends.
+  if (window.__snapshot) { renderFirstDays(window.__snapshot.world); renderMilitaryNotice(window.__snapshot.world); }
 }
-function guideLesson(world) {
-  const lesson = lessonShowing(world), help = $('#lesson-help'), action = $('#lesson-action');
-  lessonTarget = null;
-  action.hidden = true;
-  help.textContent = '';
-  if (!lesson) return;
-  const reveal = (target, label, text) => {
-    lessonTarget = target; action.textContent = label; action.hidden = false; help.textContent = text;
-  };
-  if (world.status === 'paused') { help.textContent = pausedWords(); return; }
-  // A map placement or a question already in progress takes precedence over starting more work.
-  for (const [selector, text] of [
-    ['#site-choose', 'Click a spot inside your land on the map, review the site, then press “Set the house here”.'],
-    ['#survey-choose', 'Click the ground on the map. Review the highlighted place, then confirm it in the placement panel.'],
-    ['#house-plot', 'Choose a house plan here first. Then close the plan and assign someone to gather logs or build.'],
-    ['#house-plan', 'Choose a house here first. Then assign a family member to build it.'],
-  ]) {
-    const panel = $(selector);
-    if (panel && !panel.hidden) {
-      reveal(panel, 'Show placement controls', text); return;
-    }
-  }
-  const asking = world.entities?.find(person => world.household?.members?.includes(person.id) && person.chore?.ask);
-  if (asking) {
-    reveal({ person: asking.id, question: true }, `Answer ${asking.given || asking.name}`, 'Work is waiting for your answer. Open the question to continue.'); return;
-  }
-  if (['order', 'house'].includes(lesson.step) && !world.land?.house && lesson.allow?.includes('plan-house') && !$('#house-open')?.hidden) {
-    reveal({ open: '#house-open' }, 'Choose your house plan', 'Before anyone can build, choose a plan. Then assign an adult to gather materials and build it.'); return;
-  }
-  const rows = [...panelRows.values()].sort((a, b) => Number(b.item.dataset.focused === 'true') - Number(a.item.dataset.focused === 'true'));
-  for (const row of rows) {
-    const buttons = [...row.icons.querySelectorAll('.panel-icon')];
-    const icons = buttons.map(button => ({ key: button.dataset.key, kind: button.dataset.chore ? 'chore' : 'order', can: button.getAttribute('aria-disabled') !== 'true', active: button.dataset.active === 'true' }));
-    const key = pointedKey(lesson, icons);
-    const button = buttons.find(one => one.dataset.key === key);
-    if (button) {
-      const person = world.entities.find(one => one.id === button.dataset.entityId);
-      reveal({ person: button.dataset.entityId, key }, `Show ${button.dataset.name}`, `Select ${person?.given || person?.name || 'your family member'}, then press “${button.dataset.name}” in the bottom bar. This button finds it for you.`);
-      return;
-    }
-  }
-  const busy = world.entities?.find(person => world.household?.members?.includes(person.id) && person.chore);
-  help.textContent = world.status === 'paused' ? pausedWords()
-    : world.land?.arriving ? 'Your wagon is travelling to your land. The next instruction appears when it arrives.'
-    : busy ? `${busy.given || busy.name} is working. Watch their progress, or select another adult to help. A ! beside a portrait means they need an answer.`
-    : 'Select an adult’s portrait, then read the named actions at the bottom. Unavailable actions explain what is missing when selected.';
-}
-$('#lesson-action')?.addEventListener('click', async () => {
-  const target = lessonTarget;
-  if (!target) return;
-  if (target.open) { $(target.open)?.click(); return; }
-  if (target.person) {
-    if (target.question) { openNeed(target.person); return; }
-    await chooseFocus(target.person);
-    goToPerson(target.person);
-    const button = panelRows.get(target.person)?.icons.querySelector(`[data-key="${target.key}"]`);
-    button?.scrollIntoView({ block: 'nearest', inline: 'center' });
-    button?.focus();
-    if (button) showPanelTip(button);
-  } else {
-    target.scrollIntoView({ block: 'nearest' });
-    const control = target.querySelector('button:not([hidden]):not(:disabled)');
-    control?.focus();
-  }
-});
-/**
- * The X on the strip (owner, 2026-09-22: "i should be able to X off the tutorial to stop it and just do what i want";
- * asked who gets it, "Everyone, always"). It asks once, in the strip and in plain words, because the server keeps the
- * stop for good (sim/lesson.mjs `stopLesson`). The page decides nothing: it sends `stop-lesson`, and the strip goes when
- * the next snapshot arrives without a lesson, exactly as it does for a family that finished the ten.
- */
-let lessonStopping = false;
-function askStopLesson(asking) {
-  const ask = $('#lesson-stop-ask');
-  if (!ask || ask.hidden === !asking) return;
-  ask.hidden = !asking;
-  $('#lesson-stop').setAttribute('aria-expanded', String(asking));
-  if (!asking) $('#lesson-stop-words').textContent = 'Stop the guided start? You won’t be walked through the rest. For five minutes, a “Resume tutorial” button can bring it back.';
-  lessonRoom();
-}
-$('#lesson-stop')?.addEventListener('click', () => {
-  const asking = $('#lesson-stop-ask').hidden;
-  askStopLesson(asking);
-  (asking ? $('#lesson-stop-no') : $('#lesson-stop'))?.focus();
-});
-$('#lesson-stop-no')?.addEventListener('click', () => { askStopLesson(false); $('#lesson-stop')?.focus(); });
-$('#lesson-stop-yes')?.addEventListener('click', async () => {
-  if (lessonStopping) return;
-  lessonStopping = true; $('#lesson-stop-yes').disabled = true;
-  try {
-    await api('/api/command', { id: `cmd-${Math.random().toString(36).slice(2)}${Date.now()}`, action: 'stop-lesson' });
-    // The old walk-through is kept for a family with no lesson; one that has just said "let me do what I want" is not
-    // offered it in the lesson's place.
-    if (window.__snapshot) { rememberTutorial(window.__snapshot.world); tutorialStep = 'gone'; }
-    askStopLesson(false);
-  } catch (error) {
-    $('#lesson-stop-words').textContent = error.message;
-  } finally {
-    lessonStopping = false; $('#lesson-stop-yes').disabled = false;
-  }
-});
-/**
- * "Resume tutorial" (owner, 2026-09-22: "show a small 'Resume tutorial' button for five real minutes from the original
- * dismissal, including across reloads"). The server says whether there is an offer and how many milliseconds are left of
- * it (`world.lessonResume`, sim/lesson.mjs `lessonResumeOffer`); the page counts that down on its own clock from the
- * moment it heard it, so the button goes when the window does even while the class is paused and no snapshot comes, and a
- * Chromebook whose clock is wrong makes no difference. The earliest deadline heard for one window is kept: a page drawn
- * again from an older snapshot cannot stretch it. The press only asks; the strip comes back when the server's next
- * snapshot carries the lesson.
- */
-let resumeUntil = null, resumeDeadline = Infinity, resumeTimer = null, lessonResuming = false;
-function renderLessonResume(world) {
-  const button = $('#lesson-resume');
-  if (!button) return;
-  const offer = world?.role !== 'host' && !lessonShowing(world) ? world?.lessonResume : null;
-  clearTimeout(resumeTimer); resumeTimer = null;
-  if (!offer || !(offer.ms > 0)) { button.hidden = true; resumeUntil = null; resumeDeadline = Infinity; return; }
-  if (offer.until !== resumeUntil) { resumeUntil = offer.until; resumeDeadline = Infinity; }
-  resumeDeadline = Math.min(resumeDeadline, performance.now() + offer.ms);
-  const left = resumeDeadline - performance.now();
-  button.hidden = left <= 0;
-  if (left > 0) resumeTimer = setTimeout(() => { button.hidden = true; }, left);
-}
-$('#lesson-resume')?.addEventListener('click', async () => {
-  if (lessonResuming) return;
-  lessonResuming = true; $('#lesson-resume').disabled = true;
-  try {
-    await api('/api/command', { id: `cmd-${Math.random().toString(36).slice(2)}${Date.now()}`, action: 'resume-lesson' });
-  } catch (error) {
-    say(error.message);
-  } finally {
-    lessonResuming = false; $('#lesson-resume').disabled = false;
-  }
-});
-function renderLesson(world) {
-  renderLessonResume(world);
-  const panel = $('#lesson');
+function renderFirstDays(world) {
+  const panel = $('#first-days'), card = firstDaysCard(world);
   if (!panel) return;
-  const words = lessonWords(lessonShowing(world) || (world.role !== 'host' && world.lesson?.done ? world.lesson : null));
-  document.body.dataset.lesson = String(Boolean(words));
-  // The X is on a running step only: the closing card goes away by itself, and there is nothing left to stop.
-  const stoppable = Boolean(lessonShowing(world));
-  $('#lesson-stop').hidden = !stoppable;
-  if (!stoppable) askStopLesson(false);
-  if (!words) { panel.hidden = true; lessonKey = null; lessonRoom(); return; }
-  panel.hidden = false;
-  guideLesson(world);
-  const key = JSON.stringify(words);
-  if (lessonKey === key) { lessonRoom(); return; }
-  lessonKey = key;
-  $('#lesson-step').textContent = words.eyebrow;
-  $('#lesson-title').textContent = words.title;
-  $('#lesson-says').textContent = words.says;
-  $('#lesson-did').textContent = words.did;
-  $('#lesson-did').hidden = !words.did;
-  // One pip a step, filled up to where the world says the student is. Type only: it repeats the numbers already said.
-  const pips = $('#lesson-pips');
-  if (words.of && pips.children.length !== words.of) pips.replaceChildren(...Array.from({ length: words.of }, () => panelMark('span', '', 'lesson-pip', 'lesson-pip')));
-  if (!words.of) pips.replaceChildren();
-  [...pips.children].forEach((pip, at) => { setData(pip, 'done', String(at < words.done)); paintMark(pip, at < words.done ? 'lesson-pip-done' : 'lesson-pip'); });
-  // Said once, as a status, for somebody who cannot see the ring round the icon.
-  $('#lesson-read').textContent = lessonAnnouncement(words);
-  lessonRoom();
+  if (panel.hidden !== !card) { panel.hidden = !card; placement.boxes = null; }
+  if (!card) { firstDaysKey = ''; return; }
+  const canShow = Boolean(card.next && firstDaysTarget(world, card.next.id));
+  const key = JSON.stringify([card, firstDaysView, canShow]);
+  if (key === firstDaysKey) return;
+  firstDaysKey = key;
+  panel.dataset.view = firstDaysView;
+  $('#first-days-count').textContent = card.finished ? 'All done' : `${card.done} of ${card.of}`;
+  $('#first-days-toggle').setAttribute('aria-expanded', String(firstDaysView === 'all'));
+  const next = $('#first-days-next');
+  next.querySelector('strong').textContent = card.next?.name || 'Your farm is up and running';
+  next.querySelector('p').textContent = card.next?.how || 'You know your way around now. The rest is up to your family.';
+  $('#first-days-show').hidden = !canShow;
+  $('#first-days-list').replaceChildren(...card.items.map(item => {
+    const line = element('li', '');
+    line.dataset.id = item.id; line.dataset.done = String(item.done); line.dataset.next = String(item.id === card.next?.id);
+    const tick = element('span', '', 'first-days-tick'); tick.setAttribute('aria-hidden', 'true');
+    line.append(tick, element('span', item.name), element('span', item.done ? ' (done)' : '', 'sr-only'));
+    return line;
+  }));
+  const says = `First days: ${$('#first-days-count').textContent}. ${card.next ? `Next: ${card.next.name}.` : ''}`;
+  if ($('#first-days-read').textContent !== says) $('#first-days-read').textContent = says;
 }
-/**
- * Whether the guided start shuts one action now, for a control that is not an icon on the ability bar (public/lesson.js).
- * The same reading as the bar's, so the two cannot disagree; the server refuses either of them in words regardless.
- */
-function shutByLesson(world, key, kind = 'order') {
-  const lesson = lessonShowing(world);
-  return lessonLocks(lesson) && !allowsIcon(lesson, { key, kind });
+/** What "Show me" would bring the student to now, from the server's own list of who can do what, the person on the bar first. */
+function firstDaysTarget(world, id) {
+  const chores = new Map((world.entities || []).map(entity => [entity.id, entity.chore?.id]));
+  const rows = Object.entries(world.work || {}).map(([person, list]) => ({ id: person, icons: (list || []).map(entry => ({ key: entry.id, can: entry.can, active: chores.get(person) === entry.id })) }))
+    .sort((a, b) => Number(b.id === panelExpanded) - Number(a.id === panelExpanded));
+  const target = showMe(world, id, rows);
+  return target?.open && $(target.open)?.hidden !== false ? null : target;
 }
-/**
- * The old skippable walk-through ("New to this?") is not offered either (owner, 2026-09-28: "The starting tutorial needs to be
- * removed for now. We'll redo it from scratch later."). It was offered to every family with no guided start, which with the
- * guided start switched off (sim/lesson.mjs `LESSON_ENABLED`) would have been every family. The tips at first meeting
- * (public/tips.js) are the only guidance a new student is given now.
- * ceiling: off for everybody; the owner's rework of the tutorial replaces both.
- */
-const OLD_WALKTHROUGH_OFFERED = false;
-function renderTutorial(world) {
-  const panel = $('#tutorial');
-  if (!OLD_WALKTHROUGH_OFFERED) { if (panel) panel.hidden = true; return; }
-  // A rider standing in the yard outranks a lesson in how to hold a hoe, and the two use
-  // the same corner of the screen.
-  // The die comes first: the walk-through sets people to work, and a family that has been
-  // set to work can no longer be rolled.
-  // The offered walk-through is the old, skippable one. Where the server is leading the class itself (`world.lesson`),
-  // it is not offered at all: two lessons at once is worse than either.
-  const busy = world.role === 'host' || !world.householdId || world.encounter?.status === 'open' || familyCache?.canRoll || ['rolling', 'rolled'].includes(rollState) || wagonOpen || housePlanOpen
-    || Boolean(lessonShowing(world))
-    // The house site comes before the walk-through's work: it waits until the family has said where the house stands.
-    || Boolean(world.land?.choosingSite);
-  if (busy || tutorialStep === 'gone' || (tutorialStep === null && tutorialSeen(world))) { panel.hidden = true; return; }
-  panel.hidden = false;
-  if (tutorialStep === null) {
-    $('#tutorial-step').textContent = world.status === 'lobby' ? 'BEFORE THE CLASS BEGINS' : 'ANY TIME';
-    $('#tutorial-title').textContent = 'New to this?';
-    $('#tutorial-text').textContent = world.land?.arriving
-      ? 'A short walk-through shows you your family and what they can do once they are on their land. It takes about a minute.'
-      : 'A short walk-through sets your family up for the day. It takes about a minute, and what you do in it is real: your family will be at work when the class starts.';
-    $('#tutorial-doing').hidden = true;
-    $('#tutorial-next').textContent = 'Show me how';
-    $('#tutorial-skip').textContent = 'No thanks, let me get on with it';
-    return;
-  }
-  const step = TUTORIAL[tutorialStep];
-  if (!step) { panel.hidden = true; return; }
-  const onTheRoad = Boolean(world.land?.arriving && step.arriving);
-  const satisfied = onTheRoad || !step.done || step.done(world);
-  $('#tutorial-step').textContent = `STEP ${tutorialStep + 1} OF ${TUTORIAL.length}`;
-  $('#tutorial-title').textContent = step.title;
-  $('#tutorial-text').textContent = onTheRoad ? step.arriving : step.text;
-  // What the step is waiting for, in the step's own words, and only while it is waiting.
-  $('#tutorial-doing').hidden = satisfied || !step.doing;
-  $('#tutorial-doing').textContent = step.doing || '';
-  $('#tutorial-next').textContent = tutorialStep === TUTORIAL.length - 1 ? 'Finish' : step.next || 'Next';
-  $('#tutorial-next').disabled = !satisfied;
-  $('#tutorial-skip').textContent = 'Skip the rest';
-}
-$('#tutorial-next')?.addEventListener('click', () => {
-  tutorialStep = tutorialStep === null ? 0 : tutorialStep + 1;
-  if (tutorialStep >= TUTORIAL.length) {
-    tutorialStep = 'gone';
-    if (window.__snapshot) rememberTutorial(window.__snapshot.world);
-  }
-  if (window.__snapshot) renderTutorial(window.__snapshot.world);
-});
-$('#tutorial-skip')?.addEventListener('click', () => {
-  tutorialStep = 'gone';
-  if (window.__snapshot) { rememberTutorial(window.__snapshot.world); renderTutorial(window.__snapshot.world); }
+$('#first-days-toggle')?.addEventListener('click', () => viewFirstDays(firstDaysView === 'next' ? 'all' : 'next'));
+$('#first-days-fold')?.addEventListener('click', () => { viewFirstDays('folded'); $('#first-days-toggle').focus({ preventScroll: true }); });
+$('#first-days-show')?.addEventListener('click', async () => {
+  const world = window.__snapshot?.world, next = world?.firstDays?.next, target = next && firstDaysTarget(world, next);
+  if (!target) return;
+  if (target.open) { $(target.open).click(); return; }
+  // Ringed for a quarter of a minute, or until something else is asked for: long enough to look down and find it.
+  firstDaysPoint = { ...target, until: Date.now() + 15000 };
+  clearTimeout(firstDaysTimer); firstDaysTimer = setTimeout(() => { firstDaysPoint = null; if (window.__snapshot) renderFamilyPanel(window.__snapshot.world); }, 15100);
+  await chooseFocus(target.person);
+  goToPerson(target.person);
+  const button = panelRows.get(target.person)?.icons.querySelector(`[data-key="${target.key}"]`);
+  button?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  button?.focus({ preventScroll: true });
 });
 
 // The meeting. Opened by hand and never by the renderer: taking the screen away from a
@@ -9099,11 +8826,11 @@ function renderMilitaryNotice(world) {
 function placeMilitaryNotice() {
   const panel = $('#military-notice');
   if (!panel || panel.hidden) return;
-  // Below the guided start and below an open land chooser, never over either one's words or buttons (panels proof, 390px).
+  // Below "First days" and below an open land chooser, never over either one's words or buttons (panels proof, 390px).
   // And below the story cards at the head of the family's column (the neighbours', the house's), which on a phone run across under
   // the status lines where this card starts: never over their buttons (the overlap proof, story cards at 400 px, 2026-09-29).
   // On a wider screen the column is on the other side and the stretch test below leaves it out.
-  const above = ['#lesson', '#lesson-resume', '#site-choose', '#survey-choose', '#family-cards'].map(selector => $(selector)).filter(one => one && !one.hidden && one.getBoundingClientRect().height > 1);
+  const above = ['#first-days', '#site-choose', '#survey-choose', '#family-cards'].map(selector => $(selector)).filter(one => one && !one.hidden && one.getBoundingClientRect().height > 1);
   // Only what stands in the notice's own stretch of the screen: a land chooser beside the faces on the left no longer pushes
   // the messages on the right down onto the bar (the overlap proof, 1024x600, 2026-09-28). A phone's notice is as wide as
   // the screen, so there everything counts.
@@ -9208,7 +8935,7 @@ $('#military-go')?.addEventListener('click', async () => {
   else openNeed(notice.entityId, ['sighting', 'call'].includes(notice.kind) ? notice.kind : null);
 });
 /**
- * Tips at first meeting (owner, 2026-09-28: "Short tips at first meeting"; public/tips.js, sim/tips.mjs, docs/LESSON.md §9).
+ * Tips at first meeting (owner, 2026-09-28: "Short tips at first meeting"; public/tips.js, sim/tips.mjs, docs/FIRST_DAYS.md §4).
  * One short tip at a time, over the map above the action bar - or, for the town errand, at the top of the errand's own list -
  * the first time its thing is on this student's screen. It blocks nothing: the words let clicks through to the map, and only
  * "Got it" takes a press. Put away by "Got it" or by Escape on it, or retired when its thing goes while it stands; either way
@@ -9354,7 +9081,7 @@ function placeTipFor(world, { hidden = false } = {}) {
  * seen - and stands again at the next render with room for it, as it already did for the town errand (public/tips.js
  * `tipToShow`, which also puts the store's own tip inside the errand).
  */
-const TIP_CLEAR_OF = ['#selection', '#call-menu', '#encounter', '#military-notice', '#lesson', '#lesson-resume', '#tutorial',
+const TIP_CLEAR_OF = ['#selection', '#call-menu', '#encounter', '#military-notice', '#first-days',
   '#errand', '#going', '#site-choose', '#survey-choose', '#wagon-load', '#house-plan', '#house-plot', '#house-placement', '#town-scene',
   '#interior', '#ending', '#family-journal[data-open=true]', '#ask-neighbours',
   // And the status lines at the top left, which can run wider than the column (a long supplies line; the overlap proof, 2026-09-29).
@@ -9447,9 +9174,9 @@ for (const selector of ['#tip', '#errand-tip']) {
   });
 }
 /**
- * The Tips button and its list (owner, 2026-09-29, triage D16 "Tips button"; public/tips.js `tipsToReread`, docs/LESSON.md §9):
+ * The Tips button and its list (owner, 2026-09-29, triage D16 "Tips button"; public/tips.js `tipsToReread`, docs/FIRST_DAYS.md §4):
  * every first-meeting tip this student has put away, latest first, to read again. It gates nothing - it shows no tip again,
- * sends nothing, and never names "Resume tutorial" - so the suspended guided start cannot come back through it. The button is
+ * sends nothing. The button is
  * there once a tip has been put away, on a family's own page (never the Host's, never while watching another family); the list
  * opens above the map's buttons where the sound's sliders do, one of the two at a time, and closes on its ×, the button again,
  * or Escape, which gives the keyboard back to the button.
@@ -10151,7 +9878,7 @@ function render(snapshot) {
   renderWatching(snapshot.world);
   window.__snapshot = snapshot;
   // For a proof that changes the snapshot in the page's hand and needs it drawn without waiting for a tick - a lobby does
-  // not tick at all (scripts/support/lesson-stub.mjs). Nothing in the page ever calls it.
+  // not tick at all. Nothing in the page ever calls it.
   window.__render = render;
   window.__received.push({ revision: snapshot.revision, tick: snapshot.world.tick });
   if (window.__received.length > 2000) window.__received.shift();
@@ -10235,7 +9962,7 @@ function render(snapshot) {
   // The lone parent's path: the ability at the head of the family's column while it is offered, and the scenes once pressed.
   renderAskNeighbours(world, { hidden: Boolean(creating) });
   courtshipScenes.update(creating ? null : world);
-  renderInteriorPanel(world); renderHousehold(world); renderKnowledge(world); renderEncounter(world); renderFamilyRoll(world); renderWagonLoad(world); renderHousePlan(world); renderSite(world); renderSurvey(world); renderLesson(world); renderMilitaryNotice(world); renderTutorial(world);
+  renderInteriorPanel(world); renderHousehold(world); renderKnowledge(world); renderEncounter(world); renderFamilyRoll(world); renderWagonLoad(world); renderHousePlan(world); renderSite(world); renderSurvey(world); renderFirstDays(world); renderMilitaryNotice(world); 
   renderPanelBackdrop();
   // After the panels, so the tip is placed above the bar as it is drawn this time; never over the curtain of making a family.
   // Nor over the lone parent's scenes, which are the whole screen while they last (public/courtship.js).
@@ -10347,10 +10074,7 @@ function renderScreenMoments() {
   const game = $('#game')?.getBoundingClientRect();
   if (!faces.length || !game) return;
   document.body.style.setProperty('--place-left', `${Math.round(Math.max(...faces.map(box => box.right)) - game.left + 8)}px`);
-  // And never under the guided start's strip, which at 1024 wraps deep enough to reach the faces' own top: the first
-  // turn of this stood the site panel 51px inside the strip there, and `npm run test:panels` refused it.
-  const strip = $('#lesson') && !$('#lesson').hidden ? $('#lesson').getBoundingClientRect() : null;
-  const top = Math.max(Math.min(...faces.map(box => box.top)), strip && strip.height > 1 ? strip.bottom + 8 : 0);
+  const top = Math.min(...faces.map(box => box.top));
   document.body.style.setProperty('--place-top', `${Math.round(top - game.top)}px`);
 }
 // The dim is pressed to close, which is what a student tries first. The wagon is not closed this way: what it packs is
@@ -10579,7 +10303,7 @@ document.addEventListener('click', async event => {
     const world = window.__snapshot?.world;
     const mine = world && entitiesOf(world).some(entity => entity.id === selectedId);
     if (mine) { if (watchedId !== selectedId) followScale = null; watchedId = selectedId; manualView = null; }
-    if (world) { drawWorld(world); renderSelection(world); renderTutorial(world); }
+    if (world) { drawWorld(world); renderSelection(world); }
     return;
   }
   // A portrait on the family panel does exactly what their star does (owner, 2026-09-29: *"When clicking on a character portrait

@@ -36,7 +36,6 @@ import { asMain } from './support/main-person.mjs';
 import { sendTheWay } from './support/going.mjs';
 // docs/LESSON.md (owner, 2026-09-21): while the guided beginning runs the server allows one step's work and refuses the
 // rest. §11, which this proves, is about the farm a student already has the run of. See `housedClass` below.
-import { taught } from '../tests/support/settled.mjs';
 
 import { openMore, openMoreEverywhere } from './support/short-bar.mjs';
 const require = createRequire(import.meta.url);
@@ -55,21 +54,12 @@ async function pressMark(page, id, how = 'click') {
 const shot = async (page, name) => { const path = `docs/evidence/family-commands-${name}.png`; await page.screenshot({ path }); shots.push(path); };
 
 /**
- * Every family housed, and every family past the guided beginning.
- *
- * `taught` is the whole of the second line, and it is not a convenience. §11 is about the run of a farm the student
- * already has: one press a person, the whole family at work at once. The guided beginning (docs/LESSON.md, owner
- * 2026-09-21) deliberately forbids exactly that while it runs - one task at a time, and `applyAction` refuses the rest in
- * words - so this section, written in September 16's world, measured a rule September 21 replaced. What it read as was
- * "only 2 people could be given work": the first order finished the *order* step, the *house* step was already done
- * because these cabins stand, and the family landed on *survey*, whose one allowed work wants a place chosen on the map -
- * which this section deliberately never does. Nothing was wrong with the game. A family whose house is up and whose
- * lesson is over is the state every student reaches and the state §11 describes, so the class starts there.
+ * Every family housed: §11 is about the run of a farm the student already has - one press a person, the whole family at work at once.
  */
 function housedClass(seed, playerCount) {
   const world = createGonzalesWorld(seed, playerCount);
   for (const household of Object.values(world.households)) household.improvements = { ...(household.improvements || {}), cabin: 'sound' };
-  return taught(world);
+  return world;
 }
 /**
  * A class on the real land, played in process to the morning its settlement's call reaches hh-1 - the one call a family may
@@ -138,7 +128,7 @@ try {
   // The family's last name and how the parents look, asked for after the roll (owner, 2026-09-17).
   await meetFamily(page);
   // Put away if they are there; a card that goes by itself between the asking and the pressing is not a failure.
-  for (const button of ['#wagon-done', '#tutorial-skip']) {
+  for (const button of ['#wagon-done']) {
     if (await page.locator(button).isVisible()) await page.locator(button).click({ timeout: 5000 }).catch(() => {});
   }
   await page.locator('#family-panel').waitFor({ state: 'visible' });
@@ -235,8 +225,6 @@ try {
   // beginning standing here would shut every work but one step's and the count below would read as a small family rather
   // than as a gate (which is what it read as from 2026-09-21 until this line was written). `housedClass` teaches them
   // first; this is the check that it kept doing so.
-  assert.equal(await page.evaluate(() => window.__snapshot?.world.lesson ?? null), null,
-    'a guided beginning is running on this family, so it is gated to one step’s work and §11 cannot be measured here');
   // Who the panel shows idle before anybody is given anything.
   measured.idleBeforeOrders = (await page.evaluate(() => window.__familyPanel)).filter(row => row.idle).map(row => row.id);
   // One press a person, top to bottom. The principal goes to work about the place; the next grown person to town to buy a
@@ -404,7 +392,7 @@ try {
   await page.waitForFunction(() => (document.querySelector('#error')?.textContent || '').trim().length > 0, null, { timeout: 10000 })
     .catch(async error => { console.log('the stale order sent no refusal:', JSON.stringify(stale), JSON.stringify(await page.evaluate(() => ({ open: ['#survey-choose', '#site-choose', '#going', '#errand', '#house-plan', '#selection'].filter(s => document.querySelector(s) && !document.querySelector(s).hidden), error: document.querySelector('#error')?.textContent })))); throw error; });
   stale.server = (await page.locator('#error').textContent()).trim();
-  assert.doesNotMatch(stale.server, /^Not yet/, 'the lesson refused it, not the person’s work');
+  assert.doesNotMatch(stale.server, /^Not yet/, 'it was refused for something other than the person’s work');
   assert.equal(world().entities[busyId].chore?.id, choreBefore, `${busyId}'s work changed on a refused order`);
   stale.chore = choreBefore;
   // The hand-made icon taken off again: the bar is left as the page drew it for everything after this.
@@ -586,7 +574,6 @@ try {
   await page.reload();
   await page.waitForFunction(() => window.__snapshot?.world.householdId === 'hh-1');
   await page.waitForFunction(id => document.querySelector(`.panel-row[data-entity-id="${id}"]`)?.dataset.focused === 'true', mother, { timeout: 15000 });
-  if (await page.locator('#tutorial-skip').isVisible()) await page.locator('#tutorial-skip').click({ timeout: 5000 }).catch(() => {});
   // Since 2026-09-29 the card beside a person opens only for a matter (docs/FAMILY_PANEL.md): who is chosen is `__selected`.
   await page.waitForFunction(id => window.__selected === id && !(document.querySelector('#selection')?.dataset.entityId && document.querySelector('#selection')?.dataset.entityId !== id), mother, { timeout: 10000 });
   ok('after a reload the same person is starred, and with nobody chosen it is they who are chosen');
@@ -635,7 +622,6 @@ try {
   await meetFamily(small);
   await small.waitForFunction(() => window.__snapshot?.world.householdId === 'hh-1');
   await small.locator('#family-panel').waitFor({ state: 'visible' });
-  if (await small.locator('#tutorial-skip').isVisible()) await small.locator('#tutorial-skip').click({ timeout: 5000 }).catch(() => {});
   // An offer waiting, so the "!" is on the phone too.
   await offerFromNeighbour({ food: 1 }, { seed: 1 });
   await small.waitForFunction(id => !document.querySelector(`.panel-row[data-entity-id="${id}"] .panel-attention`)?.hidden, tradedWith, { timeout: 15000 });
@@ -705,7 +691,6 @@ try {
   await page2.waitForFunction(() => window.__snapshot?.world.status === 'running');
   await meetFamily(page2);
   if (await page2.locator('#wagon-done').isVisible()) await page2.locator('#wagon-done').click({ timeout: 5000 }).catch(() => {});
-  if (await page2.locator('#tutorial-skip').isVisible()) await page2.locator('#tutorial-skip').click({ timeout: 5000 }).catch(() => {});
   await page2.locator('#family-panel').waitFor({ state: 'visible' });
   // The call came with the rider who brought San Felipe's word, and waits until he has gone (one rider, one visit:
   // sim/encounters.mjs `questionWaits`, FIC-GONZ-909); until then nobody is marked for it. He is let go as the student lets
@@ -750,7 +735,6 @@ try {
   await meetFamily(small2);
   await small2.waitForFunction(() => window.__snapshot?.world.householdId === 'hh-1');
   await small2.locator('#family-panel').waitFor({ state: 'visible' });
-  if (await small2.locator('#tutorial-skip').isVisible()) await small2.locator('#tutorial-skip').click({ timeout: 5000 }).catch(() => {});
   await small2.waitForFunction(id => !document.querySelector(`.panel-row[data-entity-id="${id}"] .panel-attention`)?.hidden, opener, { timeout: 15000 });
   await pressMark(small2, opener, 'tap');
   await small2.waitForFunction(() => !document.querySelector('#call-menu').hidden, null, { timeout: 5000 });

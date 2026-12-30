@@ -12,8 +12,8 @@
 // the garden offered only to help (it stays on the bar of the one whose work it is). Everything else stays, so a work the game adds
 // later stands on the bar until somebody decides it can wait. And **never behind "More"**, whatever it is:
 // - a work the person is doing, or the server marks active (it glows: the student or auto set them to it);
-// - a work that glows for another reason - the house's cue (`cue`), a way to food while the food is low (`feeds`), the step the
-//   guided start points at;
+// - a work that glows for another reason - the house's cue (`cue`), a way to food while the food is low (`feeds`), the job
+//   "Show me" on the First days list points at;
 // - a work a tip, a story card or a refusal names (`named`): the play-through found the house card saying "assign Build house"
 //   with no such button on the screen, and "More" must never make that worse.
 // When only one icon would wait, nothing waits: a "More" for one icon saves nothing.
@@ -56,7 +56,7 @@ export const FOOD_FIRST = Object.freeze(['harvest-field', 'butcher-hog', 'hunt-l
 const HUNGRY_LEVELS = new Set(['empty', 'weak', 'starving']);
 
 /**
- * The works lit on a person's bar, two at most: the step the guided start points at, the house wanting doing (`cue`), then a way to
+ * The works lit on a person's bar, two at most: the job "Show me" on the First days list points at, the house wanting doing (`cue`), then a way to
  * food while the food is low (`feeds`, public/family-panel.js `feedsNow`) - two ways once the family is out of food or going hungry,
  * and none while this person is at one already. Only what can be pressed is lit, or, where no way to food can be, the first one the
  * family is only short of a thing for. A work being done glows as it always did and is not counted: it says what is, not what to do.
@@ -98,7 +98,7 @@ export function namedKeys(icons = [], texts = []) {
 /**
  * The bar, split: `shown` stands on the bar, `more` waits behind "More", each in the bar's own order. `icons` are what the bar was
  * going to draw (`barIcons`); `named` the keys something on the screen names (`namedKeys`, and the house card's work);
- * `glows(icon)` whether the page lights it for a reason of its own (the food gauge's `feedsNow`); `pointed` the guided start's key.
+ * `glows(icon)` whether the page lights it for a reason of its own (the food gauge's `feedsNow`); `pointed` the job "Show me" points at.
  */
 export function shortBar(icons = [], { named = new Set(), glows = () => false, pointed = null } = {}) {
   const field = fieldJob(icons);

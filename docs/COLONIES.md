@@ -917,9 +917,7 @@ another family's wagon, no loan of a tool or a horse (owner questions).
   minutes after the rider arrives; `FIC-GONZ-636`): a **played** family's call now lapses after **five real minutes**
   (`CALL_BUDGET_MS`, sim/decision-budget.mjs; `createClassroom({ callBudgetMs })`, `CALL_BUDGET_MS=` for `npm start`),
   counted from when it is put to the family - the moment the rider's word reaches a far family, the gathering for a Gonzales
-  family - on the military questions' clock: not while the Host has paused, kept in the save, and **not while that family's
-  student is still in the guided start** (sim/lesson.mjs `inLesson`, handed in by `stepWorld` as `heldFor`; a student who
-  has closed it with the X is counted from then). On lapse nothing is chosen - nobody turns out and nobody is said to have
+  family - on the military questions' clock: not while the Host has paused, kept in the save (until 2026-12-30 it also waited for a guided start, since removed: docs/FIRST_DAYS.md). On lapse nothing is chosen - nobody turns out and nobody is said to have
   stayed (`lapseCall`: status `expired`, `lapsed: true`) - the journal says *"Nobody from this family answered the
   settlement's call in time, and it lapsed. Nothing was chosen: nobody from the family turned out."*, the card says it
   before (`lapses`) and when nearly out (`pressing`), and a rider still at the gate rides on (`sendOnFrom`). A family nobody

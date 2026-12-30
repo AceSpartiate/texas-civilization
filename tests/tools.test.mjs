@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createSettledWorld, settle, taught } from './support/settled.mjs';
+import { createSettledWorld, settle } from './support/settled.mjs';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction, errandFor, rollFamily, stepWorld, validateWorld } from '../sim/world.mjs';
 import { choreAvailability } from '../sim/chores.mjs';
@@ -21,7 +21,7 @@ import { TOOL_LIFE, addTool, toolCount, wearsOf } from '../sim/tools.mjs';
 import { readSave, writeSave } from '../server/storage.mjs';
 
 function running(seed) {
-  const world = taught(createSettledWorld(seed, 5));
+  const world = createSettledWorld(seed, 5);
   world.status = 'running';
   world.households['hh-1'].played = true;
   return world;
@@ -34,7 +34,7 @@ const person = (world, name) => world.entities[`hh-1-${name}`];
 function rolledMen(seed) {
   const world = createGonzalesWorld(seed, 5);
   rollFamily(world, world.households['hh-1']);
-  taught(settle(world));
+  settle(world);
   world.status = 'running';
   world.households['hh-1'].played = true;
   return world;

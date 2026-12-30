@@ -101,7 +101,7 @@ try {
   // On a Solo game there is no teacher, so the student's own "Done packing" is the Start (server/app.mjs, owner
   // 2026-09-21). Until it is pressed the class sits in the lobby and the family never reaches its land.
   const closeBoxes = async () => {
-    for (const id of ['#journal-close', '#wagon-done', '#tutorial-skip', '#house-close', '#plot-close']) {
+    for (const id of ['#journal-close', '#wagon-done', '#house-close', '#plot-close']) {
       if (await page.locator(id).isVisible().catch(() => false)) await page.locator(id).click().catch(() => {});
     }
   };

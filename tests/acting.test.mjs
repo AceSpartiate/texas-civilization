@@ -20,7 +20,6 @@ import { deedsOf, noteDeed } from '../sim/neighbourly.mjs';
 import { needsOf } from '../public/family-panel.js';
 import { spring, until } from './support/scrape-spring.mjs';
 import { sceneFor } from './support/scrape-scene.mjs';
-import { taught } from './support/settled.mjs';
 
 const view = (world, householdId) => projectWorld(world, householdId, 'student', { includeMap: false });
 const person = (world, household, test) => household.members.map(id => world.entities[id]).find(test);
@@ -41,7 +40,7 @@ function serve(world, man) {
 }
 /** The spring class with this family played and past its guided start. */
 function played(householdId) {
-  const world = taught(spring());
+  const world = spring();
   const household = world.households[householdId];
   household.played = true; delete household.absent;
   return { world, household };
@@ -49,7 +48,7 @@ function played(householdId) {
 const orderedOut = (world, household) => until(world, () => household.flight?.status === 'ordered', 400);
 /** The spring class with the first family of the shape a test needs played and past its guided start. */
 function playedWhere(fits) {
-  const world = taught(spring());
+  const world = spring();
   const household = Object.values(world.households).find(one => fits(world, one));
   assert.ok(household, 'no family of the shape this test needs was rolled, so this proves nothing');
   household.played = true; delete household.absent;

@@ -23,8 +23,8 @@ const INJECTIONS = [
   {
     name: 'the phone column keeps the height written down for one screen, not the room down to the bar',
     file: 'public/style.css',
-    from: '  #family-panel{max-height:var(--phone-column,calc(100vh - 290px - var(--lesson-room,0px)))}\n',
-    to: '  #family-panel{max-height:calc(100vh - 150px - var(--lesson-room,0px))}\n',
+    from: '  #family-panel{max-height:var(--phone-column,calc(100vh - 290px))}\n',
+    to: '  #family-panel{max-height:calc(100vh - 150px)}\n',
   },
   {
     name: 'the page never measures the phone column (fitColumn returns on a phone, as it did)',

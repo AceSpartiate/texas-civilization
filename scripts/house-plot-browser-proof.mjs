@@ -57,7 +57,7 @@ try{
  for(let i=2;i<=5;i++)await post('/api/join',{name:`Builder ${i}`,code:app.state.sessionCode});
  // The title screen comes down and the wagon is put away, the way a student does, so the map is what is seen (and shot).
  await meetFamily(page);
- for(const button of ['#wagon-done','#tutorial-skip'])if(await page.locator(button).isVisible())await page.locator(button).click({timeout:5000}).catch(()=>{});
+ for(const button of ['#wagon-done'])if(await page.locator(button).isVisible())await page.locator(button).click({timeout:5000}).catch(()=>{});
  const host=await post('/api/host',{key:app.state.hostKey});await post('/api/command',{id:'plot-proof-start',action:'start'},host.headers.get('set-cookie').split(';')[0]);
  await page.waitForFunction(()=>window.__snapshot.world.status==='running');
  const principal=await page.evaluate(()=>window.__snapshot.world.household.principalId);

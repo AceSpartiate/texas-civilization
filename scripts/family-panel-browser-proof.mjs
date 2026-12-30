@@ -69,7 +69,6 @@ try {
   // The family's last name and how the parents look, asked for after the roll (owner, 2026-09-17).
   await meetFamily(page);
   if (await page.locator('#wagon-done').isVisible()) await page.locator('#wagon-done').click();
-  if (await page.locator('#tutorial-skip').isVisible()) await page.locator('#tutorial-skip').click();
   await page.locator('#family-panel').waitFor({ state: 'visible' });
 
   // ------------------------------------------------------------------------------------------------------------ the order
@@ -375,7 +374,6 @@ try {
   // A new page opens on the title screen; its Begin goes straight to the family already made.
   await tablet.locator('#creation-begin-button').waitFor({ state: 'visible', timeout: 10000 }).then(() => tablet.locator('#creation-begin-button').click()).catch(() => {});
   await tablet.waitForFunction(() => document.body.dataset.creating !== 'true', null, { timeout: 20000 });
-  if (await tablet.locator('#tutorial-skip').isVisible()) await tablet.locator('#tutorial-skip').click();
   await tablet.waitForFunction(id => document.querySelector('.panel-row[data-focused=true]')?.dataset.entityId === id, worker, { timeout: 30000 });
   /** An open icon on the main person's bar that sends an order of its own (not the errand's list or the Neighbours list). */
   // (and not work on the map, which asks for the ground to be tapped: those choosers are their own second step).
@@ -458,7 +456,6 @@ try {
   await meetFamily(small);
   await small.waitForFunction(() => window.__snapshot?.world.householdId === 'hh-1');
   await small.locator('#family-panel').waitFor({ state: 'visible' });
-  if (await small.locator('#tutorial-skip').isVisible()) await small.locator('#tutorial-skip').click();
   // The messages card put away with its own "Keep playing", as a student would: since 2026-09-29 a question to the family (the
   // call, a request) is a story card there as well as the "!" on its row (docs/FAMILY_PANEL.md §20b), and since portrait = star a
   // matter comes up in it rather than in the person card closed below. Open, it is the moment's own alert, 318x212 of a 400 px
@@ -497,7 +494,7 @@ try {
     // (docs/FAMILY_PANEL.md §12.11). Counting the screen it takes into this proof's number would make the number the
     // lesson's rather than the panel's, and would move with whichever step the family happened to reach - which is a
     // flake, not a measurement. So the map's share is asked of the screen the strip leaves.
-    const strip = document.querySelector('#lesson');
+    const strip = document.querySelector('#first-days');
     const stripBottom = strip && !strip.hidden ? box(strip).bottom : 0;
     const openRow = open.length === 1 ? box(open[0]) : null;
     const grid = [];

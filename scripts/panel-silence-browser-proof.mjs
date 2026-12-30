@@ -20,7 +20,6 @@ import { createClassroom } from '../server/app.mjs';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { rollFamily } from '../sim/world.mjs';
 import { meetFamily } from './support/meet-family.mjs';
-import { holdLesson, installLessonStub, stubStep } from './support/lesson-stub.mjs';
 
 // ------------------------------------------------------------------------------------------------ the injections
 // Each is the mistake one check below is written against, in the page's own half of this. `--inject` puts one in, runs
@@ -124,7 +123,6 @@ try {
   const host = await post('/api/host', { key: app.state.hostKey });
   const hostCookie = host.headers.get('set-cookie').split(';')[0];
   const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: SCREEN });
-  await installLessonStub(context);
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(error.message));
 
@@ -136,12 +134,10 @@ try {
   for (let i = 2; i <= 5; i++) await post('/api/join', { name: `Reader ${i}`, code: app.state.sessionCode });
   await meetFamily(page);
   if (await page.locator('#wagon-done').isVisible()) await page.locator('#wagon-done').click();
-  if (await page.locator('#tutorial-skip').isVisible()) await page.locator('#tutorial-skip').click();
   await page.locator('#family-panel').waitFor({ state: 'visible', timeout: 30000 });
   await post('/api/command', { id: 'cmd-start', action: 'start', anyway: true }, hostCookie);
   await page.waitForFunction(() => window.__snapshot?.world.status === 'running', null, { timeout: 20000 });
-  // The family on its own land, with no step of the guided start shutting anything: the bar is the family's own.
-  await holdLesson(page, 'none');
+  // The family on its own land: the bar is the family's own.
   await page.waitForFunction(() => document.querySelector('.panel-row[data-focused=true] .panel-icon:not([aria-disabled=true])'), null, { timeout: 60000 });
 
   /** Every row as the page has it, with what its line says and whether that line is really on the screen. */
@@ -244,24 +240,6 @@ try {
   check(gone.icons === 0, `${gone.name}: a prisoner's row has no icons at all, which is the emptiest bar there is`);
   check(gone.lineShown && gone.line !== null, `${gone.name}: their row still says why - "${gone.line}"`);
   check(gone.sent.includes(gone.line), `${gone.name}: and it is the server's own sentence for them`);
-
-  // ------------------------------------------------------------- a bar the guided start has shut is not an empty bar
-  // The step that asks for nothing at all (`arrive`, `allow: []`) shuts the whole bar. That is not a person with
-  // nothing to do, and the row must not say it is; the icons stay, plainly shut, with the step's own words on them.
-  await holdLesson(page, stubStep(1));
-  const shut = await rowsOf();
-  const shutMain = shut.find(row => row.focused);
-  // Since the owner's action-bar rule of 2026-09-22 (8e6ecd5: the bar draws only what the server and the step allow, and
-  // what is being done now stays, glowing) a shut bar is no longer a row of dimmed icons; this asked for more than four
-  // until 2026-09-26. What it holds now: nothing on the bar can be pressed, nothing refused is drawn, and while the person
-  // is at something the bar still shows it rather than a line saying they can do nothing.
-  check(shutMain.open === 0 && shutMain.greyed === 0 && shutMain.icons === shutMain.active, `the step shuts the whole bar: ${shutMain.icons} icons drawn, ${shutMain.active} of them what they are doing now, ${shutMain.open} open`);
-  check(shutMain.icons === 0 || shutMain.barLine === null, 'a bar the guided start has shut still shows what they are doing, not one line');
-  check(shutMain.line === null, "the main person's row says nothing while a step is shutting their bar");
-  check(shut.filter(row => row.tooYoung).every(row => (row.baby ? (row.lifeShown || row.folded) && row.life === row.lifeSent : row.lineShown && row.line === row.sent[0])),
-    'and in the same tick a child the server really refused still shows their own line');
-  measured.lessonShut = { icons: shutMain.icons, open: shutMain.open, barLine: shutMain.barLine, line: shutMain.line };
-  await holdLesson(page, 'none');
 
   // ----------------------------------------------------- the main person with an empty bar: the line is in the bar
   // Sent to Gonzales, they can do nothing at all until they arrive, and every icon on the bar is refused for that one

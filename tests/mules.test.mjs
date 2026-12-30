@@ -8,7 +8,7 @@
 // takes it with the rest, and the soldiers take it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSettledWorld, settle, taught } from './support/settled.mjs';
+import { createSettledWorld, settle } from './support/settled.mjs';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction, errandFor, goingFor, stepWorld, validateWorld } from '../sim/world.mjs';
 import { modeWith, ridesAHorse, userOf } from '../sim/keeping.mjs';
@@ -23,7 +23,7 @@ import { overtake } from '../sim/road.mjs';
 import { HORSE_SPEED, MODES, MULE_SPEED, WALK_SPEED } from '../sim/travel.mjs';
 
 function running(seed) {
-  const world = taught(createSettledWorld(seed, 5));
+  const world = createSettledWorld(seed, 5);
   world.status = 'running';
   const family = world.households['hh-1'];
   family.played = true;
@@ -180,7 +180,7 @@ test('a mule is no horse where the war asks for one, carries a seat on the famil
 });
 
 test('the flight east takes the mule with the rest, and the soldiers take it', () => {
-  const world = taught(settle(createGonzalesWorld('mules-flight', 5, { map: 'colonies' })));
+  const world = settle(createGonzalesWorld('mules-flight', 5, { map: 'colonies' }));
   world.status = 'running';
   const family = Object.values(world.households).find(one => REFUGES.some(id => world.map.sites[id] && world.map.sites[id].x > world.map.sites[one.homeSiteId].x + 2));
   assert.ok(family, 'no family has a refuge east of it, so this proves nothing');

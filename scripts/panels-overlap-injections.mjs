@@ -13,19 +13,13 @@ import { spawnSync } from 'node:child_process';
 
 const PROOF = 'scripts/panels-browser-proof.mjs';
 const INJECTIONS = [
+  // "First days" (2026-12-30) in place of the guided start's strip: it folds away while a panel that dims the map is open.
   {
-    name: 'the call\'s menu goes back to guessing the strip\'s height, where it covered "Show placement controls" outright at 1024',
+    name: '"First days" stays up while a panel is open, and the two are drawn over each other',
     file: 'public/style.css',
-    from: 'body[data-lesson=true] #call-menu{top:calc(18px + var(--lesson-room,116px));max-height:min(62vh,520px);z-index:15}',
-    to: 'body[data-lesson=true] #call-menu{top:126px;max-height:min(62vh,520px);z-index:15}',
-    expect: '#call-menu is drawn over the guided start',
-  },
-  {
-    name: 'the meeting grows up past the strip again, taking the middle out of the guided start\'s one control',
-    file: 'public/style.css',
-    from: 'max-height:min(70vh,620px,calc(100vh - 82px - var(--lesson-room,0px)));overflow-y:auto',
-    to: 'max-height:min(70vh,620px);overflow-y:auto',
-    expect: '#encounter is drawn over the guided start',
+    from: 'body:has(:is(#house-plan,#house-plot,#house-placement,#auto-ask,#going,#errand,#wagon-load,#call-menu,#encounter,#interior,#town-scene,#hunt-aim,#ending,#finale,#family-roll):not([hidden])) #first-days,',
+    to: 'body:has(:is(#house-plan,#house-plot,#house-placement,#auto-ask,#going,#errand,#wagon-load,#interior,#town-scene,#hunt-aim,#ending,#finale,#family-roll):not([hidden])) #first-days,',
+    expect: 'are drawn over each other',
   },
   // Retired 2026-09-27: "the two placement panels go back to a fixed top on a phone, where the strip covered 'Not now'
   // outright". It is a phone-only rule (`@media (max-width:760px)`), and scripts/panels-browser-proof.mjs has measured only
@@ -35,7 +29,7 @@ const INJECTIONS = [
   {
     name: 'the panel that asks where the house stands is never unhidden - the empty panel this whole file exists to stop reading as clean',
     file: 'public/app.js',
-    from: '  panel.hidden = !choosing || world.role === \'host\';',
+    from: '  panel.hidden = !choosing || Boolean(choosing.away) || world.role === \'host\';',
     to: '  panel.hidden = true;',
     expect: '#site-choose was never drawn',
   },

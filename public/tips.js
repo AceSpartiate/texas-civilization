@@ -1,6 +1,6 @@
-// Tips at first meeting (owner, 2026-09-28, by multiple choice on how the systems after the guided start are taught: "Short
+// Tips at first meeting (owner, 2026-09-28, by multiple choice on how the systems after the first days are taught: "Short
 // tips at first meeting" - the first time each new thing appears, a one-line tip shows what to do and what it costs; nothing
-// blocks play; each tip shown once). docs/LESSON.md §9.
+// blocks play; each tip shown once). docs/FIRST_DAYS.md §4.
 //
 // **What a tip is.** One or two short sentences at a middle-school reading level, drawn over the map above the action bar:
 // what the thing is, what to do about it, and what it costs. It opens nothing, shuts nothing and answers nothing - every
@@ -13,7 +13,7 @@
 // is never sent one, and the projector shows none.
 //
 // It imports only other modules that import nothing, so every rule it holds is tested headlessly (tests/tips.test.mjs).
-import { needsOf, requestFor } from './family-panel.js';
+import { larderLevel, needsOf, requestFor } from './family-panel.js';
 import { militaryNotices } from './military-attention.js';
 
 /**
@@ -33,7 +33,6 @@ export const TIPS = Object.freeze({
   call: 'Your settlement is calling for men: press the “!”, tick who goes and press “Send them”. Each takes the rifle and powder, and with no answer in about 5 minutes the call closes.',
   army: 'The army is asking one of your family something: press the “!” to go to them and choose. No answer in about a minute and a half, and nothing is chosen for them.',
   watch: 'A fight is starting where one of your family is. Press “Watch” to see it: watching changes nothing, and you can close it any time.',
-  resume: 'You stopped the guide. For 5 minutes, “Resume tutorial” (top right) brings it back on the same step.',
   cow: 'A child can “Drive the milk cow along”. Milked each day she gives a little food, but the family goes only as fast as she walks.',
   milk: '“Milk the cow” once a day at the halt for a little food. A careless child may let her stray, and soldiers take her if they catch you.',
   baby: 'A baby is crying, and someone stops work to pick it up. A child of seven or more can “Mind the younger ones” so the grown-ups keep working.',
@@ -41,16 +40,21 @@ export const TIPS = Object.freeze({
   enlist: 'A grown man can enlist, join a fight or go to vote from the jobs along the bottom. He is gone, with the family’s rifle, until you press “Send for them to come home”.',
   trade: 'Someone from another family is here. Tap their person, or press “Offer a trade” on the “Neighbours” list, to offer a trade; they choose yes or no.',
   store: 'Choose what to buy and sell with + and −, then press “Send”. Coin left in the house at the end counts toward your score, so spend it with care.',
-  // The first two a new student meets, since the guided start was switched off (owner, 2026-09-28: "The starting tutorial
-  // needs to be removed for now"): with it gone, nothing else says how to give an order.
+  // The first two a new student meets, beside "First days" (public/first-days.js), which says what to do next: a tip says how a thing works
+  // and what it costs.
   arrive: 'Your family is on its way to its own land. When it gets there, choose where the house stands, then choose a house.',
   // The face's idle mark (owner, 2026-09-30, "Reword for the mark"; ringed since 2026-10-09) and the short bar's "More" (2026-10-09).
   order: 'Tap one of your family on the left, then tap a job along the bottom; “More” shows the rest. A faded face with a ringed mark has nothing to do.',
-  // The farm's first works, until the tutorial is rebuilt (owner, 2026-09-28: "Yes, add them"). Worded to stay true whichever
+  // The farm's first works (owner, 2026-09-28: "Yes, add them"). Worded to stay true whichever
   // way the work goes - one wood pile or none, auto or by hand, crops ripening by the calendar or by the minute.
   house: 'Once a house is picked, set people to “Work on the house”: they fell the logs it needs and raise it. Until it stands, the family camps.',
   // Since 2026-09-30 a plot is tapped on the map to choose its crop (owner: "let me click on the fields").
   field: 'Press “Plant the field” or tap a bare plot on the map: corn feeds the family and cotton sells. Planting uses seed, and the crop takes time to ripen.',
+  // The four the study found missing (2026-12-30): each says how the thing works and what it costs, the first time it can be done.
+  harvest: 'The crop is ripe: press “Bring in the crop”. The hoe, the wagon and the ox go to the field with them, and loose stock take a third of an unfenced crop.',
+  clear: 'Press “Survey ten acres” and pick the ground, then “Clear a staked plot”. Prairie is quick, brush takes twice as long and timber three times, with the felling axe.',
+  well: 'Water is far from this house, so all heavy work goes slower. “Dig a well” is long, hard work, but it is done once and everyone can help.',
+  hungry: 'Food is running out: hunt, fish, butcher a hog or buy food in town. With none left, people weaken and then starve.',
   town: '“Go to town to trade” sends someone to the store to buy and sell. They are away from the farm for the trip, and coin spent is gone from your score.',
   // Since 2026-09-29 a face does what the star does (owner: "When clicking on a character portrait it should be treated the same as
   // clicking on the star").
@@ -64,11 +68,13 @@ export const TIPS = Object.freeze({
  * Which tip goes first when several are due at once: the ones whose thing will not wait (¡Alto!, the road, the order to leave,
  * sickness, the call, the army) before the ones that will. The same order as the "!"s (public/family-panel.js `NEED_KINDS`).
  */
-export const TIP_ORDER = Object.freeze(['alto', 'road', 'flight', 'sick', 'call', 'army', 'watch', 'resume', 'rest', 'route', 'cow', 'milk', 'baby', 'child', 'enlist', 'trade', 'store', 'arrive', 'order', 'house', 'field', 'town', 'star', 'cart']);
+export const TIP_ORDER = Object.freeze(['alto', 'road', 'flight', 'sick', 'call', 'army', 'watch', 'rest', 'route', 'cow', 'milk', 'baby', 'child', 'enlist', 'trade', 'store', 'arrive', 'order', 'house', 'field', 'hungry', 'town', 'harvest', 'clear', 'well', 'star', 'cart']);
 
 /** The winter's joining, enlisting and voting (sim/winter.mjs `WINTER_CHORES`), as the page sees them on a work list. */
 const WINTER_WORK = new Set(['enlist-regular', 'enlist-auxiliary', 'join-garrison', 'join-matamoros', 'go-vote', 'join-relief', 'join-houston', 'join-seguin']);
 const GONE = ['dead', 'captured'];
+/** The food gauge's levels (public/family-panel.js `larderLevel`) at which the family has to find food now. */
+const HUNGRY = new Set(['short', 'empty', 'weak', 'starving']);
 
 /**
  * Which tips' things are on this student's screen now, most urgent first. `errandOpen` is the one thing the projection
@@ -84,7 +90,6 @@ export function tipsPresent(world, { errandOpen = false } = {}) {
   // Offered and open to somebody now: the server's own `can` (a work shown but refused is not yet the family's to do).
   const open = id => Object.values(world.work || {}).some(list => (list || []).some(entry => entry.id === id && entry.can));
   const land = world.land;
-  const leading = world.lesson && !world.lesson.done;
   const flight = world.flight;
   const onRoad = ['fled', 'refuged'].includes(flight?.status);
   const here = new Set(own.filter(one => !one.travel && one.location?.siteId).map(one => one.location.siteId));
@@ -98,7 +103,6 @@ export function tipsPresent(world, { errandOpen = false } = {}) {
     call: world.request?.status === 'open' && world.request.kind === 'call' && own.some(one => requestFor(world, one)?.options?.length),
     army: own.some(one => needsOf(world, one.id).some(need => ['army', 'camp', 'courier'].includes(need.kind))),
     watch: militaryNotices(world).some(notice => notice.kind === 'battle'),
-    resume: Number(world.lessonResume?.ms) > 0,
     cow: offered('flee-cow'),
     milk: Boolean(flight?.cow) && onRoad,
     baby: own.some(one => one.baby?.state === 'cry'),
@@ -108,23 +112,28 @@ export function tipsPresent(world, { errandOpen = false } = {}) {
       || (world.others || []).some(other => other.kind === 'person' && other.householdId && other.householdId !== world.householdId && !other.resident && !other.carrier && !other.travel && here.has(other.location?.siteId)),
     store: Boolean(errandOpen),
     // The start of the game: on the road in, and then on the land with the family to set to work. The star comes after
-    // (it is everywhere from the start, so it is met when the farm is the student's). None of the three while a guided start
-    // is running, should one ever run again.
+    // (it is everywhere from the start, so it is met when the farm is the student's).
     // Only the drive in to the family's land, not the camp moved to the house site once it is chosen (which drives the wagon again,
     // sim/homesite.mjs): on the land's own map the drive in is while the site waits to be chosen, elsewhere while no tent stands.
     // ceiling: a family with no tent, on a map with no site to choose, would meet it on a second drive; neither exists in a class.
-    arrive: !(world.lesson && !world.lesson.done) && Boolean(world.land?.arriving) && Boolean(world.land.choosingSite || !world.land.tent),
-    order: world.status === 'running' && !(world.lesson && !world.lesson.done) && Boolean(world.land) && !world.land.arriving && own.length > 0,
+    arrive: Boolean(world.land?.arriving) && Boolean(world.land.choosingSite || !world.land.tent),
+    order: world.status === 'running' && Boolean(world.land) && !world.land.arriving && own.length > 0,
     // The house: the first time the family, on its land with its site chosen and still camped, can plan one or raise one.
-    house: !leading && Boolean(land) && !land.arriving && !land.choosingSite && land.shelter === 'camp' && Boolean(land.choices?.length || land.plot || open('build-house')),
+    house: Boolean(land) && !land.arriving && !land.choosingSite && land.shelter === 'camp' && Boolean(land.choices?.length || land.plot || open('build-house')),
     // The field: the first time somebody can clear ground or plant it.
-    field: !leading && (open('clear-plot') || open('plant-field')),
+    field: (open('clear-plot') || open('plant-field')),
     // Going to town: the first time somebody can be sent (the errand's own tip, `store`, stands inside the errand once it opens).
-    town: !leading && open('visit-shop'),
-    star: world.status === 'running' && !(world.lesson && !world.lesson.done) && !world.land?.arriving && own.length > 1,
+    // The ripe crop, a second field, and the well: the first time somebody can be put to each, the house up before the last two are
+    // brought up (they are the works that can wait, and the first evening has enough in it).
+    harvest: open('harvest-field'),
+    clear: open('survey-plot') && land?.shelter === 'house',
+    well: open('dig-well') && land?.shelter === 'house',
+    hungry: Boolean(land) && !land.arriving && HUNGRY.has(larderLevel(world.household.larder, Number(world.household.resources?.food || 0))),
+    town: open('visit-shop'),
+    star: world.status === 'running' && !world.land?.arriving && own.length > 1,
     // The carreta: the family could make one but for what it has not got (the server's `wants`, sim/wants.mjs), and no wagon of
     // its own stands free at home - out on the road, in somebody's hands, or none at all.
-    cart: !leading && Boolean(world.household.wants?.['make-carreta']) && !(world.entities || []).some(one => one.kind === 'wagon' && one.householdId === world.householdId
+    cart: Boolean(world.household.wants?.['make-carreta']) && !(world.entities || []).some(one => one.kind === 'wagon' && one.householdId === world.householdId
       && !one.borrowedBy && !one.travel && one.location?.siteId === world.household.homeSiteId),
   };
   return TIP_ORDER.filter(id => present[id]);
@@ -170,11 +179,9 @@ export function tipToShow(world, { seen = [], showing = null, errandOpen = false
  * latest first, in its words, from the same `seen` list the page shows tips by (the server's `household.tipsSeen` and what this
  * page has put away since). A reference that gates nothing: reading it shows no tip again, sends nothing and opens nothing.
  *
- * Never the guided start's `resume`: its words send the student to "Resume tutorial", and the tutorial is suspended (owner,
- * 2026-09-28) - the teacher cannot bring it back (2026-09-27), and neither may this list. A tip nobody wrote is left out too.
+ * A tip nobody wrote is left out.
  */
-export const NOT_REREAD = Object.freeze(['resume']);
 export function tipsToReread(seen = []) {
-  const ids = [...new Set(seen)].filter(id => Object.hasOwn(TIPS, id) && !NOT_REREAD.includes(id));
+  const ids = [...new Set(seen)].filter(id => Object.hasOwn(TIPS, id));
   return ids.reverse().map(id => ({ id, words: TIPS[id] }));
 }

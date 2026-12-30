@@ -16,13 +16,12 @@
 // scripts/panel-silence-injections.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSettledWorld, taught } from './support/settled.mjs';
+import { createSettledWorld } from './support/settled.mjs';
 import { applyAction, projectWorld, projectFamily, rollFamily, stepWorld } from '../sim/world.mjs';
 import { choreAvailability, choreCatalogue } from '../sim/chores.mjs';
 import { tooYoung, tooYoungWhy } from '../sim/family.mjs';
 import { servingWhy } from '../sim/winter.mjs';
 import { panelActions, rowReason } from '../public/family-panel.js';
-import { allowsIcon, lessonLocks } from '../public/lesson.js';
 
 const catalogue = new Map(choreCatalogue().map(chore => [chore.id, chore]));
 
@@ -31,7 +30,6 @@ function classroom(seed = 'panel-silence') {
   const world = createSettledWorld(seed, 5);
   const household = world.households['hh-1'];
   rollFamily(world, household);
-  taught(world);
   world.status = 'running';
   return { world, household };
 }
@@ -163,31 +161,11 @@ test('somebody serving says what the server says, and a man with work at the cam
   assert.match(servingWhy(world, entity), /shut in the Alamo/);
 });
 
-test('a bar the guided start has shut is not a person with nothing to do', () => {
-  // The fault this guards cost a wrong answer on 2026-09-21: the lesson *shuts* icons on the page and the server
-  // *refuses* them, and on a screen those look the same. They must not get the same sentence.
+test('an infant, whom the server refuses every work, gets their own line and not somebody else\'s', () => {
   const { world, household } = classroom();
-  const id = household.principalId;
-  const open = row(world, household, id, { main: true });
-  const asked = open.icons.find(icon => icon.can && icon.kind === 'chore');
-  assert.ok(asked, 'the server offers this family no work, so no step can shut a bar here');
-  const step = { step: 'order', index: 2, of: 10, allow: [`chore:${asked.key}`], done: false };
-  assert.equal(lessonLocks(step), true);
-  // Everything but the one thing the step asks for is shut on the page...
-  const shut = open.icons.filter(icon => !allowsIcon(step, icon));
-  assert.ok(shut.length > 3, 'this step shuts almost nothing, so it cannot stand for a shut bar');
-  // ...and a step that asks for nothing at all shuts the whole bar.
-  const waiting = { ...step, step: 'arrive', allow: [] };
-  assert.deepEqual(open.icons.filter(icon => allowsIcon(waiting, icon)), []);
-  // The server has refused none of it, so the row is not silent and says nothing about having nothing to do.
-  assert.equal(open.reason, null, 'a bar the guided start shut was called a person with nothing to do');
-  assert.ok(open.icons.some(icon => icon.can), 'the lesson reached into `can`, which is the server’s');
-  // And in the very same tick, under the very same step, somebody the server really did refuse still gets their own
-  // line. An infant, since the children's works of 2026-09-21 gave everybody of two and over a bar of their own: the
-  // pair this test exists to tell apart is a bar the *page* shut against a person the *server* refused, and the infant
-  // is now the plainest case of the second.
+  assert.equal(row(world, household, household.principalId, { main: true }).reason, null, 'a person with work to do was called one with nothing to do');
   const child = projectFamily(world, household.id).people.find(person => person.age < 2 && tooYoung(world.entities[person.id]));
-  assert.ok(child, 'this seed deals no infant, so the two cases cannot be told apart here');
+  assert.ok(child, 'this seed deals no infant, so this proves nothing');
   assert.equal(row(world, household, child.id).reason, tooYoungWhy(world.entities[child.id]));
 });
 

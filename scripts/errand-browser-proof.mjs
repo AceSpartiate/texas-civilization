@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createClassroom } from '../server/app.mjs';
-import { createSettledWorld, keepFoundingFamilies, modestMeans, taught } from '../tests/support/settled.mjs';
+import { createSettledWorld, keepFoundingFamilies, modestMeans } from '../tests/support/settled.mjs';
 import { meetFamily } from './support/meet-family.mjs';
 import { asMain } from './support/main-person.mjs';
 import { COIN } from '../sim/chores.mjs';
@@ -40,7 +40,7 @@ const observed = {};
 // the classroom's world is the server's, and this proof reads it (`app.state`, a copy) but never writes it.
 const app = createClassroom({ seed: 'errand-proof', playerCount: 5, tickMs: 200, worldFactory: (seed, count) => {
   // One wagon and one ox, as the refusals below are about (sim/means.mjs would give this seed's family two).
-  const world = modestMeans(taught(keepFoundingFamilies(createSettledWorld(seed, count))));
+  const world = modestMeans(keepFoundingFamilies(createSettledWorld(seed, count)));
   world.households['hh-1'].resources = { ...world.households['hh-1'].resources, cotton: 14, money: 150, seed: 2, food: 30 };
   return world;
 } });
@@ -104,7 +104,6 @@ try {
   for (let i = 2; i <= 5; i++) await post('/api/join', { name: `Reader ${i}`, code: app.state.sessionCode });
   await post('/api/command', { id: `proof-start-${crypto.randomUUID()}`, action: 'start' }, hostCookie);
   await page.waitForFunction(() => window.__snapshot?.world.status === 'running');
-  if (await page.locator('#tutorial-skip').isVisible().catch(() => false)) await page.locator('#tutorial-skip').click();
 
   const family = app.state.world.households['hh-1'];
   // The family's men: both go hunting at once below, the men's work while a man is at home (owner, 2026-10-03; sim/custom.mjs).

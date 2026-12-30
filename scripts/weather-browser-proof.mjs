@@ -110,7 +110,7 @@ try {
   await page.locator('#wagon-load').waitFor({ state: 'visible', timeout: 30000 });
   await page.locator('#wagon-done').click();
   await page.waitForFunction(() => window.__snapshot?.world?.status === 'running' && window.__snapshot.world.map?.province, null, { timeout: 60000 });
-  for (const id of ['#journal-close', '#tutorial-skip']) if (await page.locator(id).isVisible().catch(() => false)) await page.locator(id).click().catch(() => {});
+  for (const id of ['#journal-close']) if (await page.locator(id).isVisible().catch(() => false)) await page.locator(id).click().catch(() => {});
   // Run until the opening day's weather has come up: it fades in over FADE_MINUTES from `since` (public/weather-art.js), and
   // a class paused at minute 0 has the rain on the wire and none of it drawn yet (seen 2026-10-13).
   await page.waitForFunction(fade => {

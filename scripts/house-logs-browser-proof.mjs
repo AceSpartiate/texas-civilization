@@ -71,7 +71,7 @@ try {
   await page.waitForFunction(() => window.__snapshot?.world.householdId === 'hh-1');
   for (let i = 2; i <= 5; i++) await post(url, '/api/join', { name: `Builder ${i}`, code: app.state.sessionCode });
   await meetFamily(page);
-  for (const button of ['#wagon-done', '#tutorial-skip']) if (await page.locator(button).isVisible()) await page.locator(button).click({ timeout: 5000 }).catch(() => {});
+  for (const button of ['#wagon-done']) if (await page.locator(button).isVisible()) await page.locator(button).click({ timeout: 5000 }).catch(() => {});
   const host = await post(url, '/api/host', { key: app.state.hostKey });
   await post(url, '/api/command', { id: 'house-logs-start', action: 'start' }, host.headers.get('set-cookie').split(';')[0]);
   await page.waitForFunction(() => window.__snapshot?.world.status === 'running', null, { timeout: 20000 });
