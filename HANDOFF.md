@@ -1,5 +1,12 @@
 # Claude handoff — Astra foundation
 
+## Released as v2026.12.30.3 — 2026-12-30
+
+Group 1 of the second study (20cac4e2; the owner: "I like all eight of your suggestions."): the confirmed faults, and years and dates read the right way. Unit suite: two
+tests that failed under load (glory-words, classroom-doors) pass alone. Browser proofs: navigation, battle-cinema, battle-alamo, battle-grass and famous-people failed the first time
+with the PC busy and each passes alone. The packaged game was started from its zip before it was published. Same computer only: no Chromebook, projector or classroom network.
+In work, one release each: clothes and heads that fit in the family maker; an opening film in place of the readings; battles easier to see; "First days", the new tutorial.
+
 ## Released as v2026.12.30.2 — 2026-12-30
 
 The owner's second set of answers (5177e7f7). The full check on f2e60a5c found one real fault: `test:famous-people` failed because the class view stayed a third
