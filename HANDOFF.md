@@ -1,5 +1,16 @@
 # Claude handoff — Astra foundation
 
+## Released as v2026.12.29.4 — 2026-12-30
+
+The five passes over the ground and Houston's answer (b99f0e79). Unit suite: all pass, the thirty-household capacity test on its own (it ran out of its time limit
+beside other work). Browser proofs, run in full on 46cb3e22: 119 of 127 first time; relay, information, looks, end-sequence, battle-grass and battle-coleto passed on a
+second run, famous-people and battle-south after the fixes and measurements below. The proofs the last commit touches, and the other battles', were run again on it;
+battle-cinema and battle-alamo needed a run alone. The packaged game was started from its zip before it was published. Same computer only: no Chromebook, projector
+or classroom network.
+
+Big processor work on this PC goes through Arbiter (owner, 2026-12-30: *"Why not just put your work into arbiter and let the system work?"*):
+`python C:/Users/zachw/gpu-arbiter/gpu_queue.py cpurun "<name>" --mode heavy --cores 8 -- <command>`.
+
 ## Houston's answer at the capture was lost, and three battle proofs pressed the wrong button — 2026-12-29
 
 `test:famous-people` failed one way or another in most runs, on the released version and the new one alike. One cause was in the game, in every release since
