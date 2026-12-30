@@ -156,7 +156,10 @@ test('each tip is due when its thing is on the family\'s own screen, and never o
 test('the house, the field and going to town each have a tip the first time the family can do them, and not before', () => {
   // Words first: what to do and what it costs, true whichever way the work goes (one wood pile or none, auto or by hand,
   // crops ripening by the calendar or by the minute).
-  assert.match(TIPS.house, /Choose a house/);
+  // Not "Press 'Choose a house'": the house is picked with its place now, and the tip came after it and named a button that had gone
+  // (the study, 2026-12-30).
+  assert.match(TIPS.house, /Once a house is picked/);
+  assert.doesNotMatch(TIPS.house, /“Choose a house”/);
   // One name, and the builders fell their own (owner, 2026-10-09, "Builders fell their own"; docs/WOODS_AND_BUILDING.md §6.14): until
   // then the tip sent one person to "Fell trees" on auto, which put the family's one axe in his hands and greyed the house.
   assert.match(TIPS.house, /“Work on the house”: they fell the logs it needs/);

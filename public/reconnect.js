@@ -19,7 +19,8 @@ export const RETRY_DELAYS_MS = Object.freeze([1500, 2000, 3000, 5000]);
 /** Ask the server who this page is: `{ status, body }`, status 0 when it could not be reached at all. */
 export async function probeState(fetcher = fetch) {
   try {
-    const response = await fetcher('/api/state', { cache: 'no-store' });
+    // Six seconds and no answer is no answer: a try that hung kept the next one from ever being made.
+    const response = await fetcher('/api/state', { cache: 'no-store', ...(globalThis.AbortSignal?.timeout && { signal: AbortSignal.timeout(6000) }) });
     return { status: response.status, body: response.ok ? await response.json() : null };
   } catch { return { status: 0, body: null }; }
 }

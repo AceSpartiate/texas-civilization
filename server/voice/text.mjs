@@ -7,7 +7,7 @@
 // with no name or number in them are the same in every family's copy, so they are spoken once at package time; only the
 // sentence with the name in it is spoken on the Host. Nothing is ever cut inside a sentence: the phrasing breaks audibly.
 import { createHash } from 'node:crypto';
-import { respell } from './pronunciation.mjs';
+import { respell, sayDates } from './pronunciation.mjs';
 
 /** The model every sentence is spoken with, part of every key: a new model or build makes every line again. */
 export const MODEL = 'kokoro-82m-v1.0-fp32';
@@ -98,7 +98,7 @@ function cutLong(sentence) {
  * broken ("Non UTF8 encoded string is received", 2026-09-30): quotes are made straight, a dash a pause, and a letter's accent
  * dropped - which is why every accented name the game deals is respelled first.
  */
-export const spoken = sentence => (isSpanish(sentence) ? sentence.normalize('NFC').replace(/[¡¿“”"]/g, '').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim() : plain(respell(sentence)));
+export const spoken = sentence => (isSpanish(sentence) ? sentence.normalize('NFC').replace(/[¡¿“”"]/g, '').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim() : plain(respell(sayDates(sentence))));
 /**
  * The same as the voice's program is handed it. It reads UTF-8 out of a command line that Windows gives it in the code page, so an
  * accent - kept in Spanish, where it says which syllable is loud - goes as the letters its two bytes are in that page. True of the

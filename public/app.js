@@ -219,7 +219,11 @@ function animated(ctx, clip, x, y, size, seed = 0, { gait, ...options } = {}) {
   return width;
 }
 async function api(path, input) {
-  const response = await fetch(path, input ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) } : {});
+  // An order the server never answers is said so in fifteen seconds rather than hanging (the study, 2026-12-30: 31 seconds, then "Failed
+  // to fetch"). It may still have arrived, so the words ask for a look first.
+  const order = path === '/api/command';
+  const response = await fetch(path, input ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input), ...(order && AbortSignal.timeout && { signal: AbortSignal.timeout(15000) }) } : {})
+    .catch(error => { throw order ? new Error('The class server did not answer. Wait for the page to catch up, then see whether the order went through before you press again.') : error; });
   const result = await response.json();
   // With what else the server said beside its words (`codeRefused`, at the three doors that ask for the class code).
   if (!response.ok) throw Object.assign(new Error(result.error), { status: response.status, codeRefused: Boolean(result.codeRefused) });
@@ -5806,7 +5810,7 @@ function populateTrade(world, chosen, running) {
  * what goes in the wagon, within the room it has, and where the family makes for. Leaving is asked twice, because the farm
  * burns behind them. Once gone, the card says where the family is on the road.
  */
-let flightFormKey = '';
+let flightFormKey = '', flightTally = null;
 /** The places the family may make for (sim/flight-route.mjs `flightPlaces`): on the road, or in the order to leave. */
 const routePlacesOf = world => world.flight?.route?.places || world.flight?.places || [];
 /** A count of miles in words, "1 mile" and "17 miles" (sim/road.mjs `milesWord`; the card read "1 miles an hour", 2026-09-28). */
@@ -6017,6 +6021,9 @@ function renderFlight(world, chosen, running) {
       const good = input.dataset.take;
       if (flight.have?.[good] === undefined) continue;
       if (input.max !== String(flight.have[good])) input.max = String(flight.have[good]);
+      // The family eats while the student reads: a load of more than is left comes down to what is left, or "Leave" was refused for
+      // food already eaten (the study, 2026-12-30). A smaller load the student chose is left alone.
+      if (Number(input.value) > flight.have[good]) { input.value = String(flight.have[good]); flightTally?.(); }
       setText(input.previousElementSibling, haveWords(good));
     }
     return;
@@ -6081,7 +6088,7 @@ function renderFlight(world, chosen, running) {
     room.dataset.light = light || '';
   };
   // A changed load disarms a Leave already pressed once, so the second press always confirms the load it is shown.
-  form.addEventListener('input', () => { tally(); resetConfirm(go); }); tally();
+  form.addEventListener('input', () => { tally(); resetConfirm(go); }); tally(); flightTally = tally;
   wrap.append(form, room, element('label', 'Make for', 'flight-where'), refuge, element('label', 'How', 'flight-where'), way, go);
   // Refusing to go is an answer of its own (sim/scrape.mjs `stayHome`), offered only while the order stands unanswered.
   if (flight.status === 'ordered') {
@@ -7046,6 +7053,13 @@ async function confirmCallMenu(stayOnly = false) {
   if (!callMenuFor?.menu || callMenuFor.busy || !world) return;
   const menu = callMenuFor.menu;
   const ticked = stayOnly ? [] : menu.rows.filter(row => callMenuFor.checked.has(row.id)).map(row => row.id);
+  // "Send them" with nobody ticked is not an answer (the study, 2026-12-30): until then it kept everybody home, for good and without a
+  // word, on the call to Gonzales. Staying has its own button.
+  if (!stayOnly && !ticked.length) {
+    callMenuFor.said = menu.stay ? `Nobody is ticked. Tick who goes, or press “Nobody goes: ${menu.stay.label.toLowerCase()}”.` : 'Nobody is ticked. Tick who goes.';
+    renderCallMenu(world);
+    return;
+  }
   const plan = callPlan(menu, ticked, callMenuFor.id);
   if (!plan.length) { say('Tick who goes, or choose to keep everybody home.'); return; }
   callMenuFor.busy = true; callMenuFor.said = ''; callMenuFor.sent = callMenuFor.sent || new Set();
@@ -8695,8 +8709,10 @@ function foldSiteChooser(world, camera, canvas) {
   if (!panel || panel.hidden) return;
   // Nothing to go back for until the wagon is in: the chooser says that instead (2026-12-28).
   const mark = world.land?.choosingSite?.can && world.land.choosingSite.mark;
-  const at = mark && camera.toScreen(mark);
-  const away = String(Boolean(at) && (at.x < 0 || at.y < 0 || at.x > canvas.width || at.y > canvas.height));
+  // The place being looked over counts as the land too: on a large grant the camera goes to it and leaves the wagon behind, and the
+  // chooser folded away its own "Build it here" (the study, 2026-12-30).
+  const seen = [mark, mark && sitePick?.point].filter(Boolean).map(point => camera.toScreen(point));
+  const away = String(seen.length > 0 && seen.every(at => at.x < 0 || at.y < 0 || at.x > canvas.width || at.y > canvas.height));
   if (panel.dataset.away !== away) panel.dataset.away = away;
 }
 $('#site-go')?.addEventListener('click', () => $('#map-nav [data-view=home]')?.click());
@@ -10152,6 +10168,8 @@ function render(snapshot) {
   // The family's own name, not the row number it used to carry and not the raw id it fell
   // back to the moment households stopped being called "Family N".
   $('#session').textContent = host ? `Class code ${snapshot.sessionCode}` : headingCase(familyCache?.name || world.household?.name || '');
+  // The code in plain numerals: Georgia draws 0 as a small o, and a class typed it wrong off the projector (the study, 2026-12-30).
+  $('#session').classList.toggle('class-code', host);
   // The key is shown to its own household only, and in the journal rather than on the
   // map: it is identity, not news. It is what gets this family back on a borrowed laptop
   // or a phone that lost its cookie, and it lasts as long as the class does.
@@ -10402,16 +10420,27 @@ const reconnect = reconnector({
 // The Host's class controls (public/class-panel.js): class days, class size, late students and the classes on this computer.
 const renderClassPanel = mountClassPanel({ $, api, element, command: (action, extra = {}) => api('/api/command', { id: crypto.randomUUID?.() || `cmd-${Date.now()}-${Math.random().toString(36).slice(2)}`, action, ...extra }) });
 const renderStudentPanel = mountStudentPanel({ $, element, command: (action, extra = {}) => api('/api/command', { id: crypto.randomUUID?.() || `cmd-${Date.now()}-${Math.random().toString(36).slice(2)}`, action, ...extra }) });
+/**
+ * A stream gone silent without breaking (the study, 2026-12-30): a sleeping laptop or a full access point stops the traffic and leaves
+ * the socket open, no `onerror` comes, and the page stood still for minutes saying nothing. The server pings every ten seconds, so
+ * twenty-five without a word is a broken stream. After a sleep of the page's own it is asked again at once, which costs one request.
+ */
+const SILENT_MS = 25000;
+let heardAt = 0;
+const heard = () => { heardAt = Date.now(); };
+setInterval(() => { if (events && events.readyState === EventSource.OPEN && Date.now() - heardAt > SILENT_MS) { events.close(); events = null; reconnect.start(); } }, 2500);
 function connect(snapshot) {
-  reconnect.stop();
+  reconnect.stop(); heard();
   if (snapshot) render(snapshot);
   showReplaced(false);
   events?.close(); events = new EventSource('/api/events');
-  events.onmessage = event => { showReconnecting(''); render(JSON.parse(event.data)); };
+  events.onopen = heard;
+  events.onmessage = event => { heard(); showReconnecting(''); render(JSON.parse(event.data)); };
   // The server's ping, answered, is how it knows this page is awake (server/app.mjs `STREAMS`): a Chromebook put to sleep stops
   // answering and its family is let go within half a minute, so its student can take it up at another device. Answered from
   // the ping itself, not from a timer the browser would slow in a background tab.
   events.addEventListener('ping', event => {
+    heard();
     fetch('/api/here', { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ stream: event.data }) }).catch(() => {});
   });
   // The same family (or the Host) opened in more tabs than a family may hold: the server let this one, the oldest, go. It says

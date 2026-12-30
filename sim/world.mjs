@@ -983,6 +983,8 @@ export function advanceRelays(world) {
  * offer made to an empty chair - and the historical choices, which do not exist until the
  * news that prompts them has arrived.
  */
+/** What a student may still do while the class is paused: name the family and choose its looks, which move nothing (2026-12-30). */
+export const PAUSED_ACTIONS = new Set(['rename', 'set-appearance', 'roll-family']);
 export const LOBBY_ACTIONS = new Set(['survey-plot', 'hunt-land', 'fell-trees', 'place-piece', 'remove-piece', 'clear-plot', 'fence-plot', 'plant-field', 'roll-family', 'set-appearance', 'load-wagon', 'bring-stock', 'plan-house', 'chore', 'stop-chore', 'answer-chore', 'aim-shot', 'fire-shot', 'rename', 'work', 'rest', 'travel', 'set-main', 'set-auto']);
 /**
  * One order from a student's family.

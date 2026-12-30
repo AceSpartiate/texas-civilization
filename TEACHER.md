@@ -35,9 +35,10 @@ The Host page shows these numbers before you press Start, and at any time how fa
 are left at each pace. A class that answers its questions quickly is at the short end; one with students who sit idle or are away
 is at the long end.
 
-**Pace** is how fast the class watches, never what happens: the same news, the same distances, the same choices. Study is the
-slowest, and at Study a person walking looks like somebody walking. Brisk or Quick fit a tighter schedule. **The pace goes back to
-Study each time the class is opened again**, so choose it again after you press Resume.
+**Pace** is how fast the days pass: the same news, the same distances, the same choices. Crops and building go by minutes of play, so a
+faster pace brings in fewer harvests before the war reaches a farm. Study is the
+slowest, and at Study a person walking looks like somebody walking. Brisk or Quick fit a tighter schedule. The class keeps the
+pace you chose when it is opened again.
 
 ## At the bell: Pause, Stop for today, End Game
 

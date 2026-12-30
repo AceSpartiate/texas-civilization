@@ -131,6 +131,10 @@ export function createCinema({ mode = 'host' } = {}) {
       const dt = c.lastNow === null ? 0 : Math.max(0, Math.min(250, now - c.lastNow));
       c.lastNow = now; c.reduced = Boolean(input.reduced);
       if (input.field) { c.field = input.field; c.open = input.open || null; c.liftPx = input.liftPx || 0; }
+      // Another fight: where the last one was fought is forgotten, however it came - begun afresh, or cut to straight from another
+      // (`recut`). Kept, the camera went back 120 miles to the Alamo in the first lull at Agua Dulce, and the class watched empty
+      // prairie under "The dragoons come out of the trees" (the study, 2026-12-30).
+      if (input.battleId && input.battleId !== c.foughtId) { c.foughtId = input.battleId; c.fought = null; c.still = null; }
       // The field as it was framed while men were last firing: where the smoke lies when the fighting is over.
       if (input.field && input.firing) c.fought = input.field;
       // The end of the game takes the screen: the film stops at once, and nothing is put back (the end sequence has the camera).

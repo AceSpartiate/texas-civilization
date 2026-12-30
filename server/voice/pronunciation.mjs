@@ -200,6 +200,34 @@ const PATTERNS = Object.entries(RESPELL)
   .sort(([a], [b]) => b.length - a.length)
   .map(([written, said]) => [new RegExp(`(?<!${letter})${escape(written.normalize('NFC'))}(?!${letter})`, 'gu'), said]);
 
+/**
+ * Years and days of the month as people say them (owner, 2026-12-30: "The auto-reader says dates wrong, 'The year one thousand,
+ * eight hundred and thirty' instead of 'eighteen thirty.'"): 1830 is "eighteen thirty", October 2 is "October second". The game
+ * writes a count of a thousand or more with a comma, so four digits together from 1500 to 2099 are a year.
+ * `ceiling:` a sum with no comma ("1512 reales", "= 1830") is told from a year only by the word after it or the sign before it.
+ */
+const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const underHundred = n => (n < 20 ? ONES[n] : `${TENS[Math.floor(n / 10)]}${n % 10 ? `-${ONES[n % 10]}` : ''}`);
+const IRREGULAR = { one: 'first', two: 'second', three: 'third', five: 'fifth', eight: 'eighth', nine: 'ninth', twelve: 'twelfth' };
+const ordinal = n => underHundred(n).replace(/[a-z]+$/, last => IRREGULAR[last] || (last.endsWith('y') ? `${last.slice(0, -1)}ieth` : `${last}th`));
+export function sayYear(year) {
+  const century = Math.floor(year / 100), rest = year % 100;
+  if (year >= 2000 && year < 2010) return `two thousand${rest ? ` ${ONES[rest]}` : ''}`;
+  return `${underHundred(century)} ${rest === 0 ? 'hundred' : rest < 10 ? `oh ${ONES[rest]}` : underHundred(rest)}`;
+}
+const MONTH = '(?:January|February|March|April|May|June|July|August|September|October|November|December)';
+const COUNTED = '(?:reales?|acres?|miles?|glory|food|logs?|men|people|feet|yards?|coins?|pesos?|dollars?)';
+export function sayDates(text) {
+  return String(text)
+    .replace(new RegExp(`\\b(${MONTH}) (\\d{1,2})( (?:to|and|or) |[–-])(\\d{1,2})\\b(?!,\\d|\\d| ${COUNTED})`, 'g'), (all, month, a, join, b) => (+a >= 1 && +a <= 31 && +b >= 1 && +b <= 31 ? `${month} ${ordinal(+a)}${/[–-]/.test(join) ? ' to ' : join}${ordinal(+b)}` : all))
+    .replace(new RegExp(`\\b(${MONTH}) (\\d{1,2})\\b(?!,\\d{3}\\b)`, 'g'), (all, month, day) => (+day >= 1 && +day <= 31 ? `${month} ${ordinal(+day)}` : all))
+    .replace(new RegExp(`(?<![=×$]\\s?)(?<![\\d.,])\\b(1[5-9]\\d\\d|20\\d\\d)(s?)\\b(?![,.]?\\d| ${COUNTED}\\b)`, 'g'), (all, year, plural) => {
+      const said = sayYear(+year);
+      return plural ? (said.endsWith('y') ? `${said.slice(0, -1)}ies` : `${said}s`) : said;
+    });
+}
+
 /** The words the voice is given for a sentence: the game's spelling with every name in the table respelled. */
 export function respell(text) {
   let out = String(text ?? '').normalize('NFC');

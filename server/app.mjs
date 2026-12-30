@@ -11,7 +11,8 @@ import { feedOnHandover } from '../sim/hunger.mjs';
 import { redealHousehold } from '../sim/redeal.mjs';
 import { calendarMinutes, withCalendarStep } from '../sim/clock.mjs';
 import { CALL_BUDGET_MS, DECISION_BUDGET_MS, QUESTION_BUDGETS, realTimeMeter } from '../sim/decision-budget.mjs';
-import { createWorld, stepWorld, projectPage, projectMap, applyAction, validateWorld, projectFamily, rollFamily, errandFor, goingFor, autoJobsFor } from '../sim/world.mjs';
+import { visibleName } from './names.mjs';
+import { createWorld, stepWorld, projectPage, projectMap, applyAction, PAUSED_ACTIONS, validateWorld, projectFamily, rollFamily, errandFor, goingFor, autoJobsFor } from '../sim/world.mjs';
 import { familyMaking, householdName, rollRefusal } from '../sim/family.mjs';
 import { beginNextPeriod, continueEnded, endedEarly, periodOf } from '../sim/periods.mjs';
 import { dateOf } from '../sim/directors.mjs';
@@ -1048,7 +1049,8 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     if (client.commands.includes(input.id)) return { ok: true, duplicate: true };
     // The lobby is not dead time. A family may set its own people to work while the class fills up, and none of it moves
     // until the teacher starts; which actions that means is `LOBBY_ACTIONS`, beside the actions themselves.
-    if (!['running', 'lobby'].includes(s.world.status)) throw new Error('Wait until the class is running.');
+    // Nor is a pause: names, looks and the family's roll move nothing in the world (the study, 2026-12-30).
+    if (!['running', 'lobby'].includes(s.world.status) && !(s.world.status === 'paused' && PAUSED_ACTIONS.has(input.action))) throw new Error('Wait until the class is running.');
     applyAction(s.world, identity.householdId, input, { now: at, ...(lessonResumeMs !== undefined && { resumeWindowMs: lessonResumeMs }) });
     client.commands.push(input.id); if (client.commands.length > 256) client.commands.shift();
     return { ok: true };
@@ -1418,7 +1420,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
         if (!equal(input.key, state.hostKey)) return json(res, 403, { error: 'Host key required.' });
         const game = input.continue !== undefined
           ? continueSoloGame(input.continue)
-          : newSoloGame(typeof input.name === 'string' && input.name.trim() ? input.name.trim().slice(0, 40) : undefined);
+          : newSoloGame(visibleName(input.name) || undefined);
         // Its page is on its way (the one-use ticket); if it never opens, nobody is playing (`SOLO_WATCH`).
         if (watch && !playerHere()) soloExpect(watch.enterMs);
         return json(res, 200, { playUrl: `http://127.0.0.1:${server.address().port}${game.path}`, householdId: game.householdId, sessionId: game.sessionId });
@@ -1429,7 +1431,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
         if (existing?.role === 'student') return json(res, 200, snapshot(existing));
         if (state.world.status === 'ended') return json(res, 409, { error: 'This class has ended. Ask your teacher which class to join.' });
         if (!codeMatches(input.code)) return json(res, 403, wrongCode(input));
-        const name = typeof input.name === 'string' ? input.name.trim().slice(0, 40) : '';
+        const name = visibleName(input.name);
         if (!name) return json(res, 400, { error: 'Choose a display name.' });
         // After Start a student still joins (2026-09-28, the classroom audit's B2): into the family the teacher chose, or the
         // first one nobody plays (`seatFor`). Until then a latecomer, or anybody absent on the first day, was refused for good.
@@ -1905,7 +1907,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
               }
             } else if (input.action === 'rename-student') {
               // A name typed at the join is on the projector at once (2026-12-28): the teacher can put it right without a new class.
-              const client = clientOf(s, input.householdId), name = typeof input.name === 'string' ? input.name.trim().replace(/\s+/g, ' ').slice(0, 40) : '';
+              const client = clientOf(s, input.householdId), name = visibleName(input.name);
               if (!name) throw new Error('Type the name this student should have.');
               const taken = Object.values(s.clients).find(other => other !== client && sameName(other.name, name));
               if (taken) throw new Error(`${taken.name} is already a student in this class. Add a last initial.`);

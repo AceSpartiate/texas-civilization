@@ -314,6 +314,7 @@ button:hover:enabled{background:#60673e}
 #join h1{font-size:32px;line-height:1.14;color:#49432e}
 #session,#world,#food,#supplies,#connection{border-radius:4px;border:1px solid #8f825b;font-variant-numeric:tabular-nums}
 #session{font-family:Georgia,serif;font-size:18px;letter-spacing:.02em}
+#session.class-code{font-family:Verdana,"DejaVu Sans",system-ui,sans-serif;font-weight:700;letter-spacing:.06em}
 #selection{border:1px solid #9c8259;box-shadow:0 5px 0 #6b583638,0 14px 35px #32291945;background:linear-gradient(115deg,#fff7e3,#efe2c2)}
 #selection-head{border-bottom:1px solid #c5b286;padding-bottom:5px;margin-bottom:7px}
 #selection-name{font-size:21px;color:#4b3e28}

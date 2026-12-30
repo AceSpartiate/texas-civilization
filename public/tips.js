@@ -48,7 +48,7 @@ export const TIPS = Object.freeze({
   order: 'Tap one of your family on the left, then tap a job along the bottom; “More” shows the rest. A faded face with a ringed mark has nothing to do.',
   // The farm's first works, until the tutorial is rebuilt (owner, 2026-09-28: "Yes, add them"). Worded to stay true whichever
   // way the work goes - one wood pile or none, auto or by hand, crops ripening by the calendar or by the minute.
-  house: 'Press “Choose a house”, then set people to “Work on the house”: they fell the logs it needs and raise it. Until it stands, the family camps.',
+  house: 'Once a house is picked, set people to “Work on the house”: they fell the logs it needs and raise it. Until it stands, the family camps.',
   // Since 2026-09-30 a plot is tapped on the map to choose its crop (owner: "let me click on the fields").
   field: 'Press “Plant the field” or tap a bare plot on the map: corn feeds the family and cotton sells. Planting uses seed, and the crop takes time to ripen.',
   town: '“Go to town to trade” sends someone to the store to buy and sell. They are away from the farm for the trip, and coin spent is gone from your score.',
