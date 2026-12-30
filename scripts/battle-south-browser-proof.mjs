@@ -228,13 +228,19 @@ try {
   const ad = [];
   for (let i = 0; i < 8; i++) {
     await grant.waitForTimeout(2400);
-    ad.push(await sample(grant, `1024 Agua Dulce ${i}`));
+    const seen = await sample(grant, `1024 Agua Dulce ${i}`);
+    // The film's own shot of the family's man (public/battle-cinema.js `shotList`): the field and most of the firing are off the page then.
+    seen.close = await grant.evaluate(id => { const at = window.__snapshot.world.entities.find(one => one.id === id)?.location, camera = window.__camera; return Boolean(at) && Math.hypot(camera.cx - at.x, camera.cy - at.y) < 0.1; }, adMan);
+    ad.push(seen);
     if (i === 1) await shot(grant, 'agua-dulce-charge-1024');
     if (i === 6) await shot(grant, 'agua-dulce-after-1024');
   }
   const charge = ad.filter(one => one.phase === 'ambush');
   assert.ok(charge.length >= 4, `only ${charge.length} moments of the charge were sampled: ${ad.map(one => one.phase).join(' ')}`);
-  for (let i = 1; i < charge.length; i++) assert.ok(charge[i].view.shotsTotal > charge[i - 1].view.shotsTotal, 'no shot between two moments of the charge');
+  // Shots off the page are not counted, so the moments on the family's man are left out: from one view of the field to the next.
+  const onField = charge.filter(one => !one.close);
+  assert.ok(onField.length >= 3, `only ${onField.length} of ${charge.length} moments of the charge were on the field`);
+  for (let i = 1; i < onField.length; i++) assert.ok(onField[i].view.shotsTotal > onField[i - 1].view.shotsTotal, `no shot between two views of the charge (${onField[i - 1].minute} -> ${onField[i].minute})`);
   assert.ok(charge.every(one => one.view.smokeInView >= 2), `no smoke on screen in the charge: ${charge.map(one => one.view.smokeInView).join(',')}`);
   assert.ok(charge.some(one => one.view.herd > 0) && charge.some(one => one.view.poses.rider > 0) && charge.every(one => one.view.scenery >= 2), `the herd, the riders or the groves are missing: ${JSON.stringify(charge.map(one => [one.view.herd, one.view.poses, one.view.scenery]))}`);
   assert.ok(charge.every(one => !one.view.night), 'Agua Dulce was drawn at night');

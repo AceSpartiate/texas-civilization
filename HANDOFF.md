@@ -15,6 +15,10 @@ Asked by multiple choice. No save version moved. Same computer only: no Chromebo
 
 A full period on a 4 GB Chromebook: *"Not now."* Five entries of `scripts/hunger-injections.mjs` had gone out of date with the code and are mended.
 
+`test:battle-south`'s "no shot between two moments of the charge" is explained and mended: a student's Watch cuts to their own man for some eight seconds between
+views of the field (as designed), and shots off the page are not counted. The check now compares views of the field; it fails with the dragoons' fire off.
+Left: `tests/quiet-student.test.mjs` can fail beside heavy work (it allows a 60 ms wait less than a second); alone it passes.
+
 ## Released as v2026.12.29.4 — 2026-12-30
 
 The five passes over the ground and Houston's answer (b99f0e79). Unit suite: all pass, the thirty-household capacity test on its own (it ran out of its time limit
