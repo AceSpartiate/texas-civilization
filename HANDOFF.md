@@ -1,5 +1,12 @@
 # Claude handoff — Astra foundation
 
+## Released as v2026.12.30.1 — 2026-12-30
+
+The owner's three answers (79727d56). Unit suite on 85a3cdef: all pass but two that ran out of time beside other work (the thirty-household capacity test and
+`tests/quiet-student.test.mjs`), each passing alone. Browser proofs: 124 of 127 first time; solo-game and famous-people passed on a second run, battle-south once its
+check was mended (twice of two), which is all 79727d56 changed. The packaged game was started from its zip before it was published. Same computer only: no Chromebook,
+projector or classroom network.
+
 ## Three answers from the owner — 2026-12-30 (branch `choices-1230`)
 
 Asked by multiple choice. No save version moved. Same computer only: no Chromebook, projector or classroom network.
