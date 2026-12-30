@@ -443,6 +443,17 @@ function computeAmbient(world) {
           const d = Math.hypot(a.location.x - b.location.x, a.location.y - b.location.y);
           if (!best || d < best.d) best = { b, d };
         }
+        // Somebody of the town walks over to a family's person in it before another keeper (owner, 2026-12-30: "Yes, bring them back").
+        // Since the lots were spread (2026-10-27) the nearest to a keeper's door is another keeper, and nobody came to talk any more.
+        if (best && best.d > NEAR_MILES && !a.householdId && visits < VISITS_A_TOWN) {
+          let family = null;
+          for (const b of free) {
+            if (!b.householdId || used.has(b.id)) continue;
+            const d = Math.hypot(a.location.x - b.location.x, a.location.y - b.location.y);
+            if (d <= VISIT_MILES && (!family || d < family.d)) family = { b, d };
+          }
+          if (family) best = family;
+        }
         if (!best) continue;
         const b = best.b;
         const near = best.d <= NEAR_MILES || groupKey.startsWith('road:') || groupKey.startsWith('army:');

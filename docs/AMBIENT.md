@@ -16,6 +16,10 @@ Built 2026-09-28 in a worktree branch (not released). Claims `FIC-GONZ-820` to `
   forth (a woodpile at one end), feeding the hens (two hens at their feet), a pipe, sitting a while, watching the road,
   standing guard, and in town sweeping the step, carrying goods in or counting the till. At night they sit or doze; a guard
   keeps watch in camp. Two near each other keep company: talking, sitting and talking, cards, dominoes, by the fire.
+- **And to a family's person in town first** (owner, 2026-12-30, asked whether to bring the shopkeepers' chats back: *"Yes"*). Since the towns'
+  lots were spread (2026-10-27) a keeper's nearest was always another keeper, and nobody came to talk to a family's person in the middle of
+  town. Now a townsperson goes to one within `VISIT_MILES` before another keeper, two visits a town at a time as before. In 300 ticks at San
+  Felipe a family's person had company from the town in 163, for 28; at Gonzales in 192 to 219, for 47. Matagorda's keepers stand a mile off and do not come.
 - **A keeper walks over to a neighbour.** In a town, a keeper sometimes walks (at a person's pace, never sliding) to a
   neighbouring door or to a family's person standing in the street, talks, and walks home again. At most two of a town are
   away at once.

@@ -402,3 +402,19 @@ test('every activity is drawn in a pose the cast holds, and a child\'s in a pose
     else assert.ok(cast.includes(activity.pose), `${id} is drawn in ${activity.pose}, which the cast does not hold`);
   }
 });
+
+test('2026-12-30 the chats back: in a spread town somebody comes over to talk with a family\'s person standing at its middle', () => {
+  // San Felipe's and Gonzales's doors stand 0.14 to 0.46 of a mile from the town's point, where a family's person is while in town.
+  for (const town of ['san-felipe', 'gonzales']) {
+    const world = settledClass(`ambient-chat-${town}`), one = grownOf(world, world.households['hh-1'])[0], by = new Set();
+    let company = 0, talking = 0;
+    for (let t = 0; t < 200; t++) {
+      stepWorld(world); standIn(world, one, town);
+      const { acts, pairs } = classAmbient(world), other = acts.get(one.id)?.with;
+      if (!other || world.entities[other].householdId) continue;
+      company++; by.add(other); if (pairs.some(pair => pair.talking && pair.ids.includes(one.id))) talking++;
+      assert.ok(!acts.get(one.id).at, 'the family\'s own person was walked');
+    }
+    assert.ok(company > 60 && talking > 20 && by.size >= 3, `${town}: in company ${company} ticks of 200, talking ${talking}, with ${by.size} people`);
+  }
+});

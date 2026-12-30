@@ -4,6 +4,7 @@
 // §7). Each test is proved by an injection that fails it and no other in this file (scripts/battle-injections.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { boxesMeet } from '../public/speech.js';
 import { createBattleView, layoutSide, regularity } from '../public/battle-view.js';
 import { militaryNotices } from '../public/military-attention.js';
@@ -75,16 +76,19 @@ test('Seguín rides out on his own animated horse at the Alamo', () => {
 // own height in public/alamo-layout.js drawn as the compound is, out over their own wall, on the musket's clock. Before, the full
 // standing volunteer fired on the wall's line.
 test('the garrison fires over its parapets from the waist up, the waist on each wall\'s top, out over its own wall', async () => {
-  const { WALL_DRAWN_HEIGHT, PARAPET_AT, parapetLift } = await import('../public/battle-view.js');
-  const { DRAWN_HEIGHT } = await import('../sim/town-layouts.mjs');
-  assert.equal(WALL_DRAWN_HEIGHT, DRAWN_HEIGHT, 'the walls are drawn at the town buildings\' height factor');
+  const { PARAPET_AT, parapetLift } = await import('../public/battle-view.js');
+  const { ALAMO_DRAWN_HEIGHT } = await import('../public/alamo-layout.js');
+  // About a man high at the camera Watch frames the fort with, a man standing for 100 feet of ground (owner, 2026-12-30).
+  const wallToMan = 10 * ALAMO_DRAWN_HEIGHT / 100;
+  assert.ok(wallToMan >= 0.75 && wallToMan <= 1.1, `a ten-foot wall is drawn ${wallToMan} of a man`);
+  assert.match(readFileSync(new URL('../public/bexar-art.js', import.meta.url), 'utf8'), /wall\.height\*ALAMO_DRAWN_HEIGHT\*ppf/, 'the walls are not drawn at the height the men stand on');
   const art = fakeArt(), view = createBattleView(art);
   const { last } = run(view, art, at('repulse', 2), { seconds: 24, perTick: 0 });
   const battle = alamo(at('repulse', 2));
   const parapet = art.drawn.filter(one => /^volunteer-parapet-/.test(one.sprite || ''));
   for (const [wall, heading, feet] of [['north', 'n', 10], ['west', 'w', 12.5], ['south', 's', 10], ['palisade', 's', 8]]) {
     const group = battle.groups.find(one => one.id === wall), lift = parapetLift(feet, camera);
-    assert.ok(Math.abs(lift - feet * DRAWN_HEIGHT * camera.scale / 5280) < 1e-9);
+    assert.ok(Math.abs(lift - feet * ALAMO_DRAWN_HEIGHT * camera.scale / 5280) < 1e-9);
     const centre = camera.toScreen(group), near = parapet.filter(one => one.sprite.startsWith(`volunteer-parapet-${heading}-`) && Math.abs(one.x - centre.x) <= group.spread.width * camera.scale / 2 + 40 && Math.abs(one.y + lift - centre.y) < 40);
     assert.ok(near.length, `nobody drawn over the ${wall} wall facing ${heading}`);
   }

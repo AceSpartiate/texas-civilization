@@ -1,12 +1,12 @@
 {
   "record": "People at work, drawn at the work, in a browser (docs/ART_REQUESTS.md, request 2026-09-28 — people at work)",
-  "date": "2026-10-26",
+  "date": "2026-12-30",
   "verdict": "PASS",
   "note": "Same computer only, headless Chrome at 1366x768. A real class through the join flow on the invented country (seed work-proof-3). The well, the house, the felling, the mark and the water are the server's own chore state set in process; working about the place is the server's own. No LAN or district claim.",
   "checks": [
-    "Thomas Proofwright working about the place is drawn hoeing (father-hat-rig-hoe): frames 0/1, dust on the strike, 5 different pictures in 2.4 s",
-    "three sent to the house (\"raising the walls\") are drawn round it (815,384 / 573,384 / 694,409, a figure 77 px), each facing it, swinging an axe with the chips flying (chopnotch in father-hat-rig-hoe with a drawn axe, chopnotch in ochre-rig-hoe with a drawn axe, chopnotch in ochre-rig-hoe with a drawn axe; stand-in: Request 2026-09-28 — people at work, item 1)",
-    "at the mark Eli Proofwright is drawn with the rifle up and a puff of smoke once a cycle (marks 1/5/4); surveying, Thomas Proofwright paces the ground to and fro (21 places, turning both ways)",
+    "Thomas Proofwright working about the place is drawn hoeing (father-hat-rig-hoe): frames 0/1, dust on the strike, 20 different pictures in 2.4 s",
+    "three sent to the house (\"raising the walls\") are drawn round it (735,370 / 535,370 / 635,390, a figure 64 px), each facing it, swinging an axe with the chips flying (chopnotch in father-hat-rig-hoe with a drawn axe, chopnotch in ochre-rig-hoe with a drawn axe, chopnotch in ochre-rig-hoe with a drawn axe; stand-in: Request 2026-09-28 — people at work, item 1)",
+    "at the mark Eli Proofwright is drawn with the rifle up and a puff of smoke once a cycle (marks 1/4); surveying, Thomas Proofwright paces the ground to and fro (22 places, turning both ways)",
     "thirty-five logs on the pile are drawn as the painted pile of forty (wood-pile-4, pile 4; projected {\"wall\":28,\"sill\":4,\"poor\":3,\"lying\":0})",
     "no page errors"
   ],
@@ -98,10 +98,10 @@
       }
     ],
     "camera": {
-      "figure": 7.633529411764706,
+      "figure": 46,
       "focused": "hh-1-parent-1"
     },
-    "figure": 39.95263763626117,
+    "figure": 46,
     "about": {
       "strokes": [
         "about"
@@ -132,16 +132,16 @@
       "arts": [
         "delivered"
       ],
-      "prints": 5,
+      "prints": 20,
       "at": {
-        "x": 686,
-        "y": 358,
-        "size": 40
+        "x": 572,
+        "y": 347,
+        "size": 46
       },
       "art": "delivered",
       "request": null
     },
-    "houseFigure": 77.45928530252212,
+    "houseFigure": 64.0504,
     "house": {
       "doing": "raising the walls",
       "hh-1-parent-1": {
@@ -153,12 +153,12 @@
           "father-hat-rig-hoe"
         ],
         "frames": [
-          1,
-          0
+          0,
+          1
         ],
         "marks": [
-          2,
-          3
+          3,
+          2
         ],
         "shifts": [
           0
@@ -175,11 +175,11 @@
         "arts": [
           "stand-in"
         ],
-        "prints": 19,
+        "prints": 20,
         "at": {
-          "x": 815,
-          "y": 384,
-          "size": 77
+          "x": 735,
+          "y": 370,
+          "size": 64
         },
         "art": "stand-in",
         "request": "Request 2026-09-28 — people at work, item 1"
@@ -193,12 +193,12 @@
           "ochre-rig-hoe"
         ],
         "frames": [
-          1,
-          0
+          0,
+          1
         ],
         "marks": [
-          2,
-          3
+          3,
+          2
         ],
         "shifts": [
           0
@@ -215,11 +215,11 @@
         "arts": [
           "stand-in"
         ],
-        "prints": 12,
+        "prints": 16,
         "at": {
-          "x": 573,
-          "y": 384,
-          "size": 77
+          "x": 535,
+          "y": 370,
+          "size": 64
         },
         "art": "stand-in",
         "request": "Request 2026-09-28 — people at work, item 1"
@@ -233,12 +233,12 @@
           "ochre-rig-hoe"
         ],
         "frames": [
-          1,
-          0
+          0,
+          1
         ],
         "marks": [
-          2,
-          3
+          3,
+          2
         ],
         "shifts": [
           0
@@ -255,11 +255,11 @@
         "arts": [
           "stand-in"
         ],
-        "prints": 19,
+        "prints": 20,
         "at": {
-          "x": 694,
-          "y": 409,
-          "size": 77
+          "x": 635,
+          "y": 390,
+          "size": 64
         },
         "art": "stand-in",
         "request": "Request 2026-09-28 — people at work, item 1"
@@ -285,31 +285,32 @@
           0
         ],
         "shifts": [
-          -6.8,
+          -15.2,
+          -12.6,
           -9.6,
-          -14.4,
-          -16.3,
-          -17.9,
-          -19.7,
-          -19.2,
-          -16.9,
-          -15,
-          -12.9,
-          -7.6,
-          -4.7,
-          1.4,
-          4.4,
-          7.3,
-          12.6,
-          14.8,
-          18.1,
-          19.1,
+          -5.7,
+          -1.5,
+          3.4,
+          6.4,
+          11.3,
+          14.1,
+          17,
+          18.6,
           19.7,
-          19.4
+          18.8,
+          17.3,
+          15.2,
+          12.2,
+          8.6,
+          4,
+          0.3,
+          -4.5,
+          -8,
+          -12.2
         ],
         "flips": [
-          true,
-          false
+          false,
+          true
         ],
         "tools": [
           null
@@ -341,7 +342,6 @@
         ],
         "marks": [
           1,
-          5,
           4
         ],
         "shifts": [

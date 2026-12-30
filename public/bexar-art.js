@@ -1,9 +1,8 @@
 import {drawSprite,spriteFrame} from '/art.js';
 import {drawWater} from '/landscape-art.js';
 import {drawTrodden} from '/trodden.js';
-import {DRAWN_HEIGHT} from '/town-layouts.js';
 import {BEXAR_LAYOUT as town,alamoToBexar} from '/bexar-layout.js';
-import {alamoMassing} from '/alamo-layout.js';
+import {ALAMO_DRAWN_HEIGHT,alamoMassing} from '/alamo-layout.js';
 import {ALAMO_FACES,STOREYS,blockFace,openingFace,wallFace} from '/alamo-faces.js';
 
 const corners=r=>[{x:r.x,y:r.y},{x:r.x+r.width,y:r.y},{x:r.x+r.width,y:r.y+r.height},{x:r.x,y:r.y+r.height}];
@@ -23,7 +22,7 @@ export function drawBexarGround(ctx,project,pixelsPerFoot,{river=true}={}){
  *
  * Every footprint is the plan's, in true feet (public/alamo-layout.js `alamoMassing`, HIST-TEX-090 to -092): the map is
  * plan-true, so a building stands on the ground it covered. What is drawn as the towns draw it:
- * - **Height** is its true height times `DRAWN_HEIGHT` (sim/town-layouts.mjs), the factor of buildings on ground laid out in
+ * - **Height** is its true height times `ALAMO_DRAWN_HEIGHT` (public/alamo-layout.js), twice the factor of buildings on ground laid out in
  *   true feet, so the church's 22½ ft walls stand as tall as San Fernando's sprite beside the plaza. The towns of the colonies
  *   are drawn spread and taller (`TOWN_SPREAD`, 2026-10-27); Béxar and the Alamo, battle ground, are not.
  * - **Walls and faces** carry Astra's own straight-on south elevations (public/alamo-faces.js, delivered 2026-09-21) and the palisade
@@ -72,7 +71,7 @@ function gateArt(ctx,a,b,sw,se,rise){
   faceArt(ctx,face(openingFace()),{x:cx-ux*half,y:cy-uy*half},{x:cx+ux*half,y:cy+uy*half},rise,true);
 }
 function drawBlock(ctx,block,convert,ppf){
-  const r=block.height*DRAWN_HEIGHT*ppf,close=ppf>=TEXTURED,line=ppf>.5?1.4:1;
+  const r=block.height*ALAMO_DRAWN_HEIGHT*ppf,close=ppf>=TEXTURED,line=ppf>.5?1.4:1;
   const nw=convert({x:block.x0,y:block.y0}),ne=convert({x:block.x1,y:block.y0}),se=convert({x:block.x1,y:block.y1}),sw=convert({x:block.x0,y:block.y1});
   const shadow={x:r*.22,y:r*.05};polygon(ctx,[sw,se,ne,nw].map(p=>({x:p.x+shadow.x,y:p.y+shadow.y})),PALETTE.shadow);
   // The south face, the one the camera sees, with the gate through it.
@@ -101,7 +100,7 @@ function drawBlock(ctx,block,convert,ppf){
   ctx.beginPath();ctx.moveTo(top[3].x,top[3].y);ctx.lineTo(top[2].x,top[2].y);ctx.strokeStyle=PALETTE.line;ctx.lineWidth=line;ctx.stroke();
 }
 function drawWall(ctx,wall,convert,ppf){
-  const r=wall.height*DRAWN_HEIGHT*ppf,close=ppf>=TEXTURED,line=ppf>.5?1.2:1,timber=wall.material==='timber';
+  const r=wall.height*ALAMO_DRAWN_HEIGHT*ppf,close=ppf>=TEXTURED,line=ppf>.5?1.2:1,timber=wall.material==='timber';
   const dx=wall.b.x-wall.a.x,dy=wall.b.y-wall.a.y,length=Math.hypot(dx,dy);let nx=-dy/length,ny=dx/length;if(ny<0||(ny===0&&nx<0)){nx=-nx;ny=-ny;}
   // Its true thickness, or a pixel and a half where that is less, so a wall does not vanish from a county away.
   const half=Math.max(wall.thickness,1.5/ppf)/2,at=(p,s)=>convert({x:p.x+nx*half*s,y:p.y+ny*half*s});
@@ -129,7 +128,7 @@ function alamoDrawables(ctx,convert,ppf){
   for(const block of MASSING.blocks)items.push({y:convert({x:block.x0,y:block.y1}).y+2*ppf,draw:()=>drawBlock(ctx,block,convert,ppf)});
   // Presentation evidence for proofs (scripts/alamo-style-shots.mjs): what of the compound this frame draws, and how close.
   // `faces` is read after the items above have been drawn, so it is a getter and not a copy taken before any of them ran.
-  globalThis.__alamoDrawn={blocks:MASSING.blocks.length,walls:MASSING.walls.length,floors:MASSING.floors.length,pixelsPerFoot:ppf,textured:ppf>=TEXTURED,drawnHeight:DRAWN_HEIGHT,get faces(){return [...facesDrawn].sort();}};
+  globalThis.__alamoDrawn={blocks:MASSING.blocks.length,walls:MASSING.walls.length,floors:MASSING.floors.length,pixelsPerFoot:ppf,textured:ppf>=TEXTURED,drawnHeight:ALAMO_DRAWN_HEIGHT,get faces(){return [...facesDrawn].sort();}};
   return items;
 }
 export function bexarDrawables(ctx,project,pixelsPerFoot,{alamo=true,bankTrees=true,alamoProject=null}={}){

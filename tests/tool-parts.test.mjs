@@ -42,6 +42,18 @@ function recorder() {
   return ctx;
 }
 
+test('2026-12-30 a broom is longer than a hoe is: about 1.3 m, past the hands to the shoulder', () => {
+  const heights = {}, art = { spriteFrame: name => atlas.frames[name] || null, drawSprite: (ctx, name, x, y, h) => { heights[name] = h; return 10; } };
+  const long = tool => { drawHaftTool(recorder(), tool, 'rust', 1, 100, 200, 100, 1, art); const part = TOOL_PARTS[tool], f = atlas.frames[part.sprite], k = heights[part.sprite] / (f.logicalHeight || f.h);
+    return Math.hypot((part.head[0] - part.butt[0]) * f.w, (part.head[1] - part.butt[1]) * f.h) * k / 100 * 1.75; };
+  assert.ok(long('broom') > 1.15 && long('broom') < 1.5, `the broom is ${long('broom').toFixed(2)} m long`);
+  // And it stays on the ground: on the hoe's raised stroke (frame 0) its head is not up at the face.
+  const turns = [], ctx = { ...recorder(), rotate(a) { turns.push(a); } }; drawHaftTool(ctx, 'broom', 'rust', 0, 100, 200, 100, 1, art);
+  const part = TOOL_PARTS['broom'], f = atlas.frames[part.sprite], lie = turns[0] + Math.atan2((part.head[1] - part.butt[1]) * f.h, (part.head[0] - part.butt[0]) * f.w);
+  assert.ok(Math.sin(lie) > 0.7, 'the broom is swung up over the shoulder');
+  assert.ok(long('axe') < 1, `the axe is ${long('axe').toFixed(2)} m long`);
+});
+
 test('a tool in the hoeing hands is the painting once its sheet has come, the strokes before, mirrored for a figure facing west', () => {
   const drawn = [];
   const art = { spriteFrame: name => atlas.frames[name] || null, drawSprite: (ctx, name, x, y, h, o) => { drawn.push({ name, h, anchor: o.anchor }); return 10; } };

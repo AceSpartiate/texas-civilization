@@ -3,7 +3,7 @@ import { createSouthernNightGrade, drawSouthernNight, mountedHeading, mountedAct
 import { familyCampBinding, avatarVariant } from './avatar-identity.js';
 import { figureOf as familyFigureOf } from './motion.js';
 import { createAlamoGrade, drawAlamoGrade, alamoGunName, alamoLancerClip, travisFireClip } from './alamo-battle-art.js';
-import { ALAMO_LAYOUT } from './alamo-layout.js';
+import { ALAMO_DRAWN_HEIGHT, ALAMO_LAYOUT } from './alamo-layout.js';
 import { milamFireClip, namedMountedRefinement } from './named-refinement-art.js';
 import { familyRigBattlePose } from './family-rig-bindings.js';
 // The one battle renderer (docs/BATTLES.md §3, §6). It replaced `drawFormations` in public/app.js on 2026-09-25.
@@ -112,6 +112,12 @@ const FALL = Object.freeze({ struck: 900, down: 2200, spread: 2400 });
  * dated later in the tick it arrived in); the recoil over `recoil`, not the clip's own 0.9 s; the flash seen `flash`. Real ms.
  */
 const GUN = Object.freeze({ ready: 1800, recoil: 1700, flash: 340 });
+/**
+ * How tall a gun on its carriage is drawn, against a man (owner, 2026-12-30: "Cannons"; HANDOFF, "Scaling pass", 2): a field gun's wheels to
+ * a man's chest and its picture a little over his head, the siege guns and the Alamo's eighteen-pounder larger in proportion. Until then
+ * 1.4, 1.9 and 2.2, with crews like children beside them.
+ */
+export const GUN_TALL = Object.freeze({ field: 1.05, siege: 1.3, eighteen: 1.55 });
 const VOLLEY_MS = 20000, VOLLEY_WORDS_AT = [0, 2600, 4800], VOLLEY_AIM_MS = VOLLEY_WORDS_AT[2] - VOLLEY_WORDS_AT[1];
 // ceiling: at most 170 puffs on the field at once, the oldest let go first, so a Chromebook's frame stays under a few
 // milliseconds (measured by scripts/battle-gonzales-browser-proof.mjs); a battle with far more men firing than Gonzales -
@@ -373,10 +379,8 @@ export function parapetPost(side, across) {
   const t = Math.max(margin, Math.min(length - margin, middle + sign * across * 5280));
   return { x: (run.a.x + d.x * t - at[0]) / 5280, y: (run.a.y + d.y * t - at[1]) / 5280 };
 }
-/** How high a wall of the given height is drawn: its true height times sim/town-layouts.mjs `DRAWN_HEIGHT`, as public/bexar-art.js draws it.
- * ceiling: the factor is copied, since this module is loaded where /town-layouts.js is not served; tests/battle-alamo-view.test.mjs holds the two equal. */
-export const WALL_DRAWN_HEIGHT = 4;
-export const parapetLift = (feet, camera) => feet * WALL_DRAWN_HEIGHT * camera.scale / 5280;
+/** How high a wall of the Alamo is drawn: its true height times `ALAMO_DRAWN_HEIGHT` (public/alamo-layout.js), as public/bexar-art.js draws it. */
+export const parapetLift = (feet, camera) => feet * ALAMO_DRAWN_HEIGHT * camera.scale / 5280;
 /** The wall a garrison volunteer fires over at the Alamo, in feet, or 0: only a Texian part standing on one of its walls. */
 export function parapetFeet(battle, side, kind) {
   if (battle?.id !== 'alamo' || side?.side !== 'texian' || side.style !== 'wall' || kind !== 'volunteer') return 0;
@@ -1612,7 +1616,7 @@ export function createBattleView(art) {
     const shown = view.sides.get(gun.side), live = shown ? placeAt(shown, now) : side;
     // The gun moves with its side: its offset from the side's centre, carried smoothly with it.
     const at = { x: gun.x + (live.x - side.x), y: gun.y + (live.y - side.y) };
-    const p = camera.toScreen(at), size = figurePx * 1.4;
+    const p = camera.toScreen(at), size = figurePx * GUN_TALL.field;
     const last = view.cannonFiredAt.filter(t => t <= now).at(-1);
     const since = last === undefined ? Infinity : now - last;
     const coming = view.cannonFiredAt.find(t => t > now), ready = coming !== undefined && coming - now < GUN.ready;
@@ -1718,7 +1722,7 @@ export function createBattleView(art) {
   function drawGun(ctx, gun, camera, figurePx, time, now, wind, reducedMotion, bounds) {
     const heavy = gun.id === 'eighteen';
     const siegeBattery = gun.side === 'mexican' && gun.metal === 'bronze' && /^battery-(north-(far|mid|close)|west|south)$/.test(gun.id);
-    const p = camera.toScreen(gun), size = figurePx * (heavy ? 2.2 : siegeBattery ? 1.9 : 1.4);
+    const p = camera.toScreen(gun), size = figurePx * (heavy ? GUN_TALL.eighteen : siegeBattery ? GUN_TALL.siege : GUN_TALL.field);
     const right = (gun.facing?.x ?? 1) >= 0;
     const fired = (view.gunFiredAt.get(gun.id) || []).filter(t => t <= now);
     const last = fired.at(-1), since = last === undefined ? Infinity : now - last;

@@ -1,6 +1,6 @@
 {
   "record": "yard-layout-browser",
-  "date": "2026-12-28",
+  "date": "2026-12-30",
   "browser": "159.0.8154.113",
   "checks": [
     "yard-layout-1 camp: tent, garden, woodpile, camp each drawn inside its own footprint, none over another, the house or a way; 3 of 3 beasts and wagons at their stands, the rest clear (test-results\\yard-yard-layout-1-camp.png)",
@@ -24,12 +24,12 @@
         "tent": {
           "x": 656,
           "y": 502,
-          "size": 78,
+          "size": 58,
           "box": {
-            "left": 592,
-            "top": 430,
-            "right": 686,
-            "bottom": 508
+            "left": 609,
+            "top": 449,
+            "right": 678,
+            "bottom": 506
           }
         },
         "garden": {
@@ -55,10 +55,10 @@
         "paths": [],
         "pictures": {
           "tent": {
-            "left": 592,
-            "top": 430,
-            "right": 686,
-            "bottom": 508
+            "left": 609,
+            "top": 449,
+            "right": 678,
+            "bottom": 506
           },
           "garden": {
             "left": 913,
@@ -443,12 +443,12 @@
         "tent": {
           "x": 656,
           "y": 502,
-          "size": 78,
+          "size": 58,
           "box": {
-            "left": 592,
-            "top": 430,
-            "right": 686,
-            "bottom": 508
+            "left": 609,
+            "top": 449,
+            "right": 678,
+            "bottom": 506
           }
         },
         "garden": {
@@ -474,10 +474,10 @@
         "paths": [],
         "pictures": {
           "tent": {
-            "left": 592,
-            "top": 430,
-            "right": 686,
-            "bottom": 508
+            "left": 609,
+            "top": 449,
+            "right": 678,
+            "bottom": 506
           },
           "garden": {
             "left": 913,
@@ -905,12 +905,12 @@
         "tent": {
           "x": 1101,
           "y": 609,
-          "size": 78,
+          "size": 58,
           "box": {
-            "left": 1038,
-            "top": 536,
-            "right": 1132,
-            "bottom": 614
+            "left": 1054,
+            "top": 555,
+            "right": 1124,
+            "bottom": 613
           }
         },
         "garden": {
@@ -936,10 +936,10 @@
         "paths": [],
         "pictures": {
           "tent": {
-            "left": 1038,
-            "top": 536,
-            "right": 1132,
-            "bottom": 614
+            "left": 1054,
+            "top": 555,
+            "right": 1124,
+            "bottom": 613
           },
           "garden": {
             "left": 913,

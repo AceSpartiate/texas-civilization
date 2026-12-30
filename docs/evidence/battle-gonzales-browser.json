@@ -1,17 +1,17 @@
 {
   "record": "battle-gonzales-browser",
-  "date": "2026-10-27",
-  "browser": "156.0.8078.47",
+  "date": "2026-12-30",
+  "browser": "159.0.8154.113",
   "environment": "Same computer: a local classroom server and headless Chrome at 1366x768 and 1024x768. Not physical LAN or district acceptance.",
   "checks": [
     "the fighter pressed \"Go upriver\" and the man in town pressed \"Stay in town\", each on the page",
     "the alert \"The fight is coming\" came at 5060 before contact, through the person, and Watch put the camera 0.00 miles from the field",
-    "fire and smoke on the screen at every one of 10 sampled moments of the fighting (shots 9 -> 84; smoke in view 18-70 puffs)",
+    "fire and smoke on the screen at every one of 10 sampled moments of the fighting (shots 8 -> 78; smoke in view 16-69 puffs)",
     "the Texians stand loose and the dragoons in ranks: nearest-neighbour spread 0.328 against 0.026",
     "words drawn over the speakers: g-dry, g-smith-1, g-smith-2, g-talk, g-close, g-quiet, g-quien, g-hold, g-caballo, g-see, g-far, g-here, g-carga, g-trees, g-taunt-1, g-fence, g-horses, g-smither, g-que, g-why, g-federal, g-constitution, g-republican, g-instantly, g-want, g-fire, g-boys, g-retirada",
     "the Come and Take It flag is on the screen at all 10 moments of the fighting, and the men shout its words",
     "the family's own person hh-1-thomas is drawn in the Texian force in its poses: father-hat-rig-idle-w, father-hat-rig-walk-e, father-hat-rig-load, father-hat-rig-fire-reload; an appearance chosen, in Astra's family rig",
-    "the battle draws in 3.1 ms at its slowest 95th percentile, of a map frame of 10.8 ms at most",
+    "the battle draws in 4.3 ms at its slowest 95th percentile, of a map frame of 14.1 ms at most",
     "the Host sees it live (fight), its camera battle on the field",
     "the family in town and the family at home were sent nothing of the fight - no battle, no alert, no name - before and after a reload",
     "the family in town heard it, in words: \"In Gonzales, Wiley hears a heavy gun fired somewhere far up the river, a dull report in the fog. Nobody in town can say what it means yet.\"",
@@ -28,16 +28,16 @@
           "mexican": 48
         },
         "regularity": {
-          "texian": 0.32794864154279024,
-          "mexican": 0.026009221210660308
+          "texian": 0.3279486415427913,
+          "mexican": 0.026009221210659652
         },
-        "shotsTotal": 9,
+        "shotsTotal": 8,
         "shotsBy": {
-          "mexican": 5,
-          "texian": 4
+          "mexican": 6,
+          "texian": 2
         },
-        "smoke": 18,
-        "smokeInView": 18,
+        "smoke": 16,
+        "smokeInView": 16,
         "bubbles": [
           "How far are they?"
         ],
@@ -50,13 +50,13 @@
           "father-hat-rig-load"
         ],
         "frameMs": {
-          "last": 1.8,
-          "median": 1,
-          "p95": 1.4
+          "last": 1.3,
+          "median": 1.4,
+          "p95": 2.7
         },
         "cannonShots": 0
       },
-      "frame": 8.100000008940697,
+      "frame": 6.9000000059604645,
       "size": "1366x768",
       "camera": "battle"
     },
@@ -70,16 +70,16 @@
           "mexican": 48
         },
         "regularity": {
-          "texian": 0.32794864154279163,
-          "mexican": 0.02600922121065832
+          "texian": 0.3279486415427922,
+          "mexican": 0.02600922121065866
         },
-        "shotsTotal": 21,
+        "shotsTotal": 16,
         "shotsBy": {
-          "mexican": 12,
-          "texian": 9
+          "mexican": 10,
+          "texian": 6
         },
-        "smoke": 40,
-        "smokeInView": 34,
+        "smoke": 31,
+        "smokeInView": 29,
         "bubbles": [],
         "members": [
           "hh-1-thomas"
@@ -91,12 +91,12 @@
         ],
         "frameMs": {
           "last": 1.3,
-          "median": 1,
-          "p95": 1.6
+          "median": 1.4,
+          "p95": 2.7
         },
         "cannonShots": 0
       },
-      "frame": 10.799999997019768,
+      "frame": 10.199999988079071,
       "size": "1366x768",
       "camera": "battle"
     },
@@ -107,19 +107,19 @@
       "view": {
         "figures": {
           "texian": 54,
-          "mexican": 24
+          "mexican": 22
         },
         "regularity": {
-          "texian": 0.32579310681351387,
-          "mexican": 0.1282125818760048
+          "texian": 0.32579310681351425,
+          "mexican": 0.1318799152075082
         },
-        "shotsTotal": 38,
+        "shotsTotal": 33,
         "shotsBy": {
           "mexican": 18,
-          "texian": 20
+          "texian": 15
         },
-        "smoke": 70,
-        "smokeInView": 30,
+        "smoke": 62,
+        "smokeInView": 24,
         "bubbles": [
           "Here they come!",
           "¡Sable en mano! ¡A la carga!"
@@ -130,17 +130,16 @@
         "memberClips": [
           "father-hat-rig-idle-w",
           "father-hat-rig-walk-e",
-          "father-hat-rig-load",
-          "father-hat-rig-fire-reload"
+          "father-hat-rig-load"
         ],
         "frameMs": {
-          "last": 13.3,
-          "median": 1,
-          "p95": 2.3
+          "last": 2,
+          "median": 1.5,
+          "p95": 4
         },
         "cannonShots": 0
       },
-      "frame": 5.799999997019768,
+      "frame": 10.200000017881393,
       "size": "1366x768",
       "camera": "battle"
     },
@@ -154,16 +153,16 @@
           "mexican": 1
         },
         "regularity": {
-          "texian": 0.2276172839524623,
+          "texian": 0.2276172839524616,
           "mexican": null
         },
-        "shotsTotal": 45,
+        "shotsTotal": 41,
         "shotsBy": {
           "mexican": 19,
-          "texian": 25
+          "texian": 22
         },
-        "smoke": 83,
-        "smokeInView": 42,
+        "smoke": 76,
+        "smokeInView": 37,
         "bubbles": [
           "Here they come!",
           "¡Sable en mano! ¡A la carga!",
@@ -179,13 +178,13 @@
           "father-hat-rig-fire-reload"
         ],
         "frameMs": {
-          "last": 1.5,
-          "median": 1,
-          "p95": 3.1
+          "last": 1.9,
+          "median": 1.5,
+          "p95": 4.3
         },
         "cannonShots": 1
       },
-      "frame": 6.899999991059303,
+      "frame": 11.5,
       "size": "1366x768",
       "camera": "battle"
     },
@@ -199,16 +198,16 @@
           "mexican": 0
         },
         "regularity": {
-          "texian": 0.32579310681351437,
+          "texian": 0.3257931068135147,
           "mexican": null
         },
-        "shotsTotal": 52,
+        "shotsTotal": 50,
         "shotsBy": {
           "mexican": 19,
-          "texian": 31
+          "texian": 29
         },
-        "smoke": 98,
-        "smokeInView": 55,
+        "smoke": 94,
+        "smokeInView": 49,
         "bubbles": [
           "Back to the trees!",
           "Come and take it!"
@@ -223,13 +222,13 @@
           "father-hat-rig-fire-reload"
         ],
         "frameMs": {
-          "last": 1.1,
-          "median": 1.1,
-          "p95": 3.1
+          "last": 1.3,
+          "median": 1.5,
+          "p95": 4.3
         },
         "cannonShots": 1
       },
-      "frame": 6.4000000059604645,
+      "frame": 14.099999994039536,
       "size": "1366x768",
       "camera": "battle"
     },
@@ -243,16 +242,16 @@
           "mexican": 0
         },
         "regularity": {
-          "texian": 0.32794864154279124,
+          "texian": 0.32794864154279146,
           "mexican": null
         },
-        "shotsTotal": 56,
+        "shotsTotal": 54,
         "shotsBy": {
           "mexican": 19,
-          "texian": 35
+          "texian": 33
         },
-        "smoke": 106,
-        "smokeInView": 70,
+        "smoke": 100,
+        "smokeInView": 69,
         "bubbles": [
           "Come and take it!"
         ],
@@ -266,13 +265,13 @@
           "father-hat-rig-fire-reload"
         ],
         "frameMs": {
-          "last": 1.3,
-          "median": 1.1,
-          "p95": 3.1
+          "last": 1.8,
+          "median": 1.5,
+          "p95": 4.3
         },
         "cannonShots": 1
       },
-      "frame": 7.799999997019768,
+      "frame": 10.800000011920929,
       "size": "1366x768",
       "camera": "battle"
     },
@@ -286,16 +285,16 @@
           "mexican": 47
         },
         "regularity": {
-          "texian": 0.32794864154279224,
-          "mexican": 0.026146183519854805
+          "texian": 0.3279486415427918,
+          "mexican": 0.026146183519854524
         },
-        "shotsTotal": 61,
+        "shotsTotal": 58,
         "shotsBy": {
-          "mexican": 22,
-          "texian": 37
+          "mexican": 20,
+          "texian": 36
         },
-        "smoke": 100,
-        "smokeInView": 75,
+        "smoke": 93,
+        "smokeInView": 65,
         "bubbles": [
           "Pull that fence down.",
           "Whose horses are these?"
@@ -310,13 +309,13 @@
           "father-hat-rig-fire-reload"
         ],
         "frameMs": {
-          "last": 3.1,
-          "median": 1.3,
-          "p95": 2
+          "last": 2,
+          "median": 1.8,
+          "p95": 3.7
         },
         "cannonShots": 1
       },
-      "frame": 6,
+      "frame": 9.199999988079071,
       "size": "1024x768",
       "camera": "battle"
     },
@@ -330,16 +329,16 @@
           "mexican": 47
         },
         "regularity": {
-          "texian": 0.3279486415427918,
-          "mexican": 0.026146183519854524
+          "texian": 0.32794864154279224,
+          "mexican": 0.026146183519854732
         },
-        "shotsTotal": 61,
+        "shotsTotal": 58,
         "shotsBy": {
-          "mexican": 22,
-          "texian": 37
+          "mexican": 20,
+          "texian": 36
         },
-        "smoke": 86,
-        "smokeInView": 62,
+        "smoke": 83,
+        "smokeInView": 56,
         "bubbles": [
           "Pull that fence down.",
           "Whose horses are these?",
@@ -355,13 +354,13 @@
           "father-hat-rig-fire-reload"
         ],
         "frameMs": {
-          "last": 2,
-          "median": 1.4,
-          "p95": 2.1
+          "last": 2.3,
+          "median": 2,
+          "p95": 3.7
         },
         "cannonShots": 1
       },
-      "frame": 6,
+      "frame": 9.300000011920929,
       "size": "1024x768",
       "camera": "battle"
     },
@@ -375,16 +374,16 @@
           "mexican": 47
         },
         "regularity": {
-          "texian": 0.3279486415427919,
-          "mexican": 0.0261461835198549
+          "texian": 0.32794864154279213,
+          "mexican": 0.026146183519855353
         },
-        "shotsTotal": 61,
+        "shotsTotal": 58,
         "shotsBy": {
-          "mexican": 22,
-          "texian": 37
+          "mexican": 20,
+          "texian": 36
         },
-        "smoke": 74,
-        "smokeInView": 50,
+        "smoke": 67,
+        "smokeInView": 43,
         "bubbles": [
           "¿Qué dicen?",
           "Why are you attacking me?",
@@ -401,13 +400,13 @@
           "father-hat-rig-fire-reload"
         ],
         "frameMs": {
-          "last": 2.1,
-          "median": 1.5,
-          "p95": 2.2
+          "last": 2.3,
+          "median": 2,
+          "p95": 4
         },
         "cannonShots": 1
       },
-      "frame": 5.700000002980232,
+      "frame": 8.300000011920929,
       "size": "1024x768",
       "camera": "battle"
     },
@@ -422,15 +421,15 @@
         },
         "regularity": {
           "texian": 0.3279486415427942,
-          "mexican": 0.026146183519855294
+          "mexican": 0.026146183519855083
         },
-        "shotsTotal": 68,
+        "shotsTotal": 62,
         "shotsBy": {
-          "mexican": 22,
-          "texian": 44
+          "mexican": 20,
+          "texian": 40
         },
-        "smoke": 76,
-        "smokeInView": 57,
+        "smoke": 67,
+        "smokeInView": 48,
         "bubbles": [
           "The cannon is for the defence of the Constitution.",
           "I am a republican. I am obliged to obey my orders.",
@@ -447,13 +446,13 @@
           "father-hat-rig-fire-reload"
         ],
         "frameMs": {
-          "last": 1.9,
-          "median": 1.5,
-          "p95": 2.2
+          "last": 2.3,
+          "median": 1.9,
+          "p95": 3.9
         },
         "cannonShots": 2
       },
-      "frame": 6.5,
+      "frame": 7.899999976158142,
       "size": "1024x768",
       "camera": "battle"
     },
@@ -467,17 +466,18 @@
           "mexican": 47
         },
         "regularity": {
-          "texian": 0.3279486415427918,
-          "mexican": 0.026146183519855013
+          "texian": 0.3279486415427914,
+          "mexican": 0.026146183519854992
         },
-        "shotsTotal": 74,
+        "shotsTotal": 70,
         "shotsBy": {
-          "mexican": 22,
-          "texian": 48
+          "mexican": 20,
+          "texian": 46
         },
-        "smoke": 84,
-        "smokeInView": 68,
+        "smoke": 80,
+        "smokeInView": 61,
         "bubbles": [
+          "Join us and keep your rank, or fight instantly.",
           "What’s he want?",
           "Fire!"
         ],
@@ -491,13 +491,13 @@
           "father-hat-rig-fire-reload"
         ],
         "frameMs": {
-          "last": 1.4,
-          "median": 1.5,
-          "p95": 2.2
+          "last": 3.4,
+          "median": 1.9,
+          "p95": 3.7
         },
         "cannonShots": 2
       },
-      "frame": 6.200000002980232,
+      "frame": 9.699999988079071,
       "size": "1024x768",
       "camera": "battle"
     },
@@ -511,16 +511,16 @@
           "mexican": 47
         },
         "regularity": {
-          "texian": 0.32794864154279113,
-          "mexican": 0.026146183519854302
+          "texian": 0.32794864154279174,
+          "mexican": 0.026146183519854635
         },
-        "shotsTotal": 79,
+        "shotsTotal": 75,
         "shotsBy": {
-          "mexican": 22,
-          "texian": 53
+          "mexican": 20,
+          "texian": 51
         },
-        "smoke": 91,
-        "smokeInView": 70,
+        "smoke": 86,
+        "smokeInView": 64,
         "bubbles": [
           "Fire!",
           "Come on, boys!"
@@ -535,13 +535,13 @@
           "father-hat-rig-fire-reload"
         ],
         "frameMs": {
-          "last": 1.5,
-          "median": 1.5,
-          "p95": 2.1
+          "last": 2.9,
+          "median": 1.8,
+          "p95": 3.6
         },
         "cannonShots": 2
       },
-      "frame": 7.0999999940395355,
+      "frame": 10.799999982118607,
       "size": "1024x768",
       "camera": "battle"
     },
@@ -552,19 +552,19 @@
       "view": {
         "figures": {
           "texian": 44,
-          "mexican": 33
+          "mexican": 31
         },
         "regularity": {
-          "texian": 0.3155050740444655,
-          "mexican": 0.11395326822949921
+          "texian": 0.31550507404446504,
+          "mexican": 0.11733970024918161
         },
-        "shotsTotal": 84,
+        "shotsTotal": 78,
         "shotsBy": {
-          "mexican": 22,
-          "texian": 58
+          "mexican": 20,
+          "texian": 54
         },
-        "smoke": 97,
-        "smokeInView": 50,
+        "smoke": 91,
+        "smokeInView": 45,
         "bubbles": [
           "Come on, boys!",
           "¡Media vuelta! ¡Retirada!"
@@ -579,13 +579,13 @@
           "father-hat-rig-fire-reload"
         ],
         "frameMs": {
-          "last": 1.4,
-          "median": 1.5,
-          "p95": 2.1
+          "last": 2,
+          "median": 2,
+          "p95": 3.8
         },
         "cannonShots": 3
       },
-      "frame": 5.4000000059604645,
+      "frame": 14,
       "size": "1024x768",
       "camera": "battle"
     }
@@ -604,21 +604,21 @@
     "scale": 2605
   },
   "frameMs": {
-    "battleP95Max": 3.1,
+    "battleP95Max": 4.3,
     "mapDrawMs": [
-      8.100000008940697,
-      10.799999997019768,
-      5.799999997019768,
-      6.899999991059303,
-      6.4000000059604645,
-      7.799999997019768,
-      6,
-      6,
-      5.700000002980232,
-      6.5,
-      6.200000002980232,
-      7.0999999940395355,
-      5.4000000059604645
+      6.9000000059604645,
+      10.199999988079071,
+      10.200000017881393,
+      11.5,
+      14.099999994039536,
+      10.800000011920929,
+      9.199999988079071,
+      9.300000011920929,
+      8.300000011920929,
+      7.899999976158142,
+      9.699999988079071,
+      10.799999982118607,
+      14
     ]
   },
   "account": "What Benjamin saw at Williams’s place"

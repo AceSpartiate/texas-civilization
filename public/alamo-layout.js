@@ -73,6 +73,11 @@ room('baptistry','Church · baptistry',inX,naveY+naveH,12,12,'n',{roof:false,wal
 // A powder store adjoining the east stock-pen wall (placement is schematic).
 room('powder-store','Powder store · reconstructed',363,322,15.92,27,'w',{wallHeight:8});
 const ground=[{id:'plaza',label:'Main plaza',points:[{x:0,y:0},{x:northWidth,y:27},{x:230.92,y:190},{x:211,y:381.12},{x:200,y:westLength},{x:0,y:westLength}]},{id:'east-court',label:'East court',points:[{x:211,y:190},{x:378.92,y:190},{x:378.92,y:349},{x:396.69,y:380},{x:396.69,y:405.25},{x:291,y:418},{x:200,y:westLength}]}];
+// How many times its true height the compound's stone is drawn (public/bexar-art.js, and the men over its parapets in public/battle-view.js).
+// Town buildings are drawn 4 times (sim/town-layouts.mjs `DRAWN_HEIGHT`), and at that the walls came to a soldier's waist. Owner, 2026-12-30:
+// "Alamo walls": now about a man high where Watch and the class view frame the fort, and higher close in.
+// ceiling: the real walls stood near twice a man; drawn so, the south side would cover the plaza where the fighting is.
+export const ALAMO_DRAWN_HEIGHT=8;
 export const ALAMO_LAYOUT={id:'alamo-1836-study',units:'ft',referenceHeightFeet:5.7,bounds:{x:-32,y:-32,width:464,height:605},rooms,walls,doors,roofs,ground,
   dimensions:{northWallFeet:243.75,westWallFeet:westLength,longBarrackLengthFeet:longLength,longBarrackWidthFeet:longWidth,longBarrackHeightFeet:longHeight,
     churchLengthFeet:churchLength,churchWidthFeet:churchWidth,churchWallFeet:churchWall,churchHeightFeet:churchHeight,churchCorner:{x:churchX,y:churchY},

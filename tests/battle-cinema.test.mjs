@@ -197,3 +197,18 @@ test('a fight gone from the map during the fade or the establishing shot: the ca
     assert.equal(seen.at(-1).state, 'off', `gone at ${leaves} ms: the film never ended (${seen.at(-1).state})`);
   }
 });
+
+test('2026-12-30 start wide, then move in: the whole field a moment, a third closer from then on, wide again when the firing stops; a student\'s Watch as before', () => {
+  const film = createCinema({ mode: 'host' }), open = CINEMA.fadeOutMs + CINEMA.establishMs + 100, nobody = () => input({ members: [] });
+  play(film, 0, open, nobody);
+  const seen = play(film, open, open + 40000, nobody), first = seen.find(one => one.state === 'follow').t;
+  const wide = seen.filter(one => one.t < first + CINEMA.wideHoldMs - 100), near = seen.filter(one => one.t > first + CINEMA.wideHoldMs + CINEMA.glideMs * 6);
+  assert.ok(wide.length > 40 && wide.every(one => Math.abs(one.view.scale / field.scale - 1) < 0.02), 'the whole line was not held first');
+  assert.ok(near.length > 100 && near.every(one => Math.abs(one.view.scale / field.scale - 4 / 3) < 0.02), `the field is not a third closer: ${near.at(-1).view.scale / field.scale}`);
+  assert.ok(near.every(one => Math.abs(one.view.cx - field.cx) < 1e-6), 'the camera went off the field');
+  const quiet = play(film, open + 40050, open + 40050 + CINEMA.glideMs * 6, () => input({ members: [], focus: false, live: true }));
+  assert.ok(Math.abs(quiet.at(-1).view.scale / field.scale - 1) < 0.02, 'it did not go back out when the fighting stopped');
+  const watch = createCinema({ mode: 'student' }); watch.resume(input({ members: [], current: field }), 0);
+  const own = play(watch, 50, 20000, nobody);
+  assert.ok(own.every(one => Math.abs(one.view.scale / field.scale - 1) < 0.001), 'a student\'s Watch was moved in');
+});

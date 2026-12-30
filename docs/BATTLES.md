@@ -1480,3 +1480,21 @@ Alamo running down into the town, a white cloud where the fort was. The owner: *
 
 Proof: tests/battle-brief.test.mjs (4), each shown to fail with its rule taken out; tests/famous-people-view.test.mjs still holds every
 name close in. Photographs on this computer only: no projector or classroom claim.
+
+## 19. Wide, then in; and the guns and the Alamo's walls to the size of men (owner-decided 2026-12-30)
+
+Asked by multiple choice, three of the things §17.2 and the scaling pass left for the owner (`FIC-GONZ-1052`, amended).
+
+- **The class view's field shot: "Start wide, then move in."** The establishing shot ends on the whole line as before and stays three seconds
+  (`CINEMA.wideHoldMs`); then the camera moves a third closer (`CINEMA.nearer`) and the field is that close between the class's people from then on. The
+  frame of the whole line leaves 36% of room, so both sides' middles are always still in it; the ends of a long line are not. When the firing
+  stops it goes back out to the whole field, where the smoke clears. A student's own Watch keeps the whole field.
+- **The class list during the film: "Keep folding it."** Unchanged.
+- **Cannons** (`GUN_TALL`, public/battle-view.js): a field gun 1.05 of a man for 1.4, the Mexican siege guns 1.3 for 1.9, the Alamo's eighteen-pounder
+  1.55 for 2.2. Their crews no longer look like children beside them.
+- **The Alamo's walls** (`ALAMO_DRAWN_HEIGHT`, public/alamo-layout.js): stone drawn eight times its true height for four, so a ten-foot wall stands
+  about a man high at the camera Watch frames the fort with, where it came to a soldier's waist, and the doors fit people. The men over the parapets
+  stand on the same number. ceiling: the real walls were near twice a man; drawn so, the south side would cover the plaza where the fighting is.
+
+Proof: tests/battle-cinema, beast-scale and battle-alamo-view (each seen failing with its number put back); `npm run test:battle-cinema` photographs the nearer
+field (docs/evidence/battle-cinema/2-field-nearer.png). Same computer only.

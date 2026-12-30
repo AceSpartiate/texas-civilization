@@ -1,37 +1,37 @@
 {
   "record": "Paths all automatic, the way round the trees and the fenced yard with its gate, in a browser (owner, 2026-10-02 and 2026-10-03)",
-  "date": "2026-10-06",
+  "date": "2026-12-30",
   "verdict": "PASS",
   "note": "Same computer only: headless Chrome at 1366x768. No Chromebook, LAN or classroom claim.",
   "checks": [
-    "the family's trodden ways are drawn on its land: path-1 0.228 mi, path-2 0.0685 mi, path-3 0.052 mi, path-4 0.0791 mi, path-5 0.0741 mi",
-    "walked round the trees: 23 frames on her way drawn on the server's walked points (at worst 0.00058 mi off), 15 of them on a bending way, none over a tree; trees in front drawn over her: 8",
-    "no Cut a path on any row (29 kinds of icon on the rows)",
+    "the family's trodden ways are drawn on its land: path-1 0.2281 mi, path-2 0.0685 mi, path-3 0.0783 mi, path-4 0.0791 mi, path-5 0.0741 mi",
+    "walked round the trees: 19 frames on her way drawn on the server's walked points (at worst 0.00071 mi off), 16 of them on a bending way, none over a tree; trees in front drawn over her: 5",
+    "no Cut a path on any row (30 kinds of icon on the rows)",
     "the ways trodden on their own and drawn: water, plot-1, woodpile, stock-cattle, stock-hogs - every one round the trees, nobody sent",
-    "Fence a yard from the bar: rails drawn round the house at {\"fence\":\"sound\",\"left\":649,\"top\":260,\"right\":809,\"bottom\":409,\"gate\":[{\"x\":704,\"y\":409},{\"x\":679,\"y\":409}]}",
-    "the yard's gate left open at [{\"x\":704,\"y\":409},{\"x\":679,\"y\":409}], a way trodden to it, and all 6 ways laid through it, none over the rails",
+    "Fence a yard from the bar: rails drawn round the house at {\"fence\":\"sound\",\"left\":635,\"top\":256,\"right\":817,\"bottom\":425,\"gate\":[{\"x\":698,\"y\":425},{\"x\":669,\"y\":425}]}",
+    "the yard's gate left open at [{\"x\":698,\"y\":425},{\"x\":669,\"y\":425}], a way trodden to it, and all 6 ways laid through it, none over the rails",
     "a child at tag stays inside the yard's rails: 40 frames, all inside",
     "no page errors"
   ],
   "observed": {
     "camera": {
       "kind": "home",
-      "scale": 2131.5789473684213,
+      "scale": 2421.0526315789475,
       "named": true,
-      "cx": 91.29795803795332,
-      "cy": 44.72573555953415,
+      "cx": 91.30178913149625,
+      "cy": 44.72056608979599,
       "following": false,
       "watching": null,
-      "figure": 40.5,
+      "figure": 46,
       "house": {
-        "size": 133.65,
+        "size": 151.79999999999998,
         "one": false
       }
     },
     "trodden": [
       {
         "id": "path-1",
-        "miles": 0.228
+        "miles": 0.2281
       },
       {
         "id": "path-2",
@@ -39,7 +39,7 @@
       },
       {
         "id": "path-3",
-        "miles": 0.052
+        "miles": 0.0783
       },
       {
         "id": "path-4",
@@ -50,8 +50,8 @@
         "miles": 0.0741
       }
     ],
-    "walkedOff": 0.00058,
-    "inFront": 8,
+    "walkedOff": 0.00071,
+    "inFront": 5,
     "rowKeys": [
       "survey-plot",
       "cut-lane",
@@ -79,6 +79,7 @@
       "visit",
       "work",
       "rest",
+      "more",
       "go-inside",
       "survey-plot",
       "cut-lane",
@@ -101,6 +102,7 @@
       "keep-house",
       "work-garden",
       "wash-clothes",
+      "more",
       "child-play",
       "stop-chore",
       "survey-plot",
@@ -124,7 +126,8 @@
       "milk-cow",
       "keep-house",
       "work-garden",
-      "wash-clothes"
+      "wash-clothes",
+      "more"
     ],
     "ways": [
       {
@@ -167,18 +170,18 @@
       },
       "drawn": {
         "fence": "sound",
-        "left": 649,
-        "top": 260,
-        "right": 809,
-        "bottom": 409,
+        "left": 635,
+        "top": 256,
+        "right": 817,
+        "bottom": 425,
         "gate": [
           {
-            "x": 704,
-            "y": 409
+            "x": 698,
+            "y": 425
           },
           {
-            "x": 679,
-            "y": 409
+            "x": 669,
+            "y": 425
           }
         ]
       }
@@ -190,12 +193,12 @@
       },
       "drawn": [
         {
-          "x": 704,
-          "y": 409
+          "x": 698,
+          "y": 425
         },
         {
-          "x": 679,
-          "y": 409
+          "x": 669,
+          "y": 425
         }
       ]
     },

@@ -1,12 +1,12 @@
 {
   "record": "Out of the weather: the tent, the family going in, and somebody with the children, in a browser (sim/shelter.mjs)",
-  "date": "2026-10-06",
+  "date": "2026-12-30",
   "verdict": "PASS",
   "note": "Same computer only, headless Chrome at 1366x768 and 1024x768. One real class through the join flow on the invented country (seed shelter-proof-165), its own weather: fair, rain, fair. No LAN or district claim.",
   "checks": [
-    "the tent went up as the family made camp (\"The family has reached its own land. There is no house yet, so they camp by the ...\") and is drawn by the camp ({\"x\":653,\"y\":379,\"size\":13}); nobody's bar has \"Put up the tent\"",
+    "the tent went up as the family made camp (\"The family has reached its own land. There is no house yet, so they camp by the ...\") and is drawn by the camp ({\"x\":487,\"y\":527,\"size\":58,\"box\":{\"left\":441,\"top\":473,\"right\":510,\"bottom\":531}}); nobody's bar has \"Put up the tent\"",
     "the rain came on day 1: Temperance (37), Aaron (15), Eli (12), Minerva (5), Matilda (2) went in under the tent; Aaron (15) sits with the children; Isaac kept at the house",
-    "the children are drawn sitting at the tent (girl-rest, smallchild-rest), each portrait carries the tent mark, and Aaron's row says \"Inside with Minerva and Matilda, out of the weather.\"",
+    "the children are drawn sitting at the tent (girl-rig-camp-rest, smallchild-rig-camp-rest), each portrait carries the tent mark, and Aaron's row says \"Inside with Minerva and Matilda, out of the weather.\"",
     "at 1024x768 the marks and the tent are shown and nothing scrolls sideways",
     "the rain cleared on day 2: nobody is sheltering, nobody sits with the children, and every mark is gone",
     "no page errors"
@@ -46,13 +46,19 @@
     ],
     "tent": {
       "land": {
-        "x": 3.1122,
-        "y": -15.7412
+        "x": 3.1322,
+        "y": -15.6953
       },
       "drawn": {
-        "x": 653,
-        "y": 379,
-        "size": 13
+        "x": 487,
+        "y": 527,
+        "size": 58,
+        "box": {
+          "left": 441,
+          "top": 473,
+          "right": 510,
+          "bottom": 531
+        }
       },
       "arrival": "The family has reached its own land. There is no house yet, so they camp by the wagon and put up the tent. They unload what they brought: 9 × barrel of meal and salt meat, 6 × sack of seed, 9 × powder and lead, hoe, felling axe, bedding and iron pot. A labor of land, 177 acres, is marked out for the family. No title has been issued."
     },
@@ -94,8 +100,8 @@
       }
     ],
     "clipsInTheRain": [
-      "girl-rest",
-      "smallchild-rest"
+      "girl-rig-camp-rest",
+      "smallchild-rig-camp-rest"
     ],
     "marks": {
       "hh-1-parent-1": null,
@@ -117,7 +123,7 @@
         "id": "hh-1-parent-2",
         "chore": null,
         "task": "work",
-        "aside": null
+        "aside": "talk"
       },
       {
         "id": "hh-1-child-1",

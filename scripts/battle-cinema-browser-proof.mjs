@@ -214,6 +214,12 @@ try {
     evidence.samples.push({ followed: man, scale: Math.round(close.camera.scale), tag, smokeInView: (await host.evaluate(() => window.__battleView?.smokeInView)) });
   }
   ok(`the film follows the field and then each family's man in turn, close (${[...followedIds].join(', ')})`);
+  // Between the class's people the field a third closer than the frame of the whole line (owner, 2026-12-30: "Start wide, then move in").
+  const nearer = await host.waitForFunction(() => { const c = window.__cinema, cam = window.__camera; return c?.state === 'follow' && !c.followed && c.field && cam.scale / c.field.scale > 1.3 && cam.scale / c.field.scale < 1.36 ? { near: cam.scale, whole: c.field.scale } : null; }, null, { timeout: 60000 }).then(one => one.jsonValue(), () => null);
+  assert.ok(nearer, 'the class view never moved in on the field');
+  evidence.nearer = nearer;
+  await shot(host, '2-field-nearer');
+  ok(`between the class's people the field is ${(nearer.near / nearer.whole).toFixed(2)} times as close as the whole line`);
 
   // ------------------------------------------------------------------ the teacher takes the camera, and gives it back
   await host.keyboard.press('Escape');

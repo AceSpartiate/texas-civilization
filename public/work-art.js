@@ -527,12 +527,16 @@ export function paintToolPart(ctx, tool, bx, by, tx, ty, mirror, art) {
 export function drawHaftTool(ctx, tool, figure, frame, x, y, size, dir, art = null) {
   const haft = HAFTS[figure]?.[frame];
   if (!haft) return 0;
-  const gx = x + dir * haft[0] * size, gy = y + haft[1] * size, hx = x + dir * haft[2] * size, hy = y + haft[3] * size;
+  // A broom is not swung up over the shoulder as a hoe is: on the raised stroke it goes from the hands down to the ground ahead.
+  const swept = tool === 'broom' && haft[3] < haft[1];
+  const gx = x + dir * haft[0] * size, gy = y + haft[1] * size, hx = x + dir * (swept ? haft[0] + 0.22 : haft[2]) * size, hy = y + (swept ? -0.06 : haft[3]) * size;
   let ux = hx - gx, uy = hy - gy;
   const length = Math.hypot(ux, uy) || 1;
   ux /= length; uy /= length;
   // Counted as the strokes are (a haft and a head: two marks), which the proofs read.
-  if (art && paintToolPart(ctx, tool, gx - ux * size * 0.08, gy - uy * size * 0.08, hx + ux * size * 0.05, hy + uy * size * 0.05, dir < 0, art)) return 2;
+  // A broom's handle runs on past the hands to the shoulder, about 1.3 m in all (owner, 2026-12-30; 0.85 laid along the hoe's haft).
+  const beyond = tool === 'broom' ? 0.08 : 0.05, behind = tool === 'broom' ? Math.max(0.08, 0.74 - beyond - length / size) : 0.08;
+  if (art && paintToolPart(ctx, tool, gx - ux * size * behind, gy - uy * size * behind, hx + ux * size * beyond, hy + uy * size * beyond, dir < 0, art)) return 2;
   if (tool !== 'axe' && tool !== 'maul') return 0;
   // The side the hoe blade hangs: the perpendicular that points down the screen.
   let px = -uy, py = ux;
@@ -607,9 +611,10 @@ export function drawWorkLayer(ctx, stroke, x, y, size, dir, clock, still = false
     drawn++;
     if (!still && stroke.effect === 'smoke' && since < 700) drawn += muzzleSmoke(ctx, x + dir * size * 0.66, y - size * 0.61, size, dir, since);
   } else if (stroke.tool === 'rod') {
-    // A cane pole out over the water, the line down to a float that bobs, and rings spreading from it.
+    // A cane pole out over the water, near three metres of it (owner, 2026-12-30; 1.8 until then), the line down to a float that bobs, and
+    // rings spreading from it.
     const bob = still ? 0 : Math.sin((since / clock.period) * Math.PI * 2) * size * 0.025;
-    const tipX = x + dir * size * 0.95, tipY = y - size * 0.85, floatX = x + dir * size * 1.1, floatY = y + size * 0.04 + bob;
+    const tipX = x + dir * size * 1.6, tipY = y - size * 1.2, floatX = x + dir * size * 1.72, floatY = y + size * 0.04 + bob;
     ctx.save();
     ctx.lineCap = 'round';
     // The painted cane pole (`TOOL_PARTS.rod`) where its sheet has come; a stroke while it loads.

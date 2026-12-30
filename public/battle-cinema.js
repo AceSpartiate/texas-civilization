@@ -33,6 +33,10 @@ export const CINEMA = Object.freeze({
   glideMs: 1300,
   // How far out the establishing shot begins, and how close a shot of one person is, against the field's own frame.
   wideOut: 2.8, closeIn: 2.3, openSmoke: .25,
+  // The class view's field shot (owner, 2026-12-30, asked whether it should be closer: "Start wide, then move in"): the establishing shot
+  // ends on the whole line and stays on it this long, then the camera moves a third closer, and the field is that much closer from then on.
+  // The ends of a long line are out of it. Back to the whole field when the firing stops.
+  nearer: 4 / 3, wideHoldMs: 3000,
   // A man of the class hit while the camera is on him: it holds on him this long, without a word, then moves on and never comes back
   // to him (owner, 2026-09-30, asked what the camera should do: "Hold a moment"; docs/BATTLES.md §16.4).
   holdHitMs: 3200,
@@ -55,7 +59,7 @@ export function createCinema({ mode = 'host' } = {}) {
     shots: [], shot: 0, shotSince: 0, followed: null, cutFrom: null, offSince: null, released: false, reduced: false, field: null,
     endedForGame: false, log: [], hit: null, seenHit: new Set(), thumpAt: -Infinity,
   };
-  const go = (state, now) => { c.state = state; c.since = now; c.log.push({ state, at: Math.round(now) }); if (c.log.length > 60) c.log.shift(); };
+  const go = (state, now) => { if (state === 'establish') c.wideDone = false; c.state = state; c.since = now; c.log.push({ state, at: Math.round(now) }); if (c.log.length > 60) c.log.shift(); };
   /** The shots of one pass: the field, then each of the class's own people in turn with the field between. */
   function shotList(members) {
     const living = members.filter(one => !one.fallen && !c.seenHit.has(one.id));
@@ -71,8 +75,15 @@ export function createCinema({ mode = 'host' } = {}) {
     if (input.reduced || mode === 'student') { c.shots = shotList(input.members || []); c.shot = 0; c.shotSince = now; go(mode === 'student' ? 'follow' : 'establish', now); if (mode === 'student') c.cam = { ...input.field }; return; }
     go('opening', now);
   }
+  /** The field as the class view films it: the whole of it at first, then a third closer. A student's Watch keeps the whole field. */
+  const near = (field, now) => {
+    if (mode !== 'host') return field;
+    if (!c.wideDone && now - c.since < CINEMA.wideHoldMs) return field;
+    c.wideDone = true;
+    return { ...field, cy: field.cy + (c.liftPx || 0) * (1 / (field.scale * CINEMA.nearer) - 1 / field.scale), scale: field.scale * CINEMA.nearer };
+  };
   /** Where the current shot wants the camera. */
-  function target(input) {
+  function target(input, now) {
     const field = input.field;
     // Held on a man of the class who was hit while the camera was on him: where it was, still, for a moment.
     if (c.hit) { c.followed = null; return c.hit.view; }
@@ -80,9 +91,9 @@ export function createCinema({ mode = 'host' } = {}) {
     // Once the fight is over or quiet, the field as it was framed then, so the camera stays where the smoke is clearing rather than
     // following the men marching off.
     if (c.offSince !== null || c.state === 'closing') { c.followed = null; return c.still || field; }
-    if (!id || id === 'field') { c.followed = null; return field; }
+    if (!id || id === 'field') { c.followed = null; return near(field, now); }
     const one = (input.members || []).find(member => member.id === id);
-    if (!one || one.fallen || !Number.isFinite(one.x)) { c.followed = null; return field; }
+    if (!one || one.fallen || !Number.isFinite(one.x)) { c.followed = null; return near(field, now); }
     c.followed = id;
     const scale = field.scale * CINEMA.closeIn;
     return { cx: one.x, cy: one.y + (input.liftPx || 0) / scale, scale };
@@ -115,7 +126,7 @@ export function createCinema({ mode = 'host' } = {}) {
     update(input, now) {
       const dt = c.lastNow === null ? 0 : Math.max(0, Math.min(250, now - c.lastNow));
       c.lastNow = now; c.reduced = Boolean(input.reduced);
-      if (input.field) { c.field = input.field; c.open = input.open || null; }
+      if (input.field) { c.field = input.field; c.open = input.open || null; c.liftPx = input.liftPx || 0; }
       // The field as it was framed while men were last firing: where the smoke lies when the fighting is over.
       if (input.field && input.firing) c.fought = input.field;
       // The end of the game takes the screen: the film stops at once, and nothing is put back (the end sequence has the camera).
@@ -177,7 +188,7 @@ export function createCinema({ mode = 'host' } = {}) {
       }
       // The glide toward the shot: two thirds of the way in `glideMs`, cut at once for less motion.
       if (c.cam && input.field && ['follow', 'closing'].includes(c.state)) {
-        const want = target(input), k = c.reduced ? 1 : 1 - Math.exp(-dt / CINEMA.glideMs);
+        const want = target(input, now), k = c.reduced ? 1 : 1 - Math.exp(-dt / CINEMA.glideMs);
         c.cam = between(c.cam, want, k);
       }
     },

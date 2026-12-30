@@ -21,7 +21,7 @@ disagree and which was taken.
 | Church height | 23 ft | 22½ ft (1926) | 22½ ft |
 | Long barrack | 191.1 × 19.9 ft on centre lines (193.6 × 22.4 to its faces), one storey | 191 ft 1⅜ in × 19 ft 11 in, two storeys | 191.1 × 19.9 ft to its faces, 18 ft high |
 | Low barrack | 114 × 17 ft on centre lines (116.5 × 19.5 to its faces) | 114 ft (Myers), 115 × 17 (1926) | 114 × 17 ft to its faces, its south face the compound's |
-| Heights on the screen | true feet: a 10-ft wall beside town houses drawn 57-105 ft | - | true height × `DRAWN_HEIGHT` (4), as every town building |
+| Heights on the screen | true feet: a 10-ft wall beside town houses drawn 57-105 ft | - | true height × `ALAMO_DRAWN_HEIGHT` (8 since 2026-12-30; 4, as Béxar's buildings, before) |
 
 Unchanged, because the record agrees or cannot improve it: the north wall's 243 ft 9 in span and the west side's 537 ft 5 in
 (the Alamo's model), the church front 291 ft east of the west wall (Ivey measured "about 290'"), the south gate's place in the
@@ -29,7 +29,7 @@ low barrack, the plan's compass and `ALAMO_FRONT`/`alamoOnMap`, and therefore th
 
 **How it is drawn** (`public/bexar-art.js`, from `alamoMassing` in `public/alamo-layout.js`). The map is plan-true, so every
 building stands on its true footprint: a range of rooms is one building (the west range, the long barrack, the low barrack
-with its gate), each to its walls' outer faces, raised to its true height times the towns' `DRAWN_HEIGHT`. Each shows what
+with its gate), each to its walls' outer faces, raised to its true height times `ALAMO_DRAWN_HEIGHT` (docs/BATTLES.md §19). Each shows what
 the camera, looking north, sees: its flat parapeted roof, seamed at its room divisions, and its south face, painted with the
 library's own limestone (`alamo-wall-intact`) cut from the sprite and repeated at the art's proportion; beam ends under the
 parapet as the adobe sprites have, two rows on the long barrack; a dark outline and a soft ground shadow. The roofless church

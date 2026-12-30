@@ -1,5 +1,19 @@
 # Claude handoff — Astra foundation
 
+## The older questions answered: the film's field shot, shop chats, and sizes — 2026-12-30 (branch `sizes-1230`)
+
+The owner, by multiple choice, closing items 1 to 4 of "Waiting on Zach" in docs/STATUS.md. Pictures and chatter only: no save field, action or rule moved.
+
+- **Battle film: "Start wide, then move in"**; the class list: **"Keep folding it"** (no change). docs/BATTLES.md §19.
+- **Shop chats: "Yes, bring them back."** docs/AMBIENT.md. `sim/ambient.mjs`.
+- **Sizes, all four offered** (HANDOFF "Scaling pass", 2, 3, 5 to 8; trees, 4, stay the map's symbol): cannons and the Alamo's walls (docs/BATTLES.md §19);
+  the family's tent 2.2 m for 3.0 (`TENT_PEOPLE`) and a camp's 2.2 for 3.3 (`SIZE.camp`); hogs 0.8 m to the ears for 1.1 (`HERD_SIZE`); the rail fence about
+  a metre for a half (`fencePanels`, public/app.js: panels standing up and zigzagging, not laid flat and turned along the line); the broom 1.3 m
+  for 0.85, its head kept on the ground where the hoe's raised stroke swung it across the face; the cane pole 2.9 m for 1.8 (public/work-art.js).
+  The yard's layout still leaves the old tent's room (sim/house-footprint.mjs): nothing moves in a saved class.
+
+Each but the cane pole (looked at only) has a test, each seen failing with the old number put back (15 of 15). Same computer only: no Chromebook, projector or classroom network.
+
 ## Released as v2026.12.30.1 — 2026-12-30
 
 The owner's three answers (79727d56). Unit suite on 85a3cdef: all pass but two that ran out of time beside other work (the thirty-household capacity test and

@@ -18,8 +18,9 @@ export const HERD_DRAWN_MOST = 24;
 /** Pixels to the mile under which a herd is drawn as a group a kind, and between that and `NEAR_SCALE` as a few head. */
 // The class's own camera on the family's land stands about 400 pixels to the mile (a person about 8 pixels tall): a herd is every head there.
 export const FAR_SCALE = 150, NEAR_SCALE = 300;
-/** How big each is drawn, against a person's figure: the longhorn as the milk cow is drawn, the hog about half, the young smaller. */
-export const HERD_SIZE = Object.freeze({ cattle: 1.15, hogs: 0.62 });
+/** How big each is drawn, against a person's figure: the longhorn as the milk cow is drawn, the young smaller. The hog 0.8 m to its ears
+ * and about 1.45 long, a range hog's size (owner, 2026-12-30; 0.62 until then, a third too big: HANDOFF, "Scaling pass", 7). */
+export const HERD_SIZE = Object.freeze({ cattle: 1.15, hogs: 0.46 });
 export const YOUNG_SIZE = 0.6;
 /** How far out from the house each kind grazes by day, in miles, and how loosely it stands. */
 const OUT = Object.freeze({ cattle: 0.32, hogs: 0.2 });

@@ -43,3 +43,16 @@ test('the ox stands no taller than the longhorn cows of the family\'s herd besid
   const ratio = standing('ox-brown', ox) / cow;
   assert.ok(ratio <= 1.15, `the yard's ox stands ${ratio.toFixed(2)} times the longhorn cow`);
 });
+
+test('2026-12-30 sizes: a hog, a tent, the guns and a rail fence are drawn to a man, not to each other', async () => {
+  const metres = (sprite, height) => standing(sprite, height) / man * 1.75, number = (pattern, name) => { const found = Number(app.match(pattern)?.[1]); assert.ok(found > 0, `${name} was not read from public/app.js`); return found; };
+  const within = (what, value, least, most) => assert.ok(value >= least && value <= most, `${what} is drawn ${value.toFixed(2)} m, not ${least} to ${most}`);
+  within('a hog', metres('hog-1', HERD_SIZE.hogs), 0.6, 0.95);
+  within('the family\'s tent', metres('homestead-tent', number(/const TENT_PEOPLE = ([\d.]+)/, 'the tent')), 1.8, 2.4);
+  within('a camp\'s tent', metres('tent', number(/\bcamp: ([\d.]+)/, 'the camp') * 0.9), 1.8, 2.4);
+  within('a rail fence', metres('fence-rail', number(/const FENCE_TALL = ([\d.]+)/, 'the fence')), 0.9, 1.4);
+  const { GUN_TALL } = await import('../public/battle-view.js');
+  within('a field gun', metres('cannon-iron-e', GUN_TALL.field), 1.4, 1.95);
+  within('the eighteen-pounder', metres('cannon-18pdr-e', GUN_TALL.eighteen), 2, 2.9);
+  assert.ok(GUN_TALL.field < GUN_TALL.siege && GUN_TALL.siege < GUN_TALL.eighteen, 'the guns are out of proportion with each other');
+});

@@ -923,33 +923,39 @@ function paintTree(ctx, { tree, standIn = null, point, height, seed = 0, lean = 
 // below that the procedural zigzag draws it, because a sprite scaled to four pixels is a
 // smear. The procedural weight is capped because `size` grows with the zoom, and an
 // uncapped rail becomes a wall across the field.
+//
+// Near, the panels stand up out of the ground and zigzag along the line as a worm fence is laid (owner, 2026-12-30: a rail fence
+// knee-high until then, each piece laid flat and turned along its side): each picture is slanted along its own panel and keeps its
+// uprights upright. A side running away from the camera zigzags wider, or its panels would be seen edge on and read as a bramble.
+const FENCE_TALL = .6;
+function fencePanels(ctx, points, sides, name, tall, gap) {
+  const frame = spriteFrame(name); if (!frame) return false;
+  const wide = tall * frame.w / frame.h, panels = [];
+  for (let i = 0; i < sides; i++) {
+    const a = points[i], b = points[(i + 1) % points.length], length = Math.hypot(b.x - a.x, b.y - a.y);
+    if (length < 1) continue;
+    const ux = (b.x - a.x) / length, uy = (b.y - a.y) / length, worm = .3 + .65 * Math.abs(uy);
+    const count = Math.max(2, Math.round(length / (wide * Math.cos(worm) * gap)));
+    const step = length / count;
+    for (let n = 0; n < count; n++) {
+      const turn = n % 2 ? -worm : worm, dx = ux * Math.cos(turn) - uy * Math.sin(turn), dy = uy * Math.cos(turn) + ux * Math.sin(turn);
+      panels.push({ x: a.x + ux * step * (n + .5), y: a.y + uy * step * (n + .5), dx, dy, k: gap > 1 ? 1 : step / Math.cos(worm) / wide });
+    }
+  }
+  panels.sort((p, q) => p.y - q.y);
+  for (const p of panels) {
+    ctx.save(); ctx.transform(p.dx * p.k, p.dy * p.k, 0, 1, p.x, p.y);
+    drawSprite(ctx, name, 0, 0, tall, { anchor: [.5, .93] }); ctx.restore();
+  }
+  return true;
+}
 function railFence(ctx, points, size, broken = false, { open = false } = {}) {
   // An open run of rails (`open`) has no rail from its last point back to its first: the yard's gate (`drawYardFence`).
   const sides = open ? points.length - 1 : points.length;
   if (broken && hasSprite('fence-broken') && size > 20) {
-    for (let i = 0; i < sides; i++) {
-      const a = points[i], b = points[(i + 1) % points.length];
-      const length = Math.hypot(b.x - a.x, b.y - a.y), count = Math.max(1, Math.ceil(length / (size * 1.4)));
-      for (let n = 0; n < count; n++) {
-        const t = (n + .5) / count;
-        ctx.save(); ctx.translate(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t); ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
-        drawSprite(ctx, 'fence-broken', 0, 0, size * .28); ctx.restore();
-      }
-    }
-    return;
+    if (fencePanels(ctx, points, sides, 'fence-broken', size * FENCE_TALL * .8, 1.6)) return;
   }
-  if (hasSprite('fence-rail') && size > 20) {
-    for (let i = 0; i < sides; i++) {
-      const a = points[i], b = points[(i + 1) % points.length];
-      const length = Math.hypot(b.x - a.x, b.y - a.y), count = Math.max(1, Math.ceil(length / (size * .7)));
-      for (let n = 0; n < count; n++) {
-        const t = (n + .5) / count;
-        ctx.save(); ctx.translate(a.x + (b.x-a.x)*t, a.y + (b.y-a.y)*t); ctx.rotate(Math.atan2(b.y-a.y,b.x-a.x));
-        drawSprite(ctx,'fence-rail',0,0,size*.28);ctx.restore();
-      }
-    }
-    return;
-  }
+  if (hasSprite('fence-rail') && size > 20 && fencePanels(ctx, points, sides, 'fence-rail', size * FENCE_TALL, 1)) return;
   ctx.strokeStyle = '#8a6c46'; ctx.lineWidth = Math.max(1.2, Math.min(9, size * .09)); ctx.lineJoin = 'round';
   ctx.beginPath();
   points.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
@@ -1952,6 +1958,8 @@ function drawWoodPile(ctx, x, y, height, pile) {
  * The family's tent standing at (x, y), `tall` pixels high. The canvas tent's anchor is its back corner peg; drawn a third of its
  * height to the east, its open door stands on the place itself, so the family sheltering there is drawn sitting in the doorway.
  */
+/** A wedge tent of 1836 against a man: 2.2 m to its ridge (owner, 2026-12-30; 1.7, three metres, until then). A camp's is `SIZE.camp`. */
+const TENT_PEOPLE = 1.25;
 function drawTent(ctx, x, y, tall) {
   if (!drawSprite(ctx, 'homestead-tent', x, y, tall)) drawSprite(ctx, 'tent', x + tall * 0.36, y - tall * 0.04, tall);
 }
@@ -2107,7 +2115,7 @@ function lanesWades(world, route) {
 const TREE_SIZES = [0.55, 0.7, 0.85];
 const SIZE = {
   // A house: sim/house-footprint.mjs, where the server works out the ground it is drawn over from this number.
-  cabin: CABIN_PEOPLE, settlementCabin: 2.5, camp: 2.1,
+  cabin: CABIN_PEOPLE, settlementCabin: 2.5, camp: 1.4,
   timberTree: 1.95, loneTree: 2.05, sapling: 1.15, scrub: 1.0, stump: 1.0, logPile: 1.2,
   tuft: .6, rock: .5, crop: .95,
   // The ox 1.1 (scaling pass, 2026-10-27; tests/beast-scale.test.mjs): at 1.45 the yard's ox stood 1.46 times a grown man, its
@@ -3723,8 +3731,8 @@ function drawYardFence(ctx, world, camera) {
   // Round from the gate's one post (or the front corner where there is no gate) by the side, the back and the other side to its other.
   const corners = gate ? [gate[0], { x: b.x, y: b.y }, { x: b.x, y: a.y }, { x: a.x, y: a.y }, { x: a.x, y: b.y }, gate[1]] : [{ x: a.x, y: a.y }, { x: b.x, y: a.y }, { x: b.x, y: b.y }, { x: a.x, y: b.y }];
   if (camera.scale > 40) {
-    // The top rail as one line under the delivered rail pictures, so the yard reads as one enclosure and not a ring of marks.
-    if (yard.fence !== 'ruined') {
+    // Far off, where the rails are strokes, one darker line under them. Near, the panels stand end to end (`fencePanels`).
+    if (yard.fence !== 'ruined' && (camera.figure <= 20 || !hasSprite('fence-rail'))) {
       ctx.save(); ctx.lineJoin = 'round';
       ctx.beginPath(); corners.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); if (!gate) ctx.closePath();
       ctx.strokeStyle = 'rgba(110,82,50,.85)'; ctx.lineWidth = Math.max(1.5, Math.min(6, camera.figure * .07)); ctx.stroke();
@@ -4668,9 +4676,9 @@ function drawWorldNow(world) {
         // The canvas tent's anchor is its back corner peg; drawn a third of its height to the east, its open door stands on the
         // place itself, so the family sheltering there is drawn sitting in the doorway (and a little before it) rather than beside it.
         // Fitted inside the tent's footprint (sim/house-footprint.mjs `YARD_PICTURES`), which the yard is laid out by (sim/yard-layout.mjs).
-        const spot = camera.toScreen(tentAt), fitted = fitInside(ctx, 'tent', spot.x, spot.y, camera.figure, (c, x, y, k) => drawTent(c, x, y, Math.max(6, camera.figure * 1.7) * k));
+        const spot = camera.toScreen(tentAt), fitted = fitInside(ctx, 'tent', spot.x, spot.y, camera.figure, (c, x, y, k) => drawTent(c, x, y, Math.max(6, camera.figure * TENT_PEOPLE) * k));
         standing.push({ y: spot.y - 1, draw: fitted.draw });
-        (window.__tentsDrawn ??= {})[site.id] = { x: Math.round(spot.x), y: Math.round(spot.y), size: Math.round(Math.max(6, camera.figure * 1.7) * fitted.k), ...(fitted.box && { box: roundBox(fitted.box) }) };
+        (window.__tentsDrawn ??= {})[site.id] = { x: Math.round(spot.x), y: Math.round(spot.y), size: Math.round(Math.max(6, camera.figure * TENT_PEOPLE) * fitted.k), ...(fitted.box && { box: roundBox(fitted.box) }) };
         if (ownLand) yardPictures.tent = fitted.box && roundBox(fitted.box);
       } else if (window.__tentsDrawn?.[site.id]) delete window.__tentsDrawn[site.id];
       // The kitchen garden beside the house (owner, 2026-10-03; sim/housework.mjs), once it is laid out: rows of earth, green in its

@@ -1,26 +1,27 @@
 {
   "record": "battle-cinema-browser",
-  "date": "2026-10-27",
-  "browser": "156.0.8078.47",
+  "date": "2026-12-30",
+  "browser": "159.0.8154.113",
   "environment": "Same computer: a local classroom server and headless Chrome at 1366x768 and 1024x600 (one page asking for reduced motion). The class runs at 400 ms a tick with the fight floor scaled by 0.5. Not a projector, a Chromebook, physical LAN or district acceptance.",
   "checks": [
     "two students joined on the page, each family with a man up the river with the men, and the Host started the class",
     "the teacher looks at Gonzales (camera at 2.10, 0.50, 960 px a mile)",
-    "the Host's camera went by itself: a fade to black (0.87), the field from 30 px a mile pushing in to 750, under a title and the bars",
+    "the Host's camera went by itself: a fade to black (0.95), the field from 30 px a mile pushing in to 520, under a title and the bars",
     "filmed from the gathering, where the class's men are (\"family\"), and the fight itself as a major event (\"major\")",
     "while the film had the camera the page stood out of the fight's way: the class and the Rumor Mill folded, the teacher's column down to its pause, bell and pace, the banner small at the left, nothing over the middle",
     "each man of the class in the fight is named on the class view with his family and its colour: Silas (Silas's family, #2f6fd6); Ezra (Ezra's family, #d64545); the class panel carries the same colours",
     "the film follows the field and then each family's man in turn, close (hh-1-thomas, hh-2-thomas)",
+    "between the class's people the field is 1.36 times as close as the whole line",
     "the teacher took the camera and the page came back: the class panel and the Rumor Mill open again, the teacher's column whole",
     "Esc took the camera and it stayed where it was; \"Watch the fight\" gave it back; \"Take the camera (Esc)\" took it again; and back to the film",
     "the student's Watch card stood open; pressed, the same follow ran on their own page, on their own man hh-1-thomas, naming nobody else's, with the family folded to its faces and nothing over the fight; Esc gave the page back",
     "the second student pressed Watch at \"The fight is coming\", before the fight was drawn, and when it was their page followed it, out of its way",
-    "the battle draws in 2.5 ms (95th percentile) at 1366x768 and 2.4 ms at 1024x600, smoke and all",
-    "for less motion no fade and no glide (336 looks), and a still haze over the lines (3 banks of it)",
-    "the fighting over, the film held on the field 6.0 s while the smoke cleared, faded to black and put the camera back at Gonzales",
-    "the gun's smoke went up in a plume (seen at 482 looks), and the smoke was thinned round the class's own men at 385 of 385 looks at the fighting",
-    "black-powder smoke on the screen at 383 of 385 looks at the fighting, banked as thick as 0.88, and still lying on the field 53 s after the last shot",
-    "the Texian line fired 4.9 shots a man a minute in the skirmish (a man's pace: aim, fire, and seconds of loading)",
+    "the battle draws in 3.4 ms (95th percentile) at 1366x768 and 3.3 ms at 1024x600, smoke and all",
+    "for less motion no fade and no glide (425 looks), and a still haze over the lines (3 banks of it)",
+    "the fighting over, the film held on the field 6.1 s while the smoke cleared, faded to black and put the camera back at Gonzales",
+    "the gun's smoke went up in a plume (seen at 482 looks), and the smoke was thinned round the class's own men at 405 of 405 looks at the fighting",
+    "black-powder smoke on the screen at 405 of 405 looks at the fighting, banked as thick as 0.88, and still lying on the field 52 s after the last shot",
+    "the Texian line fired 4.8 shots a man a minute in the skirmish (a man's pace: aim, fire, and seconds of loading)",
     "the server held each tick of the fighting to 1765 ms (Gonzales's floor scaled by 0.5) at a pace of 400 ms, and said the pace apart"
   ],
   "home": {
@@ -38,29 +39,29 @@
   "frames": {
     "1366x768": {
       "battle": {
-        "last": 1.2,
+        "last": 1.6,
         "median": 1.7,
-        "p95": 2.5
+        "p95": 3.4
       },
-      "map": 5.299999997019768,
-      "smokeInView": 42,
-      "banks": 33
+      "map": 8,
+      "smokeInView": 46,
+      "banks": 32
     },
     "1024x600": {
       "battle": {
-        "last": 1,
+        "last": 1.4,
         "median": 1.6,
-        "p95": 2.4
+        "p95": 3.3
       },
-      "map": 4.100000008940697,
-      "smokeInView": 30,
-      "banks": 25
+      "map": 5.100000023841858,
+      "smokeInView": 46,
+      "banks": 27
     }
   },
   "samples": [
     {
       "followed": "hh-1-thomas",
-      "scale": 2050,
+      "scale": 2061,
       "tag": {
         "id": "hh-1-thomas",
         "name": "Ezra",
@@ -68,33 +69,33 @@
         "colour": "#d64545",
         "householdId": "hh-1",
         "x": 644,
-        "y": 194,
+        "y": 190,
         "down": false,
         "followed": true
       },
-      "smokeInView": 29
+      "smokeInView": 26
     },
     {
       "followed": "hh-2-thomas",
-      "scale": 1493,
+      "scale": 1561,
       "tag": {
         "id": "hh-2-thomas",
         "name": "Silas",
         "family": "Silas's family",
         "colour": "#2f6fd6",
         "householdId": "hh-2",
-        "x": 685,
+        "x": 684,
         "y": 301,
         "down": false,
         "followed": true
       },
-      "smokeInView": 100
+      "smokeInView": 97
     }
   ],
   "musket": {
-    "shotsAMinute": 196,
+    "shotsAMinute": 190,
     "drawnMen": 40,
-    "perManAMinute": 4.89
+    "perManAMinute": 4.76
   },
   "clearOfFight": {
     "filmed": {
