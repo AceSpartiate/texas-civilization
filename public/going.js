@@ -14,6 +14,11 @@
 
 /** The answers to a call that put somebody on a road, and the plain journey: the orders that always ask. */
 export const JOURNEY_ACTIONS = Object.freeze(['travel', 'help', 'go-see', 'go-upriver', 'turn-out']);
+/**
+ * Whether this journey is no longer this person's to make: a plain journey is the main person's (sim/world.mjs `mainPersonId`), and the student has made
+ * somebody else main with the box still open for the first. It closes: its "Send" could only be refused (found by playing, 2026-12-31).
+ */
+export const notTheirs = (world, input) => input?.action === 'travel' && Boolean(world?.household?.principalId) && (world.household.mainId || world.household.principalId) !== input.entityId;
 
 /**
  * Whether this order asks how they will go before it is sent: a journey, an answer that goes somewhere, or work the server's
@@ -253,6 +258,7 @@ export function mountGoing({ $, element, api, say = () => {}, send: sendCommand 
     render(current) {
       if (!state || !current) return;
       if (current.role === 'host') { close(); return; }
+      if (notTheirs(current, state.input)) { close(); return; }
       const one = current.entities?.find(entity => entity.id === state.input.entityId);
       const key = JSON.stringify([current.travelModes?.[state.input.entityId], Boolean(one?.travel), Boolean(one?.chore), one?.location?.siteId ?? null]);
       if (state.key === key) return;

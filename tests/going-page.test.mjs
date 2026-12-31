@@ -5,7 +5,7 @@
 // server's ways as they came, the quickest marked, the chosen pressed and a shut way shut with the server's reason.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { JOURNEY_ACTIONS, asksTheWay, chosenWay, drawWays, orderAsked } from '../public/going.js';
+import { JOURNEY_ACTIONS, asksTheWay, chosenWay, drawWays, notTheirs, orderAsked } from '../public/going.js';
 import { choreCatalogue } from '../sim/chores.mjs';
 
 const catalogue = new Map(choreCatalogue().map(chore => [chore.id, chore]));
@@ -63,4 +63,12 @@ test('the one component draws the server\'s ways as they came: the quickest mark
   assert.ok(texts(cards[2]).includes('Rosa has the ox and wagon, on the road to Gonzales.'), 'the reason is not on the shut way');
   assert.ok(texts(cards[0]).includes('Brings home 7 food of 10; the rest is left behind.'));
   assert.ok(texts(cards[0]).some(text => /5 miles an hour · about 35 minutes there · carries 7/.test(text)));
+});
+
+test('the box closes when somebody else is made the main person, whose journey it no longer is', () => {
+  const world = { household: { principalId: 'a', mainId: 'b' } };
+  assert.equal(notTheirs(world, { action: 'travel', entityId: 'a' }), true);
+  assert.equal(notTheirs(world, { action: 'travel', entityId: 'b' }), false);
+  assert.equal(notTheirs({ household: { principalId: 'a' } }, { action: 'travel', entityId: 'a' }), false);
+  for (const action of ['chore', 'turn-out', 'help']) assert.equal(notTheirs(world, { action, entityId: 'a' }), false, `${action} is anybody's`);
 });

@@ -2392,7 +2392,7 @@ Checks: `npm run test:clear-screen` (three sizes, names shown and hidden), `test
 ## Amendment, 2026-12-31 — what a child pressing at random found
 
 `scratch` robots pressed every button on a student's page at random through the autumn, the winter and the Scrape, with the contrast of every word
-measured under the pointer. No page error in about 5,000 presses. What they did find, all fixed:
+measured under the pointer. No page error in over 4,000 presses. What they did find, all fixed:
 
 - **One question, once.** What the road or the order to leave asks was on the person's card with its answers *and* in the message beside it. The
   message folds while that card is open (`askedOnCard`, `public/military-attention.js`).
