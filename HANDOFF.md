@@ -1,5 +1,14 @@
 # Claude handoff — Astra foundation
 
+## Released as v2026.12.31.6 — 2026-12-31
+
+cda6b284: riders and talk in painted yards and a painted street with everybody standing on the ground (docs/ART_DELIVERY_2026-12-31-YARDS.md), the hunted deer repainted, bridges, fords and
+ferries over high water, whole fences (`public/fence.js`), grass in town squares, one box open at a time, urgent cards that say each thing once, the Host's rankings and questions large.
+Unit suite 2,743 pass; one timing test (`battle-floor`, counts ticks in 1.5 real seconds) failed on the busy PC and passes 5 of 5 alone. Browser proofs: all 131 on 938071aa, then the
+39 of what changed after it: 35 passed at once, `keyboard-farm` passed alone, and three were at fault themselves: `story-cards` held an old wording; `family-commands` and `panel-press` leaned on
+`scripts/support/little-ones.mjs`, which had always changed a copy of the class (now `app.liveWorld`). All four pass on the released code. `chatter` closes its pages: peak memory 11 GB, from
+38 GB and more. The packaged game was started from its zip. Same computer only: no Chromebook, projector or classroom network. **Paused here at the owner's word (2026-12-31); next ideas are in docs/STATUS.md.**
+
 ## Released as v2026.12.31.5 — 2026-12-31
 
 1a0a4224: burned towns and farms drawn burned with their shops shut, Houston's army on its road, the Host's camera that comes back, boxes that give way to what asks, readable buttons,
