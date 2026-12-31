@@ -40,7 +40,7 @@ const INJECTIONS = [
   { name: 'Watch springs open over the family\'s own road', file: 'public/military-attention.js', from: ' || meeting?.status === \'open\' || roadAsking);', to: " || meeting?.status === 'open');", expect: T.watch },
   // The start of the game has tips of its own.
   { name: 'how to give an order is told while the family is still on the road in', file: 'public/tips.js', from: 'Boolean(world.land) && !world.land.arriving && own.length > 0,', to: 'Boolean(world.land) && own.length > 0,', expect: T.due },
-  { name: 'the star comes before how to give an order', file: 'public/tips.js', from: "'house', 'field', 'hungry', 'town', 'harvest', 'clear', 'well', 'star', 'cart']);", to: "'star', 'house', 'field', 'hungry', 'town', 'harvest', 'clear', 'well', 'cart']);", expect: T.due },
+  { name: 'the star comes before how to give an order', file: 'public/tips.js', from: "'house', 'field', 'hungry', 'town', 'harvest', 'clear', 'well', 'star', 'cart']);", to: "'star', 'house', 'field', 'hungry', 'town', 'harvest', 'clear', 'well', 'cart']);", expect: T.farm },
   // The house, the field and going to town (owner, 2026-09-28: "Yes, add them").
   { name: 'the house\'s tip comes while the family is still on the road in', file: 'public/tips.js', from: 'Boolean(land) && !land.arriving && !land.choosingSite && ', to: 'Boolean(land) && !land.choosingSite && ', expect: T.farm },
   { name: 'the house\'s tip comes before the house site is chosen', file: 'public/tips.js', from: ' && !land.choosingSite && land.shelter', to: ' && land.shelter', expect: T.farm },

@@ -1,6 +1,6 @@
 {
   "record": "means-injections",
-  "date": "2026-09-25",
+  "date": "2026-12-31",
   "files": [
     "tests/means.test.mjs",
     "tests/afoot.test.mjs",
@@ -11,7 +11,7 @@
     "tests/creation-words.test.mjs",
     "tests/grants.test.mjs"
   ],
-  "caught": 37,
+  "caught": 36,
   "onlyThat": 16,
   "of": 37,
   "results": [
@@ -79,7 +79,7 @@
       "failed": [
         "a class that rolled on the first table keeps it: four bands, a cart at the bottom, no coin, and the horse led",
         "a family that is hard up walks in: its kit on the ox, its food on its own backs, one on the horse, nobody hungry",
-        "a family with no vehicle does the whole of its lesson, and sells its crop in town on foot",
+        "a family with no vehicle does everything on its First days list, and trades in town on foot",
         "a crop that would want the wagon is brought in by hand by a family with none, and slower; one whose wagon is away is told so",
         "a family with no vehicle goes to town more than once for a big load, and flees east on foot with one on the horse",
         "nothing hidden reaches a page from a family on foot; the horse rider and the coin cost the wire little",
@@ -89,7 +89,7 @@
         "each band comes with the vehicles it says, an ox to each and the horse, and the load packed for their room",
         "no family arrives with fewer than five days of food for its eaters, whatever its means and its size",
         "on the road in each is seated, walkers are tired as walkers, the family comes in together, and the page draws them so",
-        "a family of many small children in one cart comes in slower than the ox, and one with room at the ox's pace",
+        "a family of many small children in one cart comes in at the ox's pace, its small children carried; one with room at it too",
         "the flight east and the way home are seated and paced as the family is; a cart holds three quarters of a wagon",
         "a class made before the means opens as it was: no means, no seats, the ox's pace, and a saved class keeps its own",
         "nothing hidden is read or sent; no other family's means or seats reach a student; the seats cost the tick little",
@@ -112,14 +112,13 @@
         "every face of the means die gives a fixed coin from 3 to 10, never falling as the face rises, and it is in the house",
         "a class that rolled on the first table keeps it: four bands, a cart at the bottom, no coin, and the horse led",
         "a family that is hard up walks in: its kit on the ox, its food on its own backs, one on the horse, nobody hungry",
-        "a family with no vehicle does the whole of its lesson, and sells its crop in town on foot",
         "a crop that would want the wagon is brought in by hand by a family with none, and slower; one whose wagon is away is told so",
         "a family with no vehicle goes to town more than once for a big load, and flees east on foot with one on the horse",
         "the means die is the class's and the household's, the same every time, and every band is reached",
         "each band comes with the vehicles it says, an ox to each and the horse, and the load packed for their room",
         "no family arrives with fewer than five days of food for its eaters, whatever its means and its size",
         "on the road in each is seated, walkers are tired as walkers, the family comes in together, and the page draws them so",
-        "a family of many small children in one cart comes in slower than the ox, and one with room at the ox's pace",
+        "a family of many small children in one cart comes in at the ox's pace, its small children carried; one with room at it too",
         "the flight east and the way home are seated and paced as the family is; a cart holds three quarters of a wagon",
         "a class made before the means opens as it was: no means, no seats, the ox's pace, and a saved class keeps its own"
       ]
@@ -139,7 +138,7 @@
       "failed": [
         "each band comes with the vehicles it says, an ox to each and the horse, and the load packed for their room",
         "on the road in each is seated, walkers are tired as walkers, the family comes in together, and the page draws them so",
-        "a family of many small children in one cart comes in slower than the ox, and one with room at the ox's pace",
+        "a family of many small children in one cart comes in at the ox's pace, its small children carried; one with room at it too",
         "the flight east and the way home are seated and paced as the family is; a cart holds three quarters of a wagon"
       ]
     },
@@ -221,11 +220,11 @@
       "onlyThat": false,
       "failed": [
         "a family that is hard up walks in: its kit on the ox, its food on its own backs, one on the horse, nobody hungry",
-        "a family with no vehicle does the whole of its lesson, and sells its crop in town on foot",
+        "a family with no vehicle does everything on its First days list, and trades in town on foot",
         "a crop that would want the wagon is brought in by hand by a family with none, and slower; one whose wagon is away is told so",
         "each band comes with the vehicles it says, an ox to each and the horse, and the load packed for their room",
         "no family arrives with fewer than five days of food for its eaters, whatever its means and its size",
-        "a family with a cart does its first steps, brings in a crop that wants the wagon, and keeps the whole of its lesson"
+        "a family with a cart does its first steps, brings in a crop that wants the wagon, and has its list of first days"
       ]
     },
     {
@@ -241,9 +240,12 @@
       "caught": true,
       "onlyThat": false,
       "failed": [
+        "a family that is hard up walks in: its kit on the ox, its food on its own backs, one on the horse, nobody hungry",
         "a driver to every vehicle, then the sick and the youngest ride, a baby in its carrier's arms, and the eldest walk",
         "the horse carries a rider: one more seat after the vehicles', to the sick and then the youngest, and a baby in its carrier's arms",
-        "on the road in each is seated, walkers are tired as walkers, the family comes in together, and the page draws them so"
+        "the family goes at its slowest: the ox with a vehicle, a small child on foot slower, and on foot its smallest walker",
+        "on the road in each is seated, walkers are tired as walkers, the family comes in together, and the page draws them so",
+        "a family whose vehicle is gone flees on foot at the pace of its smallest walker, carrying a baby"
       ]
     },
     {
@@ -276,6 +278,7 @@
       "caught": true,
       "onlyThat": false,
       "failed": [
+        "a family that is hard up walks in: its kit on the ox, its food on its own backs, one on the horse, nobody hungry",
         "a driver to every vehicle, then the sick and the youngest ride, a baby in its carrier's arms, and the eldest walk",
         "the horse carries a rider: one more seat after the vehicles', to the sick and then the youngest, and a baby in its carrier's arms",
         "the family goes at its slowest: the ox with a vehicle, a small child on foot slower, and on foot its smallest walker",
@@ -296,8 +299,9 @@
       "onlyThat": false,
       "failed": [
         "a driver to every vehicle, then the sick and the youngest ride, a baby in its carrier's arms, and the eldest walk",
+        "the family goes at its slowest: the ox with a vehicle, a small child on foot slower, and on foot its smallest walker",
         "on the road in each is seated, walkers are tired as walkers, the family comes in together, and the page draws them so",
-        "a family of many small children in one cart comes in slower than the ox, and one with room at the ox's pace",
+        "a family of many small children in one cart comes in at the ox's pace, its small children carried; one with room at it too",
         "the flight east and the way home are seated and paced as the family is; a cart holds three quarters of a wagon"
       ]
     },
@@ -323,17 +327,15 @@
       "edits": [
         {
           "file": "sim/company.mjs",
-          "from": "  return vehicles.length ? Math.min(WAGON_SPEED, slowest) : Math.min(WALK_SPEED, slowest);",
-          "to": "  return vehicles.length ? WAGON_SPEED : WALK_SPEED;"
+          "from": "  return vehicles.length ? Math.min(vehiclePace, slowest) : Math.min(WALK_SPEED, slowest);",
+          "to": "  return vehicles.length ? vehiclePace : WALK_SPEED;"
         }
       ],
       "caught": true,
       "onlyThat": false,
       "failed": [
         "a family that is hard up walks in: its kit on the ox, its food on its own backs, one on the horse, nobody hungry",
-        "the family goes at its slowest: the ox with a vehicle, a small child on foot slower, and on foot its smallest walker",
-        "a family of many small children in one cart comes in slower than the ox, and one with room at the ox's pace",
-        "a family whose vehicle is gone flees on foot at the pace of its smallest walker, carrying a baby"
+        "the family goes at its slowest: the ox with a vehicle, a small child on foot slower, and on foot its smallest walker"
       ]
     },
     {
@@ -349,8 +351,8 @@
       "caught": true,
       "onlyThat": false,
       "failed": [
-        "the family goes at its slowest: the ox with a vehicle, a small child on foot slower, and on foot its smallest walker",
-        "a family of many small children in one cart comes in slower than the ox, and one with room at the ox's pace"
+        "a family that is hard up walks in: its kit on the ox, its food on its own backs, one on the horse, nobody hungry",
+        "the family goes at its slowest: the ox with a vehicle, a small child on foot slower, and on foot its smallest walker"
       ]
     },
     {
@@ -388,7 +390,7 @@
         "a family that is hard up walks in: its kit on the ox, its food on its own backs, one on the horse, nobody hungry",
         "nothing hidden reaches a page from a family on foot; the horse rider and the coin cost the wire little",
         "on the road in each is seated, walkers are tired as walkers, the family comes in together, and the page draws them so",
-        "a family of many small children in one cart comes in slower than the ox, and one with room at the ox's pace",
+        "a family of many small children in one cart comes in at the ox's pace, its small children carried; one with room at it too",
         "nothing hidden is read or sent; no other family's means or seats reach a student; the seats cost the tick little"
       ]
     },
@@ -430,8 +432,8 @@
       "edits": [
         {
           "file": "sim/world.mjs",
-          "from": "mode: travel.mode, ...seatOfTravel(travel) } };",
-          "to": "mode: travel.mode } };"
+          "from": "mode: travel.mode, ...seatOfTravel(travel), ",
+          "to": "mode: travel.mode, "
         }
       ],
       "caught": true,
@@ -485,11 +487,10 @@
           "to": "export const CHILD_WALK_SPEED = 2 / 3, SMALL_WALK_SPEED = 0.65;"
         }
       ],
-      "caught": true,
+      "caught": false,
       "onlyThat": false,
       "failed": [
-        "the family goes at its slowest: the ox with a vehicle, a small child on foot slower, and on foot its smallest walker",
-        "a family of many small children in one cart comes in slower than the ox, and one with room at the ox's pace"
+        "the family goes at its slowest: the ox with a vehicle, a small child on foot slower, and on foot its smallest walker"
       ]
     },
     {
@@ -498,7 +499,7 @@
       "edits": [
         {
           "file": "sim/scrape.mjs",
-          "from": "  if (world.meansRoll) setOut(travellers, mode === 'wagon' ? drawnVehicles(travellers) : [], journey, riddenHorses(world, travellers));",
+          "from": "  if (world.meansRoll) setOut(travellers, mode === 'wagon' ? drawnVehicles(travellers) : [], journey, riddenHorses(world, travellers), world);",
           "to": "  if (false) setOut(travellers, [], journey);"
         },
         {
@@ -521,7 +522,7 @@
       "edits": [
         {
           "file": "sim/scrape.mjs",
-          "from": "    if (world.meansRoll) setOut(home, mode === 'wagon' ? drawnVehicles(home) : [], journey, riddenHorses(world, home));",
+          "from": "    if (world.meansRoll) setOut(home, mode === 'wagon' ? drawnVehicles(home) : [], journey, riddenHorses(world, home), world);",
           "to": "    if (false) setOut(home, [], journey);"
         },
         {
@@ -554,7 +555,7 @@
     },
     {
       "name": "a cart is not the vehicle a crop wants",
-      "expect": "a family with a cart does its first steps, brings in a crop that wants the wagon, and keeps the whole of its lesson",
+      "expect": "a family with a cart does its first steps, brings in a crop that wants the wagon, and has its list of first days",
       "edits": [
         {
           "file": "sim/means.mjs",
@@ -566,8 +567,9 @@
       "onlyThat": false,
       "failed": [
         "on the road in each is seated, walkers are tired as walkers, the family comes in together, and the page draws them so",
+        "a family of many small children in one cart comes in at the ox's pace, its small children carried; one with room at it too",
         "the flight east and the way home are seated and paced as the family is; a cart holds three quarters of a wagon",
-        "a family with a cart does its first steps, brings in a crop that wants the wagon, and keeps the whole of its lesson"
+        "a family with a cart does its first steps, brings in a crop that wants the wagon, and has its list of first days"
       ]
     },
     {
@@ -602,7 +604,7 @@
       "onlyThat": false,
       "failed": [
         "a family that is hard up walks in: its kit on the ox, its food on its own backs, one on the horse, nobody hungry",
-        "a family with no vehicle does the whole of its lesson, and sells its crop in town on foot",
+        "a family with no vehicle does everything on its First days list, and trades in town on foot",
         "a crop that would want the wagon is brought in by hand by a family with none, and slower; one whose wagon is away is told so",
         "nothing hidden reaches a page from a family on foot; the horse rider and the coin cost the wire little",
         "a family on the road in can do nothing but come in, and comes in together",
@@ -611,7 +613,7 @@
         "the camp costs a little: rest mends two-thirds as well, and the food keeps worse",
         "a class saved before arrivals is housed, camps nowhere, and eats and rests as it did",
         "on the road in each is seated, walkers are tired as walkers, the family comes in together, and the page draws them so",
-        "a family with a cart does its first steps, brings in a crop that wants the wagon, and keeps the whole of its lesson",
+        "a family with a cart does its first steps, brings in a crop that wants the wagon, and has its list of first days",
         "the families nobody plays are given means on the first running tick and go on living their lives",
         "the wagon comes in loaded, is unloaded at the land, and the arrival says what came"
       ]

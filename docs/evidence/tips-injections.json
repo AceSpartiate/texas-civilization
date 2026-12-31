@@ -1,20 +1,16 @@
 {
   "record": "tips-injections",
-  "date": "2026-09-29",
+  "date": "2026-12-30",
   "files": [
-    "tests/lesson-off.test.mjs",
     "tests/tips.test.mjs",
     "tests/need-ranking.test.mjs",
-    "tests/lesson.test.mjs",
     "tests/family-commands.test.mjs",
-    "tests/lesson-usability.test.mjs",
     "tests/errands.test.mjs",
     "tests/creation-words.test.mjs",
-    "tests/lesson-screen.test.mjs",
     "tests/military-attention.test.mjs"
   ],
-  "caught": 37,
-  "of": 37,
+  "caught": 33,
+  "of": 34,
   "injections": [
     {
       "name": "putting a tip away is not kept: the next snapshot, or a reload, shows it again",
@@ -42,7 +38,8 @@
       "expected": "seen tips are kept by the server",
       "caught": true,
       "failed": [
-        "a family's seen tips are kept by the server, go to its own page, survive a save, and are the family's alone"
+        "a family's seen tips are kept by the server, go to its own page, survive a save, and are the family's alone",
+        "a retired tip saved as seen still opens, and is never shown or marked again"
       ]
     },
     {
@@ -60,7 +57,8 @@
       "expected": "seen tips are kept by the server",
       "caught": true,
       "failed": [
-        "a family's seen tips are kept by the server, go to its own page, survive a save, and are the family's alone"
+        "a family's seen tips are kept by the server, go to its own page, survive a save, and are the family's alone",
+        "a retired tip saved as seen still opens, and is never shown or marked again"
       ]
     },
     {
@@ -85,15 +83,6 @@
     },
     {
       "name": "tips come up in the lobby and over the ending",
-      "file": "public/tips.js",
-      "expected": "each tip is due when its thing",
-      "caught": true,
-      "failed": [
-        "each tip is due when its thing is on the family's own screen, and never on the Host's"
-      ]
-    },
-    {
-      "name": "the star's tip comes up in the middle of the guided start",
       "file": "public/tips.js",
       "expected": "each tip is due when its thing",
       "caught": true,
@@ -173,6 +162,7 @@
       "caught": true,
       "failed": [
         "a call and an army question are \"!\"s on whoever may answer them, and nothing once answered",
+        "the family's big moments are cards of their own kind, ¡Alto! first, each with its time left, and the Watch card still held back",
         "every \"!\" of the column is in one order, the most urgent first, numbered, with ties broken by the time left"
       ]
     },
@@ -245,33 +235,8 @@
       "expected": "the Watch alert waits",
       "caught": true,
       "failed": [
+        "the family's big moments are cards of their own kind, ¡Alto! first, each with its time left, and the Watch card still held back",
         "the Watch alert waits behind the family's own road: the order to leave, the road's question and ¡Alto!"
-      ]
-    },
-    {
-      "name": "the guided start is switched back on, gating every new family and holding its call's minutes",
-      "file": "sim/lesson.mjs",
-      "expected": "the guided start is off",
-      "caught": true,
-      "failed": [
-        "the title card says what the game does at the start: no guide while the guided start is off, and the tips",
-        "the guided start is off: a new family is refused nothing by it, is sent no lesson, and has none stored",
-        "the settlement's call spends its minutes from the moment it arrives: nothing holds it for a guided start",
-        "each tip is due when its thing is on the family's own screen, and never on the Host's",
-        "the house, the field and going to town each have a tip the first time the family can do them, and not before"
-      ]
-    },
-    {
-      "name": "an old save's stored lesson still gates and holds the call, whatever the switch says",
-      "file": "sim/lesson.mjs",
-      "expected": "spends its minutes from the moment it arrives",
-      "caught": true,
-      "failed": [
-        "the title card says what the game does at the start: no guide while the guided start is off, and the tips",
-        "the guided start is off: a new family is refused nothing by it, is sent no lesson, and has none stored",
-        "the settlement's call spends its minutes from the moment it arrives: nothing holds it for a guided start",
-        "each tip is due when its thing is on the family's own screen, and never on the Host's",
-        "the house, the field and going to town each have a tip the first time the family can do them, and not before"
       ]
     },
     {
@@ -287,11 +252,10 @@
       "name": "the star comes before how to give an order",
       "file": "public/tips.js",
       "expected": "each tip is due when its thing",
-      "caught": true,
+      "caught": false,
       "failed": [
-        "each tip is due when its thing is on the family's own screen, and never on the Host's",
         "the house, the field and going to town each have a tip the first time the family can do them, and not before",
-        "while the town errand is open only its own tip stands, and the one over the map waits for it to close"
+        "the farm's later tips: the ripe crop, a second field and a well when somebody can be put to them, and food running out as the pantry says it"
       ]
     },
     {

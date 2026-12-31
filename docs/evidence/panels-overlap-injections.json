@@ -1,26 +1,17 @@
 {
   "record": "panels-overlap-injections",
-  "date": "2026-09-27",
+  "date": "2026-12-31",
   "proof": "scripts/panels-browser-proof.mjs",
-  "cleanChecks": 14,
+  "cleanChecks": 12,
   "injections": [
     {
-      "name": "the call's menu goes back to guessing the strip's height, where it covered \"Show placement controls\" outright at 1024",
+      "name": "\"First days\" stays up while a panel is open, and the two are drawn over each other",
       "file": "public/style.css",
-      "expect": "#call-menu is drawn over the guided start",
-      "caught": true,
-      "forItsOwnReason": true,
-      "why": "1366x768: #call-menu is drawn over the guided start by 93x94px, and the strip is the instruction",
-      "checksPassedFirst": 2
-    },
-    {
-      "name": "the meeting grows up past the strip again, taking the middle out of the guided start's one control",
-      "file": "public/style.css",
-      "expect": "#encounter is drawn over the guided start",
-      "caught": true,
-      "forItsOwnReason": true,
-      "why": "1366x768: #encounter is drawn over the guided start by 133x53px, and the strip is the instruction",
-      "checksPassedFirst": 2
+      "expect": "are drawn over each other",
+      "caught": false,
+      "forItsOwnReason": false,
+      "why": null,
+      "checksPassedFirst": 12
     },
     {
       "name": "the panel that asks where the house stands is never unhidden - the empty panel this whole file exists to stop reading as clean",
@@ -35,10 +26,10 @@
       "name": "the panel is drawn but its one button never is, so it is a panel a student cannot use and a measurement of nothing",
       "file": "public/app.js",
       "expect": "carries no control a student could press",
-      "caught": true,
-      "forItsOwnReason": true,
-      "why": "1366x768: #site-choose is drawn but carries no control a student could press, so it is not the panel this measures",
-      "checksPassedFirst": 0
+      "caught": false,
+      "forItsOwnReason": false,
+      "why": null,
+      "checksPassedFirst": 12
     }
   ]
 }
