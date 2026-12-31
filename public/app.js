@@ -57,6 +57,7 @@ import { hostTitle, turnToMap } from '/host-title.js';
 import { mountTeaching } from '/teaching.js';
 import { mountFilm } from '/film.js';
 import { mountGlossary } from '/glossary.js';
+import { mountSpanish } from '/spanish.js';
 import { GLOSSARY } from '/sim/glossary.mjs';
 import { bindNeighbours, openNeighbours, renderNeighbours } from '/neighbours.js';
 import { bindLooks, renderLooks } from '/appearance.js';
@@ -323,6 +324,22 @@ const fightWords = mountFightWords({ $, host: hostPage });
 const film = mountFilm({ element, sound: () => soundscape?.settings || null });
 const teaching = mountTeaching({ $, element, host: hostPage, api, say, readAloud, words: GLOSSARY, film, family: () => familyCache?.people || [] });
 mountGlossary({ element });
+// One question at a time (2026-12-31): these five ask who goes, how, or with what, in the same place on the screen, and a second one opened from
+// the family's faces lay over the first, three deep. A new one puts the others away by their own × - which sends nobody and changes nothing.
+const ASKING = ['#errand', '#leaving', '#auto-ask', '#going', '#call-menu'];
+if (!hostPage) {
+  const oneAtATime = new MutationObserver(changes => {
+    const opened = changes.map(change => change.target).filter(one => !one.hidden).at(-1);
+    if (opened) for (const other of ASKING.map($)) if (other && other !== opened && !other.hidden) other.querySelector(`#${other.id}-close`)?.click();
+  });
+  for (const one of ASKING.map($)) if (one) oneAtATime.observe(one, { attributes: true, attributeFilter: ['hidden'] });
+}
+// Spanish under the English, for a student who turns it on (public/spanish.js, docs/SPANISH_HELP.md): the switch is on the join page and with the tips.
+if (!hostPage) {
+  const spanish = mountSpanish({ element, store: (() => { try { return localStorage; } catch { return null; } })(), language: navigator.language });
+  $('#join').prepend(spanish.button());
+  $('#tips-list-title').after(spanish.button());
+}
 const autoAsk = mountAutoAsk({
   $, element, api, say,
   send: input => api('/api/command', { ...input, id: crypto.randomUUID?.() || `cmd-${Date.now()}-${Math.random().toString(36).slice(2)}` }),

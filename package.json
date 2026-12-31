@@ -119,6 +119,7 @@
     "test:light-injections": "node scripts/light-injections.mjs",
     "test:prairie": "node scripts/prairie-browser-proof.mjs",
     "test:teaching": "node scripts/teaching-browser-proof.mjs",
+    "test:spanish": "node scripts/spanish-browser-proof.mjs",
     "test:crossings": "node scripts/crossings-browser-proof.mjs",
     "test:navigation": "node scripts/navigation-browser-proof.mjs",
     "measure:navigation": "node scripts/perf-navigation-measure.mjs",

@@ -1,0 +1,23 @@
+{
+  "measured": {
+    "firstDays": "Elige dónde va tu casa",
+    "tip": "Tu familia va en camino a su propia tierra. Cuando llegue, elige dónde poner la casa y después elige una casa.",
+    "shop": {
+      "card": [
+        56,
+        537
+      ],
+      "send": [
+        481,
+        521
+      ],
+      "pressed": "errand-send",
+      "listed": 3,
+      "high": 633
+    }
+  },
+  "limits": [
+    "Nobody who speaks Spanish has read it.",
+    "One computer, a headless browser."
+  ]
+}
