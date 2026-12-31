@@ -63,7 +63,10 @@ let open = false;
 let seenAsks = new Set();
 let shownKey = '';
 
+let making = null;
 function setOpen(value) {
+  // One sheet at a time: the journal and the tips read again lay under or over this one (found by pressing at random, 2026-12-31).
+  if (value && !open) making?.();
   open = value;
   const sheet = $('#neighbours'), toggle = $('#neighbours-toggle');
   if (!sheet || !toggle) return;
@@ -82,6 +85,8 @@ async function order(input, note) {
  * 2026-09-29: "just gets in the way"); each neighbour's *Send … there* is the journey the card's *Go there* was.
  */
 export function openNeighbours() { setOpen(true); }
+/** Put it away, for another sheet that opens in the same place. */
+export function closeNeighbours() { if (open) setOpen(false); }
 
 /** Drawn on every snapshot; rebuilt only when what it shows has changed. */
 export function renderNeighbours(world) {
@@ -173,8 +178,9 @@ function say(words) { const said = $('#neighbours-note'); if (said) said.textCon
  * Wired once: the toggle, the close, and every button the list draws. `command` sends one order to the server; `trade(entityId)`
  * opens the trade with another family's person, as a press on them does (public/app.js, the card's trade).
  */
-export function bindNeighbours({ command, trade = null }) {
+export function bindNeighbours({ command, trade = null, opening = null }) {
   send = command;
+  making = opening;
   openTrade = trade;
   $('#neighbours-toggle')?.addEventListener('click', () => setOpen(!open));
   $('#neighbours-close')?.addEventListener('click', () => setOpen(false));

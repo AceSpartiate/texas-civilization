@@ -62,7 +62,7 @@ import { mountFilm } from '/film.js';
 import { mountGlossary } from '/glossary.js';
 import { mountSpanish } from '/spanish.js';
 import { GLOSSARY } from '/sim/glossary.mjs';
-import { bindNeighbours, openNeighbours, renderNeighbours } from '/neighbours.js';
+import { bindNeighbours, closeNeighbours, openNeighbours, renderNeighbours } from '/neighbours.js';
 import { bindLooks, renderLooks } from '/appearance.js';
 import { avatarBinding, avatarVariant, drawAvatar, drawAvatarPortrait } from '/avatar-art.js';
 import { decodeAppearance } from '/look-vocabulary.js';
@@ -9409,6 +9409,7 @@ function openTipsList() {
   const sound = $('#sound-panel');
   if (sound && !sound.hidden) { sound.hidden = true; $('#sound-toggle')?.setAttribute('aria-expanded', 'false'); }
   if ($('#family-journal')?.dataset.open === 'true') showJournal(false);
+  closeNeighbours();
   list.hidden = false;
   placeTipsList();
   $('#tips-toggle')?.setAttribute('aria-expanded', 'true');
@@ -9756,6 +9757,7 @@ bindFlashback({
   landSettled: () => landMaking === 0 && !landLevels.pending,
 });
 bindNeighbours({
+  opening: () => { if ($('#family-journal')?.dataset.open === 'true') showJournal(false); if (!$('#tips-list')?.hidden) closeTipsList(); },
   command: order => api('/api/command', { ...order, id: `cmd-${Math.random().toString(36).slice(2)}${Date.now()}` }),
   // *Offer a trade* on the Neighbours sheet (triage 2026-09-29, 2.6): the trade with their person, as a press on them in the roster
   // of who is here opens it - the card beside them with the offer (`populateTrade`), sent through the same trade flow.
@@ -10782,6 +10784,7 @@ function showJournal(open) {
   journal.dataset.open = String(open);
   // The tips read again lay over the journal's own words: one at a time (found by playing, 2026-12-31).
   if (open && !$('#tips-list')?.hidden) closeTipsList();
+  if (open) closeNeighbours();
   $('#journal-toggle').setAttribute('aria-expanded', String(open));
   $('#journal-close').hidden = !open; $('#journal-backdrop').hidden = !open;
   if (open) $('#journal-close').focus(); else $('#journal-toggle').focus();

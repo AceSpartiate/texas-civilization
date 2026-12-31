@@ -129,6 +129,15 @@ async function page(name, householdId, surname) {
 async function openNeighbours(student) {
   await student.locator('#neighbours-toggle').waitFor({ state: 'visible', timeout: 30000 });
   if (await student.locator('#neighbours').getAttribute('data-open') !== 'true') await student.locator('#neighbours-toggle').click();
+  // One sheet at a time, whichever way round they are opened, and this one no taller than its words need (2026-12-31).
+  const sheets = () => student.evaluate(() => [['neighbours', document.querySelector('#neighbours').dataset.open === 'true'], ['journal', document.querySelector('#family-journal').dataset.open === 'true'], ['tips', !document.querySelector('#tips-list').hidden]].filter(one => one[1]).map(one => one[0]).join());
+  const press = id => student.evaluate(one => document.querySelector(one).click(), id);
+  assert.equal(await sheets(), 'neighbours');
+  await press('#journal-toggle'); assert.equal(await sheets(), 'journal', 'the journal opened with the neighbours still up');
+  await press('#neighbours-toggle'); assert.equal(await sheets(), 'neighbours', 'the neighbours opened with the journal still up');
+  await press('#tips-toggle'); assert.equal(await sheets(), 'tips', 'the tips opened with the neighbours still up');
+  await press('#neighbours-toggle'); assert.equal(await sheets(), 'neighbours', 'the neighbours opened with the tips still up');
+  assert.ok(await student.evaluate(() => { const sheet = document.querySelector('#neighbours'), foot = [...sheet.children].filter(one => one.getClientRects().length).at(-1).getBoundingClientRect().bottom; return sheet.scrollHeight > sheet.clientHeight + 1 || sheet.getBoundingClientRect().bottom - foot < 40; }), 'the neighbours are an empty page under their words');
   await student.waitForFunction(() => document.querySelector('#neighbours')?.dataset.open === 'true');
 }
 const text = async (student, selector) => (await student.locator(selector).innerText()).replace(/\s+/g, ' ').trim();
