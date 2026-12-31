@@ -5,7 +5,7 @@
 //   - no error on the page;
 //   - no fault the server has to leave out of a tick to go on (server/app.mjs `inParts`);
 //   - no button whose words cannot be read, with the pointer on it or off it;
-//   - one box to choose in at a time, and none left up over the ending;
+//   - one box to choose in at a time, no message squeezed to a line, and none left up over the ending;
 //   - the class still running, and time still passing, at the end.
 // What the server refused is printed and not judged: some refusals are the game's own answer.
 //
@@ -106,8 +106,9 @@ function unreadable(least) {
 function crowded() {
   const up = ids => ids.filter(id => { const one = document.querySelector(id); return one && one.getClientRects().length > 0; });
   const choosing = up(['#site-choose', '#survey-choose', '#house-plan', '#house-placement']), sheets = up(['#neighbours', '#tips-list', '#family-journal[data-open=true]']), world = window.__snapshot?.world;
+  const notice = document.querySelector('#military-notice'), room = notice && !notice.hidden ? notice.getBoundingClientRect().height : 99;
   const over = world?.slice?.complete || world?.status === 'ended';
-  return [choosing.length > 1 && `${choosing.join(' and ')} up together`, sheets.length > 1 && `${sheets.join(' and ')} up together`,
+  return [room > 1 && room < 38 && 'a message squeezed to a line', choosing.length > 1 && `${choosing.join(' and ')} up together`, sheets.length > 1 && `${sheets.join(' and ')} up together`,
     over && [...choosing, ...up(['#flight-open', '#leaving'])].length && `${[...choosing, ...up(['#flight-open', '#leaving'])].join(' and ')} still up when the story is told`].filter(Boolean);
 }
 /** On the page: the middle of every kind of button not yet looked at with the pointer on it. */

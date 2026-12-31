@@ -9039,17 +9039,22 @@ function placeMilitaryNotice() {
   // the messages on the right down onto the bar (the overlap proof, 1024x600, 2026-09-28). A phone's notice is as wide as
   // the screen, so there everything counts.
   const reach = innerWidth < 760 ? 0 : innerWidth - 12 - panel.offsetWidth;
-  let top = Math.max(44, ...above.map(one => one.getBoundingClientRect()).filter(box => box.right > reach).map(box => box.bottom + 8));
+  const over = above.map(one => one.getBoundingClientRect()).filter(box => box.right > reach);
+  let top = Math.max(44, ...over.map(box => box.bottom + 8));
   // Folded to its button with the whole of "First days" open over it there was no room left under the list, and the button was a sliver on the
   // map's foot that nobody could press (found by playing, 2026-12-31): it stands beside the list then.
-  const list = $('#first-days'), listed = innerWidth >= 760 && $('#military-message').hidden && list && !list.hidden ? list.getBoundingClientRect() : null;
-  const beside = listed?.height > 1 && innerHeight - top - (parseFloat(document.body.style.getPropertyValue('--right-foot')) || 74) < 64;
-  if (beside) top = Math.round(listed.top);
-  const right = beside ? `${Math.round(innerWidth - listed.left + 8)}px` : '';
+  // So with the box a hunt, a plot or the house is chosen in, and with a question open: a red line was all there was of it (2026-12-31).
+  // The bar counts only where it reaches under this card: `--right-foot` is measured for the wide ones, and cut this one short.
+  const bar = barBoxWas ? barBoxWas.up + 8 : 74, footOf = left => (barBoxWas && barBoxWas.right > left ? bar : 74);
+  let foot = footOf(innerWidth - 12 - panel.offsetWidth);
+  const lowest = innerWidth >= 760 && innerHeight - top - foot < ($('#military-message').hidden ? 64 : 170) ? over.filter(box => box.height > 1).sort((a, b) => b.bottom - a.bottom)[0] : null;
+  const left0 = lowest ? lowest.left - 8 - panel.offsetWidth : 0, beside = lowest && left0 > innerWidth * .34;
+  if (beside) { top = Math.round(Math.max(44, lowest.top)); foot = footOf(left0); }
+  const right = beside ? `${Math.round(innerWidth - lowest.left + 8)}px` : '';
   if (panel.style.right !== right) panel.style.right = right;
   // And never down over the ability bar where it reaches under the right-hand side (1024x600): it scrolls instead.
-  const foot = `calc(100% - ${Math.round(top)}px - var(--right-foot, 74px))`;
-  if (panel.style.maxHeight !== foot) { panel.style.maxHeight = foot; panel.style.overflowY = 'auto'; }
+  const tall = `calc(100% - ${Math.round(top + foot)}px)`;
+  if (panel.style.maxHeight !== tall) { panel.style.maxHeight = tall; panel.style.overflowY = 'auto'; }
   // On a phone the card is as wide as the screen, so it starts right of the family's faces and their "!": it must never
   // cover the other way to the same question (panels proof, 390px).
   const faces = innerWidth < 760 ? [...document.querySelectorAll('#family-panel .panel-portrait, #family-panel .panel-attention:not([hidden])')]

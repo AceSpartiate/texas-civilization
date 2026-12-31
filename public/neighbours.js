@@ -168,6 +168,8 @@ export function renderNeighbours(world) {
     if (buttons.childElementCount) item.append(buttons);
     return item;
   }));
+  // The bar opens this for a family with nobody near it, and it was a heading over nothing (found by pressing at random, 2026-12-31).
+  if (!neighbours.length && !asks.length && !lent) list.append(make('li', 'No other family is near enough to visit.', 'neighbour neighbour-none'));
   $('#neighbours-empty').hidden = neighbours.length > 0;
 }
 
