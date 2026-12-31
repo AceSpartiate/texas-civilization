@@ -43657,15 +43657,15 @@
       "image": "atlases/wildlife-deer.png",
       "width": 1254,
       "height": 1254,
-      "bytes": 1223203,
-      "sha256": "d2d7bf3942d6f3115f193d57c5ffe0e518460f93adbdcb9a1e314680959a098c",
+      "bytes": 874518,
+      "sha256": "63d4fa36d0e14bec4add450fdc428787aa9a8b0eef92e5e2ded154104c77e9d2",
       "alpha": {
         "threshold": 24,
-        "transparentFraction": 0.680502,
+        "transparentFraction": 0.771877,
         "cornerAlpha": [
           0,
           0,
-          1,
+          0,
           0
         ]
       },
@@ -43677,49 +43677,49 @@
           {
             "row": 1,
             "yRange": [
-              78,
-              305
+              81,
+              301
             ],
             "columns": [
               [
-                39,
-                300
+                55,
+                302
               ],
               [
-                355,
-                610
+                359,
+                613
               ],
               [
-                668,
-                930
+                674,
+                926
               ],
               [
-                982,
-                1225
+                983,
+                1221
               ]
             ]
           },
           {
             "row": 2,
             "yRange": [
-              369,
-              620
+              356,
+              608
             ],
             "columns": [
               [
-                40,
-                283
+                55,
+                289
               ],
               [
-                356,
-                594
+                361,
+                597
               ],
               [
-                668,
-                921
+                674,
+                922
               ],
               [
-                981,
+                985,
                 1233
               ]
             ]
@@ -43727,24 +43727,24 @@
           {
             "row": 3,
             "yRange": [
-              669,
-              904
+              652,
+              896
             ],
             "columns": [
               [
-                59,
-                292
+                65,
+                295
               ],
               [
-                342,
-                603
+                346,
+                602
               ],
               [
                 641,
-                941
+                937
               ],
               [
-                987,
+                982,
                 1229
               ]
             ]
@@ -43752,25 +43752,25 @@
           {
             "row": 4,
             "yRange": [
-              959,
+              961,
               1184
             ],
             "columns": [
               [
-                39,
-                301
+                53,
+                305
               ],
               [
-                354,
-                611
+                360,
+                600
               ],
               [
-                666,
-                927
+                674,
+                926
               ],
               [
-                980,
-                1224
+                982,
+                1222
               ]
             ]
           }
@@ -180395,250 +180395,250 @@
     },
     "deer-idle-1": {
       "sheet": "wildlife-deer",
-      "x": 39,
-      "y": 139,
-      "w": 261,
-      "h": 166,
-      "anchorX": 0.4713,
-      "anchorY": 0.9277,
-      "logicalHeight": 251,
+      "x": 55,
+      "y": 140,
+      "w": 247,
+      "h": 157,
+      "anchorX": 0.4737,
+      "anchorY": 0.9299,
+      "logicalHeight": 252,
       "label": "deer idle 1",
       "kind": "wildlife-deer",
       "row": 1,
       "column": 1,
       "audit": {
         "sourceBounds": [
-          41,
-          141,
-          257,
-          162
+          57,
+          142,
+          243,
+          153
         ],
-        "visiblePixels": 23025,
+        "visiblePixels": 18996,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-idle-2": {
       "sheet": "wildlife-deer",
-      "x": 355,
-      "y": 139,
-      "w": 255,
-      "h": 165,
-      "anchorX": 0.498,
-      "anchorY": 0.9273,
-      "logicalHeight": 251,
+      "x": 359,
+      "y": 140,
+      "w": 254,
+      "h": 158,
+      "anchorX": 0.4921,
+      "anchorY": 0.9241,
+      "logicalHeight": 252,
       "label": "deer idle 2",
       "kind": "wildlife-deer",
       "row": 1,
       "column": 2,
       "audit": {
         "sourceBounds": [
-          357,
-          141,
-          251,
-          161
+          361,
+          142,
+          250,
+          154
         ],
-        "visiblePixels": 22695,
+        "visiblePixels": 19784,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-idle-3": {
       "sheet": "wildlife-deer",
-      "x": 668,
-      "y": 119,
-      "w": 262,
-      "h": 186,
-      "anchorX": 0.3721,
-      "anchorY": 0.9301,
-      "logicalHeight": 251,
+      "x": 674,
+      "y": 117,
+      "w": 252,
+      "h": 183,
+      "anchorX": 0.3651,
+      "anchorY": 0.9344,
+      "logicalHeight": 252,
       "label": "deer idle 3",
       "kind": "wildlife-deer",
       "row": 1,
       "column": 3,
       "audit": {
         "sourceBounds": [
-          670,
-          121,
-          258,
-          182
+          676,
+          119,
+          248,
+          179
         ],
-        "visiblePixels": 23233,
+        "visiblePixels": 20480,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-idle-4": {
       "sheet": "wildlife-deer",
-      "x": 982,
-      "y": 78,
-      "w": 243,
-      "h": 227,
-      "anchorX": 0.3971,
-      "anchorY": 0.9471,
-      "logicalHeight": 251,
+      "x": 983,
+      "y": 81,
+      "w": 238,
+      "h": 220,
+      "anchorX": 0.3929,
+      "anchorY": 0.9409,
+      "logicalHeight": 252,
       "label": "deer idle 4",
       "kind": "wildlife-deer",
       "row": 1,
       "column": 4,
       "audit": {
         "sourceBounds": [
-          984,
-          80,
-          239,
-          223
+          985,
+          83,
+          234,
+          216
         ],
-        "visiblePixels": 23418,
+        "visiblePixels": 20217,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-alert-1": {
       "sheet": "wildlife-deer",
-      "x": 40,
-      "y": 370,
-      "w": 243,
-      "h": 250,
-      "anchorX": 0.4053,
-      "anchorY": 0.948,
-      "logicalHeight": 251,
+      "x": 55,
+      "y": 356,
+      "w": 234,
+      "h": 252,
+      "anchorX": 0.3889,
+      "anchorY": 0.9365,
+      "logicalHeight": 252,
       "label": "deer alert 1",
       "kind": "wildlife-deer",
       "row": 2,
       "column": 1,
       "audit": {
         "sourceBounds": [
-          42,
-          372,
-          239,
-          246
+          57,
+          358,
+          230,
+          248
         ],
-        "visiblePixels": 24158,
+        "visiblePixels": 21668,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-alert-2": {
       "sheet": "wildlife-deer",
-      "x": 356,
-      "y": 369,
-      "w": 238,
-      "h": 251,
-      "anchorX": 0.4265,
-      "anchorY": 0.9442,
-      "logicalHeight": 251,
+      "x": 361,
+      "y": 358,
+      "w": 236,
+      "h": 250,
+      "anchorX": 0.4068,
+      "anchorY": 0.936,
+      "logicalHeight": 252,
       "label": "deer alert 2",
       "kind": "wildlife-deer",
       "row": 2,
       "column": 2,
       "audit": {
         "sourceBounds": [
-          358,
-          371,
-          234,
-          247
+          363,
+          360,
+          232,
+          246
         ],
-        "visiblePixels": 24250,
+        "visiblePixels": 21878,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-alert-3": {
       "sheet": "wildlife-deer",
-      "x": 668,
-      "y": 369,
-      "w": 253,
-      "h": 251,
-      "anchorX": 0.3656,
-      "anchorY": 0.9641,
-      "logicalHeight": 251,
+      "x": 674,
+      "y": 358,
+      "w": 248,
+      "h": 249,
+      "anchorX": 0.3508,
+      "anchorY": 0.9679,
+      "logicalHeight": 252,
       "label": "deer alert 3",
       "kind": "wildlife-deer",
       "row": 2,
       "column": 3,
       "audit": {
         "sourceBounds": [
-          670,
-          371,
-          249,
-          247
+          676,
+          360,
+          244,
+          245
         ],
-        "visiblePixels": 24753,
+        "visiblePixels": 22412,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-alert-4": {
       "sheet": "wildlife-deer",
-      "x": 981,
-      "y": 369,
-      "w": 252,
+      "x": 985,
+      "y": 357,
+      "w": 248,
       "h": 251,
-      "anchorX": 0.377,
-      "anchorY": 0.9602,
-      "logicalHeight": 251,
+      "anchorX": 0.3569,
+      "anchorY": 0.9562,
+      "logicalHeight": 252,
       "label": "deer alert 4",
       "kind": "wildlife-deer",
       "row": 2,
       "column": 4,
       "audit": {
         "sourceBounds": [
-          983,
-          371,
-          248,
+          987,
+          359,
+          244,
           247
         ],
-        "visiblePixels": 24704,
+        "visiblePixels": 22280,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-bound-1": {
       "sheet": "wildlife-deer",
-      "x": 59,
-      "y": 705,
-      "w": 233,
-      "h": 199,
-      "anchorX": 0.3795,
-      "anchorY": 0.9296,
-      "logicalHeight": 251,
+      "x": 65,
+      "y": 690,
+      "w": 230,
+      "h": 206,
+      "anchorX": 0.3908,
+      "anchorY": 0.9272,
+      "logicalHeight": 252,
       "label": "deer bound 1",
       "kind": "wildlife-deer",
       "row": 3,
       "column": 1,
       "audit": {
         "sourceBounds": [
-          61,
-          707,
-          229,
-          195
+          67,
+          692,
+          226,
+          202
         ],
-        "visiblePixels": 19805,
+        "visiblePixels": 18039,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-bound-2": {
       "sheet": "wildlife-deer",
-      "x": 342,
-      "y": 669,
-      "w": 261,
-      "h": 230,
-      "anchorX": 0.4503,
-      "anchorY": 0.9261,
-      "logicalHeight": 251,
+      "x": 346,
+      "y": 652,
+      "w": 256,
+      "h": 233,
+      "anchorX": 0.4412,
+      "anchorY": 0.9399,
+      "logicalHeight": 252,
       "label": "deer bound 2",
       "kind": "wildlife-deer",
       "row": 3,
       "column": 2,
       "audit": {
         "sourceBounds": [
-          344,
-          671,
-          257,
-          226
+          348,
+          654,
+          252,
+          229
         ],
-        "visiblePixels": 20426,
+        "visiblePixels": 18922,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
@@ -180646,12 +180646,12 @@
     "deer-bound-3": {
       "sheet": "wildlife-deer",
       "x": 641,
-      "y": 675,
-      "w": 300,
-      "h": 194,
-      "anchorX": 0.4719,
-      "anchorY": 0.9381,
-      "logicalHeight": 251,
+      "y": 657,
+      "w": 296,
+      "h": 202,
+      "anchorX": 0.4784,
+      "anchorY": 0.9307,
+      "logicalHeight": 252,
       "label": "deer bound 3",
       "kind": "wildlife-deer",
       "row": 3,
@@ -180659,136 +180659,136 @@
       "audit": {
         "sourceBounds": [
           643,
-          677,
-          296,
-          190
+          659,
+          292,
+          198
         ],
-        "visiblePixels": 21433,
+        "visiblePixels": 19456,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-bound-4": {
       "sheet": "wildlife-deer",
-      "x": 987,
-      "y": 698,
-      "w": 242,
-      "h": 204,
-      "anchorX": 0.4173,
-      "anchorY": 0.9265,
-      "logicalHeight": 251,
+      "x": 982,
+      "y": 686,
+      "w": 247,
+      "h": 208,
+      "anchorX": 0.4123,
+      "anchorY": 0.9279,
+      "logicalHeight": 252,
       "label": "deer bound 4",
       "kind": "wildlife-deer",
       "row": 3,
       "column": 4,
       "audit": {
         "sourceBounds": [
-          989,
-          700,
-          238,
-          200
+          984,
+          688,
+          243,
+          204
         ],
-        "visiblePixels": 20499,
+        "visiblePixels": 19758,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-drink-1": {
       "sheet": "wildlife-deer",
-      "x": 39,
-      "y": 1017,
-      "w": 262,
-      "h": 162,
-      "anchorX": 0.4943,
-      "anchorY": 0.9259,
-      "logicalHeight": 251,
+      "x": 53,
+      "y": 1021,
+      "w": 252,
+      "h": 163,
+      "anchorX": 0.4683,
+      "anchorY": 0.9264,
+      "logicalHeight": 252,
       "label": "deer drink 1",
       "kind": "wildlife-deer",
       "row": 4,
       "column": 1,
       "audit": {
         "sourceBounds": [
-          41,
-          1019,
-          258,
-          158
+          55,
+          1023,
+          248,
+          159
         ],
-        "visiblePixels": 22959,
+        "visiblePixels": 20352,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-drink-2": {
       "sheet": "wildlife-deer",
-      "x": 354,
-      "y": 1015,
-      "w": 257,
-      "h": 169,
-      "anchorX": 0.4747,
-      "anchorY": 0.929,
-      "logicalHeight": 251,
+      "x": 360,
+      "y": 1021,
+      "w": 240,
+      "h": 163,
+      "anchorX": 0.4938,
+      "anchorY": 0.9264,
+      "logicalHeight": 252,
       "label": "deer drink 2",
       "kind": "wildlife-deer",
       "row": 4,
       "column": 2,
       "audit": {
         "sourceBounds": [
-          356,
-          1017,
-          253,
-          165
+          362,
+          1023,
+          236,
+          159
         ],
-        "visiblePixels": 22483,
+        "visiblePixels": 19868,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-drink-3": {
       "sheet": "wildlife-deer",
-      "x": 666,
-      "y": 1017,
-      "w": 261,
+      "x": 674,
+      "y": 1021,
+      "w": 252,
       "h": 162,
-      "anchorX": 0.3793,
-      "anchorY": 0.9321,
-      "logicalHeight": 251,
+      "anchorX": 0.3611,
+      "anchorY": 0.9259,
+      "logicalHeight": 252,
       "label": "deer drink 3",
       "kind": "wildlife-deer",
       "row": 4,
       "column": 3,
       "audit": {
         "sourceBounds": [
-          668,
-          1019,
-          257,
+          676,
+          1023,
+          248,
           158
         ],
-        "visiblePixels": 22532,
+        "visiblePixels": 19994,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }
     },
     "deer-drink-4": {
       "sheet": "wildlife-deer",
-      "x": 980,
-      "y": 959,
-      "w": 244,
-      "h": 221,
-      "anchorX": 0.4057,
-      "anchorY": 0.9457,
-      "logicalHeight": 251,
+      "x": 982,
+      "y": 961,
+      "w": 240,
+      "h": 222,
+      "anchorX": 0.4,
+      "anchorY": 0.9459,
+      "logicalHeight": 252,
       "label": "deer drink 4",
       "kind": "wildlife-deer",
       "row": 4,
       "column": 4,
       "audit": {
         "sourceBounds": [
-          982,
-          961,
-          240,
-          217
+          984,
+          963,
+          236,
+          218
         ],
-        "visiblePixels": 22806,
+        "visiblePixels": 20531,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }

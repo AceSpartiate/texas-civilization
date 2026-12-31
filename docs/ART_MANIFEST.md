@@ -506,7 +506,7 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | wildlife-bison-pronghorn | 16 | 1254 × 1254 | 1471318 |
 | wildlife-geese-cattle | 16 | 1254 × 1254 | 1282538 |
 | wildlife-turkey | 16 | 1254 × 1254 | 1247109 |
-| wildlife-deer | 16 | 1254 × 1254 | 1223203 |
+| wildlife-deer | 16 | 1254 × 1254 | 874518 |
 | courier-encounters | 16 | 1254 × 1254 | 1697901 |
 | alamo-facades | 4 | 1254 × 1254 | 1715808 |
 | alamo-interiors | 16 | 1254 × 1254 | 1988444 |

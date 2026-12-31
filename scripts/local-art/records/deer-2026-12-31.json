@@ -1,0 +1,44 @@
+{
+ "batch": "deer",
+ "date": "2026-12-31",
+ "model": "FLUX.2 klein 4B fp8 (Apache-2.0)",
+ "reference": "the sheet it replaces, public/assets/frontier-v1/atlases/wildlife-deer.png as of 2026-12-30",
+ "rows": [
+  {
+   "name": "deer-sheet",
+   "prompt": "Edit image 1, a sprite sheet of one animal in sixteen poses. Keep all sixteen animals in exactly the same places, at the same sizes and in the same poses, with the same thin dark ink outline and soft painted shading. Change only the animal itself, so that every one is unmistakably a wild white-tailed deer buck and not a cow: a slim, light body with a tucked-up belly and long thin delicate legs; a narrow graceful neck and a fine narrow head with large ears; grey-brown fawn coat, white throat and belly; branched antlers whose main beams curve forward, each with four upright pointed tines; and a short bushy tail, brown above and white beneath, no longer than the ear, hanging close against the rump. No long tail anywhere. In the third row the running deer keep their short white tail raised. The background stays plain flat pale grey, no ground, no shadow, no text.",
+   "seeds": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "chosen": null
+  },
+  {
+   "name": "deer-brown",
+   "prompt": "Edit image 1, a sprite sheet of one animal in sixteen poses. Keep all sixteen animals in exactly the same places, at the same sizes and in the same poses, with the same thin dark ink outline and soft painted shading. Change only the animal itself, so that every one is unmistakably a wild white-tailed deer buck and not a cow: a slim, light body with a tucked-up belly and long thin delicate legs; a narrow graceful neck and a fine narrow head with large ears; a rich warm tawny brown coat as in image 1 (reddish brown fur, never grey), white throat and belly; branched ivory-tan antlers whose main beams curve forward, each with four upright pointed tines; and a short bushy tail, brown above and white beneath, no longer than the ear, hanging close against the rump and ending well above the knee. No long cow tail anywhere. In the third row the running deer keep their short white tail raised. The background stays plain flat pale grey, no ground, no shadow, no text.",
+   "seeds": [
+    11,
+    13,
+    21,
+    22,
+    23
+   ],
+   "chosen": 23
+  },
+  {
+   "name": "deer-tint",
+   "prompt": "Edit image 1, a sprite sheet of a white-tailed deer buck in sixteen poses. Keep every line, pose, place and size exactly as it is. Change only the colours: paint the fur a rich warm tawny reddish brown, darker along the back, keep the throat, belly and underside of the tail white, the antlers ivory tan, the hooves and nose near black. The background stays plain flat pale grey.",
+   "seeds": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "chosen": null
+  }
+ ]
+}
