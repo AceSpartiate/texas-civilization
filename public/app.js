@@ -5291,7 +5291,7 @@ function drawWorldNow(world) {
     const campMix = weather ? weatherMix(weather, army.x, world.minute) : null;
     // The clip each of the camp's men was drawn in: presentation evidence for the proofs (npm run test:chatter).
     const menDrawn = [];
-    const how = drawArmy(ctx, army, at, {
+    const how = drawArmy(ctx, world.watching ? { ...army, watched: true } : army, at, {
       scale: camera.scale, figure: camera.figure, time: animationTime,
       names: armyNames,
       paused: world.status !== 'running', reducedMotion: reducedMotion.matches,
@@ -5366,6 +5366,7 @@ function drawWorldNow(world) {
   window.__famousDrawn = drawFamous(ctx, world.famous, camera, {
     animated: (...args) => animated(...args), drawSprite: (...args) => drawSprite(...args), miniPerson: (...args) => miniPerson(...args),
     time: animationTime, bounds: { width: canvas.width, height: canvas.height },
+    taken: armyNames.map(one => ({ x: one.left, y: one.y - 12, w: one.right - one.left, h: 16 })),
   });
   // Every speech bubble of the frame, laid out together (public/speech.js `speechLayout`), after every figure, name and mark it
   // must keep off. Owner, 2026-09-29: *"When playing, text boxes for npc and player characters overlap frequently."* The

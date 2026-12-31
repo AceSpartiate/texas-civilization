@@ -159,10 +159,11 @@ export function drawArmyMark(ctx, army, at, colours, size, names = null) {
 /**
  * The army's name, and what the family has in it, over the camp or the flag. `names` is this frame's list of names already up (the
  * caller's, empty each frame): one that would stand on another goes above it, so two armies at one place are two lines, not a blur.
+ * `army.watched`: a page watching a neighbour, whose men they are.
  */
 export function drawArmyLabel(ctx, army, at, colours, names = null) {
   // A Mexican column carries the record's strength for the stretch it is on (sim/advance.mjs), said as the record says it.
-  const words = army.ours > 0 ? `${army.name} · ${army.ours} of yours` : army.side === 'mexican' && army.strength ? `${army.name} · about ${army.strength.toLocaleString('en-US')}` : army.name;
+  const words = army.ours > 0 ? `${army.name} · ${army.ours} ${army.watched ? 'of this family' : 'of yours'}` : army.side === 'mexican' && army.strength ? `${army.name} · about ${army.strength.toLocaleString('en-US')}` : army.name;
   ctx.save();
   ctx.font = '12px Georgia';
   ctx.textAlign = 'center';

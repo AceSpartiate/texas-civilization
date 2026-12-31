@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { drawFamous, famousArt } from '../public/famous-view.js';
+import { drawArmyLabel } from '../public/army-view.js';
 
 const APP = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 
@@ -18,7 +19,7 @@ function fakeContext() {
 }
 
 /** The options object app.js passes `drawFamous`, built over stand-ins for the page's functions with the page's signatures. */
-function pageOptions(ctx) {
+function pageOptions(ctx, armyNames = []) {
   const call = APP.match(/drawFamous\(ctx, world\.famous, camera, (\{[\s\S]*?\n {2}\})\);/);
   assert.ok(call, 'public/app.js no longer calls drawFamous(ctx, world.famous, camera, {...}) where this test looks for it');
   const drawn = [];
@@ -27,8 +28,8 @@ function pageOptions(ctx) {
   const animated = (c, clip, x, y, size) => (c === ctx && typeof clip === 'string' && Number.isFinite(x) ? (drawn.push({ clip }), size) : 0);
   const drawSprite = (c, name, x, y, size) => (c === ctx && typeof name === 'string' && Number.isFinite(x) ? (drawn.push({ sprite: name }), size) : 0);
   const miniPerson = () => { drawn.push({ mini: true }); };
-  const build = new Function('ctx', 'animated', 'drawSprite', 'miniPerson', 'animationTime', 'canvas', `return (${call[1]});`);
-  return { options: build(ctx, animated, drawSprite, miniPerson, 0, { width: 1366, height: 768 }), drawn };
+  const build = new Function('ctx', 'animated', 'drawSprite', 'miniPerson', 'animationTime', 'canvas', 'armyNames', `return (${call[1]});`);
+  return { options: build(ctx, animated, drawSprite, miniPerson, 0, { width: 1366, height: 768 }, armyNames), drawn };
 }
 
 const camera = { figure: 24, toScreen: one => ({ x: one.x, y: one.y }) };
@@ -53,4 +54,17 @@ test('what the page asks for when a famous person is sent is what drawFamous wil
   assert.deepEqual(famousArt({ thing: true }), { sprites: ['twin-sisters-halt', 'cannon-iron-e'], clips: ['twin-sisters-limbered'] });
   // A stand-in with no sheet of its own asks only for the clips it is drawn with.
   assert.deepEqual(famousArt({ art: 'woman', side: 'texian', doing: 'stand' }).clips.slice(0, 2), ['indigo-walk', 'indigo-idle-e']);
+});
+
+// Seen in play, 2026-12-31: "Sam Houston" was printed across "Houston's army at Groce's · 1 of yours", neither to be read.
+test('a famous person in a camp has their name under the camp\'s, not across it', () => {
+  const ctx = fakeContext(), names = [], said = [];
+  ctx.fillText = words => said.push(words);
+  drawArmyLabel(ctx, { name: 'Houston’s army', ours: 1 }, { x: TRAVIS.x, y: TRAVIS.y + 14 }, {}, names);
+  drawArmyLabel(ctx, { name: 'Houston’s army', ours: 1, watched: true }, { x: 900, y: 300 }, {}, names);
+  assert.deepEqual(said, ['Houston’s army · 1 of yours', 'Houston’s army · 1 of this family'], 'a neighbour watched is not the one watching');
+  const { options } = pageOptions(ctx, names);
+  const [{ label }] = drawFamous(ctx, [TRAVIS], camera, options), camp = names[0];
+  assert.ok(label.y >= camp.y || label.y + label.h <= camp.y - 12, `the name at ${label.y}-${label.y + label.h} is over the camp's at ${camp.y - 12}-${camp.y}`);
+  assert.equal(drawFamous(ctx, [{ ...TRAVIS, x: 1200 }], camera, options)[0].label.y, TRAVIS.y + 3, 'and one nowhere near a camp is where it was');
 });

@@ -39,9 +39,12 @@ export function famousArt(one) {
   return { sprites: [...sprites], clips: [...clips] };
 }
 
-/** Draws every famous person the page was sent; returns what was drawn, for the proofs (`window.__famousDrawn`). */
-export function drawFamous(ctx, list, camera, { animated, drawSprite, miniPerson, time, bounds }) {
-  const drawn = [], boxes = [];
+/**
+ * Draws every famous person the page was sent; returns what was drawn, for the proofs (`window.__famousDrawn`). `taken` is the boxes of the names up
+ * already - the camps' - which a name steps under: Houston's stood across "Houston's army at Groce's" (2026-12-31).
+ */
+export function drawFamous(ctx, list, camera, { animated, drawSprite, miniPerson, time, bounds, taken = [] }) {
+  const drawn = [], boxes = [...taken];
   const size = Math.max(12, Math.min(40, camera.figure || 16));
   const font = Math.round(Math.max(11, Math.min(14, size * 0.36)));
   for (const one of list || []) {
