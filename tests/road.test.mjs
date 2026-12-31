@@ -385,7 +385,7 @@ test('a family that stays is overtaken: the wagon, the animals and the goods tak
   validateWorld(world);
 });
 
-test('families nobody plays dig out, hunt from the camp when short, and press on when warned, through the director; an absent family, or one whose main person is on auto, is answered at once by the same rule', () => {
+test('families nobody plays dig out, hunt from the camp when short, and press on when warned, through the director; an absent family is answered at once by the same rule, and one whose main person was on auto is asked', () => {
   // The director's family, from its own projection through applyAction.
   const world = spring({ neighbours: true });
   const household = world.households['hh-1'];
@@ -434,19 +434,22 @@ test('families nobody plays dig out, hunt from the camp when short, and press on
   stepWorld(absent);
   assert.equal(theirs.flight.ask, undefined, 'an absent family was not answered at once');
   assert.match(absent.events.find(event => event.householdId === theirs.id && event.decision === 'road-bog-dig')?.text || '', /deciding for itself/);
-  // A main person on auto likewise.
+  // A main person on auto no longer is: auto went off as the family left, and the question is the student's (owner, 2026-12-30,
+  // docs/SCRAPE.md §22: "Turn it off and say so").
   const auto = spring();
   const ours = fled(auto, { auto: true });
   until(auto, () => ours.flight.bog, 200);
   stepWorld(auto);
-  assert.equal(ours.flight.ask, undefined, 'a family whose main person is on auto was not answered at once');
-  assert.match(auto.events.find(event => event.householdId === ours.id && event.decision === 'road-bog-dig')?.text || '', /deciding for itself/);
+  assert.equal(ours.flight.ask?.id, 'bog', 'auto answered for a family on the road');
+  assert.ok(!auto.events.some(event => event.householdId === ours.id && event.decision === 'road-bog-dig'), 'auto dug the wagon out');
 });
 
 test('nursing the sick keeps them alive that day and mends them sooner, and a real buys food among the families camped at a crossing', () => {
   const world = spring();
-  const household = fled(world, { auto: true });
+  const household = fled(world);
+  household.absent = true;
   until(world, () => household.flight.crossing, 200);
+  delete household.absent;
   assert.ok(household.flight.crossing);
   const [nurse, patient] = people(world, household).filter(one => one.kin?.role === 'father' || one.kin?.role === 'mother' || one.age >= 16);
   assert.ok(nurse && patient, 'the family has no two grown people');
@@ -473,13 +476,15 @@ test('nursing the sick keeps them alive that day and mends them sooner, and a re
   const food = household.resources.food;
   applyAction(world, household.id, { action: 'chore', entityId: buyer.id, chore: 'trade-crossing' });
   until(world, () => !buyer.chore, 8);
-  assert.equal(household.resources.money, 1, 'no real was paid');
+  // Two reales is less than ten days of food costs, so all of it is spent (2026-12-30, docs/SCRAPE.md §22; the amount in tests/leaving.test.mjs).
+  assert.equal(household.resources.money, 0, 'the reales were not paid');
   const bought = household.resources.food - food;
-  assert.ok(bought > 1.4 && bought <= 2, `the real did not buy two food (less what the family ate meanwhile): ${bought}`);
-  assert.ok(world.events.some(event => event.householdId === household.id && /paid 1 real among the families camped there/.test(event.text)));
+  assert.ok(bought > 2.8 && bought <= 4, `two reales did not buy four food (less what the family ate meanwhile): ${bought}`);
+  assert.ok(world.events.some(event => event.householdId === household.id && /paid 2 reales among the families camped there, for 4 food/.test(event.text)));
   // Not on the open road between crossings.
   const moving = spring();
-  const theirs = fled(moving, { auto: true });
+  const theirs = fled(moving);
+  theirs.absent = true;
   until(moving, () => !theirs.flight.bog && !theirs.flight.ask && travellers(moving, theirs).every(one => !one.travel.halted) && moving.tick % 2 === 0, 30);
   const there = view(moving, theirs.id).work[main(moving, theirs).id].find(entry => entry.id === 'trade-crossing');
   assert.equal(there?.can, false);

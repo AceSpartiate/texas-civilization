@@ -1386,6 +1386,7 @@ Decided by the owner by multiple choice (§7g). Research [goliad-scrape-san-jaci
   burns the house, the field and the fences as they leave** (`burnFarm`: `ruin`, the furniture and the room gone, what was
   not taken gone, the stock gone), and the record says they watched it burn. Somebody serving or away is not at home and stays
   where they are.
+  *(Since 2026-12-30 it opens on that load but on no place, in a panel of its own: docs/SCRAPE.md §22.)*
   **The card opens loaded (2026-09-28, design audit B7).** Every box opened at 0, so "Leave for the east" pressed twice sent the
   family east with no food, while a family nobody answered for did better (`packFlight`: food first, then seed, cotton and
   powder, as much as fits, for the nearest refuge east). The flight projection now carries that packing as `packed`, and the

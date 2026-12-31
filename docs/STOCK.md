@@ -208,8 +208,8 @@ FICTIONAL FOR GAMEPLAY. This amends §5's *no milk* and §8's *a little milk a d
   or more, since the child who drives her is beside her. **0.2 food** (`MILK_A_DAY`), once a day; nothing on a day she strayed
   (*"The milk cow got away into the brush today, and was found too late to milk."*). Her rope, her pace and her loss to the army are as
   §8 has them.
-- **On auto**: anybody of ten or more set to it milks every day; set to it at home, they go on milking on the road east with the cow
-  along, and at home again. A child on auto takes it up among its jobs, after the eggs (sim/childhood.mjs `JOBS_FIRST`).
+- **On auto**: anybody of ten or more set to it milks every day; since 2026-12-30 auto is off on the road
+  east (docs/SCRAPE.md §22), so there the milking is ordered by hand, and auto is the student's again at home. A child on auto takes it up among its jobs, after the eggs (sim/childhood.mjs `JOBS_FIRST`).
 - **No cow, no milking.** A family at home with no cattle is offered it **greyed, with its want - a cow** - only where its own town
   has the stock pens (§7, *"Buy a cow and calf"*), and the want's next step is that purchase; where the town has none it is not
   offered at all. A child is offered it only where there is a cow. Away from home it is refused, *"... is not at home."*,

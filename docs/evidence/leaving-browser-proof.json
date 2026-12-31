@@ -1,0 +1,173 @@
+{
+ "record": "leaving-browser-proof",
+ "date": "2026-12-31",
+ "pass": [
+  "the panel stands on the page at 1366x633, 1366x768, 1280x600 and 1024x600, its steps side by side",
+  "no place is chosen for the student, and each says how far and how long: San Felipe de Austin 106 miles · 8 to 18 days · 1 river to cross The biggest town near, on the main road east. An army marching east would use the same road. | Washington 120 miles · 9 to 20 days · 1 river to cross A small town up the Brazo",
+  "the food is set beside the road: \"This food lasts about 2 days. The trip may take 20 to 42 days. It will run out on the road. The family’s 20 reales can buy about 40 more food on the way.\" and \"This food lasts about 36 days. The trip may take 20 to 42 days. It may run out before you get there. The family’s 20 reales can buy about 40 more food on the way.\"",
+  "the clock runs down each second, and powder left behind is said",
+  "the load and the place stand while the days go by",
+  "on the road auto is off and says so: \"Auto is off for Patience Proofwright until the family is home. On the road nobody finds food or answers questions alone: you choose each job. Watch the food.\"",
+  "the wagon and the father away in town are said before the family goes without them: \"The cart is not at home: it is with Wiley Proofwright at San Felipe de Austin. Leave now and the family goes on foot, with only what it can carry. Wiley Proofwright (at San Felipe de Austin) is away. The family would leave first, and they would have to follow.\"",
+  "no page errors"
+ ],
+ "observed": {
+  "sizes": {
+   "1366x633": {
+    "panel": {
+     "x": 320,
+     "y": 14,
+     "right": 1300,
+     "bottom": 621
+    },
+    "go": {
+     "x": 978,
+     "y": 191,
+     "right": 1282,
+     "bottom": 235
+    },
+    "steps": [
+     338,
+     658,
+     978
+    ],
+    "sideways": 0,
+    "wide": 1366,
+    "high": 633,
+    "column": {
+     "x": 12,
+     "y": 174,
+     "right": 125,
+     "bottom": 381
+    }
+   },
+   "1366x768": {
+    "panel": {
+     "x": 320,
+     "y": 14,
+     "right": 1300,
+     "bottom": 624
+    },
+    "go": {
+     "x": 978,
+     "y": 191,
+     "right": 1282,
+     "bottom": 235
+    },
+    "steps": [
+     338,
+     658,
+     978
+    ],
+    "sideways": 0,
+    "wide": 1366,
+    "high": 768,
+    "column": {
+     "x": 12,
+     "y": 174,
+     "right": 125,
+     "bottom": 516
+    }
+   },
+   "1280x600": {
+    "panel": {
+     "x": 320,
+     "y": 14,
+     "right": 1256,
+     "bottom": 588
+    },
+    "go": {
+     "x": 949,
+     "y": 191,
+     "right": 1238,
+     "bottom": 235
+    },
+    "steps": [
+     338,
+     643,
+     949
+    ],
+    "sideways": 0,
+    "wide": 1280,
+    "high": 600,
+    "column": {
+     "x": 12,
+     "y": 174,
+     "right": 125,
+     "bottom": 348
+    }
+   },
+   "1024x600": {
+    "panel": {
+     "x": 320,
+     "y": 14,
+     "right": 1000,
+     "bottom": 588
+    },
+    "go": {
+     "x": 338,
+     "y": 699,
+     "right": 982,
+     "bottom": 743
+    },
+    "steps": [
+     338,
+     668,
+     338
+    ],
+    "sideways": 0,
+    "wide": 1024,
+    "high": 600,
+    "column": {
+     "x": 12,
+     "y": 174,
+     "right": 125,
+     "bottom": 348
+    }
+   }
+  },
+  "places": [
+   {
+    "id": "san-felipe",
+    "text": "San Felipe de Austin 106 miles · 8 to 18 days · 1 river to cross The biggest town near, on the main road east. An army marching east would use the same road."
+   },
+   {
+    "id": "washington",
+    "text": "Washington 120 miles · 9 to 20 days · 1 river to cross A small town up the Brazos River, north of the main road."
+   },
+   {
+    "id": "liberty",
+    "text": "Liberty 201 miles · 17 to 34 days · 3 rivers to cross A town past the Trinity River. The river would be between the family and the army."
+   },
+   {
+    "id": "nacogdoches",
+    "text": "Nacogdoches 262 miles · 20 to 42 days · 2 rivers to cross An old town far to the northeast, close to the United States."
+   }
+  ],
+  "food": {
+   "none": {
+    "level": "bad",
+    "text": "There is no food packed. The trip may take 20 to 42 days. It will run out on the road. The family’s 20 reales can buy about 40 more food on the way."
+   },
+   "little": {
+    "level": "bad",
+    "text": "This food lasts about 2 days. The trip may take 20 to 42 days. It will run out on the road. The family’s 20 reales can buy about 40 more food on the way."
+   },
+   "all": {
+    "level": "close",
+    "text": "This food lasts about 36 days. The trip may take 20 to 42 days. It may run out before you get there. The family’s 20 reales can buy about 40 more food on the way."
+   }
+  },
+  "clue": "The last the family heard, today, Sesma’s column was at Gonzales, about 12 miles northwest of this farm, marching east. That way comes close to this farm. Armies can turn.",
+  "switch": {
+   "disabled": true,
+   "says": "Auto is off until the family is home. On the road you choose every job and answer every question."
+  },
+  "told": [
+   "Auto is off for Patience Proofwright until the family is home. On the road nobody finds food or answers questions alone: you choose each job. Watch the food."
+  ],
+  "road": "Food for about 15 days. Auto is off: send somebody to find or buy more.",
+  "away": "The cart is not at home: it is with Wiley Proofwright at San Felipe de Austin. Leave now and the family goes on foot, with only what it can carry. Wiley Proofwright (at San Felipe de Austin) is away. The family would leave first, and they would have to follow."
+ },
+ "errors": []
+}

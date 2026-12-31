@@ -1,0 +1,218 @@
+{
+ "record": "leaving-injections",
+ "date": "2026-12-31",
+ "files": [
+  "tests/leaving.test.mjs"
+ ],
+ "caught": 23,
+ "of": 23,
+ "injections": [
+  {
+   "name": "five places put first",
+   "file": "sim/leaving.mjs",
+   "expected": "every place says how far",
+   "caught": true,
+   "failed": [
+    "every place says how far, how many rivers and how many days, and no more than four are put first"
+   ]
+  },
+  {
+   "name": "the places as the map lists them, not nearest first",
+   "file": "sim/leaving.mjs",
+   "expected": "every place says how far",
+   "caught": true,
+   "failed": [
+    "every place says how far, how many rivers and how many days, and no more than four are put first"
+   ]
+  },
+  {
+   "name": "a wagon goes as fast as walkers",
+   "file": "sim/leaving.mjs",
+   "expected": "the days said are days the road really takes",
+   "caught": true,
+   "failed": [
+    "the days said are days the road really takes: the measured flights fall inside them"
+   ]
+  },
+  {
+   "name": "the rivers cost nothing",
+   "file": "sim/leaving.mjs",
+   "expected": "the days said are days the road really takes",
+   "caught": true,
+   "failed": [
+    "the days said are days the road really takes: the measured flights fall inside them"
+   ]
+  },
+  {
+   "name": "food for the shortest trip is called enough",
+   "file": "public/leaving.js",
+   "expected": "the food is set beside the road",
+   "caught": true,
+   "failed": [
+    "the food is set beside the road: enough, too little and none, and what the coin can buy"
+   ]
+  },
+  {
+   "name": "the wagon away is not said",
+   "file": "sim/leaving.mjs",
+   "expected": "a wagon and a father away",
+   "caught": true,
+   "failed": [
+    "a wagon and a father away are said before the family goes without them"
+   ]
+  },
+  {
+   "name": "a wagon away means on foot, whatever is at home",
+   "file": "public/leaving.js",
+   "expected": "a wagon and a father away",
+   "caught": true,
+   "failed": [
+    "a wagon and a father away are said before the family goes without them"
+   ]
+  },
+  {
+   "name": "a man with the army is said to be able to follow",
+   "file": "sim/leaving.mjs",
+   "expected": "a wagon and a father away",
+   "caught": true,
+   "failed": [
+    "a wagon and a father away are said before the family goes without them"
+   ]
+  },
+  {
+   "name": "a column nobody told the family of is named",
+   "file": "sim/leaving.mjs",
+   "expected": "which way the army is marching",
+   "caught": true,
+   "failed": [
+    "which way the army is marching is told from what the family has heard, and never from what it has not"
+   ]
+  },
+  {
+   "name": "a rumour is given as news",
+   "file": "sim/leaving.mjs",
+   "expected": "which way the army is marching",
+   "caught": true,
+   "failed": [
+    "which way the army is marching is told from what the family has heard, and never from what it has not"
+   ]
+  },
+  {
+   "name": "north and south turned about",
+   "file": "sim/leaving.mjs",
+   "expected": "which way the army is marching",
+   "caught": true,
+   "failed": [
+    "which way the army is marching is told from what the family has heard, and never from what it has not"
+   ]
+  },
+  {
+   "name": "a farm behind the army is said to lie before it",
+   "file": "sim/leaving.mjs",
+   "expected": "which way the army is marching",
+   "caught": true,
+   "failed": [
+    "which way the army is marching is told from what the family has heard, and never from what it has not"
+   ]
+  },
+  {
+   "name": "an army a hundred and sixty miles off \"comes close\"",
+   "file": "sim/leaving.mjs",
+   "expected": "which way the army is marching",
+   "caught": true,
+   "failed": [
+    "which way the army is marching is told from what the family has heard, and never from what it has not"
+   ]
+  },
+  {
+   "name": "the news comes with no word of its way",
+   "file": "sim/advance-word.mjs",
+   "expected": "a family at home is told",
+   "caught": true,
+   "failed": [
+    "a family at home is told what the news means for its farm as the news comes"
+   ]
+  },
+  {
+   "name": "the family leaves with auto still on",
+   "file": "sim/scrape.mjs",
+   "expected": "nobody goes east on auto",
+   "caught": true,
+   "failed": [
+    "nobody goes east on auto: it goes off as they leave, is said once, and cannot be put on until the family is home"
+   ]
+  },
+  {
+   "name": "auto can be put on on the road",
+   "file": "sim/world.mjs",
+   "expected": "nobody goes east on auto",
+   "caught": true,
+   "failed": [
+    "nobody goes east on auto: it goes off as they leave, is said once, and cannot be put on until the family is home"
+   ]
+  },
+  {
+   "name": "the switch is not shown to be off",
+   "file": "sim/world.mjs",
+   "expected": "nobody goes east on auto",
+   "caught": true,
+   "failed": [
+    "nobody goes east on auto: it goes off as they leave, is said once, and cannot be put on until the family is home"
+   ]
+  },
+  {
+   "name": "auto goes off and nobody is told",
+   "file": "sim/auto-road.mjs",
+   "expected": "nobody goes east on auto",
+   "caught": true,
+   "failed": [
+    "nobody goes east on auto: it goes off as they leave, is said once, and cannot be put on until the family is home"
+   ]
+  },
+  {
+   "name": "the warning comes every tick",
+   "file": "sim/auto-road.mjs",
+   "expected": "the food running low",
+   "caught": true,
+   "failed": [
+    "the food running low on the road is said plainly, once, with what can be done"
+   ]
+  },
+  {
+   "name": "the warning comes once in the whole war",
+   "file": "sim/auto-road.mjs",
+   "expected": "the food running low",
+   "caught": true,
+   "failed": [
+    "the food running low on the road is said plainly, once, with what can be done"
+   ]
+  },
+  {
+   "name": "the warning comes with a week of food in hand",
+   "file": "sim/auto-road.mjs",
+   "expected": "the food running low",
+   "caught": true,
+   "failed": [
+    "the food running low on the road is said plainly, once, with what can be done"
+   ]
+  },
+  {
+   "name": "one buying brings back food for a day",
+   "file": "sim/road.mjs",
+   "expected": "one buying among the camped families",
+   "caught": true,
+   "failed": [
+    "one buying among the camped families lays in food for days, or all the coin can buy"
+   ]
+  },
+  {
+   "name": "a family alone packs for nowhere",
+   "file": "sim/scrape.mjs",
+   "expected": "a family that decides alone",
+   "caught": true,
+   "failed": [
+    "a family that decides alone still packs and goes as it did"
+   ]
+  }
+ ]
+}

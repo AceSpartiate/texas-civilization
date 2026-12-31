@@ -69,7 +69,7 @@ export const PANEL_SUMMARIES = Object.freeze({
   'rest-road': 'Stop the family on the road a day so its sick rest: twice the mending and half the risk, and no miles made.',
   'camp-apart': 'Move the camp upstream, away from the crowd and the sickness going round it, and trade with nobody there.',
   'nurse-home': 'Stay by whoever is sick at home and nurse them, so nobody in their care dies and the sick mend sooner.',
-  'trade-crossing': 'Buy food with a real among the families camped at the crossing or the refuge, dear as it is.',
+  'trade-crossing': 'Buy up to ten days of food from the families camped here, at a higher price than in town.',
   'winter-recall': 'Send for them to leave where they serve and come home.',
   'camp-drill': 'Spend a day drilling with the company at the camp; three days make them steady in the line.',
   'camp-forage': 'Spend a day out for the mess, bringing beef and corn in to the camp.',
@@ -795,6 +795,7 @@ export const takesSeveral = request => request?.kind === 'call';
  * server's `entity.auto`; nothing is remembered in the browser.
  */
 export function autoLabel(entity, on) {
+  if (entity.noAuto) return 'Auto is off until the family is home. On the road you choose every job and answer every question.';
   return on
     ? `${entity.name} is on auto. ${autoLine(entity) || 'The last work at home given them is repeated.'} What they are asked is answered. Press to take the choices back.`
     : entity.keeps ? `Let ${entity.name} go on by themself: repeat the last work at home given them, working about the place while it cannot be done, and answer what they are asked.`

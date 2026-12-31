@@ -6,7 +6,8 @@ import { drawArmy } from '/army-view.js';
 import { drawFamous, famousArt } from '/famous-view.js';
 import { ProjectionMotion, GaitClock, clipGait, STRIDE, entityClip, drawnClipName, travelHeading, travelDirection, figureScale, carryingInfantClip, mountedInfantClip, carriedWithRider, mountOf, seatOf, teamDrivenBy, wagonTeams, seatedClip, seatLayout, wagonRigClip, openCoverClip, OPEN_WAGON, rigReach, DrawnHeading, passengersOf, bedLayout, passengerClip, SEAT, walksBeside, drawnAlone, mounted, MOUNTED_HEIGHT, figureOf, alongRoute, drawnHeightsPerSecond, drawnMilesASecond, fadeToward, FADE_STALE_MS, GAIT_CEILING, landRuns, paceMilesASecond, travelMilesATick, travelSight, passBegin, passRide, passStep, sameRoad, PASS_BEFORE_MILES, routeIndexAfter, sameJourney, gaitMilesASecond, trailHolds, walkToward, roundCorners } from '/motion.js';
 import { emptyPauseWords, familyRows, PRESENCE_LABELS, sicknessView, storyView, spotlightBanner } from '/live-page.js';
-import { portraitSetsMain, herdMarkOf, actingOf, iconPress, takenInWords, autoLabel, autoLine, callMenu, callPlan, columnRoom, drawIcon, drawMark, drawPortrait, focusFor, isIdle, leftWords, lifeLine, lifeWord, meetingFor, nameToSave, needsOf, storyLines, panelActions, panelOrder, rankNeeds, requestFor, rowReason, scrollToShow, sickLine, standing, travellingLine, awayLine, armyAwayWords, RENAME_PAUSE_MS, barPerson, lightLoad, loadSpace, larderLevel, larderFill, larderLabel, larderWorse, hungerOf, HUNGER_WORDS, feedsNow, barIcons, nextSteps, goalRoom, WANT_NAMES, plotStage, plotJobFor, plotWorkFor, plotHand, plotHands, keepList, pressHold } from '/family-panel.js';
+import { portraitSetsMain, herdMarkOf, actingOf, iconPress, takenInWords, autoLabel, autoLine, callMenu, callPlan, columnRoom, drawIcon, drawMark, drawPortrait, focusFor, isIdle, leftWords, lifeLine, lifeWord, meetingFor, nameToSave, needsOf, storyLines, panelActions, panelOrder, rankNeeds, requestFor, rowReason, scrollToShow, sickLine, standing, travellingLine, awayLine, armyAwayWords, RENAME_PAUSE_MS, barPerson, larderLevel, larderFill, larderLabel, larderWorse, hungerOf, HUNGER_WORDS, feedsNow, barIcons, nextSteps, goalRoom, WANT_NAMES, plotStage, plotJobFor, plotWorkFor, plotHand, plotHands, keepList, pressHold } from '/family-panel.js';
+import { createLeaving } from './leaving.js';
 import { firstDaysCard, showMe } from '/first-days.js';
 import { TIPS, TIP_GAP_MS, tipToShow, tipsToReread } from '/tips.js';
 import { drawMoreIcon, litWorks, moreLabel, moreMemory, namedKeys, shortBar } from '/short-bar.js';
@@ -268,13 +269,12 @@ const SLOW_CONFIRM = new Set(['flee-light', 'flee-empty']);
 const SLOW_CONFIRM_MS = 1000;
 /**
  * Which confirmation an action wants: leaving the wagon in the mud is the one road answer asked twice (sim/road.mjs); leaving for
- * the east with a load far under what the family could take is asked in its own words (`lightLoad`, public/flight-load.js).
+ * the east with a load far under what the family could take is asked in its own words (`lightLoad`, public/family-panel.js).
  */
 const confirmKeyOf = button => {
   if (button.dataset.action === 'road-answer') return button.dataset.option === 'abandon' ? 'road-abandon' : null;
   if (button.dataset.action === 'flee') {
-    const flight = window.__snapshot?.world?.flight || window.__snapshot?.world?.early;
-    const light = flight ? lightLoad(flight, Object.fromEntries([...document.querySelectorAll('#selection-flight .flight-amount')].map(one => [one.dataset.take, Number(one.value) || 0]))) : null;
+    const flight = window.__snapshot?.world?.flight || window.__snapshot?.world?.early, light = leaving.light();
     // Going before the order is asked in its own words (owner, 2026-09-29, D9 (b)): the crop is lost.
     return light ? `flee-${light}` : flight?.status === 'early' ? 'flee-early' : 'flee';
   }
@@ -300,6 +300,7 @@ let focusedId = null;
 let callMenuFor = null;
 // The errand popup (public/errand.js). Its one order goes through here so the id is made the way every command's is, after
 // anything the order carries.
+const leaving = createLeaving({ $, element, setText, resetConfirm });
 const errandPopup = mountErrand({
   $, element, api, say,
   send: input => api('/api/command', { ...input, id: crypto.randomUUID?.() || `cmd-${Date.now()}-${Math.random().toString(36).slice(2)}` }),
@@ -5692,6 +5693,7 @@ function renderHousehold(world) {
   errandPopup.render(world);
   goingPopup.render(world); autoAsk.render(world);
   renderSelection(world);
+  renderLeaving(world, world.status === 'running');
 }
 // Instructions live beside the person they concern, anchored to where they stand.
 // The farm work this person can be sent on. The list, what each costs, and the reason
@@ -5836,7 +5838,7 @@ function populateTrade(world, chosen, running) {
  * what goes in the wagon, within the room it has, and where the family makes for. Leaving is asked twice, because the farm
  * burns behind them. Once gone, the card says where the family is on the road.
  */
-let flightFormKey = '', flightTally = null;
+let flightFormKey = '';
 /** The places the family may make for (sim/flight-route.mjs `flightPlaces`): on the road, or in the order to leave. */
 const routePlacesOf = world => world.flight?.route?.places || world.flight?.places || [];
 /** A count of miles in words, "1 mile" and "17 miles" (sim/road.mjs `milesWord`; the card read "1 miles an hour", 2026-09-28). */
@@ -5998,10 +6000,14 @@ function renderFlight(world, chosen, running) {
       : chase.phase === 'caught' ? `${who} have the family.${chase.shotCount ? ` They fired ${chase.shotCount} ${chase.shotCount === 1 ? 'shot' : 'shots'}.` : ''}`
       : chase.phase === 'escaped' ? `The family got away from ${who}.${chase.shotCount ? ` They fired ${chase.shotCount} ${chase.shotCount === 1 ? 'shot' : 'shots'}; ${chase.hits ? `${chase.hits} hit` : 'none hit'}.` : ''}${hitWords}` : '';
     const canTimber = chase?.phase === 'seen' && chase.timber && flight.status === 'fled' && !flight.bog;
-    const said = JSON.stringify([where, road, routeWords, seenWords, chaseWords, canTimber, flight.ask?.openedMinute ?? null, (flight.ask?.options || []).map(option => [option.id, option.can]), running, Boolean(routeDraft), stepped]);
+    // How long the food lasts, and that nobody finds any by themselves here (owner, 2026-12-30; sim/auto-road.mjs).
+    const larder = world.household?.larder, foodDays = Number.isFinite(larder?.days) ? larder.days : null;
+    const foodWords = foodDays === null ? '' : `${foodDays <= 0 ? 'There is no food left.' : foodDays < 1 ? 'Food for less than a day.' : `Food for about ${Math.floor(foodDays)} ${Math.floor(foodDays) === 1 ? 'day' : 'days'}.`} Auto is off: send somebody to find or buy more.`;
+    const said = JSON.stringify([where, foodWords, road, routeWords, seenWords, chaseWords, canTimber, flight.ask?.openedMinute ?? null, (flight.ask?.options || []).map(option => [option.id, option.can]), running, Boolean(routeDraft), stepped]);
     if (wrap.dataset.said !== said) {
       // The road as a picture first (public/road-scene.js), then the words.
       wrap.replaceChildren(roadScene.canvas, element('p', where, 'ask-text'));
+      if (foodWords) { const line = element('p', foodWords, 'work-note flight-food'); line.dataset.level = foodDays <= 3 ? 'bad' : foodDays <= 7 ? 'close' : 'good'; wrap.append(line); }
       if (stepped) wrap.append(element('p', stepped, 'work-note flight-stepped-up'));
       if (road) wrap.append(element('p', road, 'work-note'));
       if (routeWords) wrap.append(element('p', routeWords, 'work-note flight-route-words'));
@@ -6037,91 +6043,30 @@ function renderFlight(world, chosen, running) {
     return;
   }
   renderRouteEditor(world, null, running);
-  // Not rebuilt for what is in the house going down as the family eats (2026-09-30): before its order the calendar is not held, and
-  // a rebuilt card threw away the student's load and the Leave pressed once. The counts and each box's most are kept current in
-  // place instead (`haveWords`).
-  const key = JSON.stringify([flight.status, flight.room, flight.mode, Object.keys(flight.have || {}), flight.refuges, flight.burned, flight.decidedToStay, flight.ifUnanswered, flight.heard, flight.crop, running, stepped]);
-  const haveWords = good => flight.names?.[good] ? `${flight.names[good]} (${flight.have[good]} in the house, ${flight.space[good]} each)` : `${good} (${flight.have[good]} in the house)`;
-  if (flightFormKey === key) {
-    for (const input of wrap.querySelectorAll('.flight-amount')) {
-      const good = input.dataset.take;
-      if (flight.have?.[good] === undefined) continue;
-      if (input.max !== String(flight.have[good])) input.max = String(flight.have[good]);
-      // The family eats while the student reads: a load of more than is left comes down to what is left, or "Leave" was refused for
-      // food already eaten (the study, 2026-12-30). A smaller load the student chose is left alone.
-      if (Number(input.value) > flight.have[good]) { input.value = String(flight.have[good]); flightTally?.(); }
-      setText(input.previousElementSibling, haveWords(good));
-    }
-    return;
-  }
-  flightFormKey = key;
-  wrap.replaceChildren();
-  wrap.dataset.said = '';
-  if (stepped) wrap.append(element('p', stepped, 'work-note flight-stepped-up'));
+  // Not gone yet: the word, what the family has heard of the army, and the one button to the wide panel the leaving is done in
+  // (public/leaving.js; docs/SCRAPE.md §22). `renderLeaving` keeps that panel, whoever is chosen.
   const early = flight.status === 'early';
-  wrap.append(element('p', early ? `Nobody has told the family to leave yet, but it has heard: ${flight.heard} It may make ready and go now, before any order comes.`
+  const words = [early ? `Nobody has told the family to leave yet, but it has heard: ${flight.heard} It may make ready and go now, before any order comes.`
     : flight.burned ? 'The army has passed and burned the farm. The family can still go east with what it can carry.'
     : flight.decidedToStay ? 'The family is staying, and takes what comes. The road east is still open if it changes its mind.'
-    : 'The family has been told to leave for the east. Load what the wagon will carry and go; what is left will be burned. Answer before the time on the “!” runs out, or the family packs what it can and goes by itself.', 'ask-text'));
-  // What going before the order costs, said before the button (sim/early-word.mjs `EARLY_COST`): the crop, and the house left empty.
-  if (early) wrap.append(element('p', `Going now: ${flight.cost} ${flight.crop ? `There is ${flight.crop} in the field now.` : 'Nothing is growing in the field now.'}${flight.gain ? ` ${flight.gain}` : ''}`, 'work-note flight-early-cost'));
-  // A student at the screen who lets it run out loses the house (owner, 2026-09-29; sim/scrape.mjs `burnForSilence`): said first.
-  if (flight.ifUnanswered && !flight.burned && !flight.decidedToStay) wrap.append(element('p', flight.ifUnanswered, 'work-note flight-if-unanswered'));
-  const carrier = flight.vehicle === 'cart' ? ' in the cart' : flight.vehicle === 'carreta' ? ' in the carreta' : flight.wagons ? ` in the ${flight.wagons} wagons` : ' in the wagon';
-  // The room each thing takes, the household goods too (owner, 2026-09-29, D9 (a); sim/flight-goods.mjs): the tools, the chest and
-  // the spinning wheel the family has, by the names the server gives them.
-  const named = good => flight.names?.[good] || good;
-  const goods = Object.keys(flight.space).filter(good => !['food', 'seed', 'cotton', 'powder'].includes(good));
-  // Each tool and good says its own room on its line; the sentence keeps to the stores, so the card stays readable with every good
-  // a family with the wagons for it can bring (owner, 2026-09-30).
-  wrap.append(element('p', `Room for ${flight.room}${flight.mode === 'wagon' ? carrier : ', carried on foot'}. Food takes ${flight.space.food} each, seed ${flight.space.seed}, cotton ${flight.space.cotton}, powder ${flight.space.powder}.${goods.length ? ' Each tool and thing for the house says its room below. What is not loaded is left in the house.' : ''}`, 'work-note flight-space'));
-  const form = element('div', '', 'flight-form');
-  for (const good of Object.keys(flight.space)) {
-    // The bedding, the pot, the books and the rest, offered only with a wagon (sim/scrape.mjs `loadCard`), under their own line.
-    if (good === flight.extras?.[0]) form.append(element('p', 'For the house, only in a wagon, if there is room:', 'work-note flight-extras'));
-    const label = element('label', '', 'flight-take');
-    label.append(element('span', haveWords(good)));
-    const input = document.createElement('input');
-    // Opened on the server's own packing (sim/scrape.mjs `packFlight`, design audit 2026-09-28 B7): food first, then seed, cotton
-    // and powder, as much as fits. Until then every box opened at 0, and the obvious two presses left all the food behind.
-    input.type = 'number'; input.min = '0'; input.max = String(flight.have[good]); input.step = '1'; input.value = String(flight.packed?.take?.[good] ?? 0);
-    input.dataset.take = good; input.className = 'flight-amount';
-    label.append(input);
-    form.append(label);
-  }
-  const room = element('p', '', 'work-note'); room.id = 'flight-room';
-  const refuge = document.createElement('select'); refuge.id = 'flight-refuge';
-  for (const option of flight.refuges) { const choice = element('option', `${option.name} · about ${option.miles} miles`); choice.value = option.id; refuge.append(choice); }
-  // Or any other place a family could make for (sim/flight-route.mjs), and whether it goes by the road or across country.
-  const sites = world.map?.sites || {};
-  const others = (flight.places || []).filter(id => !flight.refuges.some(one => one.id === id) && sites[id]).sort((a, b) => sites[a].name.localeCompare(sites[b].name));
-  if (others.length) { const group = document.createElement('optgroup'); group.label = 'Other places'; for (const id of others) { const choice = element('option', sites[id].name); choice.value = id; group.append(choice); } refuge.append(group); }
-  // The nearest refuge east, as the packing is for (`packFlight`).
-  if (flight.packed?.refuge) refuge.value = flight.packed.refuge;
-  const way = document.createElement('select'); way.id = 'flight-way';
-  for (const [value, label] of [['road', 'By the road (quicker, seen from further off)'], ['country', 'Across country (slower, seen from half as far)']]) { const option = element('option', label); option.value = value; way.append(option); }
-  const go = element('button', early ? 'Leave now, before the order' : 'Leave for the east', 'work-stop');
-  go.dataset.action = 'flee'; go.dataset.entityId = chosen.id; go.disabled = !running;
-  const tally = () => {
-    const take = Object.fromEntries([...form.querySelectorAll('.flight-amount')].map(input => [input.dataset.take, Number(input.value) || 0]));
-    const used = loadSpace(flight.space, take), light = lightLoad(flight, take);
-    // A load far under what the family could take is said so, beside the room (design audit 2026-09-28 B7).
-    // Said plainly when there is no room left, or too much is loaded (owner, 2026-09-30: "if they don't, then no").
-    const over = used > flight.room + 1e-9, full = !over && flight.room - used < Math.min(...Object.values(flight.space)) - 1e-9;
-    const whole = flight.mode === 'wagon' ? `The ${flight.vehicle || (flight.wagons ? 'wagons' : 'wagon')} ${flight.wagons ? 'are' : 'is'} full` : 'Everybody is carrying all they can';
-    setText(room, `Loaded ${Math.round(used * 100) / 100} of ${flight.room}.${over ? ' That is more than there is room for: take something out.' : full ? ` ${whole}: there is no room left for anything more.` : ''}${light === 'empty' ? ' Nothing is loaded: everything would be left behind.' : light === 'light' ? ' Most of what the family could carry would be left behind.' : ''}`);
-    room.dataset.over = String(used > flight.room + 1e-9);
-    room.dataset.light = light || '';
-  };
-  // A changed load disarms a Leave already pressed once, so the second press always confirms the load it is shown.
-  form.addEventListener('input', () => { tally(); resetConfirm(go); }); tally(); flightTally = tally;
-  wrap.append(form, room, element('label', 'Make for', 'flight-where'), refuge, element('label', 'How', 'flight-where'), way, go);
-  // Refusing to go is an answer of its own (sim/scrape.mjs `stayHome`), offered only while the order stands unanswered.
-  if (flight.status === 'ordered') {
-    const stay = element('button', 'Stay, and take the risk', 'work-stop');
-    stay.dataset.action = 'flight-stay'; stay.dataset.entityId = chosen.id; stay.disabled = !running;
-    wrap.append(stay);
-  }
+    : 'The family has been told to leave for the east. Pack, choose a place and go, or stay and take the risk.', stepped, flight.clue?.text || '',
+    // A student at the screen who lets it run out loses the house (owner, 2026-09-29; sim/scrape.mjs `burnForSilence`).
+    flight.ifUnanswered && !flight.burned && !flight.decidedToStay ? flight.ifUnanswered : ''];
+  const key = JSON.stringify([words, running]);
+  if (flightFormKey === key) return;
+  flightFormKey = key; wrap.dataset.said = '';
+  const ready = element('button', early ? 'Get ready to go early' : 'Get ready to leave', 'work-stop'); ready.type = 'button'; ready.id = 'flight-open';
+  wrap.replaceChildren(element('p', words[0], 'ask-text'));
+  if (words[1]) wrap.append(element('p', words[1], 'work-note flight-stepped-up'));
+  if (words[3]) wrap.append(element('p', words[3], 'work-note flight-if-unanswered'));
+  wrap.append(ready);
+  if (words[2]) { const clue = element('p', words[2], 'work-note flight-clue'); clue.dataset.way = flight.clue.way || ''; wrap.append(clue); }
+}
+/** The wide leaving panel, kept every snapshot for whoever answers for the family, whichever person is chosen (public/leaving.js). */
+function renderLeaving(world, running) {
+  const flight = world.flight || world.early, main = actingOf(world);
+  const going = world.role !== 'host' && !world.household?.takenIn && flight && ['ordered', 'stayed', 'early'].includes(flight.status);
+  leaving.sync(world, going ? flight : null, going ? world.entities.find(one => one.id === main) : null, running);
 }
 /**
  * Somebody very sick (sim/disease.mjs): who of the family can nurse them, each a button that sends that person to it (design audit
@@ -6468,6 +6413,8 @@ function renderFamilyPanel(world) {
       setText(row.auto.querySelector('.panel-auto-word'), onAuto ? 'Auto ✓' : 'Auto');
     }
     const autoWords = autoLabel(entity, onAuto);
+    // Off on the road east until the family is home, and the switch says so (owner, 2026-12-30; sim/auto-road.mjs).
+    if (row.auto.disabled !== Boolean(entity.noAuto)) row.auto.disabled = Boolean(entity.noAuto);
     if (row.auto.getAttribute('aria-label') !== autoWords) { row.auto.setAttribute('aria-label', autoWords); row.auto.title = autoWords; }
     const autoSays = autoLine(entity);
     setText(row.autoSays, autoSays);
@@ -6978,6 +6925,8 @@ function openNeed(id, kind = null) {
   goToPerson(id);
   if (!need) return;
   let target = null;
+  // The order to leave opens the panel it is answered in (public/leaving.js).
+  if (need.kind === 'flight') { leaving.show(); window.__needOpened = { id, kind: need.kind, target: 'leaving' }; return; }
   if (need.kind === 'rider') {
     encounterOpen = true;
     renderEncounter(world);
@@ -9108,7 +9057,7 @@ function placeTipFor(world, { hidden = false } = {}) {
  * `tipToShow`, which also puts the store's own tip inside the errand).
  */
 const TIP_CLEAR_OF = ['#selection', '#call-menu', '#encounter', '#military-notice', '#first-days',
-  '#errand', '#going', '#site-choose', '#survey-choose', '#wagon-load', '#house-plan', '#house-plot', '#house-placement', '#town-scene',
+  '#errand', '#leaving', '#going', '#site-choose', '#survey-choose', '#wagon-load', '#house-plan', '#house-plot', '#house-placement', '#town-scene',
   '#interior', '#ending', '#family-journal[data-open=true]', '#ask-neighbours',
   // And the status lines at the top left, which can run wider than the column (a long supplies line; the overlap proof, 2026-09-29).
   '#session', '#world', '#food', '#supplies', '#field-summary', '#wagon-open', '#house-card', ...TIP_HELD_BY];
@@ -10410,6 +10359,7 @@ document.addEventListener('click', async event => {
     }
     hidePanelTip();
   }
+  if (event.target.closest('#flight-open')) { hidePanelTip(); leaving.show(); return; }
   if (event.target.closest('#selection-close')) {
     selectedId = null; selectionDismissed = true;
     if (window.__snapshot) { drawWorld(window.__snapshot.world); renderSelection(window.__snapshot.world); }
@@ -10464,7 +10414,7 @@ document.addEventListener('click', async event => {
     if (button.dataset.destination) input.destination = button.dataset.destination === 'home' ? homeOf(world) : button.dataset.destination;
     if (button.dataset.chore) input.chore = button.dataset.chore;
     // The flight's load and refuge come from the card's own form (sim/scrape.mjs).
-    if (action === 'flee') { input.refuge = $('#flight-refuge')?.value; input.take = Object.fromEntries([...document.querySelectorAll('#selection-flight .flight-amount')].map(one => [one.dataset.take, Number(one.value) || 0])); input.route = { stops: [input.refuge], ways: [$('#flight-way')?.value || 'road'] }; }
+    if (action === 'flee') Object.assign(input, leaving.order());
     // The family's own route, from the editor (sim/flight-route.mjs); closed once the server has it.
     if (action === 'flight-route') input.route = { stops: [...(routeDraft?.stops || [])], ways: [...(routeDraft?.ways || [])] };
     if (button.dataset.option) input.option = button.dataset.option;

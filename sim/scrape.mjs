@@ -28,7 +28,7 @@ import { ate } from './hunger.mjs';
 import { spotlight } from './host.mjs';
 // The road's own doings - the rain and the bog, the camp, the pursuit - live in sim/road.mjs (docs/ROAD_EAST.md) and write
 // their fields onto `household.flight` beside these; a cycle, safe because each side uses the other only inside functions.
-import { advanceRoad, roadInvalid, roadProjection } from './road.mjs';
+import { CAMP_FOOD_PER_REAL, advanceRoad, roadInvalid, roadProjection } from './road.mjs';
 import { isStage } from './colonies-map.mjs';
 // The Mexican columns and the burn zone (sim/advance.mjs), and what the family learns of its farm (sim/advance-word.mjs).
 import { COLUMNS, advanceModelled, burnMinute, farmFate } from './advance.mjs';
@@ -51,6 +51,9 @@ import { GOOD_NAMES, HOUSEHOLD_GOODS, HOUSEHOLD_SPACE, WAGON_ONLY, goodCount, go
 import { EARLY_COST, EARLY_GAIN, NO_WORD_YET, earlyWord, readyingInvalid, takeReadying } from './early-word.mjs';
 import { cropOf, keepPlots, sownPlots } from './fields.mjs';
 import { keepCrops, reapPlot, settleField } from './crops.mjs';
+// The days the food lasts and the road may take, the places' notes, who and what is away, and which way the army is marching.
+import { awayFor, choicesFor, clueWords, columnClue, eatsADay } from './leaving.mjs';
+import { roadAutoOff, warnFood } from './auto-road.mjs';
 
 const GONE = ['dead', 'captured'];
 const DAY = 1440;
@@ -425,6 +428,8 @@ export function flee(world, household, { take = {}, refuge, route }) {
   }
   household.flight = { ...household.flight, status: 'fled', refuge: route !== undefined ? route.stops.at(-1) : refuge, leftMinute: world.minute, mode, took: take, crossed: [],
     ...(route !== undefined && { route: { stops: [...route.stops], ways: [...route.ways], lines: planned.legs.slice(1).map(leg => thinLine(leg.points)) } }) };
+  // Nobody goes east on auto (owner, 2026-12-30: "Turn it off and say so"; sim/auto-road.mjs).
+  roadAutoOff(world, household, goers);
   // A family all on horseback goes at a horse's pace, and one that is not at its slowest (sim/flight-route.mjs `mountedPace`).
   mountedPace(world, travellers);
   // On the real land the farm is left standing, with whatever did not fit in the house: burned by a column's foragers if
@@ -544,6 +549,8 @@ export function advanceFlight(world, minutes) {
       // What the wagon could not cover is want (sim/hunger.mjs, owner 2026-09-30).
       ate(world, household, alive, eatenADay(world, alive) * days, household.resources.food, days);
       household.resources.food = Math.max(0, Math.round((household.resources.food - eatenADay(world, alive) * days) * 10000) / 10000);
+      // A few days of it left: said plainly, once (owner, 2026-12-30; sim/auto-road.mjs).
+      warnFood(world, household, alive.length ? household.resources.food / eatenADay(world, alive) : Infinity);
     }
     // The milk cow's day of milk, once a day, if a child drove her along (sim/flight-work.mjs `milkCow`).
     milkCow(world, household);
@@ -778,7 +785,7 @@ export function flightProjection(world, household) {
  */
 function loadCard(world, household) {
   const home = world.map.sites[household.homeSiteId];
-  const { room, mode, wagons, cart, carreta } = flightRoom(world, household);
+  const { room, mode, wagons, cart, carreta } = flightRoom(world, household), goers = atHome(world, household);
   // The bedding, the pot, the books and the rest only with a wagon to put them in (owner, 2026-09-30: "if they have enough wagons,
   // let them bring it all. if they don't, then no."); on foot the card does not offer them at all.
   const goods = Object.fromEntries(Object.entries(householdGoods(household)).filter(([good]) => mode === 'wagon' || !WAGON_ONLY.includes(good)));
@@ -790,7 +797,13 @@ function loadCard(world, household) {
     space: { ...FLIGHT_SPACE, ...Object.fromEntries(Object.keys(goods).map(good => [good, HOUSEHOLD_SPACE[good]])) },
     have: { ...Object.fromEntries(Object.keys(FLIGHT_SPACE).map(good => [good, Math.floor(household.resources?.[good] ?? 0)])), ...goods },
     ...(Object.keys(goods).length && { names: Object.fromEntries(Object.keys(goods).map(good => [good, GOOD_NAMES[good] || good])) }),
-    refuges: REFUGES.filter(id => world.map.sites[id] && world.map.sites[id].x > home.x + 2).map(id => ({ id, name: world.map.sites[id].name, miles: Math.round(Math.hypot(world.map.sites[id].x - home.x, world.map.sites[id].y - home.y)) })),
+    // Each with what kind of place it is, the days the road may take, and whether it is among the first shown (sim/leaving.mjs).
+    refuges: choicesFor(world, household, REFUGES.filter(id => world.map.sites[id] && world.map.sites[id].x > home.x + 2).map(id => ({ id, name: world.map.sites[id].name, miles: Math.round(Math.hypot(world.map.sites[id].x - home.x, world.map.sites[id].y - home.y)) })), mode, crossingsAlong),
+    // What everybody at home eats in a day, so the page can say how long a load of food lasts; and who and what is away and would be left.
+    eats: eatsADay(world, goers), money: Math.floor(household.resources?.money ?? 0), foodPerReal: CAMP_FOOD_PER_REAL,
+    ...awayFor(world, household, { people: people(world, household), beasts: beasts(world, household), goers }),
+    // Which way the Mexican army is marching, as far as the family has heard (owner, 2026-12-30: "Safe, with a clue").
+    clue: { ...(columnClue(world, household) && { way: columnClue(world, household).way }), text: clueWords(columnClue(world, household)) },
     // Every place the family may make for instead, with stops on the way (sim/flight-route.mjs): ids, whose names and points
     // are on the page's own map.
     places: flightPlaces(world.map).filter(id => id !== household.homeSiteId),

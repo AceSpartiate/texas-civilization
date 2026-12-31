@@ -106,6 +106,8 @@ export const PRISONER_SHARE = 0.5;
 export const LEFT_FOOD_DAYS = 3;
 /** Among the families camped at a crossing or a refuge, a real buys this much food: dear, because bread was scarce on the road. */
 export const CAMP_FOOD_PER_REAL = 2;
+/** One buying among the camped families lays in food for this many days, if the family can pay for it (`FIC-GONZ-1255`). */
+export const CAMP_BUY_DAYS = 10;
 /** The food a hunt from the camp brings in when the shot goes home, before skill. */
 export const CAMP_HUNT_FOOD = 6;
 /**
@@ -754,6 +756,12 @@ export function roadChoreRefusal(world, household, entity, chore) {
  * (chores → houston → scrape → road), so nothing of that table may be touched while it is still being made. sim/world.mjs
  * registers them once its own imports are done; a second call registers nothing.
  */
+/** The reales one buying costs: what the food for `CAMP_BUY_DAYS` lacks, at the camp's price, and never less than one nor more than there is. */
+function campPrice(world, household) {
+  const coin = Math.floor(household.resources?.money ?? 0);
+  const eat = eatenADay(world, withFamily(world, household).people), lack = eat * CAMP_BUY_DAYS - (household.resources?.food ?? 0);
+  return Math.min(coin, Math.max(1, Math.ceil(lack / CAMP_FOOD_PER_REAL)));
+}
 let registered = false;
 export function registerRoadChores() {
   if (registered) return;
@@ -808,13 +816,21 @@ const roadChores = () => ({
   },
   'trade-crossing': {
     // No skill of the family's bears on a price: `trade` is a skill nobody has, so a real buys exactly what it says.
-    name: 'Trade for food with the families camped here', skill: 'trade', where: 'road', road: true, campsite: true, refuse: roadChoreRefusal,
+    // As much as the family can pay for, up to `CAMP_BUY_DAYS` of what it eats (2026-12-30, the study's fifth finding: it bought two
+    // food an order, and a family eats two and a half a day, so eighty orders fed it for the spring).
+    name: 'Buy food from the families camped here', skill: 'trade', where: 'road', road: true, campsite: true, refuse: roadChoreRefusal,
     needs: { money: 1 },
-    describe: `Among the families waiting at a crossing or camped at a refuge, ${reales(1)} buys ${CAMP_FOOD_PER_REAL} food: dear, because bread is scarce on the road (in town it buys ${COIN.foodPerReal}).`,
+    describe: `Among the families waiting at a crossing or camped at a refuge, ${reales(1)} buys ${CAMP_FOOD_PER_REAL} food: dear, because bread is scarce on the road (in town it buys ${COIN.foodPerReal}). They buy enough to have food for ${CAMP_BUY_DAYS} days, or as much as the family can pay for.`,
     steps: [
       { work: 1, doing: 'among the families camped here' },
-      { consume: { money: 1 } },
-      { produce: { food: CAMP_FOOD_PER_REAL } },
     ],
+    done: (world, household, entity) => {
+      const paid = campPrice(world, household);
+      if (!paid) return;
+      household.resources.money -= paid;
+      household.resources.food = Math.round(((household.resources.food ?? 0) + paid * CAMP_FOOD_PER_REAL) * 10000) / 10000;
+      // Tagged with the coin it cost, because the ending tells a family where its coin went.
+      record(world, 'consequence', { actorId: entity.id, householdId: household.id, coin: -paid, importance: 2, text: `${entity.name} paid ${reales(paid)} among the families camped there, for ${paid * CAMP_FOOD_PER_REAL} food.` });
+    },
   },
 });

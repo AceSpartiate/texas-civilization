@@ -61,7 +61,7 @@ test('every tip is one or two short sentences, and every button it names is name
   // Quoted words that are not buttons: what the soldiers shout, and the mark itself.
   const said = new Set(['¡Alto!', 'Halt!', '!']);
   const app = source('../public/app.js'), html = source('../public/index.html');
-  assert.match(app, /'Leave for the east'/); assert.match(app, /'Change where we go'/); assert.match(html, /id="call-menu-confirm">Send them</);
+  assert.match(source('../public/leaving.js'), /'Leave for the east'/); assert.match(app, /'Change where we go'/); assert.match(html, /id="call-menu-confirm">Send them</);
   assert.match(html, /<span>Neighbours<\/span>/); assert.match(source('../public/neighbours.js'), /'Offer a trade'/); assert.match(html, /id="house-open">Choose a house</);
   for (const [id, words] of Object.entries(TIPS)) {
     const sentences = words.split(/(?<=[\w”)][.!?]”?)\s+/).filter(Boolean);

@@ -1,15 +1,15 @@
 {
   "record": "acting-browser",
-  "date": "2026-09-30",
+  "date": "2026-12-31",
   "environment": "Same computer: a local classroom server and headless Chrome at 1366x768.",
   "pass": [
-    "serving: Gregorio Proofwright is with Houston's army; the order to leave is a \"!\" on Bernarda Proofwright's row, and opens her card",
-    "serving: Bernarda Proofwright gave the order and the family left; Gregorio Proofwright stayed with the army",
-    "serving: \"¡Alto!\" was on Bernarda Proofwright's card with Gregorio Proofwright on auto in the camp, and she answered \"run\" - no lapse, no capture unasked",
-    "children: everybody of ten or more taken, the order is a \"!\" on Orpha Proofwright, 7, whose card says the oldest answers for the family",
-    "children: Orpha Proofwright gave the order to leave, and the children set out",
-    "children: \"¡Alto!\" was on Orpha Proofwright's card, and his \"halt\" was taken",
-    "nurse: Loreta Proofwright's \"!\" opened a card offering nursing; Gregorio Proofwright was sent to nurse her (nurse-home)"
+    "serving: Hollis Proofwright is with Houston's army; the order to leave is a \"!\" on Lucinda Proofwright's row, and opens her card",
+    "serving: Lucinda Proofwright gave the order and the family left; Hollis Proofwright stayed with the army",
+    "serving: \"¡Alto!\" was on Lucinda Proofwright's card with Hollis Proofwright on auto in the camp, and she answered \"run\" - no lapse, no capture unasked",
+    "children: everybody of ten or more taken, the order is a \"!\" on Delia Proofwright, 7, whose card says the oldest answers for the family",
+    "children: Delia Proofwright gave the order to leave, and the children set out",
+    "children: \"¡Alto!\" was on Delia Proofwright's card, and his \"halt\" was taken",
+    "nurse: Docia Proofwright's \"!\" opened a card offering nursing; Lucinda Proofwright was sent to nurse her (nurse-home)"
   ],
   "observed": {
     "servingShown": {
@@ -24,8 +24,8 @@
       "answer": "halt"
     },
     "nurse": {
-      "sick": "Loreta Proofwright",
-      "nurse": "Gregorio Proofwright",
+      "sick": "Docia Proofwright",
+      "nurse": "Lucinda Proofwright",
       "chore": "nurse-home"
     }
   },

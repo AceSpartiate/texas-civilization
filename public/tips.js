@@ -26,7 +26,7 @@ export const TIPS = Object.freeze({
   // every button it names is named exactly as the screen shows it (tests/tips.test.mjs holds each quoted name to a real control).
   alto: 'Soldiers shout “¡Alto!”, which means “Halt!”. Press the “!” and answer fast: halting loses the wagon and goods, running risks their shots, and no answer means you halt.',
   road: 'The road is asking your family something. Press the “!” to answer: each answer says what it costs, and with no answer in time nothing is done.',
-  flight: 'Your family is told to leave: press the “!”, load the wagon and press “Leave for the east”, or stay. No answer in time, and it leaves in a rush and the house is lost.',
+  flight: 'Your family is told to leave: press the “!”, pack food, choose a place and press “Leave for the east”, or stay. No answer in time, and it leaves in a rush and the house is lost.',
   route: 'On the road east, the road is quicker but soldiers see you from farther off, and across country is slower and harder to see. “Change where we go” changes it.',
   sick: 'Someone is sick, and resting helps them mend. Have another grown-up press “Nurse the sick”: nobody dies while nursed, but a very sick person can die within a day.',
   rest: '“Stop and rest a day”: the sick mend twice as fast, but the family makes no miles and the Mexican army keeps coming.',

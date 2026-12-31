@@ -19,6 +19,7 @@ import { beginSecondPeriod, beginThirdPeriod } from '../sim/periods.mjs';
 import { isEarlyTopic } from '../sim/early-word.mjs';
 import { goodCount } from '../sim/flight-goods.mjs';
 import { meetFamily } from './support/meet-family.mjs';
+import { openLeaving, chooseNearest, leavingWords } from './support/leaving.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -95,20 +96,20 @@ try {
   await student.waitForFunction(() => window.__snapshot?.world.early?.status === 'early', null, { timeout: 300000 });
   observed.heard = Object.values(app.state.world.knowledge.households['hh-1']).filter(report => isEarlyTopic(report.topicId)).map(report => ({ topicId: report.topicId, status: report.status, source: report.source, minute: report.receivedMinute }));
   await portrait.click();
-  await student.locator('#selection-flight [data-action="flee"]').waitFor({ state: 'visible', timeout: 15000 });
-  observed.card = (await student.locator('#selection-flight').innerText()).replace(/\s+/g, ' ').trim();
+  await openLeaving(student, 15000);
+  observed.card = await leavingWords(student);
   assert.match(observed.card, /Nobody has told the family to leave yet, but it has heard: /);
   assert.match(observed.card, /Going now: The crop in the field is left standing with nobody to tend it or bring it in, and is lost; the house is left empty/);
   assert.match(observed.card, /There is corn in the field now\./);
-  assert.match(observed.card, /Each tool and thing for the house says its room below\. What is not loaded is left in the house\./);
-  assert.match(observed.card, /hoe \(1 in the house, 0\.5 each\)/);
-  assert.match(observed.card, /felling axe \(1 in the house, 1 each\)/);
+  assert.match(observed.card, /What is not loaded is left in the house\./);
+  assert.match(observed.card, /Hoe \(1 in the house, 0\.5 each\)/);
+  assert.match(observed.card, /Felling axe \(1 in the house, 1 each\)/);
   // The rest of what the wagon brought in, only with a wagon (owner, 2026-09-30), under its own line.
-  assert.match(observed.card, /For the house, only in a wagon, if there is room: bedding \(1 in the house, 2\.5 each\)/);
-  assert.match(observed.card, /iron pot \(1 in the house, 1\.25 each\)/);
-  assert.match(observed.card, /chest \(1 in the house, 4 each\)/);
-  assert.match(observed.card, /spinning wheel \(1 in the house, 3 each\)/);
-  assert.equal(await student.locator('#selection-flight [data-action="flee"]').textContent(), 'Leave now, before the order');
+  assert.match(observed.card, /For the house, if there is room: Bedding \(1 in the house, 2\.5 each\)/);
+  assert.match(observed.card, /Iron pot \(1 in the house, 1\.25 each\)/);
+  assert.match(observed.card, /Chest \(1 in the house, 4 each\)/);
+  assert.match(observed.card, /Spinning wheel \(1 in the house, 3 each\)/);
+  assert.equal(await student.locator('#leaving [data-action="flee"]').textContent(), 'Leave now, before the order');
   await student.waitForTimeout(4500);
   const told = app.state.world.events.filter(event => event.householdId === 'hh-1' && /may make ready and go now, before any order comes/.test(event.text || ''));
   assert.equal(told.length, 1, 'the family was not told once in its journal');
@@ -116,7 +117,8 @@ try {
   ok(`the word comes, and the main person's card opens early: "${observed.card.slice(0, 170)}…"`);
   await student.screenshot({ path: 'docs/evidence/owner-scrape-early-card.png' }); shots.push('docs/evidence/owner-scrape-early-card.png');
 
-  // Making ready on the news: the hiding is on the bar.
+  // Making ready on the news: the hiding is on the bar, with the panel put away.
+  await student.locator('#leaving-close').click();
   await student.locator('.panel-row[data-focused=true] .panel-icon[data-key="flee-hide"]').waitFor({ state: 'visible', timeout: 15000 });
   await student.locator('.panel-row[data-focused=true] .panel-icon[data-key="flee-hide"]').click();
   await student.waitForFunction(() => window.__snapshot.world.household?.readying?.hid === true, null, { timeout: 120000 });
@@ -124,11 +126,11 @@ try {
 
   // The load: the chest and the hoe with the food; the axe and the wheel left to the hiding.
   await portrait.click();
-  await student.locator('#selection-flight [data-action="flee"]').waitFor({ state: 'visible', timeout: 15000 });
+  await openLeaving(student, 15000);
   const room = await student.evaluate(() => window.__snapshot.world.early.room);
   const have = await student.evaluate(() => window.__snapshot.world.early.have);
   const food = Math.min(have.food - 2, Math.floor((room - have.seed - 0.1 * have.powder - 0.5 - 4 + 1e-9) / 0.25));
-  const set = async (good, n) => student.locator(`#selection-flight .flight-amount[data-take="${good}"]`).fill(String(n));
+  const set = async (good, n) => student.locator(`#leaving .flight-amount[data-take="${good}"]`).fill(String(n));
   await set('food', food); await set('seed', have.seed); await set('powder', have.powder); await set('cotton', 0); await set('hoe', 1); await set('chest', 1); await set('axe', 0); await set('spinning-wheel', 0);
   observed.tally = await student.locator('#flight-room').evaluate(one => ({ text: one.textContent, over: one.dataset.over }));
   assert.equal(observed.tally.over, 'false', `the load does not fit: ${observed.tally.text}`);
@@ -139,13 +141,14 @@ try {
   assert.equal(observed.overBedding.over, 'true');
   assert.match(observed.overBedding.text, /That is more than there is room for: take something out\./);
   await set('bedding', 0);
+  await chooseNearest(student);
   ok(`the tally says plainly when nothing more fits ("${observed.tally.text}") and when the bedding is too much ("${observed.overBedding.text}")`);
   await student.screenshot({ path: 'docs/evidence/owner-scrape-early-load.png' }); shots.push('docs/evidence/owner-scrape-early-load.png');
-  await student.locator('#selection-flight [data-action="flee"]').click();
-  observed.confirm = await student.locator('#selection-flight [data-action="flee"]').textContent();
+  await student.locator('#leaving [data-action="flee"]').click();
+  observed.confirm = await student.locator('#leaving [data-action="flee"]').textContent();
   assert.equal(observed.confirm, 'Confirm: leave now, and lose the crop');
   assert.equal(hh().flight, undefined, 'one press sent the family');
-  await student.locator('#selection-flight [data-action="flee"]', { hasText: 'Confirm' }).click();
+  await student.locator('#leaving [data-action="flee"]', { hasText: 'Confirm' }).click();
   try { await student.waitForFunction(() => window.__snapshot?.world.flight?.status === 'fled', null, { timeout: 15000 }); }
   catch (error) { throw new Error(`The family did not leave: "${await student.locator('#error').textContent().catch(() => '')}" - ${(await student.locator('#selection-flight').innerText()).replace(/\s+/g, ' ').slice(0, 400)}`); }
   const household = hh();

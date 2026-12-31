@@ -155,7 +155,7 @@ test('on the road: the milk cow gives nothing by herself any longer; milked by a
 
 // ------------------------------------------------------------------------------------------------ on auto
 
-test('auto: a grown person on auto milks every day at home, and goes on milking on the road with the cow along', () => {
+test('auto: a grown person on auto milks every day at home; on the road auto is off, and the milking is for the student to order', () => {
   const world = home('milk-auto');
   const household = world.households['hh-1'];
   household.played = true;
@@ -175,8 +175,13 @@ test('auto: a grown person on auto milks every day at home, and goes on milking 
   walker.order = { chore: 'milk-cow' }; walker.auto = true;
   const before = road.events.length;
   tomorrow(road); tomorrow(road);
-  const onRoad = road.events.slice(before).filter(event => event.actorId === walker.id && /milked the cow/.test(event.text));
-  assert.ok(onRoad.length >= 1, 'somebody on auto never milked on the road');
+  const onRoad = () => road.events.slice(before).filter(event => event.actorId === walker.id && /milked the cow/.test(event.text)).length;
+  // Owner, 2026-12-30 (docs/SCRAPE.md §22): "Turn it off and say so". Until then auto went on milking there.
+  assert.equal(onRoad(), 0, 'auto milked the cow on the road');
+  assert.equal(walker.auto, undefined, 'auto stayed on, on the road');
+  applyAction(road, fled.id, { action: 'chore', entityId: walker.id, chore: 'milk-road' });
+  tomorrow(road);
+  assert.equal(onRoad(), 1, 'told to, nobody milked on the road');
   validateWorld(road);
 });
 

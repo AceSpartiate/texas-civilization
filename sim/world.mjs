@@ -52,6 +52,7 @@ import { projectWatching, watchOf, watchRefusal } from './watching.mjs';
 registerActingChores(registerChores);
 registerTakenInLedger({ owes: (world, debtorId, creditorId) => owes(standings(world), debtorId, creditorId), recorded: (world, takerId, familyId, ids) => recordTakenIn(world, takerId, familyId, ids, { quiet: true }) });
 import { firstDaysInvalid, firstDaysProjection, markAllFirstDays, markFirstDays } from './first-days.mjs';
+import { roadAutoRefusal, withFamilyOnRoad } from './auto-road.mjs';
 import { FLIGHT_IF_UNANSWERED, REPEATED, advanceAuto, flightLeftMs, autoShown, autoJobs, giveJob, noteOrder, setAuto, waitForTask, waitingWork } from './auto.mjs';
 import { advanceCamp, answerCampQuestion, campInvalid } from './camp.mjs';
 // The children's own works (sim/children.mjs, docs/FAMILY_CREATION.md §3's amendment of 2026-09-21). Imported here as well
@@ -1086,6 +1087,7 @@ function applyOneAction(world, householdId, input, now) {
   if (input.action === 'set-main') { household.mainId = entity.id; return; }
   // The person's auto switch (sim/auto.mjs, docs/FAMILY_PANEL.md §11.7): theirs whether at home or in the ranks.
   // A child's own automation, which does not go on for ever (sim/childhood.mjs, owner 2026-09-26).
+  if (input.action === 'set-auto' && input.auto) { const why = roadAutoRefusal(household, entity); if (why) throw new Error(why); }
   if (input.action === 'set-auto') { if (tooYoung(entity)) setChildAuto(world, household, entity, input.auto); else if (input.auto && input.chore !== undefined) giveJob(world, household, entity, input.chore, { beginTravel, modeAvailability }); else setAuto(world, household, entity, input.auto); return; }
   // Somebody who has joined the army, the garrison or the expedition is in one place until the family sends for them (sim/winter.mjs).
   // Asked for one of the family's own decisions, the refusal names who is with the family and answers for it (interactions B1).
@@ -1723,6 +1725,8 @@ function littleOnes(world, household, e) {
     ...(e.carriedBy && { carriedBy: e.carriedBy }),
     // A child on their own automation is shown what they are at, and never how long it has left (that is their roll).
     ...(e.auto && isSmallChild(e) && { autoTask: childAutoShown(e) }),
+    // With the family on the road east auto is off, and the page's switch says why (sim/auto-road.mjs).
+    ...(withFamilyOnRoad(world.households[e.householdId], e) && { noAuto: true }),
     // Their automation went off and they have been given nothing since: the "!" on their row (owner, 2026-09-29).
     ...(autoOffAsking(e) && { autoOff: true }),
   };

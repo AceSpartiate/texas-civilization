@@ -1,6 +1,6 @@
 {
   "record": "overlap-after",
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "task": "Owner, 2026-09-28: \"Check for UI elements that block others. Move them somewhere else.\" Every kind of thing the student's and the Host's page put on the screen, at Chromebook, smaller-window, 1080p and projector sizes; pairs sharing pixels, controls drawn over, pieces off the screen, and panels over what the canvas draws for a student to read.",
   "environment": "Same computer: local classroom servers and headless Chrome at emulated sizes. Not a Chromebook, a projector, a physical LAN or a touch screen.",
   "studentSizes": [
@@ -69,8 +69,8 @@
   "summary": {
     "screens": 203,
     "faults": 0,
-    "allowed": 328,
-    "bubblesMeasured": 55,
+    "allowed": 324,
+    "bubblesMeasured": 57,
     "bubblesUnderAPanel": 4
   },
   "faults": [],
@@ -2609,7 +2609,7 @@
         "family: fold 12,176 100x20",
         "family: row 1 12,403 300x48",
         "family: row 2 12,456 300x48",
-        "family: row 3 12,509 300x48",
+        "family: row 3 12,509 300x50",
         "lone parent ability 16,208 296x103",
         "house card 16,325 296x68",
         "ability bar 440,569 400x167",
@@ -2647,18 +2647,18 @@
         "status: supplies 12,133 318x31",
         "status: field 336,130 59x38",
         "family: fold 12,176 100x20",
-        "family: row 1 12,263 300x48",
-        "family: row 2 12,316 300x48",
-        "family: row 3 12,369 300x50",
+        "family: row 1 12,263 300x111",
+        "family: row 2 12,379 300x48",
+        "family: row 3 12,432 300x11",
         "lone parent ability 16,203 147x54",
         "house card 171,203 137x35",
-        "ability bar 440,458 400x167",
+        "ability bar 560,451 160x174",
         "journal button 758,631 104x44",
         "map buttons 870,631 396x44",
         "sound button 704,631 46x44",
         "map framing 12,666 147x17",
         "first days 1000,12 268x148",
-        "first-meeting tip 508,375 576x75"
+        "first-meeting tip 508,368 576x75"
       ],
       "overlaps": [],
       "covered": [],
@@ -3072,7 +3072,6 @@
         "sound button 790,710 46x44",
         "map framing 12,745 147x17",
         "first days 1086,12 268x107",
-        "first-meeting tip 551,461 576x75",
         "lone parent scenes 0,0 1366x768"
       ],
       "overlaps": [
@@ -3091,8 +3090,7 @@
         "map buttons x lone parent scenes 396x44",
         "sound button x lone parent scenes 46x44",
         "map framing x lone parent scenes 147x17",
-        "first days x lone parent scenes 268x107",
-        "first-meeting tip x lone parent scenes 576x75"
+        "first days x lone parent scenes 268x107"
       ],
       "covered": [
         "\"1\" in status: field under lone parent scenes",
@@ -3121,8 +3119,7 @@
         "\"Zoom in\" in map buttons under lone parent scenes",
         "\"Zoom out\" in map buttons under lone parent scenes",
         "\"First days1 of 9\" in first days under lone parent scenes",
-        "\"Fold the list away\" in first days under lone parent scenes",
-        "\"Got it: put this tip away\" in first-meeting tip under lone parent scenes"
+        "\"Fold the list away\" in first days under lone parent scenes"
       ],
       "offScreen": [],
       "canvas": [],
@@ -3159,7 +3156,6 @@
         "sound button 790,599 46x44",
         "map framing 12,634 147x17",
         "first days 1086,12 268x107",
-        "first-meeting tip 551,350 576x75",
         "lone parent scenes 0,0 1366x657"
       ],
       "overlaps": [
@@ -3177,8 +3173,7 @@
         "map buttons x lone parent scenes 396x44",
         "sound button x lone parent scenes 46x44",
         "map framing x lone parent scenes 147x17",
-        "first days x lone parent scenes 268x107",
-        "first-meeting tip x lone parent scenes 576x75"
+        "first days x lone parent scenes 268x107"
       ],
       "covered": [
         "\"1\" in status: field under lone parent scenes",
@@ -3203,8 +3198,7 @@
         "\"Zoom in\" in map buttons under lone parent scenes",
         "\"Zoom out\" in map buttons under lone parent scenes",
         "\"First days1 of 9\" in first days under lone parent scenes",
-        "\"Fold the list away\" in first days under lone parent scenes",
-        "\"Got it: put this tip away\" in first-meeting tip under lone parent scenes"
+        "\"Fold the list away\" in first days under lone parent scenes"
       ],
       "offScreen": [],
       "canvas": [],
@@ -3241,7 +3235,6 @@
         "sound button 704,742 46x44",
         "map framing 12,777 147x17",
         "first days 1000,12 268x107",
-        "first-meeting tip 508,493 576x75",
         "lone parent scenes 0,0 1280x800"
       ],
       "overlaps": [
@@ -3260,8 +3253,7 @@
         "map buttons x lone parent scenes 396x44",
         "sound button x lone parent scenes 46x44",
         "map framing x lone parent scenes 147x17",
-        "first days x lone parent scenes 268x107",
-        "first-meeting tip x lone parent scenes 576x75"
+        "first days x lone parent scenes 268x107"
       ],
       "covered": [
         "\"1\" in status: field under lone parent scenes",
@@ -3290,8 +3282,7 @@
         "\"Zoom in\" in map buttons under lone parent scenes",
         "\"Zoom out\" in map buttons under lone parent scenes",
         "\"First days1 of 9\" in first days under lone parent scenes",
-        "\"Fold the list away\" in first days under lone parent scenes",
-        "\"Got it: put this tip away\" in first-meeting tip under lone parent scenes"
+        "\"Fold the list away\" in first days under lone parent scenes"
       ],
       "offScreen": [],
       "canvas": [],
@@ -3328,7 +3319,6 @@
         "sound button 704,631 46x44",
         "map framing 12,666 147x17",
         "first days 1000,12 268x107",
-        "first-meeting tip 508,382 576x75",
         "lone parent scenes 0,0 1280x689"
       ],
       "overlaps": [
@@ -3347,8 +3337,7 @@
         "map buttons x lone parent scenes 396x44",
         "sound button x lone parent scenes 46x44",
         "map framing x lone parent scenes 147x17",
-        "first days x lone parent scenes 268x107",
-        "first-meeting tip x lone parent scenes 576x75"
+        "first days x lone parent scenes 268x107"
       ],
       "covered": [
         "\"1\" in status: field under lone parent scenes",
@@ -3377,8 +3366,7 @@
         "\"Zoom in\" in map buttons under lone parent scenes",
         "\"Zoom out\" in map buttons under lone parent scenes",
         "\"First days1 of 9\" in first days under lone parent scenes",
-        "\"Fold the list away\" in first days under lone parent scenes",
-        "\"Got it: put this tip away\" in first-meeting tip under lone parent scenes"
+        "\"Fold the list away\" in first days under lone parent scenes"
       ],
       "offScreen": [],
       "canvas": [],
@@ -3414,7 +3402,6 @@
         "sound button 448,542 46x44",
         "map framing 12,577 147x17",
         "first days 744,12 268x107",
-        "first-meeting tip 380,293 576x75",
         "lone parent scenes 0,0 1024x600"
       ],
       "overlaps": [
@@ -3432,8 +3419,7 @@
         "map buttons x lone parent scenes 396x44",
         "sound button x lone parent scenes 46x44",
         "map framing x lone parent scenes 147x17",
-        "first days x lone parent scenes 268x107",
-        "first-meeting tip x lone parent scenes 576x75"
+        "first days x lone parent scenes 268x107"
       ],
       "covered": [
         "\"1\" in status: field under lone parent scenes",
@@ -3458,8 +3444,7 @@
         "\"Zoom in\" in map buttons under lone parent scenes",
         "\"Zoom out\" in map buttons under lone parent scenes",
         "\"First days1 of 9\" in first days under lone parent scenes",
-        "\"Fold the list away\" in first days under lone parent scenes",
-        "\"Got it: put this tip away\" in first-meeting tip under lone parent scenes"
+        "\"Fold the list away\" in first days under lone parent scenes"
       ],
       "offScreen": [],
       "canvas": [],
@@ -3496,6 +3481,7 @@
         "sound button 1344,1022 46x44",
         "map framing 12,1057 147x17",
         "first days 1640,12 268x107",
+        "first-meeting tip 828,773 576x75",
         "lone parent scenes 0,0 1920x1080"
       ],
       "overlaps": [
@@ -3514,7 +3500,8 @@
         "map buttons x lone parent scenes 396x44",
         "sound button x lone parent scenes 46x44",
         "map framing x lone parent scenes 147x17",
-        "first days x lone parent scenes 268x107"
+        "first days x lone parent scenes 268x107",
+        "first-meeting tip x lone parent scenes 576x75"
       ],
       "covered": [
         "\"1\" in status: field under lone parent scenes",
@@ -3543,7 +3530,8 @@
         "\"Zoom in\" in map buttons under lone parent scenes",
         "\"Zoom out\" in map buttons under lone parent scenes",
         "\"First days1 of 9\" in first days under lone parent scenes",
-        "\"Fold the list away\" in first days under lone parent scenes"
+        "\"Fold the list away\" in first days under lone parent scenes",
+        "\"Got it: put this tip away\" in first-meeting tip under lone parent scenes"
       ],
       "offScreen": [],
       "canvas": [],
@@ -4160,7 +4148,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 198x31",
         "the class 12,95 270x274",
         "rumor mill 12,377 270x72",
@@ -4197,7 +4185,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 198x31",
         "the class 12,95 270x274",
         "rumor mill 12,377 270x72",
@@ -4232,7 +4220,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 198x31",
         "the class 12,95 270x274",
         "rumor mill 12,377 270x72",
@@ -4268,7 +4256,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 198x31",
         "the class 12,95 270x274",
         "rumor mill 12,377 270x72",
@@ -4303,7 +4291,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 198x31",
         "the class 12,95 270x274",
         "rumor mill 12,377 270x72",
@@ -4338,7 +4326,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 198x31",
         "the class 12,95 270x274",
         "rumor mill 12,377 270x72",
@@ -4374,7 +4362,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 198x31",
         "the class 12,95 270x274",
         "rumor mill 12,377 270x72",
@@ -4409,7 +4397,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 198x31",
         "the class 12,95 270x274",
         "rumor mill 12,377 270x72",
@@ -4444,7 +4432,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 198x31",
         "the class 12,95 270x274",
         "rumor mill 12,377 270x72",
@@ -4479,7 +4467,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 198x31",
         "the class 12,95 270x274",
         "rumor mill 12,377 270x72",
@@ -5201,7 +5189,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 94x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -5210,7 +5198,7 @@
         "teacher controls 1474,49 434x38",
         "pace 1726,99 182x30",
         "recover 1756,135 152x44",
-        "join links 1694,185 214x60",
+        "join links 1693,185 215x60",
         "late students 1661,251 247x65",
         "classes 1831,360 77x44",
         "map buttons 1450,1022 456x44",
@@ -5238,7 +5226,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 94x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -5247,7 +5235,7 @@
         "teacher controls 834,49 434x38",
         "pace 1086,99 182x30",
         "recover 1116,135 152x44",
-        "join links 1054,185 214x60",
+        "join links 1053,185 215x60",
         "late students 1021,251 247x65",
         "classes 1191,360 77x44",
         "map buttons 810,662 456x44",
@@ -5275,7 +5263,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 94x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -5284,7 +5272,7 @@
         "teacher controls 834,49 434x38",
         "pace 1086,99 182x30",
         "recover 1116,135 152x44",
-        "join links 1054,185 214x60",
+        "join links 1053,185 215x60",
         "late students 1021,251 247x65",
         "classes 1191,360 77x44",
         "map buttons 810,742 456x44",
@@ -5312,7 +5300,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 94x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -5321,7 +5309,7 @@
         "teacher controls 578,49 434x38",
         "pace 830,99 182x30",
         "recover 860,135 152x44",
-        "join links 798,185 214x60",
+        "join links 797,185 215x60",
         "late students 765,251 247x65",
         "classes 935,360 77x44",
         "map buttons 554,710 456x44",
@@ -5349,7 +5337,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 94x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -5358,7 +5346,7 @@
         "teacher controls 920,49 434x38",
         "pace 1172,99 182x30",
         "recover 1202,135 152x44",
-        "join links 1140,185 214x60",
+        "join links 1139,185 215x60",
         "late students 1107,251 247x65",
         "classes 1277,360 77x44",
         "map buttons 896,710 456x44",
@@ -7083,10 +7071,10 @@
         "sound button 1293,1022 46x44",
         "tips button 1347,1022 81x44",
         "map framing 12,1057 147x17",
-        "ending 580,110 760x860"
+        "ending 580,147 760x787"
       ],
       "overlaps": [
-        "ability bar x ending 160x121"
+        "ability bar x ending 160x84"
       ],
       "covered": [
         "\"Milk the cow. Milk the family's cow, onc\" in ability bar under ending",
@@ -7350,7 +7338,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 186x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -7358,7 +7346,7 @@
         "teacher controls 1757,49 151x38",
         "pace 1726,99 182x30",
         "recover 1756,135 152x44",
-        "join links 1694,185 214x60",
+        "join links 1693,185 215x60",
         "classes 1831,289 77x44",
         "map buttons 1450,1022 456x44",
         "journal button 1338,1022 104x44",
@@ -7386,7 +7374,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 186x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -7394,7 +7382,7 @@
         "teacher controls 1117,49 151x38",
         "pace 1086,99 182x30",
         "recover 1116,135 152x44",
-        "join links 1054,185 214x60",
+        "join links 1053,185 215x60",
         "classes 1191,289 77x44",
         "map buttons 810,662 456x44",
         "journal button 698,662 104x44",
@@ -7427,7 +7415,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 186x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -7435,7 +7423,7 @@
         "teacher controls 1117,49 151x38",
         "pace 1086,99 182x30",
         "recover 1116,135 152x44",
-        "join links 1054,185 214x60",
+        "join links 1053,185 215x60",
         "classes 1191,289 77x44",
         "map buttons 810,742 456x44",
         "journal button 698,742 104x44",
@@ -7466,7 +7454,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 186x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -7474,7 +7462,7 @@
         "teacher controls 861,49 151x38",
         "pace 830,99 182x30",
         "recover 860,135 152x44",
-        "join links 798,185 214x60",
+        "join links 797,185 215x60",
         "classes 935,289 77x44",
         "map buttons 554,710 456x44",
         "journal button 442,710 104x44",
@@ -7488,7 +7476,7 @@
         "teacher controls x ending 31x33",
         "pace x ending 62x30",
         "recover x ending 32x44",
-        "join links x ending 94x60",
+        "join links x ending 95x60",
         "map buttons x ending 338x4",
         "journal button x ending 104x4"
       ],
@@ -7521,7 +7509,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 186x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -7529,7 +7517,7 @@
         "teacher controls 1203,49 151x38",
         "pace 1172,99 182x30",
         "recover 1202,135 152x44",
-        "join links 1140,185 214x60",
+        "join links 1139,185 215x60",
         "classes 1277,289 77x44",
         "map buttons 896,710 456x44",
         "journal button 784,710 104x44",
@@ -7560,7 +7548,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 186x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -7568,7 +7556,7 @@
         "teacher controls 1757,49 151x38",
         "pace 1726,99 182x30",
         "recover 1756,135 152x44",
-        "join links 1694,185 214x60",
+        "join links 1693,185 215x60",
         "classes 1831,289 77x44",
         "map buttons 1450,1022 456x44",
         "journal button 1338,1022 104x44",
@@ -7596,7 +7584,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 186x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -7604,7 +7592,7 @@
         "teacher controls 1117,49 151x38",
         "pace 1086,99 182x30",
         "recover 1116,135 152x44",
-        "join links 1054,185 214x60",
+        "join links 1053,185 215x60",
         "classes 1191,289 77x44",
         "map buttons 810,662 456x44",
         "journal button 698,662 104x44",
@@ -7632,7 +7620,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 186x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -7640,7 +7628,7 @@
         "teacher controls 1117,49 151x38",
         "pace 1086,99 182x30",
         "recover 1116,135 152x44",
-        "join links 1054,185 214x60",
+        "join links 1053,185 215x60",
         "classes 1191,289 77x44",
         "map buttons 810,742 456x44",
         "journal button 698,742 104x44",
@@ -7668,7 +7656,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 186x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -7676,7 +7664,7 @@
         "teacher controls 861,49 151x38",
         "pace 830,99 182x30",
         "recover 860,135 152x44",
-        "join links 798,185 214x60",
+        "join links 797,185 215x60",
         "classes 935,289 77x44",
         "map buttons 554,710 456x44",
         "journal button 442,710 104x44",
@@ -7704,7 +7692,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 236x38",
+        "status: session 12,12 238x38",
         "status: world 12,56 186x31",
         "the class 12,95 260x274",
         "rumor mill 12,377 260x72",
@@ -7712,7 +7700,7 @@
         "teacher controls 1203,49 151x38",
         "pace 1172,99 182x30",
         "recover 1202,135 152x44",
-        "join links 1140,185 214x60",
+        "join links 1139,185 215x60",
         "classes 1277,289 77x44",
         "map buttons 896,710 456x44",
         "journal button 784,710 104x44",
@@ -7740,7 +7728,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 241x38",
+        "status: session 12,12 237x38",
         "status: world 12,56 94x31",
         "the class 12,95 149x38",
         "rumor mill 12,141 149x38",
@@ -7773,7 +7761,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 241x38",
+        "status: session 12,12 237x38",
         "status: world 12,56 94x31",
         "the class 12,95 149x38",
         "rumor mill 12,141 149x38",
@@ -7806,7 +7794,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 241x38",
+        "status: session 12,12 237x38",
         "status: world 12,56 94x31",
         "the class 12,95 149x38",
         "rumor mill 12,141 149x38",
@@ -7839,7 +7827,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 241x38",
+        "status: session 12,12 237x38",
         "status: world 12,56 94x31",
         "the class 12,95 149x38",
         "rumor mill 12,141 149x38",
@@ -7872,7 +7860,7 @@
       "following": false,
       "unreachable": [],
       "drawn": [
-        "status: session 12,12 241x38",
+        "status: session 12,12 237x38",
         "status: world 12,56 94x31",
         "the class 12,95 149x38",
         "rumor mill 12,141 149x38",
@@ -8718,9 +8706,6 @@
         "family: row 2 12,257 300x48",
         "family: row 3 12,310 300x48",
         "family: row 4 12,363 300x48",
-        "family: row 5 12,416 300x48",
-        "family: row 6 12,469 300x48",
-        "family: row 7 12,522 300x7",
         "ability bar 483,537 400x167",
         "journal button 765,710 104x44",
         "map buttons 1021,710 331x44",
@@ -8760,7 +8745,6 @@
         "family: row 2 12,257 300x48",
         "family: row 3 12,310 300x48",
         "family: row 4 12,363 300x48",
-        "family: row 5 12,416 300x2",
         "ability bar 483,426 400x167",
         "journal button 765,599 104x44",
         "map buttons 1021,599 331x44",
@@ -8800,9 +8784,6 @@
         "family: row 2 12,257 300x48",
         "family: row 3 12,310 300x48",
         "family: row 4 12,363 300x48",
-        "family: row 5 12,416 300x48",
-        "family: row 6 12,469 300x48",
-        "family: row 7 12,522 300x39",
         "ability bar 440,569 400x167",
         "journal button 679,742 104x44",
         "map buttons 935,742 331x44",
@@ -8810,10 +8791,10 @@
         "map framing 12,777 147x17",
         "solo controls 1213,12 55x34",
         "wagon load 648,64 620x489",
-        "icon tip 583,559 272x88"
+        "icon tip 583,578 272x69"
       ],
       "overlaps": [
-        "ability bar x icon tip 257x78"
+        "ability bar x icon tip 257x69"
       ],
       "covered": [],
       "offScreen": [],
@@ -8845,7 +8826,6 @@
         "family: row 2 12,257 300x48",
         "family: row 3 12,310 300x48",
         "family: row 4 12,363 300x48",
-        "family: row 5 12,416 300x34",
         "ability bar 440,458 400x167",
         "journal button 679,631 104x44",
         "map buttons 935,631 331x44",
@@ -8923,15 +8903,6 @@
         "family: row 2 12,257 300x48",
         "family: row 3 12,310 300x48",
         "family: row 4 12,363 300x48",
-        "family: row 5 12,416 300x48",
-        "family: row 6 12,469 300x48",
-        "family: row 7 12,522 300x48",
-        "family: row 8 12,575 300x48",
-        "family: row 9 12,628 300x48",
-        "family: row 10 12,681 300x48",
-        "family: row 11 12,734 300x48",
-        "family: row 12 12,787 300x48",
-        "family: row 13 12,840 300x1",
         "ability bar 760,849 400x167",
         "journal button 1319,1022 104x44",
         "map buttons 1575,1022 331x44",
@@ -8971,13 +8942,10 @@
         "family: row 2 12,257 300x48",
         "family: row 3 12,310 300x48",
         "family: row 4 12,363 300x48",
-        "family: row 5 12,416 300x48",
-        "family: row 6 12,469 300x48",
-        "family: row 7 12,522 300x7",
         "ability bar 483,537 400x167",
-        "journal button 678,710 104x44",
-        "map buttons 934,710 418x44",
-        "sound button 624,710 46x44",
+        "journal button 674,710 104x44",
+        "map buttons 930,710 422x44",
+        "sound button 620,710 46x44",
         "map framing 12,745 147x17",
         "solo controls 1187,12 167x34",
         "wagon load 734,64 620x457"
@@ -9013,11 +8981,10 @@
         "family: row 2 12,257 300x48",
         "family: row 3 12,310 300x48",
         "family: row 4 12,363 300x48",
-        "family: row 5 12,416 300x2",
         "ability bar 483,426 400x167",
-        "journal button 678,599 104x44",
-        "map buttons 934,599 418x44",
-        "sound button 624,599 46x44",
+        "journal button 674,599 104x44",
+        "map buttons 930,599 422x44",
+        "sound button 620,599 46x44",
         "map framing 12,634 147x17",
         "solo controls 1187,12 167x34",
         "wagon load 734,64 620x346"
@@ -9053,13 +9020,10 @@
         "family: row 2 12,257 300x48",
         "family: row 3 12,310 300x48",
         "family: row 4 12,363 300x48",
-        "family: row 5 12,416 300x48",
-        "family: row 6 12,469 300x48",
-        "family: row 7 12,522 300x39",
         "ability bar 440,569 400x167",
-        "journal button 592,742 104x44",
-        "map buttons 848,742 418x44",
-        "sound button 538,742 46x44",
+        "journal button 588,742 104x44",
+        "map buttons 844,742 422x44",
+        "sound button 534,742 46x44",
         "map framing 12,777 147x17",
         "solo controls 1101,12 167x34",
         "wagon load 648,64 620x489"
@@ -9095,11 +9059,10 @@
         "family: row 2 12,257 300x48",
         "family: row 3 12,310 300x48",
         "family: row 4 12,363 300x48",
-        "family: row 5 12,416 300x34",
         "ability bar 440,458 400x167",
-        "journal button 592,631 104x44",
-        "map buttons 848,631 418x44",
-        "sound button 538,631 46x44",
+        "journal button 588,631 104x44",
+        "map buttons 844,631 422x44",
+        "sound button 534,631 46x44",
         "map framing 12,666 147x17",
         "solo controls 1101,12 167x34",
         "wagon load 648,64 620x378"
@@ -9135,9 +9098,9 @@
         "family: row 2 12,257 300x48",
         "family: row 3 12,310 300x48",
         "ability bar 312,369 400x167",
-        "journal button 336,542 104x44",
-        "map buttons 592,542 418x44",
-        "sound button 282,542 46x44",
+        "journal button 332,542 104x44",
+        "map buttons 588,542 422x44",
+        "sound button 278,542 46x44",
         "map framing 12,577 147x17",
         "solo controls 845,12 167x34",
         "wagon load 472,64 540x289"
@@ -9173,19 +9136,10 @@
         "family: row 2 12,257 300x48",
         "family: row 3 12,310 300x48",
         "family: row 4 12,363 300x48",
-        "family: row 5 12,416 300x48",
-        "family: row 6 12,469 300x48",
-        "family: row 7 12,522 300x48",
-        "family: row 8 12,575 300x48",
-        "family: row 9 12,628 300x48",
-        "family: row 10 12,681 300x48",
-        "family: row 11 12,734 300x48",
-        "family: row 12 12,787 300x48",
-        "family: row 13 12,840 300x1",
         "ability bar 760,849 400x167",
-        "journal button 1232,1022 104x44",
-        "map buttons 1488,1022 418x44",
-        "sound button 1178,1022 46x44",
+        "journal button 1228,1022 104x44",
+        "map buttons 1484,1022 422x44",
+        "sound button 1174,1022 46x44",
         "map framing 12,1057 147x17",
         "solo controls 1741,12 167x34",
         "wagon load 1288,64 620x934"

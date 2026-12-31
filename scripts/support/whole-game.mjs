@@ -14,6 +14,7 @@ import { tooYoung } from '../../sim/family.mjs';
 import { actingId } from '../../sim/acting.mjs';
 import { sendTheWay } from './going.mjs';
 import { nobodyLeft } from '../../sim/ending.mjs';
+import { openLeaving, chooseNearest, leavingWords } from './leaving.mjs';
 
 /**
  * Wait for a condition while the class runs, failing if the world stops advancing for `stallMs` while it says it is running.
@@ -346,15 +347,16 @@ export async function playWholeGame(ctx) {
       const attention = student.locator(`[data-attention="${answering}"]`);
       await attention.waitFor({ state: 'visible', timeout: 30000 });
       await attention.click({ force: true });
-      await student.locator('#selection-flight [data-action="flee"]').waitFor({ state: 'visible', timeout: 15000 })
+      await openLeaving(student, 15000)
         .catch(async error => { throw new Error(`the order to leave's card did not open from ${answering}'s "!": ${JSON.stringify(await stateOf(answering))} (${error.message.split('\n')[0]})`); });
-      const card = (await student.locator('#selection-flight').innerText()).replace(/\s+/g, ' ').trim();
+      const card = await leavingWords(student);
       assert.match(card, /told to leave/);
-      assert.ok(await student.locator('#selection-flight [data-action="flight-stay"]').count(), 'the card has no way to say the family stays');
+      assert.ok(await student.locator('#leaving [data-action="flight-stay"]').count(), 'the card has no way to say the family stays');
       const have = projectWorld(world(), 'hh-1', 'student', { includeMap: false }).flight;
-      await student.locator('#selection-flight .flight-amount[data-take="food"]').fill(String(Math.min(have.have.food, Math.floor(have.room / have.space.food))));
-      await student.locator('#selection-flight [data-action="flee"]').click();
-      await student.locator('#selection-flight [data-action="flee"]', { hasText: 'Confirm' }).click();
+      await student.locator('#leaving .flight-amount[data-take="food"]').fill(String(Math.min(have.have.food, Math.floor(have.room / have.space.food))));
+      await chooseNearest(student);
+      await student.locator('#leaving [data-action="flee"]').click();
+      await student.locator('#leaving [data-action="flee"]', { hasText: 'Confirm' }).click();
       await student.waitForFunction(() => window.__snapshot?.world.flight?.status === 'fled', null, { timeout: 15000 })
         .catch(async error => { throw new Error(`the family did not leave: ${JSON.stringify({ flight: household().flight?.status, food: household().resources?.food, said: await student.locator('#error').innerText().catch(() => ''), people: household().members.map(id => { const one = world().entities[id]; return `${one.name}:${one.health?.condition}${one.hunger ? `:${one.hunger.stage}` : ''}`; }) })} (${error.message.split('\n')[0]})`); });
       measured.flight = { answeredBy: answering, refuge: household().flight.refuge, card: card.slice(0, 160) };

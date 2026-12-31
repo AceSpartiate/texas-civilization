@@ -23,6 +23,7 @@ import { meetFamily } from './support/meet-family.mjs';
 // a proof that presses somebody's icon chooses them first, as a student does. Ten proofs were given this on 2026-09-21;
 // this one presses "Hunt from the camp" on a row that is not the main person's and was not among them.
 import { asMain } from './support/main-person.mjs';
+import { openLeaving, choosePlace } from './support/leaving.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -101,13 +102,13 @@ try {
   const main = household().mainId || household().principalId;
   await student.locator(`[data-attention="${main}"]`).waitFor({ state: 'visible', timeout: 30000 });
   await student.locator(`[data-attention="${main}"]`).click({ force: true });
-  await student.locator('#selection-flight [data-action="flee"]').waitFor({ state: 'visible', timeout: 15000 });
+  await openLeaving(student, 15000);
   // Fifty of the sixty: the family has eaten since the morning, and the house is asked for whole amounts it still has.
-  await student.locator('#selection-flight .flight-amount[data-take="food"]').fill('50');
-  await student.locator('#selection-flight .flight-amount[data-take="powder"]').fill('4');
-  await student.locator('#flight-refuge').selectOption('san-felipe');
-  await student.locator('#selection-flight [data-action="flee"]').click();
-  await student.locator('#selection-flight [data-action="flee"]', { hasText: 'Confirm' }).click();
+  await student.locator('#leaving .flight-amount[data-take="food"]').fill('50');
+  await student.locator('#leaving .flight-amount[data-take="powder"]').fill('4');
+  await choosePlace(student, 'san-felipe');
+  await student.locator('#leaving [data-action="flee"]').click();
+  await student.locator('#leaving [data-action="flee"]', { hasText: 'Confirm' }).click();
   await student.waitForFunction(() => window.__snapshot?.world.flight?.status === 'fled', null, { timeout: 15000 });
   observed.ordered.fledAt = world().tick;
   app.setPace(1500);

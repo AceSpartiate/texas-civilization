@@ -48,6 +48,7 @@
 import { CHORES, beginChore, choreAvailability, choresFor, homeWork, quickestForChore, workOf } from './chores.mjs';
 import { customKeepers, customOf } from './custom.mjs';
 import { sexOf } from './family.mjs';
+import { roadAutoOff, withFamilyOnRoad } from './auto-road.mjs';
 import { barePlots, plotsOf, ripePlots } from './fields.mjs';
 import { houseWaitsForLogs } from './houses.mjs';
 import { plotWorkRefusal } from './survey.mjs';
@@ -112,7 +113,6 @@ export const REPEATED = Object.freeze([
 ]);
 /** The milking work where the family is now: the road's while it is on the road with its cow, the home's otherwise. */
 const MILK_HERE = Object.freeze({ home: 'milk-cow', road: 'milk-road' });
-const onTheRoad = household => Boolean(household.flight) && ['fled', 'refuged', 'returning'].includes(household.flight.status);
 /** Work sent to a place chosen on the map, which a student presses the map for and cannot give to wait for (`waitingWork`). */
 const ON_MAP = Object.freeze(['hunt-land', 'clear-plot', 'fence-plot']);
 /** Work on a plot: taken up again on the plot it was given, and then the next nearest the house (`plotFor`, `FIC-GONZ-905`). */
@@ -376,14 +376,10 @@ function takeUp(world, household, id, { beginTravel, modeAvailability }) {
     if (chore) { try { beginChore(world, household, person, chore, { beginTravel, modeAvailability }); } catch { /* refused: nothing to do today */ } }
     return;
   }
-  // Milking on the road (owner, 2026-10-02; sim/milking.mjs): the one work auto takes up away from home, with the family on its
-  // road and its cow - whichever of the two milking orders was given - when it can be done, and nothing meanwhile.
-  if (['milk-cow', 'milk-road'].includes(person.order?.chore) && onTheRoad(household)) {
-    if (!person.chore && choreAvailability(world, household, person, MILK_HERE.road).can) {
-      try { beginChore(world, household, person, MILK_HERE.road, { beginTravel, modeAvailability }); } catch { /* not now */ }
-    }
-    return;
-  }
+  // Come up with the family on the road east still on auto - from town, or from the army - the switch goes off there as it did for
+  // the rest (owner, 2026-12-30: "Turn it off and say so"; sim/auto-road.mjs). Until then the one work auto did on the road was
+  // the milking (owner, 2026-10-02); it is the student's to order there now, like all the rest.
+  if (withFamilyOnRoad(household, person)) { if (!household.absent) roadAutoOff(world, household, [person]); return; }
   // Called away - a call, the march, an errand, the army, the family on the road east - or at other work: paused, and
   // taken up again the tick they are home and free.
   if (!person.order || !homeAndFree(household, person)) return;

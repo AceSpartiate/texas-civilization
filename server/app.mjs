@@ -185,6 +185,8 @@ const files = new Map([
   ['/light.js', ['../public/light.js', 'text/javascript']],
   // "First days", the new student's checklist (docs/FIRST_DAYS.md): its words and what each item points at. The ticks are the world's.
   ['/first-days.js', ['../public/first-days.js', 'text/javascript']],
+  // Going east: pack, choose a place, check and go (docs/SCRAPE.md §22).
+  ['/leaving.js', ['../public/leaving.js', 'text/javascript']],
   // Tips at first meeting (owner, 2026-09-28; public/tips.js): the words, and when each thing has first appeared. Decides nothing.
   ['/tips.js', ['../public/tips.js', 'text/javascript']],
   // The short bar and "More" (owner, 2026-10-09; public/short-bar.js): which of a person's works wait behind one press. Decides nothing.

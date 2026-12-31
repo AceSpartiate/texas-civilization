@@ -25,6 +25,7 @@ import { meetFamily } from './support/meet-family.mjs';
 import { asMain } from './support/main-person.mjs';
 
 import { keepMoreOpen } from './support/short-bar.mjs';
+import { openLeaving, chooseNearest } from './support/leaving.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
@@ -361,12 +362,13 @@ try {
   // Leave, from the "!" and the card, as the Scrape proof does.
   const mainId = roadApp.state.world.households['hh-1'].mainId || roadApp.state.world.households['hh-1'].principalId;
   await road.locator(`[data-attention="${mainId}"]`).click({ force: true });
-  await road.locator('#selection-flight [data-action="flee"]').waitFor({ state: 'visible', timeout: 15000 });
+  await openLeaving(road, 15000);
   const room = await road.evaluate(() => window.__snapshot.world.flight.room);
-  await road.locator('#selection-flight .flight-amount[data-take="food"]').fill(String(Math.min(40, Math.floor(room / 0.25))));
-  for (const good of ['seed', 'cotton', 'powder']) { const box = road.locator(`#selection-flight .flight-amount[data-take="${good}"]`); if (await box.count()) await box.fill('0'); }
-  await road.locator('#selection-flight [data-action="flee"]').click();
-  await road.locator('#selection-flight [data-action="flee"]', { hasText: 'Confirm' }).click();
+  await road.locator('#leaving .flight-amount[data-take="food"]').fill(String(Math.min(40, Math.floor(room / 0.25))));
+  for (const good of ['seed', 'cotton', 'powder']) { const box = road.locator(`#leaving .flight-amount[data-take="${good}"]`); if (await box.count()) await box.fill('0'); }
+  await chooseNearest(road);
+  await road.locator('#leaving [data-action="flee"]').click();
+  await road.locator('#leaving [data-action="flee"]', { hasText: 'Confirm' }).click();
   await road.waitForFunction(() => window.__snapshot?.world.flight?.status === 'fled', null, { timeout: 20000 });
   const flight = roadApp.state.world.households['hh-1'].flight;
   assert.ok(flight.cache && Object.values(flight.cache).some(amount => amount > 0), `nothing was hidden when the family left: ${JSON.stringify(flight)}`);

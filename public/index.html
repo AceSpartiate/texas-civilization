@@ -468,6 +468,11 @@
          shut and which is quickest are the server's (`/api/ways`, sim/going.mjs); public/going.js draws them and sends the
          one order with the way chosen. Enter sends them; Escape sends nobody. -->
     <!-- Auto pressed for somebody with no work to repeat (public/auto-ask.js, 2026-12-28): the job first, then the switch. -->
+    <!-- Going east, in three steps: pack, choose a place, check and go (docs/SCRAPE.md §22, public/leaving.js). -->
+    <div id="leaving" hidden role="dialog" aria-labelledby="leaving-title">
+      <div id="leaving-head"><span id="leaving-title">Going east</span><span id="leaving-time" role="timer" hidden></span><button type="button" id="leaving-close" aria-label="Close, and decide later">×</button></div>
+      <div id="leaving-body"></div>
+    </div>
     <div id="auto-ask" hidden role="dialog" aria-labelledby="auto-ask-title">
       <div id="auto-ask-head"><span id="auto-ask-title"></span><button type="button" id="auto-ask-close" aria-label="Close, and leave auto off">×</button></div>
       <p class="ask-text">They do it over and over until you change it.</p>

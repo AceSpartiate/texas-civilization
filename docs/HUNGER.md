@@ -302,7 +302,7 @@ The owner answered §10's four questions on 2026-10-02 (`FIC-GONZ-1070`'s amendm
 2. **Milk from the family's own cow** - *"yes, but make it a chore that kids can do. on the road it can be done by adults and set to
    auto."* Built: **Milk the cow** (sim/milking.mjs, docs/STOCK.md §9, `FIC-GONZ-1073`). It is a work somebody does, not food that
    arrives by itself: once a day a cow, by a child of seven or more or a grown person, 0.35 food at home and 0.2 on the road east, and
-   it may be set to auto. The road cow, which gave her 0.2 by herself since 2026-09-27, now has to be milked; the families the director
+   it may be set to auto at home (on the road until 2026-12-30, when auto was turned off there: docs/SCRAPE.md §22). The road cow, which gave her 0.2 by herself since 2026-09-27, now has to be milked; the families the director
    runs are not milked (so the director's families on the road have 0.2 a day less than before).
 3. **Cotton seed** - one bale kept for three seed: **as built.**
 4. **The trip limit** - a haul a day per person on a trip of several days: **as built.**

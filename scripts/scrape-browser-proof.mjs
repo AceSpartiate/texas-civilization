@@ -19,6 +19,7 @@ import { rollFamily, stepWorld } from '../sim/world.mjs';
 import { beginSecondPeriod, beginThirdPeriod } from '../sim/periods.mjs';
 import { flightRoom } from '../sim/scrape.mjs';
 import { meetFamily } from './support/meet-family.mjs';
+import { openLeaving, choosePlace, leavingWords } from './support/leaving.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -76,8 +77,8 @@ try {
   const attention = student.locator(`[data-attention="${main}"]`);
   await attention.waitFor({ state: 'visible', timeout: 30000 });
   await attention.click({ force: true });
-  await student.locator('#selection-flight [data-action="flee"]').waitFor({ state: 'visible', timeout: 15000 });
-  observed.card = (await student.locator('#selection-flight').innerText()).replace(/\s+/g, ' ').trim();
+  await openLeaving(student, 15000);
+  observed.card = await leavingWords(student);
   assert.match(observed.card, /told to leave for the east/);
   // The room of what the family has at home to carry it (sim/scrape.mjs `flightRoom`): a wagon's 20, a cart's 15 or the wagons'
   // together, since a family's means give it a cart or more wagons (sim/means.mjs, 2026-09-25).
@@ -88,40 +89,47 @@ try {
   // The card opens loaded (design audit 2026-09-28 B7): the packing a family deciding alone takes, food first, for the nearest
   // refuge east - never every box at 0, which two presses sent east with nothing.
   const packed = await student.evaluate(() => window.__snapshot.world.flight.packed);
-  const boxes = await student.locator('#selection-flight .flight-amount').evaluateAll(inputs => Object.fromEntries(inputs.map(input => [input.dataset.take, Number(input.value)])));
+  const boxes = await student.locator('#leaving .flight-amount').evaluateAll(inputs => Object.fromEntries(inputs.map(input => [input.dataset.take, Number(input.value)])));
   assert.ok(packed?.take?.food > 0, `the server sent no load with food in it: ${JSON.stringify(packed)}`);
   assert.deepEqual(boxes, packed.take, 'the card did not open on the server\'s packing');
-  assert.equal(await student.locator('#flight-refuge').inputValue(), packed.refuge, 'the card did not open on the nearest refuge');
+  // No place is chosen for the student, and the family cannot go until one is (2026-12-30: the drop-down opened on San Felipe, which burns).
+  assert.equal(await student.locator('#leaving .leaving-place[aria-pressed="true"]').count(), 0, 'a place was chosen for the student');
+  assert.equal(await student.locator('#leaving [data-action="flee"]').isDisabled(), true, 'the family could go with no place chosen');
+  observed.places = await student.locator('#leaving .leaving-place').evaluateAll(cards => cards.map(card => card.innerText.replace(/\s+/g, ' ')));
+  assert.ok(observed.places.length >= 1 && observed.places.length <= 4 && observed.places.every(text => /\d+ miles · .*days?/.test(text)), `the places do not say how far and how long: ${JSON.stringify(observed.places)}`);
+  await choosePlace(student, packed.refuge);
+  observed.food = await student.locator('#leaving-food').innerText();
+  assert.match(observed.food, /This food lasts about \d+ days?\. The trip may take /, `the panel does not set the food beside the road: ${observed.food}`);
   observed.opened = { boxes, refuge: packed.refuge, room: await student.locator('#flight-room').textContent() };
   ok(`the card opens loaded as a family deciding alone packs: ${JSON.stringify(boxes)} for ${packed.refuge} (${observed.opened.room})`);
   // Emptied, a double press does not send the family east with nothing: it is asked in its own words and waits for a second thought.
-  for (const good of Object.keys(boxes)) await student.locator(`#selection-flight .flight-amount[data-take="${good}"]`).fill('0');
+  for (const good of Object.keys(boxes)) await student.locator(`#leaving .flight-amount[data-take="${good}"]`).fill('0');
   assert.match(await student.locator('#flight-room').textContent(), /Nothing is loaded/);
-  await student.locator('#selection-flight [data-action="flee"]').dblclick();
+  await student.locator('#leaving [data-action="flee"]').dblclick();
   await student.waitForTimeout(1500);
   assert.equal(app.state.world.households['hh-1'].flight.status, 'ordered', 'a double press sent the family east with nothing');
-  observed.emptyConfirm = await student.locator('#selection-flight [data-action="flee"]').textContent();
+  observed.emptyConfirm = await student.locator('#leaving [data-action="flee"]').textContent();
   assert.equal(observed.emptyConfirm, 'Confirm: leave with nothing');
   ok(`emptied, a double press on Leave does not go: the button asks "${observed.emptyConfirm}" and the family is still at home`);
 
   // Load the wagon and choose where to make for; too much is said to be too much.
-  await student.locator('#selection-flight .flight-amount[data-take="food"]').fill('60');
-  await student.locator('#selection-flight .flight-amount[data-take="seed"]').fill('4');
-  await student.locator('#selection-flight .flight-amount[data-take="cotton"]').fill('6');
+  await student.locator('#leaving .flight-amount[data-take="food"]').fill('60');
+  await student.locator('#leaving .flight-amount[data-take="seed"]').fill('4');
+  await student.locator('#leaving .flight-amount[data-take="cotton"]').fill('6');
   observed.over = await student.locator('#flight-room').evaluate(one => ({ text: one.textContent, over: one.dataset.over }));
   assert.equal(observed.over.over, 'true', 'an overloaded wagon was not marked');
   // As much food as fits beside the seed and the cotton: forty in a wagon, fewer in a cart.
   const fitFood = Math.min(40, Math.floor((room.room - 4 * 1 - 6 * 0.5) / 0.25));
-  await student.locator('#selection-flight .flight-amount[data-take="food"]').fill(String(fitFood));
+  await student.locator('#leaving .flight-amount[data-take="food"]').fill(String(fitFood));
   observed.fits = await student.locator('#flight-room').evaluate(one => ({ text: one.textContent, over: one.dataset.over }));
   assert.equal(observed.fits.over, 'false');
-  const refuge = await student.locator('#flight-refuge').evaluate(select => select.value);
+  const refuge = await student.locator('#leaving .leaving-place[aria-pressed="true"]').getAttribute('data-place');
   ok(`the load is tallied against the room (${observed.over.text} → ${observed.fits.text}); making for ${refuge}`);
 
   // Leaving is asked twice; then the family is on the road and the farm left standing behind it.
-  await student.locator('#selection-flight [data-action="flee"]').click();
+  await student.locator('#leaving [data-action="flee"]').click();
   assert.equal(app.state.world.households['hh-1'].flight.status, 'ordered', 'one press sent the family');
-  await student.locator('#selection-flight [data-action="flee"]', { hasText: 'Confirm' }).click();
+  await student.locator('#leaving [data-action="flee"]', { hasText: 'Confirm' }).click();
   await student.waitForFunction(() => window.__snapshot?.world.flight?.status === 'fled', null, { timeout: 15000 });
   const household = app.state.world.households['hh-1'];
   assert.deepEqual({ food: household.resources.food, seed: household.resources.seed, cotton: household.resources.cotton }, { food: fitFood, seed: 4, cotton: 6 });

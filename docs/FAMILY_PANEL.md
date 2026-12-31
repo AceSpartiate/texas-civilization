@@ -1595,7 +1595,7 @@ Two owner decisions of the same day, both about pressing a face on the column no
 
 ### Warn, then allow (the design audit's B11)
 
-On the flight east a main person **on auto answers the order to leave and the soldiers' ¡Alto! themselves** (sim/auto.mjs
+*(Since 2026-12-30 nobody is on auto on the road: docs/SCRAPE.md §22. What follows holds for the order to leave.)* On the flight east a main person **on auto answers the order to leave and the soldiers' ¡Alto! themselves** (sim/auto.mjs
 `advanceAuto`, sim/pursuit.mjs). The owner chose, of the ways to handle a student making such a person main by their portrait or
 star: **warn, then allow**. They still become the main person, and the page's refusal line (`#error`, where the star's refusals are
 said, held clear of everything by `test:overlap`) says one plain sentence: *"Bernarda is on auto, so she will answer the soldiers

@@ -15,6 +15,7 @@
 import { record } from './events.mjs';
 import { establishTruth, learn, wouldLearn } from './knowledge.mjs';
 import { spotlight } from './host.mjs';
+import { clueWords, columnClue } from './leaving.mjs';
 import { COLUMNS, COLUMN_SIGHT_MILES, SMOKE_HOURS, SMOKE_SIGHT_MILES, clockOf, headAt, timelineOf, townBurnings, wordReached } from './advance.mjs';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -79,7 +80,7 @@ function happenings(world) {
       if (!stop.word || t < stop.minute) continue;
       const place = stop.point || world.map.sites[stop.siteId];
       if (!place) continue;
-      found.push({ topicId: `column:${stop.topic}`, at: { x: place.x, y: place.y }, minute: stop.minute + clock, text: stop.word, claimId: stop.claimId, siteId: stop.siteId || null, classification: 'DOCUMENTED', column });
+      found.push({ topicId: `column:${stop.topic}`, at: { x: place.x, y: place.y }, minute: stop.minute + clock, text: stop.word, claimId: stop.claimId, siteId: stop.siteId || null, classification: 'DOCUMENTED', column, ...(stop.retreat && { retreat: true }) });
     }
   }
   return found;
@@ -119,6 +120,13 @@ export function advanceAdvanceWord(world) {
         : thing.column ? (() => { const head = headAt(world.map, thing.column, t); return head && nearest(eyes, head) <= COLUMN_SIGHT_MILES; })() : false;
       if (seen) learn(world, household.id, thing.topicId, { status: 'confirmed', source: thing.smoke ? 'The smoke, seen from afar' : 'Seen from where the family is', text: thing.text });
       else if (wordReached(world, thing.at, nearestEye(eyes, thing.at), thing.minute)) learn(world, household.id, thing.topicId, { status: 'unconfirmed', source: thing.smoke ? 'People fleeing east' : 'A rider from the west', text: thing.text });
+      else continue;
+      // Still at home, the family is told what the news means for its farm: which way the column was marching (owner, 2026-12-30:
+      // "Safe, with a clue"; sim/leaving.mjs `columnClue`). Not the retreat's, which hunts nobody.
+      if (thing.column && !thing.retreat && (!flight || ['ordered', 'stayed'].includes(flight.status))) {
+        const clue = columnClue(world, household);
+        if (clue) record(world, 'consequence', { householdId: household.id, importance: 2, classification: 'FICTIONAL FOR GAMEPLAY', claimId: 'FIC-GONZ-1254', text: clueWords(clue) });
+      }
     }
   }
 }

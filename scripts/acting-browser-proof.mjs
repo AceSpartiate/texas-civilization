@@ -22,6 +22,7 @@ import { sceneFor } from '../tests/support/scrape-scene.mjs';
 import { houstonCamp } from '../sim/houston.mjs';
 import { chooseSite } from '../sim/homesite.mjs';
 import { meetFamily } from './support/meet-family.mjs';
+import { openLeaving, chooseNearest } from './support/leaving.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -98,7 +99,8 @@ async function run({ tag, prepare, prove }) {
 /** Presses the "!" on this person's row and waits for their card to open at the family's decision. */
 async function openFlight(student, id) {
   await student.locator(`[data-attention="${id}"]`).click({ force: true });
-  await student.locator('#selection-flight').waitFor({ state: 'visible', timeout: 10000 });
+  // The order opens the wide panel (public/leaving.js); the road's questions open on the card.
+  await student.waitForFunction(() => ['#selection-flight', '#leaving'].some(selector => document.querySelector(selector)?.getClientRects().length), null, { timeout: 10000 });
 }
 
 try {
@@ -121,14 +123,15 @@ try {
       observed.servingShown = await student.evaluate(() => ({ mainId: window.__snapshot.world.household.mainId ?? window.__snapshot.world.household.principalId, actingId: window.__snapshot.world.household.actingId }));
       assert.equal(observed.servingShown.actingId, mother.id);
       await openFlight(student, mother.id);
-      await student.locator('#selection-flight [data-action="flee"]').waitFor({ state: 'visible', timeout: 10000 });
+      await openLeaving(student, 10000);
       assert.equal(await student.locator('#selection-name').textContent(), mother.name, 'the card that opened is not the mother\'s');
       await shot(student, 'order-on-mother');
       await noSideways(student, 'the order on the mother\'s card');
       ok(`serving: ${father.name} is with Houston's army; the order to leave is a "!" on ${mother.name}'s row, and opens her card`);
-      await student.locator('#selection-flight [data-action="flee"]').click();
+      await chooseNearest(student);
+      await student.locator('#leaving [data-action="flee"]').click();
       // The Leave button asks to be pressed twice (the page's confirm), as a student does.
-      if (household().flight.status === 'ordered') await student.locator('#selection-flight [data-action="flee"]').click().catch(() => {});
+      if (household().flight.status === 'ordered') await student.locator('#leaving [data-action="flee"]').click().catch(() => {});
       await until(student, 'the family did not leave on the mother\'s word', () => window.__snapshot?.world.flight?.status === 'fled', null, { timeout: 20000 });
       assert.notEqual(father.travel?.purpose, 'flee', 'the father with the army was put on the family\'s road');
       ok(`serving: ${mother.name} gave the order and the family left; ${father.name} stayed with the army`);
@@ -169,14 +172,15 @@ try {
       await until(student, 'the family was never told to leave', () => window.__snapshot?.world.flight?.status === 'ordered', null, { timeout: 60000 });
       await until(student, 'no "!" on the oldest child\'s row', id => { const mark = document.querySelector(`[data-attention="${id}"]`); return mark && !mark.hidden; }, oldest.id, { timeout: 20000 });
       await openFlight(student, oldest.id);
-      await student.locator('#selection-flight [data-action="flee"]').waitFor({ state: 'visible', timeout: 10000 });
+      await openLeaving(student, 10000);
       const card = await student.locator('#selection-flight').textContent();
       assert.match(card, /oldest with the family, with nobody grown here, and answers for it/, 'the card does not say the child answers for the family');
       await shot(student, 'order-on-child');
       await noSideways(student, 'the order on the child\'s card');
       ok(`children: everybody of ten or more taken, the order is a "!" on ${oldest.name}, ${oldest.age}, whose card says the oldest answers for the family`);
-      await student.locator('#selection-flight [data-action="flee"]').click();
-      if (household().flight.status === 'ordered') await student.locator('#selection-flight [data-action="flee"]').click().catch(() => {});
+      await chooseNearest(student);
+      await student.locator('#leaving [data-action="flee"]').click();
+      if (household().flight.status === 'ordered') await student.locator('#leaving [data-action="flee"]').click().catch(() => {});
       await until(student, 'the children did not leave on the oldest one\'s word', () => window.__snapshot?.world.flight?.status === 'fled', null, { timeout: 20000 });
       ok(`children: ${oldest.name} gave the order to leave, and the children set out`);
 

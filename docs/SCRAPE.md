@@ -631,3 +631,46 @@ Asked with the report of §18-§20; the owner answered each on 2026-09-30. Claim
    count, nor goods the road or a column took, nor anything of a family that stayed. The ending says it in its own line and in the
    sum (*"Bringing the chest, the spinning wheel and the bedding home through the Scrape counts 1 glory, which is in the glory
    below."*). One glory is the smallest award the ending has: the weight of one gift of supplies, and far under any fight.
+
+## 22. Going east, clear and fair — owner-decided 2026-12-30
+
+The second full study of the game (2026-12-30) played 22 flights and found that the hardest choice of the war was made blind: the card
+was a narrow slip with every box in one column, opened on San Felipe (the nearest town, and one the war burns), and said nothing of how
+long the road was or how long the food would last; the wagon could be in town with the father and the family would go on foot without a
+word; and a family whose people were on auto walked east finding no food, because everything auto repeats is work at the farm. Owner:
+*"I like all eight of your suggestions"*, and of two questions: Auto on the road, *"Turn it off and say so"*; a family that stays home far
+from the armies, *"Safe, with a clue"*.
+
+**The panel** (`public/leaving.js`, `#leaving`). The "!" of the order opens it, and so does *Pack and choose a place* on the card. Three
+steps side by side on a Chromebook: **1. Pack** (the load and its room), **2. Choose a place**, **3. Check, then go**. While it is open the
+tips, the first days, the messages and the card stand aside.
+
+- **No place is chosen for the student.** *Leave for the east* cannot be pressed until one is. Up to four places are shown, nearest first,
+  each with its miles by road, its days, its rivers and one line on what it is (`PLACE_NOTES`, `FIC-GONZ-1253`); any others are in the list
+  below. A place touched on the map is taken too. A family nobody plays, or whose time runs out, packs and goes as before (`packFlight`).
+- **The days** (`tripDays`): 6.5 to 14 miles a day with a wagon, 14 to 21 on foot, and three quarters of a day for each river. Measured on
+  the study's flights: wagons 6.6 to 16 less their rivers, walkers 20 to 21. All but the fastest fall inside what is said; the slow end is what the
+  food is judged by, so a family told *"That is enough"* has enough.
+- **The food beside the road** (`foodCheck`): green when it lasts the longest trip, amber when only the shortest, red when neither, with
+  what the family's coin could buy on the way. Powder left behind is said too, since nobody can hunt without it.
+- **Who and what is away** (`awayFor`): a wagon in town and with whom, that the family would go on foot without it, anybody who would have
+  to follow, and anybody with the army.
+- **Beside *Stay*, the clue** (`columnClue`): the last the family heard of a Mexican column, where, how far, which way it was marching, and
+  whether that way comes close to this farm. It is made from the family's own knowledge and nothing else: a rumour is not used, a column
+  nobody told it of is not named, and it never says whether this farm is one that burns. The same words come to a family still at home as
+  each news of a column reaches it (`FIC-GONZ-1254`). *Armies can turn* ends each one.
+
+**Auto is off on the road** (`sim/auto-road.mjs`, `FIC-GONZ-1255`). Whoever leaves with the family goes off auto, the family is told once who,
+the switch is greyed and says why, and nobody with the family can be put on auto until it is home. So the milking on the road is the
+student's to order (it had been auto's since 2026-10-02), and every question on the road is asked. A man away with the army keeps his switch. The order to leave
+itself is still answered at once by a main person on auto, as before.
+
+**Food on the road.** At three days of food left the family is told, once, what can be done (`FOOD_WARN_DAYS`; again only after it has been
+back over six). The road card always says how many days are left. One buying among the camped families now lays in up to ten days of
+food, or all the coin can buy (`CAMP_BUY_DAYS`); it was one real, two food, a trip. Nothing here feeds a family by itself: it can still starve.
+
+Proof: `tests/leaving.test.mjs` (10), `npm run test:leaving` (the panel at 1366x633, 1366x768, 1280x600 and 1024x600), each fault caught by
+`npm run test:leaving-injections`. Same computer only: not tried on a real Chromebook or in a class.
+
+`ceiling:` the clue reads a column's next halt from its real path, so it is always right about the next leg; if students learn to trust it
+completely, let some reports give an old heading.
