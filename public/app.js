@@ -6575,8 +6575,8 @@ function renderFamilyPanel(world) {
     const about = [entity.name, `${role}${age}`, HUNGER_WORDS[hunger], ...(entity.marks || []), entity.hadMeasles && 'has had the measles'].filter(Boolean).join(' · ');
     if (row.portrait.title !== about) row.portrait.title = about;
     row.portrait.setAttribute('aria-pressed', String(bar));
-    // No star on a child under ten: they cannot be the main person (`tooYoung`), and theirs did nothing but say so (found by playing, 2026-12-31).
-    const starless = !focused && Number.isFinite(entity.age) && entity.age < 10;
+    // No star on a child under ten, the dead or a prisoner: they cannot be the main person, and theirs did nothing but say so (found by playing, 2026-12-31).
+    const starless = !focused && !canLead;
     if (row.focus.hidden !== starless) row.focus.hidden = starless;
     const focusLabel = focused ? `Go back to ${entity.name}, your main person` : `Make ${entity.name} your main person`;
     if (row.focus.getAttribute('aria-label') !== focusLabel) { row.focus.setAttribute('aria-label', focusLabel); row.focus.title = focusLabel; setText(row.focus.querySelector('.panel-mark-text'), focused ? '★' : '☆'); row.focus.setAttribute('aria-pressed', String(focused)); }
@@ -6685,7 +6685,7 @@ function renderFamilyPanel(world) {
     // same line of ten `canLead` reads above.
     // Since 2026-09-26 a child of two or more has automation of their own (sim/childhood.mjs, owner: "yes, kids should be able to
     // be automated. no, it shouldn't go forever"); an infant has nothing it could choose, and has no switch.
-    const noSwitch = Boolean((reason && /too young/.test(reason) && !(entity.age >= 2)) || entity.age < 2);
+    const noSwitch = Boolean((reason && /too young/.test(reason) && !(entity.age >= 2)) || entity.age < 2 || goneWord(entity));
     if (row.auto.hidden !== noSwitch) row.auto.hidden = noSwitch;
     // Idle: nothing to do and something could be given them. Everybody else on the panel is visibly at something (a glow).
     const idle = isIdle(entity, icons, { withArmy: army.has(id), dark: Boolean(world.dark) });

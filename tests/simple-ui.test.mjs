@@ -163,3 +163,9 @@ test('a box for the house or a plot gives way to what asks with the clock runnin
   assert.match(css, /#military-notice\[data-urgent=true\]:not\(\[hidden\]\) #military-toggle\[aria-expanded=true\]\) #house-placement\{visibility:hidden\}/);
   assert.match(page, /if \(goneFromLand\(world\) && \(housePlacement \|\| housePlanOpen \|\| surveyFor\)\) putAwayPlacing\(\{ plot: true \}\);/);
 });
+test('no star and no Auto on somebody dead or taken, who cannot be asked for either', () => {
+  const page = source('../public/app.js');
+  assert.match(page, /const starless = !focused && !canLead;/);
+  assert.match(page, /const canLead = !\(entity\.age < 10\) && !\['dead', 'captured'\]/);
+  assert.match(page, /const noSwitch = [^;]*\|\| goneWord\(entity\)\);/);
+});

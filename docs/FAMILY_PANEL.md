@@ -2391,7 +2391,7 @@ Checks: `npm run test:clear-screen` (three sizes, names shown and hidden), `test
 
 ## Amendment, 2026-12-31 — what a child pressing at random found
 
-`scratch` robots pressed every button on a student's page at random through the autumn, the winter and the Scrape, with the contrast of every word
+Robots pressed every button on a student's page at random through the autumn, the winter and the Scrape, with the contrast of every word
 measured under the pointer. No page error in over 4,000 presses. What they did find, all fixed:
 
 - **One question, once.** What the road or the order to leave asks was on the person's card with its answers *and* in the message beside it. The
@@ -2409,3 +2409,7 @@ measured under the pointer. No page error in over 4,000 presses. What they did f
 - **The room shows its shelf.** The picture of a room filled the panel on a Chromebook, and what may be set out in it was below the fold; the room is
   drawn smaller so the shelf stands under it (`TRAY_ROOM`, `public/interior.js`). The room closes when the family leaves its land.
 - **An army is named once.** The auxiliary volunteers for the war and for the year stand at one place and were written twice, one over the other.
+- **No star and no Auto on the dead or a prisoner**, who cannot be asked for either.
+
+The random child is a check of its own now: `npm run test:random-child` (`scripts/random-child-browser-proof.mjs`), through the autumn and the Scrape. It was
+seen failing with the old hover colour put back and with a fault thrown inside `advanceAuto`.
