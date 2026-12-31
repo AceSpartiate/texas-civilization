@@ -1316,6 +1316,8 @@ with a played family and still after he falls; the Host told through Gonzales an
 
 ### 16.3 More and more dramatic smoke (`FIC-GONZ-1051`, amended)
 
+> **How the smoke is laid over the men is replaced by §20** (2026-12-30): thick behind them, thin over them, no clearings.
+
 - **Each shot throws a plume** out of the muzzle the way the piece points, a jet that slows as it billows and rises, bigger than
   the man who fired it (up to seven figure heights; a gun's eleven).
 - **Each volley rolls out a wall** along the rank: its men's smoke feeds banks drawn as five lobes strung along the line.
@@ -1396,6 +1398,8 @@ Picture: `docs/evidence/battle-see/smoke-direction-before.png` and `-after.png` 
 page's own renderer and sheets in a real browser).
 
 ### 17.2 The fight seen (`FIC-GONZ-1052`, amended)
+
+> **How the smoke is laid over the men is replaced by §20** (2026-12-30): thick behind them, thin over them, no clearings.
 
 **What made it hard to see** (screenshots of Gonzales, Coleto and the Alamo on the Host's page at 1366x768 and a student's at 1366x768
 and 1024x600, `scripts/battle-see-shots.mjs`, before: `docs/evidence/battle-see/before/`):
@@ -1499,3 +1503,23 @@ Asked by multiple choice, three of the things §17.2 and the scaling pass left f
 
 Proof: tests/battle-cinema, beast-scale and battle-alamo-view (each seen failing with its number put back); `npm run test:battle-cinema` photographs the nearer
 field (docs/evidence/battle-cinema/2-field-nearer.png). Same computer only.
+
+## 20. The men stand in their smoke (2026-12-30, group 2 of the owner's eight)
+
+The study of 2026-12-30 found the fights hard to see: white discs of smoke set out on a grid, round holes cut in them at every man, and smoke
+bright white on a dark field. The owner: *"I like all eight of your suggestions."*
+
+- **Behind them thick, over them thin** (`smokeUnder`, `smokeOver`, `SMOKE_VEIL`). All of the smoke is drawn once a frame into one layer. It is laid on
+  the ground before anybody in the fight is drawn (public/app.js, before its own people), and again over them at a third of its strength. A man
+  is always seen, and always in the smoke. It takes the place of the clearings and the thinning of §16.3 and §17.2 (`MEN_THIN`,
+  `PLUME_OVER_MAN`), and the silhouette pass §17.2 left as the way out is not needed.
+- **Torn wisps, not discs** (public/smoke-wisps.js). Six pictures made once from noise, lit from above. Each bank is five to eight of them, dealt
+  a little out of place and stirring slowly. Where they lie over one another the smoke is as thick as it was; where one lies alone the
+  ground shows through.
+- **As dark as the hour.** The smoke on the ground has the night laid over it with the field. The smoke over the men is darkened by the same hour.
+- The build-up, the drift, the walls along a rank, the gun's column, the lingering and the still haze for less motion are unchanged
+  (`FIC-GONZ-1051`).
+- **The camera slides the ground** instead of drawing it again (docs/PERFORMANCE_RENDER.md, "Slid, not drawn again").
+
+Proof: tests/battle-see.test.mjs and tests/battle-smoke.test.mjs, injections in scripts/battle-see-injections.mjs. Before and after:
+`docs/evidence/battle-see/smoke-before/` and `smoke-after/`. Same computer, headless Chrome: never a Chromebook, a projector or a classroom.

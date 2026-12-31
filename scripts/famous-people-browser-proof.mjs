@@ -138,10 +138,10 @@ const mapFrames = (page, ms = 5000) => page.evaluate(async ms => {
   const first = draws.filter(one => one.ground || one.firstSheets), steady = draws.filter(one => !one.ground && !one.firstSheets);
   const worst = first.reduce((a, b) => (!a || b.ms > a.ms ? b : a), null);
   const how = {};
-  // A page that has only just opened may draw a frame or two before their sheets land (a quarter of a second, 2026-12-29): what is
-  // drawn after the first second with them on it is what is held to.
-  const met = draws.find(one => one.famous.length)?.at ?? 0;
-  for (const one of draws) for (const [id, drawn] of one.famous) if (drawn !== 'mini' || one.at > met + 1000) (how[id] ||= new Set()).add(drawn);
+  // Before a person's own sheet lands they stand as a mini figure, for as long as the sheet takes on this computer now (a fixed second
+  // failed on a busy one, 2026-12-30). Held to: their own art comes within the watch, and once it has, never a mini again.
+  for (const one of draws) for (const [id, drawn] of one.famous) if (drawn !== 'mini' || how[id]) (how[id] ||= new Set()).add(drawn);
+  for (const one of draws) for (const [id, drawn] of one.famous) how[id] ||= new Set([drawn]);
   return {
     withFamous: stat(steady.filter(one => one.famous.length)), without: stat(steady.filter(one => !one.famous.length)),
     firstDraws: {

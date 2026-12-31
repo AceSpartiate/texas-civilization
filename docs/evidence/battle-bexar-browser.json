@@ -1,23 +1,23 @@
 {
   "record": "battle-bexar-browser",
-  "date": "2026-10-27",
-  "browser": "156.0.8078.47",
+  "date": "2026-12-30",
+  "browser": "159.0.8154.113",
   "environment": "Same computer: a local classroom server and headless Chrome at 1366x768 and 1024x768. Not physical LAN or district acceptance.",
   "note": "The class is played in process to December 3 with hh-1's volunteer in the army, and its seed chosen in process so that man fights from the entry and is wounded at Karnes's door, which a proof can watch; then served live and answered through the page at the Quick pace.",
   "checks": [
     "the family answered the winter-quarters question and Milam's call \"yes\" on its man's own card, by pressing them",
     "the alert \"Into San Antonio\" came in the out before contact, through the man (\"At Hollis's side, a sergeant of the division: \"We go in now,...\"), and Watch put the camera 0.29 miles from the town",
-    "episode 1, the entry: fire and smoke at every one of 8 sampled moments (shots 8 -> 165, 16 through loopholes, 58 from the guns; smoke in view 21-174); groups reserve, johnson, roofs, loops, alamo, trench",
+    "episode 1, the entry: fire and smoke at every one of 8 sampled moments (shots 8 -> 135, 16 through loopholes, 58 from the guns; smoke in view 20-175); groups reserve, johnson, roofs, loops, alamo, trench",
     "the family's man hh-1-thomas walked in from the mill at three with Johnson’s division and is drawn in it, firing: elder-rig-walk-e, elder-rig-load, elder-rig-fire-reload",
     "the Host sees it live (pinned-5), camera battle, focus regional, spotlights bexar-entry:97860",
     "the family with nobody there was sent nothing of the storming - no battle, no alert, no name - before and after a reload",
     "the Host's camera is on the town in the karnes (focus battle), spotlit",
     "his own wound, staged for karnes minute 101175 (\"at the door Karnes broke in\"), was drawn on his family's page at its moment: elder-rig-wounded",
     "episode 2: fire and smoke at 5 moments of Karnes's door; the door broken, the family inside let out unhurt, and Milam down in the yard, named",
-    "episode 3, the Priest's House: fire and smoke at every one of 6 sampled moments (smoke in view 185-187)",
+    "episode 3, the Priest's House: fire and smoke at every one of 6 sampled moments (smoke in view 186-188)",
     "episode 4: the guns stop and a white flag comes to the plaza",
-    "words drawn over the speakers: b-milam, b-go, b-put, b-walled, b-companies, b-names, b-here, b-sound, b-closed, b-cold, b-neill, b-blankets, b-quien, b-armas, b-wall, b-door, b-azoteas, b-roof, command:0, b-knives, b-fuego, command:1, b-alamo, command:2, b-middle, b-loophole, b-vengan, b-getus, b-bar, b-trench, b-letout, b-water, b-sandbags, b-silenced, b-karnes, b-vienen, b-family, b-holdit, b-pouring, b-down, b-johnson, b-navarro, b-wet, b-companies-in, b-rooms, b-hole, b-column, b-six, b-whisper, b-spike, b-block, b-fuego2, b-caballo, b-going, b-condelle, b-bugle, b-call, b-white (Cold enough to freeze the powder. | That’s Neill’s gun. | Drop your blankets here. | ¿Quién vive? | ¡A las armas! | Keep to the wall! | The door - break it in! | ¡A las azoteas!)",
-    "the storming draws in 6.6 ms at its slowest 95th percentile (median at most 4.2 ms)",
+    "words drawn over the speakers: b-milam, b-go, b-put, b-walled, b-companies, b-names, b-here, b-sound, b-closed, b-cold, b-neill, b-blankets, b-quien, b-armas, b-wall, b-door, b-azoteas, b-roof, b-knives, command:0, b-fuego, command:1, b-alamo, b-loophole, b-middle, b-vengan, b-getus, b-bar, b-trench, b-letout, b-water, b-sandbags, b-silenced, b-karnes, b-vienen, b-family, b-holdit, b-pouring, b-down, b-johnson, b-navarro, b-wet, b-companies-in, b-rooms, b-hole, b-column, b-six, b-whisper, b-spike, b-block, b-fuego2, b-caballo, b-going, b-condelle, b-bugle, b-call, b-white (Cold enough to freeze the powder. | That’s Neill’s gun. | Drop your blankets here. | ¿Quién vive? | ¡A las armas! | Keep to the wall! | The door - break it in! | ¡A las azoteas!)",
+    "the storming draws in 8.1 ms at its slowest 95th percentile (median at most 2.8 ms)",
     "the account came through the man (\"What Hollis saw at Béxar\"): what happened, what he did, why it ended so, what comes next - and the journal keeps it",
     "no page errors"
   ],
@@ -42,16 +42,17 @@
         },
         "shotsTotal": 8,
         "shotsBy": {
-          "mexican": 2,
-          "texian": 3
+          "mexican": 3,
+          "texian": 1
         },
         "loopholeShots": 0,
-        "gunShots": 3,
-        "smoke": 21,
-        "smokeInView": 21,
+        "gunShots": 4,
+        "smoke": 20,
+        "smokeInView": 20,
         "bubbles": [
           "Cold enough to freeze the powder.",
-          "That’s Neill’s gun."
+          "That’s Neill’s gun.",
+          "Drop your blankets here."
         ],
         "members": [
           "hh-1-thomas"
@@ -65,9 +66,9 @@
         "whiteFlag": null,
         "civiliansSeen": 0,
         "frameMs": {
-          "last": 2.5,
-          "median": 1.7,
-          "p95": 3.6
+          "last": 2.4,
+          "median": 1.4,
+          "p95": 3.7
         }
       }
     },
@@ -79,7 +80,7 @@
       "camera": "battle",
       "view": {
         "figures": {
-          "texian": 16,
+          "texian": 20,
           "mexican": 26
         },
         "groups": {
@@ -89,15 +90,15 @@
           "sentinel": 1,
           "alamo": 8
         },
-        "shotsTotal": 15,
+        "shotsTotal": 17,
         "shotsBy": {
-          "mexican": 3,
-          "texian": 3
+          "mexican": 4,
+          "texian": 4
         },
         "loopholeShots": 0,
         "gunShots": 9,
-        "smoke": 48,
-        "smokeInView": 48,
+        "smoke": 51,
+        "smokeInView": 51,
         "bubbles": [
           "That’s Neill’s gun.",
           "Drop your blankets here.",
@@ -115,9 +116,9 @@
         "whiteFlag": null,
         "civiliansSeen": 0,
         "frameMs": {
-          "last": 3.4,
-          "median": 1.8,
-          "p95": 5.3
+          "last": 2.2,
+          "median": 1.6,
+          "p95": 4.8
         }
       }
     },
@@ -141,15 +142,15 @@
           "loops": 3,
           "alamo": 8
         },
-        "shotsTotal": 32,
+        "shotsTotal": 29,
         "shotsBy": {
           "mexican": 7,
-          "texian": 10
+          "texian": 8
         },
         "loopholeShots": 0,
-        "gunShots": 15,
-        "smoke": 89,
-        "smokeInView": 86,
+        "gunShots": 14,
+        "smoke": 81,
+        "smokeInView": 79,
         "bubbles": [
           "¿Quién vive?",
           "¡A las armas!"
@@ -167,9 +168,9 @@
         "whiteFlag": null,
         "civiliansSeen": 0,
         "frameMs": {
-          "last": 1.5,
-          "median": 2,
-          "p95": 6.2
+          "last": 2.9,
+          "median": 1.9,
+          "p95": 8.1
         }
       }
     },
@@ -193,15 +194,15 @@
           "loops": 3,
           "alamo": 8
         },
-        "shotsTotal": 47,
+        "shotsTotal": 46,
         "shotsBy": {
-          "mexican": 10,
-          "texian": 16
+          "mexican": 7,
+          "texian": 18
         },
-        "loopholeShots": 2,
+        "loopholeShots": 0,
         "gunShots": 21,
-        "smoke": 122,
-        "smokeInView": 117,
+        "smoke": 121,
+        "smokeInView": 116,
         "bubbles": [
           "¡A las armas!",
           "Keep to the wall!",
@@ -221,9 +222,9 @@
         "whiteFlag": null,
         "civiliansSeen": 0,
         "frameMs": {
-          "last": 1.5,
-          "median": 2,
-          "p95": 5.6
+          "last": 2.6,
+          "median": 2.1,
+          "p95": 5.8
         }
       }
     },
@@ -247,20 +248,20 @@
           "loops": 3,
           "alamo": 8
         },
-        "shotsTotal": 65,
+        "shotsTotal": 60,
         "shotsBy": {
-          "mexican": 14,
-          "texian": 25
+          "mexican": 12,
+          "texian": 23
         },
         "loopholeShots": 2,
         "gunShots": 25,
-        "smoke": 152,
-        "smokeInView": 152,
+        "smoke": 148,
+        "smokeInView": 148,
         "bubbles": [
+          "Keep to the wall!",
           "The door - break it in!",
           "¡A las azoteas!",
-          "Off the roof!",
-          "¡Preparen!"
+          "Off the roof!"
         ],
         "members": [
           "hh-1-thomas"
@@ -276,9 +277,9 @@
         "whiteFlag": null,
         "civiliansSeen": 0,
         "frameMs": {
-          "last": 1.8,
-          "median": 2,
-          "p95": 5.6
+          "last": 5.3,
+          "median": 2.5,
+          "p95": 6.8
         }
       }
     },
@@ -302,19 +303,20 @@
           "loops": 3,
           "alamo": 8
         },
-        "shotsTotal": 79,
+        "shotsTotal": 75,
         "shotsBy": {
-          "mexican": 20,
-          "texian": 30
+          "mexican": 15,
+          "texian": 31
         },
-        "loopholeShots": 5,
+        "loopholeShots": 2,
         "gunShots": 28,
-        "smoke": 173,
-        "smokeInView": 173,
+        "smoke": 170,
+        "smokeInView": 170,
         "bubbles": [
           "Off the roof!",
           "Cut a hole in it - get back inside!",
-          "¡Fuego!"
+          "¡Fuego!",
+          "¡Preparen!"
         ],
         "members": [
           "hh-1-thomas"
@@ -330,9 +332,9 @@
         "whiteFlag": null,
         "civiliansSeen": 0,
         "frameMs": {
-          "last": 4.9,
-          "median": 2.2,
-          "p95": 6
+          "last": 2.8,
+          "median": 2.7,
+          "p95": 6.8
         }
       }
     },
@@ -354,20 +356,20 @@
           "loops": 3,
           "alamo": 8
         },
-        "shotsTotal": 127,
+        "shotsTotal": 99,
         "shotsBy": {
-          "mexican": 52,
-          "texian": 36
+          "mexican": 21,
+          "texian": 37
         },
         "loopholeShots": 10,
-        "gunShots": 38,
+        "gunShots": 40,
         "smoke": 174,
         "smokeInView": 174,
         "bubbles": [
           "Cut a hole in it - get back inside!",
           "¡Fuego!",
           "They’re firing from the Alamo too!",
-          "¡Fuego!"
+          "¡Apunten!"
         ],
         "members": [
           "hh-1-thomas"
@@ -383,9 +385,9 @@
         "whiteFlag": null,
         "civiliansSeen": 0,
         "frameMs": {
-          "last": 3.5,
-          "median": 2.1,
-          "p95": 4.9
+          "last": 1.5,
+          "median": 2.8,
+          "p95": 5.8
         }
       }
     },
@@ -408,18 +410,17 @@
           "alamo": 8,
           "trench": 6
         },
-        "shotsTotal": 165,
+        "shotsTotal": 135,
         "shotsBy": {
-          "mexican": 59,
-          "texian": 47
+          "mexican": 31,
+          "texian": 45
         },
         "loopholeShots": 16,
         "gunShots": 58,
-        "smoke": 174,
-        "smokeInView": 174,
+        "smoke": 175,
+        "smokeInView": 175,
         "bubbles": [
-          "They’re firing from the Alamo too!",
-          "Stay out of the middle of the street."
+          "They’re firing from the Alamo too!"
         ],
         "members": [
           "hh-1-thomas"
@@ -435,9 +436,9 @@
         "whiteFlag": null,
         "civiliansSeen": 0,
         "frameMs": {
-          "last": 3.4,
-          "median": 2.1,
-          "p95": 4.4
+          "last": 1.8,
+          "median": 2.8,
+          "p95": 4.9
         }
       }
     },
@@ -461,12 +462,12 @@
           "york": 6,
           "townsfolk": 4
         },
-        "shotsTotal": 457,
+        "shotsTotal": 428,
         "shotsBy": {
-          "mexican": 139,
-          "texian": 134
+          "mexican": 111,
+          "texian": 133
         },
-        "loopholeShots": 82,
+        "loopholeShots": 84,
         "gunShots": 182,
         "smoke": 181,
         "smokeInView": 181,
@@ -488,9 +489,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 5.5,
-          "median": 4.1,
-          "p95": 6.2
+          "last": 2.4,
+          "median": 2.4,
+          "p95": 3.7
         }
       }
     },
@@ -511,18 +512,18 @@
           "roofs": 10,
           "loops": 3,
           "alamo": 8,
-          "york": 11,
-          "townsfolk": 4
+          "york": 8,
+          "townsfolk": 2
         },
-        "shotsTotal": 470,
+        "shotsTotal": 436,
         "shotsBy": {
-          "mexican": 146,
-          "texian": 140
+          "mexican": 115,
+          "texian": 137
         },
-        "loopholeShots": 88,
+        "loopholeShots": 86,
         "gunShots": 182,
-        "smoke": 181,
-        "smokeInView": 181,
+        "smoke": 182,
+        "smokeInView": 182,
         "bubbles": [
           "Their guns have stopped.",
           "Follow Karnes!",
@@ -542,9 +543,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 1.8,
-          "median": 4.2,
-          "p95": 6.3
+          "last": 2.1,
+          "median": 2.4,
+          "p95": 3.5
         }
       }
     },
@@ -568,12 +569,12 @@
           "york": 12,
           "townsfolk": 4
         },
-        "shotsTotal": 480,
+        "shotsTotal": 449,
         "shotsBy": {
-          "mexican": 148,
-          "texian": 147
+          "mexican": 122,
+          "texian": 142
         },
-        "loopholeShots": 91,
+        "loopholeShots": 90,
         "gunShots": 183,
         "smoke": 181,
         "smokeInView": 181,
@@ -603,9 +604,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 2.8,
-          "median": 4,
-          "p95": 6.2
+          "last": 3.9,
+          "median": 2.4,
+          "p95": 3.5
         }
       }
     },
@@ -629,13 +630,13 @@
           "york": 11,
           "townsfolk": 4
         },
-        "shotsTotal": 491,
+        "shotsTotal": 460,
         "shotsBy": {
-          "mexican": 155,
-          "texian": 150
+          "mexican": 124,
+          "texian": 151
         },
-        "loopholeShots": 93,
-        "gunShots": 184,
+        "loopholeShots": 95,
+        "gunShots": 183,
         "smoke": 182,
         "smokeInView": 182,
         "bubbles": [
@@ -662,9 +663,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 2.4,
-          "median": 4,
-          "p95": 6.2
+          "last": 1.8,
+          "median": 2.4,
+          "p95": 3.6
         }
       }
     },
@@ -688,10 +689,10 @@
           "york": 11,
           "townsfolk": 4
         },
-        "shotsTotal": 499,
+        "shotsTotal": 471,
         "shotsBy": {
-          "mexican": 156,
-          "texian": 156
+          "mexican": 130,
+          "texian": 154
         },
         "loopholeShots": 97,
         "gunShots": 185,
@@ -721,9 +722,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 3.1,
-          "median": 3.9,
-          "p95": 5.9
+          "last": 2.5,
+          "median": 2.4,
+          "p95": 3.6
         }
       }
     },
@@ -746,15 +747,15 @@
           "alamo": 8,
           "york": 3
         },
-        "shotsTotal": 564,
+        "shotsTotal": 534,
         "shotsBy": {
-          "mexican": 183,
+          "mexican": 153,
           "texian": 186
         },
         "loopholeShots": 116,
         "gunShots": 193,
-        "smoke": 178,
-        "smokeInView": 178,
+        "smoke": 183,
+        "smokeInView": 183,
         "bubbles": [
           "Keep down crossing the yard."
         ],
@@ -780,9 +781,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 6.5,
-          "median": 3.4,
-          "p95": 5.9
+          "last": 2.6,
+          "median": 2,
+          "p95": 3.5
         }
       }
     },
@@ -805,13 +806,70 @@
           "alamo": 8,
           "york": 3
         },
-        "shotsTotal": 574,
+        "shotsTotal": 542,
         "shotsBy": {
-          "mexican": 187,
-          "texian": 192
+          "mexican": 159,
+          "texian": 188
         },
-        "loopholeShots": 120,
+        "loopholeShots": 119,
         "gunShots": 193,
+        "smoke": 180,
+        "smokeInView": 180,
+        "bubbles": [],
+        "members": [
+          "hh-1-thomas"
+        ],
+        "memberClips": [
+          "elder-rig-walk-e",
+          "elder-rig-load",
+          "elder-rig-fire-reload",
+          "elder-rig-wounded"
+        ],
+        "memberFalls": [
+          {
+            "id": "hh-1-thomas",
+            "fate": "wounded"
+          }
+        ],
+        "breachesOpened": 2,
+        "namedFalls": [
+          "Milam"
+        ],
+        "whiteFlag": null,
+        "civiliansSeen": 5,
+        "frameMs": {
+          "last": 1.2,
+          "median": 1.9,
+          "p95": 3.2
+        }
+      }
+    },
+    {
+      "label": "1024 milam 2",
+      "phase": "milam",
+      "minute": 101395,
+      "size": "1024x768",
+      "camera": "battle",
+      "view": {
+        "figures": {
+          "texian": 7,
+          "mexican": 25
+        },
+        "groups": {
+          "reserve": 9,
+          "johnson": 24,
+          "roofs": 10,
+          "loops": 3,
+          "alamo": 8,
+          "york": 3
+        },
+        "shotsTotal": 554,
+        "shotsBy": {
+          "mexican": 165,
+          "texian": 193
+        },
+        "loopholeShots": 123,
+        "gunShots": 194,
         "smoke": 178,
         "smokeInView": 178,
         "bubbles": [],
@@ -837,66 +895,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 5.3,
-          "median": 3.4,
-          "p95": 6.3
-        }
-      }
-    },
-    {
-      "label": "1024 milam 2",
-      "phase": "milam",
-      "minute": 101395,
-      "size": "1024x768",
-      "camera": "battle",
-      "view": {
-        "figures": {
-          "texian": 7,
-          "mexican": 25
-        },
-        "groups": {
-          "reserve": 9,
-          "johnson": 24,
-          "roofs": 10,
-          "loops": 3,
-          "alamo": 8,
-          "york": 3
-        },
-        "shotsTotal": 585,
-        "shotsBy": {
-          "mexican": 195,
-          "texian": 194
-        },
-        "loopholeShots": 124,
-        "gunShots": 194,
-        "smoke": 179,
-        "smokeInView": 179,
-        "bubbles": [],
-        "members": [
-          "hh-1-thomas"
-        ],
-        "memberClips": [
-          "elder-rig-walk-e",
-          "elder-rig-load",
-          "elder-rig-fire-reload",
-          "elder-rig-wounded"
-        ],
-        "memberFalls": [
-          {
-            "id": "hh-1-thomas",
-            "fate": "wounded"
-          }
-        ],
-        "breachesOpened": 2,
-        "namedFalls": [
-          "Milam"
-        ],
-        "whiteFlag": null,
-        "civiliansSeen": 5,
-        "frameMs": {
-          "last": 5.5,
-          "median": 3.4,
-          "p95": 6.4
+          "last": 1.4,
+          "median": 1.9,
+          "p95": 3.1
         }
       }
     },
@@ -921,15 +922,15 @@
           "greys": 14,
           "loopline": 3
         },
-        "shotsTotal": 746,
+        "shotsTotal": 708,
         "shotsBy": {
-          "mexican": 249,
-          "texian": 268
+          "mexican": 216,
+          "texian": 263
         },
-        "loopholeShots": 173,
+        "loopholeShots": 171,
         "gunShots": 227,
-        "smoke": 185,
-        "smokeInView": 185,
+        "smoke": 186,
+        "smokeInView": 186,
         "bubbles": [
           "More of them - a big column, going into the Alamo.",
           "The six-pounder’s on them at the camp."
@@ -956,9 +957,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 4,
-          "median": 3.7,
-          "p95": 6.6
+          "last": 2.1,
+          "median": 2.4,
+          "p95": 4.1
         }
       }
     },
@@ -983,15 +984,15 @@
           "greys": 14,
           "loopline": 3
         },
-        "shotsTotal": 760,
+        "shotsTotal": 735,
         "shotsBy": {
-          "mexican": 258,
-          "texian": 273
+          "mexican": 231,
+          "texian": 275
         },
-        "loopholeShots": 177,
+        "loopholeShots": 181,
         "gunShots": 227,
-        "smoke": 185,
-        "smokeInView": 185,
+        "smoke": 186,
+        "smokeInView": 186,
         "bubbles": [],
         "members": [
           "hh-1-thomas"
@@ -1015,9 +1016,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 2.3,
-          "median": 3.3,
-          "p95": 6
+          "last": 2.2,
+          "median": 2.5,
+          "p95": 4.1
         }
       }
     },
@@ -1042,15 +1043,15 @@
           "greys": 14,
           "loopline": 3
         },
-        "shotsTotal": 781,
+        "shotsTotal": 755,
         "shotsBy": {
-          "mexican": 265,
-          "texian": 287
+          "mexican": 240,
+          "texian": 286
         },
-        "loopholeShots": 187,
+        "loopholeShots": 190,
         "gunShots": 227,
-        "smoke": 187,
-        "smokeInView": 187,
+        "smoke": 186,
+        "smokeInView": 186,
         "bubbles": [
           "Close to the wall. Not a sound."
         ],
@@ -1076,9 +1077,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 3.2,
-          "median": 3.1,
-          "p95": 5.9
+          "last": 2.8,
+          "median": 2.5,
+          "p95": 4.1
         }
       }
     },
@@ -1103,15 +1104,15 @@
           "greys": 13,
           "loopline": 3
         },
-        "shotsTotal": 798,
+        "shotsTotal": 771,
         "shotsBy": {
-          "mexican": 274,
+          "mexican": 247,
           "texian": 295
         },
-        "loopholeShots": 193,
+        "loopholeShots": 196,
         "gunShots": 227,
-        "smoke": 187,
-        "smokeInView": 187,
+        "smoke": 186,
+        "smokeInView": 186,
         "bubbles": [
           "Close to the wall. Not a sound."
         ],
@@ -1137,9 +1138,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 4.1,
-          "median": 3.2,
-          "p95": 6
+          "last": 3.7,
+          "median": 2.7,
+          "p95": 4.1
         }
       }
     },
@@ -1161,18 +1162,18 @@
           "roofs": 10,
           "reinforce": 4,
           "navarro": 3,
-          "greys": 12,
+          "greys": 13,
           "loopline": 3
         },
-        "shotsTotal": 817,
+        "shotsTotal": 786,
         "shotsBy": {
-          "mexican": 280,
-          "texian": 306
+          "mexican": 253,
+          "texian": 303
         },
         "loopholeShots": 202,
-        "gunShots": 229,
-        "smoke": 185,
-        "smokeInView": 185,
+        "gunShots": 228,
+        "smoke": 186,
+        "smokeInView": 186,
         "bubbles": [],
         "members": [
           "hh-1-thomas"
@@ -1196,9 +1197,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 3.4,
-          "median": 3.1,
-          "p95": 5.9
+          "last": 1.6,
+          "median": 2.7,
+          "p95": 4.1
         }
       }
     },
@@ -1214,7 +1215,7 @@
           "mexican": 25
         },
         "groups": {
-          "reserve": 9,
+          "reserve": 8,
           "johnson": 6,
           "alamo": 8,
           "roofs": 10,
@@ -1223,15 +1224,15 @@
           "greys": 11,
           "loopline": 3
         },
-        "shotsTotal": 842,
+        "shotsTotal": 814,
         "shotsBy": {
-          "mexican": 284,
-          "texian": 323
+          "mexican": 261,
+          "texian": 318
         },
-        "loopholeShots": 216,
+        "loopholeShots": 215,
         "gunShots": 233,
-        "smoke": 185,
-        "smokeInView": 185,
+        "smoke": 188,
+        "smokeInView": 188,
         "bubbles": [
           "Spike it!",
           "Blankets, books, anything - block that door!",
@@ -1259,9 +1260,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 3.5,
-          "median": 3.2,
-          "p95": 5.6
+          "last": 3.6,
+          "median": 2.7,
+          "p95": 3.9
         }
       }
     },
@@ -1283,13 +1284,13 @@
           "greys": 14,
           "alamo": 8
         },
-        "shotsTotal": 948,
+        "shotsTotal": 924,
         "shotsBy": {
-          "mexican": 293,
-          "texian": 353
+          "mexican": 269,
+          "texian": 355
         },
-        "loopholeShots": 239,
-        "gunShots": 300,
+        "loopholeShots": 240,
+        "gunShots": 298,
         "smoke": 187,
         "smokeInView": 187,
         "bubbles": [
@@ -1317,9 +1318,9 @@
         "whiteFlag": null,
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 4.4,
-          "median": 3.2,
-          "p95": 5.9
+          "last": 3.8,
+          "median": 2.7,
+          "p95": 4.2
         }
       }
     },
@@ -1341,13 +1342,13 @@
           "greys": 14,
           "alamo": 8
         },
-        "shotsTotal": 950,
+        "shotsTotal": 926,
         "shotsBy": {
-          "mexican": 293,
-          "texian": 353
+          "mexican": 269,
+          "texian": 355
         },
-        "loopholeShots": 239,
-        "gunShots": 302,
+        "loopholeShots": 240,
+        "gunShots": 300,
         "smoke": 187,
         "smokeInView": 187,
         "bubbles": [
@@ -1379,9 +1380,9 @@
         },
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 2.4,
-          "median": 3.2,
-          "p95": 6.5
+          "last": 3.5,
+          "median": 2.7,
+          "p95": 4.4
         }
       }
     },
@@ -1403,15 +1404,15 @@
           "greys": 14,
           "alamo": 8
         },
-        "shotsTotal": 950,
+        "shotsTotal": 926,
         "shotsBy": {
-          "mexican": 293,
-          "texian": 353
+          "mexican": 269,
+          "texian": 355
         },
-        "loopholeShots": 239,
-        "gunShots": 302,
-        "smoke": 186,
-        "smokeInView": 186,
+        "loopholeShots": 240,
+        "gunShots": 300,
+        "smoke": 187,
+        "smokeInView": 187,
         "bubbles": [
           "(a bugle sounds for a parley)",
           "What’s that call?",
@@ -1442,9 +1443,9 @@
         },
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 2.9,
-          "median": 3.2,
-          "p95": 6.3
+          "last": 2.7,
+          "median": 2.7,
+          "p95": 4.4
         }
       }
     },
@@ -1465,15 +1466,15 @@
           "reinforce": 14,
           "alamo": 8
         },
-        "shotsTotal": 950,
+        "shotsTotal": 926,
         "shotsBy": {
-          "mexican": 293,
-          "texian": 353
+          "mexican": 269,
+          "texian": 355
         },
-        "loopholeShots": 239,
-        "gunShots": 302,
-        "smoke": 186,
-        "smokeInView": 186,
+        "loopholeShots": 240,
+        "gunShots": 300,
+        "smoke": 187,
+        "smokeInView": 187,
         "bubbles": [
           "A white flag! Hold your fire!"
         ],
@@ -1502,9 +1503,9 @@
         },
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 3.4,
-          "median": 3.3,
-          "p95": 6.6
+          "last": 18.1,
+          "median": 2.7,
+          "p95": 4.7
         }
       }
     },
@@ -1525,15 +1526,15 @@
           "reinforce": 14,
           "alamo": 8
         },
-        "shotsTotal": 950,
+        "shotsTotal": 926,
         "shotsBy": {
-          "mexican": 293,
-          "texian": 353
+          "mexican": 269,
+          "texian": 355
         },
-        "loopholeShots": 239,
-        "gunShots": 302,
-        "smoke": 186,
-        "smokeInView": 186,
+        "loopholeShots": 240,
+        "gunShots": 300,
+        "smoke": 187,
+        "smokeInView": 187,
         "bubbles": [],
         "members": [
           "hh-1-thomas"
@@ -1560,9 +1561,9 @@
         },
         "civiliansSeen": 5,
         "frameMs": {
-          "last": 2.4,
-          "median": 3.1,
-          "p95": 6.5
+          "last": 2.2,
+          "median": 2.6,
+          "p95": 4.1
         }
       }
     }
@@ -1590,7 +1591,7 @@
     "phase": "out",
     "contact": false,
     "cameraMilesFromTown": 0.293,
-    "scale": 1025
+    "scale": 1000
   },
   "fall": {
     "staged": {
@@ -1605,8 +1606,8 @@
     "drawnAt": 101200
   },
   "frameMs": {
-    "battleP95Max": 6.6,
-    "battleMedianMax": 4.2
+    "battleP95Max": 8.1,
+    "battleMedianMax": 2.8
   },
   "account": {
     "title": "What Hollis saw at Béxar",

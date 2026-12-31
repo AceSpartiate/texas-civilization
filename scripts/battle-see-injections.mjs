@@ -15,7 +15,8 @@ const NAMED = 'a named man drawn firing north - Travis at the north battery - ma
 const WIND = 'the smoke drifts with the wind and never against it, however light: rising is height, not ground';
 const WALL = 'a volley\'s wall of smoke lies along the rank, whichever way the rank faces';
 const FRAME = 'the camera frames where the fighting is: a body standing silent far off is left out, the men being fired at are kept';
-const THROUGH = 'every man in the fight is seen through its smoke: the banks thinned round each of them, a fresh plume over a man drawn thinner';
+const THROUGH = 'the men stand in their smoke: thick on the ground behind every one of them, thin over them, and never a hole cut in it';
+const TORN = 'a wisp of smoke is torn, not a disc: nothing at its edge, uneven inside, and no two alike';
 const VIEW = 'public/battle-view.js';
 const UNIT = [
   // §17.1: the way the smoke goes.
@@ -52,10 +53,10 @@ const UNIT = [
     from: '    const near = one => active.includes(one) || own(one) || targets.has(one) || anchors.some(', to: '    const near = one => active.includes(one) || own(one) || anchors.some(', test: SEEN, expect: FRAME },
   { name: 'the reach reckoned from a gun beside the men as from the men', file: 'public/battle-frame.js',
     from: '    const anchors = bodiesActive.length ? bodiesActive : active;', to: '    const anchors = active;', test: SEEN, expect: FRAME },
-  { name: 'the smoke thinned round the class\'s own men only, as before 2026-10-27', file: VIEW,
-    from: '      const hole = menAt.length ? holeSprite() : null;', to: '      const hole = null;', test: SEEN, expect: THROUGH },
-  { name: 'a fresh plume over a man drawn at full strength', file: VIEW,
-    from: '      else if (grid.size && manUnder(', to: '      else if (false && manUnder(', test: SEEN, expect: THROUGH },
+  { name: 'the smoke laid over the men as thick as behind them', file: VIEW, from: 'const SMOKE_VEIL = 0.34;', to: 'const SMOKE_VEIL = 1;', test: SEEN, expect: THROUGH },
+  { name: 'the smoke not behind the men at all', file: VIEW, from: '    if (layer) lay(ctx, layer, bounds, share);', to: '', test: SEEN, expect: THROUGH },
+  { name: 'the smoke white at night', file: VIEW, from: '      if (dark > 0) {', to: '      if (false) {', test: SEEN, expect: THROUGH },
+  { name: 'the smoke in round discs again', file: 'public/smoke-wisps.js', from: '+ (mid(v, u) - .5) * .5;', to: '; return Math.max(0, 1 - out);', test: SEEN, expect: TORN },
 ];
 // §17.2 on the page: scripts/battle-cinema-browser-proof.mjs, each failure carrying the message written for its check.
 const BROWSER = [

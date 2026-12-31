@@ -26,6 +26,7 @@ import { familyRigBattlePose } from './family-rig-bindings.js';
 // tells app.js which pose they are in (`memberPose`) so they fire and load with the men around them.
 // Relative, so the same module loads in the page (as /speech.js) and under node for tests/battle-view.test.mjs.
 import { drawSpeech, speechAlpha, speechLayout } from './speech.js';
+import { wisps } from './smoke-wisps.js';
 import { CLAUDE_PERSON_ART } from './claude-person-art.js';
 // Astra's marsh-wading infantry at San Jacinto (2026-10-08): presentation only.
 import { marshWadingClip } from './wading-art.js';
@@ -139,16 +140,14 @@ const BANK_CAP = 96, BANK_MERGE_MILES = 0.03, BANK_FADE_MS = 15000, CANNON_BANK_
 /** How thick a bank looks: 0 none to most of the way opaque (a line inside its own smoke is all but hidden). */
 const bankAlpha = density => Math.min(0.88, 1 - Math.exp(-0.7 * density));
 /**
- * The fight read through its smoke (2026-10-27, §17.2): how much of the banks is taken away at a man's middle (a bank at its thickest,
- * 0.88, is seen at about 0.4 over him and as thick as ever a figure away), and how thick a fresh plume is drawn over a man, of what it
- * would be. ceiling: the men are seen through the smoke as if it were thinner where they stand, not lit; a figure drawn in the
- * smoke's own grey (a silhouette pass) would keep the smoke whole and is the way out if the owner finds the parting showing.
+ * How much of the smoke lies over the men, of what lies on the ground behind them (§20, 2026-12-30): a bank at its thickest hides 88% of the
+ * field and three tenths of a man. Until then the banks were drawn over everybody and holes were cut out of them where men stood.
  */
+const SMOKE_VEIL = 0.34;
 /** The walls are the Alamo's story: its smoke is drawn at three fifths, so the class sees the fort through it (2026-12-28). */
 /** How tall a person would stand on the ground, in pixels, before names step down for room, and before every name in a crowd is written (`drawPeople`). */
 const NAMES_CLOSE = 44, NAMES_ALL = 80;
 const SMOKE_SHARE = Object.freeze({ alamo: 0.6 });
-const MEN_THIN = 0.62, PLUME_OVER_MAN = 0.55;
 
 const hash = key => {
   let h = 2166136261;
@@ -707,7 +706,7 @@ export function createBattleView(art) {
    * Draw one frame of the battle. `camera` is `{ toScreen, figure, scale }`; `time` the page's animation clock; `now` the
    * frame's performance.now(); `wind` the day's wind vector where the fight is (public/weather-art.js `weatherMix`).
    */
-  function draw(ctx, battle, { camera, time, now, tickMs, wind = null, reducedMotion = false, paused = false, bounds = null, named = false, clear = null, smokeShare = 1 }) {
+  function draw(ctx, battle, { camera, time, now, tickMs, wind = null, reducedMotion = false, paused = false, bounds = null, named = false, smokeShare = 1 }) {
     const started = performance.now();
     // Held still: nothing new is fired and no cycle moves, for somebody who asked for less motion or a class the Host paused.
     const still = reducedMotion || paused;
@@ -720,7 +719,7 @@ export function createBattleView(art) {
       view.key = null; view.members.clear(); view.evidence = null;
       // The fight over and gone from the map, its smoke is not: it lies on the empty field and thins away (§16.3), so the class
       // view's film holds on the smoke clearing. Nothing else of the fight is drawn.
-      if ((view.banks.length || view.smoke.length) && camera) drawSmoke(ctx, camera, Math.max(7, Math.min(60, camera.figure * 0.95)), now, reducedMotion, bounds, null, []);
+      if ((view.banks.length || view.smoke.length) && camera) { smokeUnder(ctx, null, { camera, now, reducedMotion, bounds }); smokeOver(ctx, bounds); }
       return null;
     }
     accept(battle, now, tickMs);
@@ -777,6 +776,8 @@ export function createBattleView(art) {
         flash(spot.x + (right ? 1 : -1) * 0.012, spot.y, right, now, 1); shots++;
       }
     }
+    // The smoke on the ground, behind everybody in it: public/app.js lays it before its own people are drawn; a page that did not has it here.
+    smokeUnder(ctx, battle, { camera, now, reducedMotion, bounds, smokeShare });
     const memberPoints = [...view.memberSpots.entries()].filter(([id]) => view.members.has(id)).map(([, spot]) => spot);
 
     // What stands on the ground, under the men: the breastwork, the camps' fires, the marsh and the lake.
@@ -1212,10 +1213,7 @@ export function createBattleView(art) {
     }
     // Back to front, so a man nearer the camera stands in front of the one behind him.
     figures.sort((a, b) => a.y - b.y);
-    // Where each man stands on the screen this frame (his middle), for the smoke to be thinned round (`drawSmoke`, §17.2).
-    const menAt = [];
     for (const f of figures) {
-      if (f.kind !== 'cover' && f.kind !== 'packhorse') menAt.push({ x: f.point.x, y: f.point.y - f.size * (f.kind === 'fallen' ? 0.15 : 0.5), r: f.size });
       // His own shadow on the ground under him (§17.2): a man fifteen pixels tall in a summer field or a fog stands out from it, as
       // public/app.js `groundShadow` stands everybody else on the map. Not the fallen, the cover or a man over the parapet (his own).
       if (f.kind !== 'fallen' && f.kind !== 'cover' && !f.shade && f.size >= 6) { ctx.fillStyle = 'rgba(40,34,22,.3)'; ctx.beginPath(); ctx.ellipse(f.point.x, f.point.y, f.size * 0.26, f.size * 0.075, 0, 0, Math.PI * 2); ctx.fill(); }
@@ -1271,10 +1269,6 @@ export function createBattleView(art) {
     for (const flag of battle.flags || []) drawWhiteFlag(ctx, flag, camera, figurePx, time, wind);
     // Named people where the record puts them (the Alamo's Travis and Joe), and smoke going up far off.
     const peopleShown = drawPeople(ctx, battle, camera, figurePx, time, now, bounds);
-    // The named people are seen through the smoke as every other man is (Travis at the north battery, Crockett at the palisade), and
-    // so are the class's own men, drawn by public/app.js where it says (`clear`, their feet), over and above their own clearings.
-    for (const one of peopleShown) if (one.onScreen) menAt.push({ x: one.x, y: one.y - figurePx * (one.fell ? 0.15 : 0.5), r: figurePx });
-    for (const one of clear || []) menAt.push({ x: one.x, y: one.y - figurePx * 0.5, r: figurePx });
     for (const plume of battle.plumes || []) drawPlume(ctx, plume, camera, figurePx, time, reducedMotion);
     // Night (§6.13): the field dark but for lit windows, the fire and the flashes, which are drawn over it.
     // Béxar's storming by the hour of its clock (`bexarDarkness`, sim/battle-stage.mjs): Astra's eased moonlit grade (2026-10-11,
@@ -1321,7 +1315,9 @@ export function createBattleView(art) {
     }
     // Fog lying over the field (the phase's `fog`, 0 to 1): Concepción's morning, thinning as it lifts about eight.
     const fogShown = battle.fog > 0 ? drawFog(ctx, battle, camera, bounds, time, reducedMotion) : 0;
-    const smokeDrawn = drawSmoke(ctx, camera, figurePx, now, reducedMotion, bounds, battle, clear, menAt, smokeShare * (SMOKE_SHARE[battle.id] ?? 1));
+    // As dark over the men as the hour is on them: the smoke behind them had the night laid on it with the field.
+    const hour = battle.light === 'night' ? 1 : battle.light === 'dawn' ? 0.5 : typeof battle.light === 'number' ? battle.light : moon > 0 ? moon : DIM[battle.light] ? 0.35 : 0;
+    const smokeDrawn = smokeOver(ctx, bounds, hour);
     const bubbles = drawLines(ctx, battle, camera, figurePx, now, time, bounds, drawn, drawnBy);
     view.civiliansSeen = Math.max(view.civiliansSeen, civilians);
     view.shotsTotal += shots;
@@ -1337,11 +1333,9 @@ export function createBattleView(art) {
       // The banks (§15.2): how many, how thick in all and at the thickest (`cover`, how much of what is behind the thickest hides),
       // how long the stalest has lain since a shot last fed it (`lingerMs`), and the still haze drawn instead for less motion.
       banks: smokeDrawn.banks, banksInView: smokeDrawn.banksInView, bankDensity: smokeDrawn.density, cover: smokeDrawn.cover, lingerMs: smokeDrawn.lingerMs, haze: smokeDrawn.haze,
-      // §16.3: a gun's banks going up as plumes, a volley's lying as walls, and the clearings thinned round the class's own men.
-      smokePlumes: smokeDrawn.plumes, smokeWalls: smokeDrawn.walls, clearings: smokeDrawn.clearings,
-      // §17.2: the men the smoke was thinned round this frame, and the fresh plumes drawn thinner over a man; the flashes turned along a
-      // piece drawn pointing north or south, all told (§17.1).
-      menThinned: smokeDrawn.menThinned || 0, puffsThinned: smokeDrawn.puffsThinned || 0, flashesTurned: view.flashesTurned || 0,
+      // §16.3: a gun's banks going up as plumes, a volley's lying as walls. §20: how much of the smoke lies over the men (`smokeVeil`), and how
+      // dark the hour has made it. The flashes turned along a piece drawn pointing north or south, all told (§17.1).
+      smokePlumes: smokeDrawn.plumes, smokeWalls: smokeDrawn.walls, smokeVeil: smokeDrawn.veil, smokeTint: smokeDrawn.tint, flashesTurned: view.flashesTurned || 0,
       // A gun's shot, the moments the page drew it (the class view's film gives the camera a jolt for it: public/battle-cinema.js).
       thumps: view.thumps.filter(t => now - t < 1000),
       members: [...view.members.keys()], memberClips: [...view.memberClips],
@@ -2254,129 +2248,125 @@ export function createBattleView(art) {
   }
 
   /**
-   * A bank's smoke this frame, in the colour of powder smoke, thicker at the core. Into the low-resolution layer when there is one
-   * (`ratio` under 1), straight onto the map when there is not (the tests' canvas). Its shape (§16.3): a heap of three soft lobes;
-   * a volley's `wall`, five strung out along the line (`across`, the rank's own direction on the page: until 2026-10-27 always east to
-   * west, so a rank facing east or west - most of them - had its wall laid across the line of fire instead of along the rank); a gun's
-   * `plume`, a column going up and spreading as it climbs (`rise` 0 to 1).
+   * The wisps one bank is made of, dealt once and kept with it (§20): where each lies from the bank's middle in shares of its radius, how
+   * big, which picture, and its own slow way of stirring. A `heap` lies round its middle; a volley's `wall` is strung out along the line; a
+   * gun's `plume` goes up in a column that spreads as it climbs. Every one lies a little out of place: none are set out in a row.
    */
-  function drawBank(target, at, radius, alpha, seed, ratio, dark, shape = 'heap', rise = 0, across = null) {
-    const tone = dark ? '150,150,158' : '238,236,228', core = dark ? '118,118,126' : '214,212,203';
-    const lobes = shape === 'wall' ? [[-1.25, 0, 0.62], [-0.62, -0.08, 0.7], [0, 0, 0.78], [0.62, -0.06, 0.7], [1.25, 0, 0.62]]
-      : shape === 'plume' ? [[0, 0, 0.8], [0.1, -0.9 * rise, 0.85 + 0.2 * rise], [-0.15, -1.8 * rise, 0.9 + 0.45 * rise], [0.2, -2.6 * rise, 0.95 + 0.7 * rise]]
-      : [[0, 0, 0.9], [Math.cos(seed * 6.283) * 0.48, Math.sin(seed * 6.283) * 0.22, 0.72], [Math.cos(seed * 6.283 + 2.1) * 0.48, Math.sin(seed * 6.283 + 2.1) * 0.22, 0.72], [Math.cos(seed * 6.283 + 4.2) * 0.48, Math.sin(seed * 6.283 + 4.2) * 0.22, 0.72]];
-    const line = shape === 'wall' && across ? unitOf(across) : { x: 1, y: 0 };
-    lobes.forEach(([dx, dy, size], i) => {
-      const wobble = (hash(`${seed}:${i}`) - 0.5) * 0.18, along = dx + wobble;
-      const x = (at.x + along * line.x * radius) * ratio, y = (at.y - radius * 0.35 + (along * line.y + dy) * radius) * ratio, r = radius * size * ratio;
-      const a = alpha * (i ? 0.78 : 0.95);
-      const g = target.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${core},${a.toFixed(3)})`);
-      g.addColorStop(0.55, `rgba(${tone},${(a * 0.66).toFixed(3)})`);
-      g.addColorStop(1, `rgba(${tone},0)`);
-      target.fillStyle = g; target.beginPath(); target.arc(x, y, r, 0, Math.PI * 2); target.fill();
+  function wispsOf(bank, shape) {
+    if (bank.wisps?.shape === shape) return bank.wisps.list;
+    const n = shape === 'wall' ? 8 : shape === 'plume' ? 7 : 5;
+    const list = Array.from({ length: n }, (_, i) => {
+      const r = k => hash(`${bank.seed}:${shape}:${i}:${k}`), turn = (i + r('a')) / n * 6.283, out = 0.2 + 0.5 * r('o');
+      const spot = shape === 'wall' ? { along: ((i + r('a')) / n - 0.5) * 3, dx: 0, dy: (r('y') - 0.6) * 0.5, up: 0 }
+        : shape === 'plume' ? { along: 0, dx: (r('x') - 0.5) * (0.3 + i * 0.16), dy: 0, up: i / (n - 1) * 2.7 + r('u') * 0.3 }
+        : { along: 0, dx: Math.cos(turn) * out, dy: Math.sin(turn) * out * 0.5, up: 0 };
+      return { ...spot, size: (shape === 'plume' ? 0.62 + 0.09 * i : 0.62) + 0.4 * r('s'), kind: Math.floor(r('k') * 6), flip: r('f') > 0.5, turn: (r('t') - 0.5) * 0.9, phase: r('p') * 6.283, thick: 0.7 + 0.3 * r('d') };
     });
+    bank.wisps = { shape, list };
+    return list;
   }
-  /** The layer the banks are drawn into, a third of the map's resolution, laid over it in one stroke; null under node. */
+  /** One wisp of smoke, its middle at x, y: a torn picture (public/smoke-wisps.js), or a soft round where there are none. */
+  function wisp(target, sheets, kind, x, y, r, alpha, { flip = false, turn = 0, ratio = 1 } = {}) {
+    if (!(alpha > 0.004)) return;
+    if (!sheets) {
+      const g = target.createRadialGradient(x * ratio, y * ratio, 0, x * ratio, y * ratio, r * ratio);
+      g.addColorStop(0, `rgba(226,224,216,${Math.min(1, alpha).toFixed(3)})`); g.addColorStop(1, 'rgba(226,224,216,0)');
+      target.fillStyle = g; target.beginPath(); target.arc(x * ratio, y * ratio, r * ratio, 0, Math.PI * 2); target.fill();
+      return;
+    }
+    const c = Math.cos(turn) * ratio, n = Math.sin(turn) * ratio, side = flip ? -1 : 1, reach = r * 1.25;
+    target.setTransform(c * side, n * side, -n, c, x * ratio, y * ratio);
+    target.globalAlpha = Math.min(1, alpha);
+    target.drawImage(sheets[kind % sheets.length], -reach, -reach, reach * 2, reach * 2);
+  }
+  /** A bank's smoke this frame: its wisps, stirring slowly (`time` 0 for a still haze), `rise` 0 to 1 of a gun's column gone up. */
+  function drawBank(target, sheets, bank, at, radius, alpha, ratio, shape = 'heap', rise = 0, across = null, time = 0) {
+    const line = shape === 'wall' && across ? unitOf(across) : { x: 1, y: 0 };
+    // Each wisp a share of the bank's thickness, so that where they lie over one another it is as thick as it is meant to be, and where one lies
+    // alone the ground shows through: a field of banks is torn cloud, not a sheet.
+    const each = sheets ? 1 - Math.pow(1 - Math.min(0.97, alpha), shape === 'plume' ? 0.6 : 0.3) : alpha;
+    for (const one of wispsOf(bank, shape)) {
+      const stir = time ? Math.sin(time / 5200 + one.phase) : 0, sway = time ? Math.cos(time / 7400 + one.phase * 1.7) : 0;
+      const x = at.x + (one.along * line.x + one.dx + stir * 0.07 + one.up * rise * 0.05) * radius;
+      const y = at.y - radius * 0.35 + (one.along * line.y + one.dy + sway * 0.04 - one.up * rise) * radius;
+      wisp(target, sheets, one.kind, x, y, radius * one.size * (shape === 'plume' ? 0.75 + 0.35 * rise : 1), each * one.thick, { flip: one.flip, turn: one.turn + stir * 0.08, ratio });
+    }
+  }
+  /** The layer the smoke is drawn into, a third of the map's resolution, laid on the map in one stroke; null under node. */
   function smokeLayer(bounds) {
     if (!bounds || typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
     const width = Math.max(1, Math.ceil(bounds.width / 3)), height = Math.max(1, Math.ceil(bounds.height / 3));
     const layer = view.smokeLayer ||= document.createElement('canvas');
     if (layer.width !== width || layer.height !== height) { layer.width = width; layer.height = height; }
     const lctx = layer.getContext('2d');
-    lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.globalCompositeOperation = 'source-over'; lctx.clearRect(0, 0, width, height);
+    lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.globalAlpha = 1; lctx.globalCompositeOperation = 'source-over'; lctx.clearRect(0, 0, width, height);
     return { layer, lctx, ratio: width / bounds.width };
   }
   /**
-   * The class's own men in the fight, where the smoke is thinned round them so they are still seen in it (owner, 2026-09-30: the
-   * smoke bigger, "keep the figures and name tags readable through it"; §16.3): each a soft clearing a figure and a half across.
+   * **The men stand in their smoke, not under it** (2026-12-30, the owner's eight; §20). The whole of the smoke is drawn once a frame into one
+   * layer. It is laid on the ground first, as thick as it is, and everybody in the fight is drawn over it (`smokeUnder`); then the same layer
+   * again over them, thin (`SMOKE_VEIL`), and in the light of the hour (`smokeOver`): a man is always seen, and always in the smoke.
+   *
+   * It took the place of round holes cut out of the smoke at every man (2026-10-27, "it was kind of hard to see the battles"), which kept him
+   * seen but showed as holes, and of smoke drawn after the night was laid down, white over a dark field.
    */
-  function clearings(camera, figurePx) {
-    const out = [];
-    for (const id of view.members.keys()) { const spot = view.memberSpots.get(id); if (spot) { const p = camera.toScreen(spot); out.push({ x: p.x, y: p.y - figurePx * 0.5 }); } }
-    return out;
+  function smokeUnder(ctx, battle, { camera, now, reducedMotion = false, bounds = null, smokeShare = 1 }) {
+    if (view.smokeFrame?.now === now) return;
+    view.smokeFrame = null;
+    if (!camera || (!battle && !view.banks.length && !view.smoke.length)) return;
+    view.smokeScale = battle?.smokeScale ?? view.smokeScale ?? 1;
+    const layer = smokeLayer(bounds), figurePx = Math.max(7, Math.min(60, camera.figure * 0.95));
+    const share = smokeShare * (SMOKE_SHARE[battle?.id] ?? 1);
+    const seen = drawSmoke(layer ? layer.lctx : ctx, camera, figurePx, now, reducedMotion, bounds, battle, layer ? 1 : share * SMOKE_VEIL, layer);
+    view.smokeFrame = { now, layer, share, seen };
+    if (layer) lay(ctx, layer, bounds, share);
   }
-  /** A soft round hole, drawn once and stamped out of the smoke layer wherever a man stands (`drawSmoke`'s `thin`). */
-  function holeSprite() {
-    if (view.hole !== undefined) return view.hole;
-    view.hole = null;
-    if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
-    const hole = document.createElement('canvas');
-    hole.width = hole.height = 64;
-    const c = hole.getContext?.('2d');
-    if (!c) return null;
-    const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.45, 'rgba(0,0,0,0.8)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = g; c.fillRect(0, 0, 64, 64);
-    return (view.hole = hole);
+  function lay(ctx, { layer }, bounds, alpha) { ctx.save(); ctx.globalAlpha = alpha; ctx.drawImage(layer, 0, 0, bounds.width, bounds.height); ctx.restore(); }
+  /** The same smoke thin over everybody, as dark as the hour (`dark` 0 to 1). Returns what was drawn, for the evidence. */
+  function smokeOver(ctx, bounds, dark = 0) {
+    const frame = view.smokeFrame;
+    if (!frame) return { alive: 0, inView: 0, banks: 0, banksInView: 0, density: 0, cover: 0, lingerMs: 0, haze: 0, plumes: 0, walls: 0, veil: 0 };
+    if (frame.layer && frame.seen.inView) {
+      const { lctx, layer } = frame.layer;
+      if (dark > 0) {
+        lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.globalAlpha = 1; lctx.globalCompositeOperation = 'source-atop';
+        lctx.fillStyle = `rgba(34,42,66,${(0.68 * Math.min(1, dark)).toFixed(3)})`; lctx.fillRect(0, 0, layer.width, layer.height);
+      }
+      lay(ctx, frame.layer, bounds, frame.share * SMOKE_VEIL);
+    }
+    return { ...frame.seen, veil: SMOKE_VEIL, tint: dark };
   }
-  /**
-   * Draw the smoke. `menAt` is every man of the fight drawn this frame (his middle on the screen and his height): **the fight read
-   * through its smoke** (owner, 2026-09-30, "keep the figures and name tags readable through it"; 2026-10-27, "it was kind of hard
-   * to see the battles"; §17.2). Until 2026-10-27 only the class's own men had the smoke thinned round them, and a long fight's
-   * banks (88% at the thickest, ten figures across) laid a white sheet over everybody else - Coleto's square, the dragoons at
-   * Gonzales, the columns at the Alamo's walls were gone in it. Now the bank layer is thinned round every man (`MEN_THIN` at his
-   * middle, a figure across), and a fresh plume drawn over a man is drawn thinner (`PLUME_OVER_MAN`): the banks keep their size,
-   * their build-up and their drift, and are as thick as ever where nobody stands, and the men are seen in them as dark shapes.
-   */
-  function drawSmoke(ctx, camera, figurePx, now, reducedMotion, bounds, battle = null, clearAt = null, menAt = [], share = 1) {
+  /** Every bank and plume of this frame, into `target`: the layer (`layer` given), or the map itself under node. */
+  function drawSmoke(target, camera, figurePx, now, reducedMotion, bounds, battle = null, share = 1, layer = null) {
     view.smoke = view.smoke.filter(s => now - s.born < s.life);
     settleBanks(now);
-    const dark = Boolean(battle && (battle.light === 'night' || battle.light === 'dawn' || (typeof battle.light === 'number' && battle.light > 0.5)));
     const inside = at => !bounds || (at.x >= -60 && at.y >= -60 && at.x <= bounds.width + 60 && at.y <= bounds.height + 60);
     const density = +view.banks.reduce((sum, bank) => sum + bank.d, 0).toFixed(3);
     const lingerMs = view.banks.length ? Math.round(Math.max(...view.banks.map(bank => now - bank.fed))) : 0;
+    const ratio = layer ? layer.ratio : 1, sheets = layer ? wisps() : null;
     let cover = 0, banksInView = 0, haze = 0, plumes = 0, walls = 0;
-    const layer = smokeLayer(bounds), target = layer ? layer.lctx : ctx, ratio = layer ? layer.ratio : 1;
-    // Where the page drew the class's men this frame (screen, their middles), or where this view last had them on the ground.
-    const clear = clearAt || clearings(camera, figurePx);
-    // Thin the layer round each of the class's men before it is laid over the map (only where there is a layer to thin).
-    let menThinned = 0;
-    const thin = () => {
-      if (!layer || (!clear.length && !menAt.length)) return;
-      target.globalCompositeOperation = 'destination-out';
-      // Every man in the fight: the smoke parted a little round him, so he reads through it (`MEN_THIN`).
-      const hole = menAt.length ? holeSprite() : null;
-      if (hole) {
-        target.globalAlpha = MEN_THIN;
-        for (const man of menAt) {
-          if (bounds && (man.x < -40 || man.y < -40 || man.x > bounds.width + 40 || man.y > bounds.height + 40)) continue;
-          const r = man.r * 0.75 * ratio;
-          target.drawImage(hole, man.x * ratio - r, man.y * ratio - r * 1.2, r * 2, r * 2.4);
-          menThinned++;
-        }
-        target.globalAlpha = 1;
-      }
-      for (const at of clear) {
-        const r = figurePx * 1.5 * ratio, g = target.createRadialGradient(at.x * ratio, at.y * ratio, 0, at.x * ratio, at.y * ratio, r);
-        g.addColorStop(0, 'rgba(0,0,0,0.72)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-        target.fillStyle = g; target.beginPath(); target.arc(at.x * ratio, at.y * ratio, r, 0, Math.PI * 2); target.fill();
-      }
-      target.globalCompositeOperation = 'source-over';
-    };
     if (reducedMotion) {
       // Less motion: no puff grows and nothing drifts. A still haze stands over each body that is firing - a wall of it along a
       // line firing volleys - and a still column before each gun that has fired: the field reads as a fight in its smoke with
       // nothing on it moving.
+      const still = key => (view.stillBanks ||= new Map()).get(key) || view.stillBanks.set(key, { seed: hash(key) }).get(key);
       for (const body of battle ? bodiesOf(battle) : []) {
         if (!body.fire || body.fire === 'none' || body.action === 'gone' || body.civilians) continue;
         const shown = view.sides.get(body.key), centre = shown ? placeAt(shown, now) : body, facing = body.facing || { x: 1, y: 0 };
         const at = camera.toScreen({ x: centre.x + facing.x * 0.02, y: centre.y + facing.y * 0.02 });
         if (!inside(at)) continue;
         const alpha = bankAlpha(body.fire === 'picket' ? 1 : 3) * 0.85;
-        drawBank(target, at, figurePx * 4.6 * (view.smokeScale ?? 1), alpha, hash(body.key), ratio, dark, body.fire === 'volley' ? 'wall' : 'heap', 0, { x: -unitOf(facing).y, y: unitOf(facing).x });
+        drawBank(target, sheets, still(body.key), at, figurePx * 4.6 * (view.smokeScale ?? 1), alpha * share, ratio, body.fire === 'volley' ? 'wall' : 'heap', 0, { x: -unitOf(facing).y, y: unitOf(facing).x });
         haze++; cover = Math.max(cover, alpha);
       }
       for (const gun of [...(battle?.guns || []), ...(battle?.cannon ? [battle.cannon] : [])]) {
         if (!(gun.shots || []).length) continue;
         const fx = gun.facing?.x ?? 1, fy = gun.facing?.y ?? 0, at = camera.toScreen({ x: gun.x + fx * 0.03, y: gun.y + fy * 0.03 });
         if (!inside(at)) continue;
-        drawBank(target, at, figurePx * 5.5 * (view.smokeScale ?? 1), bankAlpha(4) * 0.85, hash(`gun:${gun.x}:${gun.y}`), ratio, dark, 'plume', 0.7);
+        drawBank(target, sheets, still(`gun:${gun.x}:${gun.y}`), at, figurePx * 5.5 * (view.smokeScale ?? 1), bankAlpha(4) * 0.85 * share, ratio, 'plume', 0.7);
         haze++;
       }
-      thin();
-      if (layer && haze) { ctx.save(); ctx.globalAlpha = share; ctx.drawImage(layer.layer, 0, 0, bounds.width, bounds.height); ctx.restore(); }
-      return { alive: view.smoke.length + view.banks.length, inView: haze, banks: view.banks.length, banksInView: 0, density, cover: +cover.toFixed(3), lingerMs, haze, plumes: 0, walls: 0, clearings: layer ? clear.length : 0, menThinned, puffsThinned: 0 };
+      return { alive: view.smoke.length + view.banks.length, inView: haze, banks: view.banks.length, banksInView: 0, density, cover: +cover.toFixed(3), lingerMs, haze, plumes: 0, walls: 0 };
     }
     // The banks first, under the fresh plumes: each grows as it ages and as it thickens, lying where the wind has taken it; a gun's
     // goes up in a column for its first half minute, a volley's lies along the line.
@@ -2389,46 +2379,39 @@ export function createBattleView(art) {
       const radius = figurePx * (bank.scale ?? 1) * ((bank.big ? 4.4 : 3) + 1.1 * Math.sqrt(bank.d) + 4 * (1 - Math.exp(-age / 25000)));
       const shape = bank.big && age < 40000 ? 'plume' : bank.wall ? 'wall' : 'heap';
       if (shape === 'plume') plumes++; if (shape === 'wall') walls++;
-      drawBank(target, at, radius, alpha, bank.seed, ratio, dark, shape, shape === 'plume' ? 1 - Math.exp(-age / 7000) : 0, bank.across);
+      drawBank(target, sheets, bank, at, radius, alpha * share, ratio, shape, shape === 'plume' ? 1 - Math.exp(-age / 7000) : 0, bank.across, now);
       cover = Math.max(cover, alpha);
     }
-    thin();
-    if (layer && banksInView) { ctx.save(); ctx.globalAlpha = share; ctx.drawImage(layer.layer, 0, 0, bounds.width, bounds.height); ctx.restore(); }
-    let inView = banksInView, puffsThinned = 0;
-    // The men by where they stand, in cells two figures across, so a plume finds whoever is under it without looking at everybody.
-    const cell = Math.max(8, figurePx * 2), grid = new Map();
-    for (const man of menAt) { const key = `${Math.floor(man.x / cell)}:${Math.floor(man.y / cell)}`; if (!grid.has(key)) grid.set(key, []); grid.get(key).push(man); }
-    const manUnder = (x, top, bottom, half) => {
-      for (let i = Math.floor((x - half) / cell); i <= Math.floor((x + half) / cell); i++) for (let j = Math.floor(top / cell); j <= Math.floor(bottom / cell); j++)
-        for (const man of grid.get(`${i}:${j}`) || []) if (Math.abs(man.x - x) < half && man.y > top && man.y < bottom) return true;
-      return false;
-    };
+    let inView = banksInView;
     for (const s of view.smoke) {
       const age = now - s.born, t = age / s.life;
       // Thrown out of the muzzle and up in its first second, then carried by the wind with the rest.
       // Along the ground the way the shot went (`jetX`, `jetY`) and on the wind; up the page by its height (`jetUp`, `rise`).
       const thrown = 1 - Math.exp(-age / 450), lifted = 1 - Math.exp(-age / 900);
       const at = camera.toScreen({ x: s.x + (s.jetX || 0) * thrown + s.vx * age, y: s.y + (s.jetY || 0) * thrown + s.vy * age - (s.jetUp || 0) * lifted - (s.rise || 0) * age });
-      if (bounds && at.x >= 0 && at.y >= 0 && at.x <= bounds.width && at.y <= bounds.height) inView++;
+      if (!inside(at)) continue;
+      if (!bounds || (at.x >= 0 && at.y >= 0 && at.x <= bounds.width && at.y <= bounds.height)) inView++;
       const size = figurePx * lerp(s.size0, s.size1, Math.sqrt(t)) * (s.scale ?? 1);
-      let alpha = share * s.alpha * (t < 0.04 ? t / 0.04 : Math.pow(1 - t, 1.3));
-      // Thinner over one of the class's own men, so he is seen through it.
-      if (clear.some(c => Math.abs(c.x - at.x) < figurePx * 1.6 && Math.abs(c.y - (at.y - size * 0.4)) < figurePx * 1.8)) alpha *= 0.4;
-      // And thinner over any man in the fight, so he is not lost under a fresh billow (§17.2). The billow stands up from its foot.
-      else if (grid.size && manUnder(at.x, at.y - figurePx * 0.4 - size * 0.85, at.y - figurePx * 0.4 + figurePx * 0.2, size * 0.32)) { alpha *= PLUME_OVER_MAN; puffsThinned++; }
-      // The fresh billow white out of the muzzle, then grey and breaking up into the bank (since 2026-09-30 never the library's
-      // dark-outlined `smoke-dense`, which read as a thundercloud over a line of muskets, not powder smoke).
-      const sprite = t < 0.22 ? 'smoke-growing' : 'smoke-dispersing';
+      const alpha = share * s.alpha * (t < 0.04 ? t / 0.04 : Math.pow(1 - t, 1.3));
       // The billow leans the way it was thrown across the page; thrown up or down it, either way by its seed, stood on its middle and a
       // little narrower, so a library billow drawn for a side-on shot (its foot at the muzzle, its body trailing one way) does not carry
       // a north or south shot's smoke off to the east; and a shot south hangs its billow down the page from where it was thrown, as a
       // shot north stands it up the page (§17.1).
-      const across = Math.abs(s.jetX || 0) > Math.abs(s.jetY || 0) * 0.5;
-      const upright = !across && Boolean(s.jetY);
-      if (!art.drawSprite(ctx, sprite, at.x, at.y - figurePx * 0.4, size, { alpha, flip: across ? s.jetX < 0 : s.seed > 0.6, ...(upright && { anchor: [0.5, s.jetY > 0 ? 0.35 : 0.93], widthScale: 0.82 }) })) {
-        const g = ctx.createRadialGradient(at.x, at.y - size * 0.4, 0, at.x, at.y - size * 0.4, size * 0.5);
-        g.addColorStop(0, `rgba(226,224,216,${alpha})`); g.addColorStop(1, 'rgba(226,224,216,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(at.x, at.y - size * 0.4, size * 0.5, 0, Math.PI * 2); ctx.fill();
+      const across = Math.abs(s.jetX || 0) > Math.abs(s.jetY || 0) * 0.5, upright = !across && Boolean(s.jetY);
+      const down = upright && s.jetY > 0;
+      if (sheets) {
+        const kind = Math.floor(s.seed * 60), flip = across ? s.jetX < 0 : s.seed > 0.6, y = at.y - figurePx * 0.4 + size * (down ? 0.15 : -0.35), turn = (s.seed - 0.5) * 1.2 + t * (s.seed - 0.5);
+        // Fresh out of the muzzle it is thick and white, with a second billow in it; it thins into the lying smoke.
+        const fresh = Math.max(0, 1 - t / 0.3);
+        wisp(target, sheets, kind, at.x, y, size * 0.5, alpha * (0.6 + 0.8 * fresh), { flip, turn, ratio });
+        if (fresh) wisp(target, sheets, kind + 3, at.x + (s.seed - 0.5) * size * 0.3, y - size * 0.1, size * 0.36, alpha * 1.3 * fresh, { flip: !flip, turn: turn * 0.5, ratio });
+        // Its tail, still strung out toward the muzzle while the shot is fresh.
+        if (t < 0.25) wisp(target, sheets, kind + 1, at.x - Math.sign(s.jetX || 0) * size * 0.34 * (across ? 1 : 0), y + size * (upright ? (down ? -0.3 : 0.3) : 0.08), size * 0.33, alpha * (1 - t / 0.25), { flip: !flip, turn: -turn, ratio });
+        continue;
+      }
+      // The library's billow where there is no canvas to make wisps on (never her dark-outlined `smoke-dense`, a thundercloud over a line of muskets).
+      if (!art.drawSprite(target, t < 0.22 ? 'smoke-growing' : 'smoke-dispersing', at.x, at.y - figurePx * 0.4, size, { alpha, flip: across ? s.jetX < 0 : s.seed > 0.6, ...(upright && { anchor: [0.5, down ? 0.35 : 0.93], widthScale: 0.82 }) })) {
+        wisp(target, null, 0, at.x, at.y - size * 0.4, size * 0.5, alpha, { ratio });
       }
     }
     // Where the smoke lies now, on the ground: the middle of every puff and bank where the wind has taken it (evidence only).
@@ -2437,7 +2420,7 @@ export function createBattleView(art) {
     // And the banks alone, each by how thick it is: where the lying smoke has drifted (evidence only).
     const weight = view.banks.reduce((sum, bank) => sum + bank.d, 0);
     const bankCentre = weight ? { x: view.banks.reduce((sum, bank) => sum + bank.x * bank.d, 0) / weight, y: view.banks.reduce((sum, bank) => sum + bank.y * bank.d, 0) / weight } : null;
-    return { alive: view.smoke.length + view.banks.length, inView, centre: centre && { x: centre.x / all.length, y: centre.y / all.length }, bankCentre, banks: view.banks.length, banksInView, density, cover: +cover.toFixed(3), lingerMs, haze, plumes, walls, clearings: layer ? clear.length : 0, menThinned, puffsThinned };
+    return { alive: view.smoke.length + view.banks.length, inView, centre: centre && { x: centre.x / all.length, y: centre.y / all.length }, bankCentre, banks: view.banks.length, banksInView, density, cover: +cover.toFixed(3), lingerMs, haze, plumes, walls };
   }
 
   /** Every line said this tick or lately, over whoever said it; the Mexican officer's words as each volley comes. */
@@ -2541,5 +2524,5 @@ export function createBattleView(art) {
   const memberDown = (id, now = performance.now()) => { const fell = view.memberFallAt.get(id); return Boolean(fell && now >= fell.at && !['escaped', 'ran'].includes(fell.fate)); };
   /** Whether this person is drawn in the fight now (a family's person who fell is drawn only while it is). */
   const isMember = id => view.members.has(id);
-  return { draw, memberPose, memberDrawn, isMember, memberSpot: id => view.memberSpots.get(id) || null, memberDown,  get evidence() { return view.evidence; }, get smoke() { return view.smoke.length + view.banks.length; } };
+  return { draw, smokeUnder, memberPose, memberDrawn, isMember, memberSpot: id => view.memberSpots.get(id) || null, memberDown,  get evidence() { return view.evidence; }, get smoke() { return view.smoke.length + view.banks.length; } };
 }

@@ -1,4 +1,4 @@
-// The fight seen (owner, 2026-10-27: "it was kind of hard to see the battles"; docs/BATTLES.md §17.2). Presentation only: what the
+// The fight seen (owner, 2026-10-27: "it was kind of hard to see the battles"; docs/BATTLES.md §17.2, §20). Presentation only: what the
 // camera frames and how the men read through their own smoke. The panels stepping out of the way while the film has the camera
 // are held by the browser proof (scripts/battle-cinema-browser-proof.mjs), which needs a page. Each test here was seen failing
 // under the regression it guards (scripts/battle-see-injections.mjs).
@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBattleView } from '../public/battle-view.js';
 import { fieldFrame, fightingPoints } from '../public/battle-frame.js';
+import { wispBody } from '../public/smoke-wisps.js';
 
 const side = (name, x, y, extra = {}) => ({ side: name, name, count: 100, drawn: 12, style: 'ranks', fire: 'none', action: 'stand', moving: false, x, y, facing: { x: 1, y: 0 }, ...extra });
 const span = points => { const framed = fieldFrame(points), xs = framed.map(p => p.x), ys = framed.map(p => p.y); return { w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; };
@@ -45,19 +46,20 @@ test('the camera frames where the fighting is: a body standing silent far off is
   assert.deepEqual(fightingPoints({ ...fight, frame: [{ x: 1, y: 2 }] }), [{ x: 1, y: 2 }]);
 });
 
-/** A canvas the battle can draw its smoke layer into, recording what is stamped out of it. */
+/** A page that can make canvases, so that the battle has a smoke layer: `night` is every tint washed over it. */
 function fakeDocument() {
-  const stamps = [];
-  const context = () => new Proxy({ globalAlpha: 1, globalCompositeOperation: 'source-over' }, {
-    get(target, key) {
-      if (key === 'drawImage') return (image, x, y, w, h) => { if (target.globalCompositeOperation === 'destination-out' && image?.isHole) stamps.push({ x: x + w / 2, y: y + h / 2, alpha: target.globalAlpha }); };
-      if (key === 'createRadialGradient') return () => ({ addColorStop() {} });
-      return key in target ? target[key] : () => {};
-    },
-    set(target, key, value) { target[key] = value; return true; },
-  });
-  let made = 0;
-  return { stamps, document: { createElement: () => { const canvas = { width: 0, height: 0, isHole: made++ > 0, ctx: null, getContext() { return this.ctx ||= context(); } }; return canvas; } } };
+  const night = [];
+  const make = () => ({ width: 0, height: 0, isLayer: true, ctx: null, getContext() {
+    return this.ctx ||= new Proxy({ globalAlpha: 1, globalCompositeOperation: 'source-over', fillStyle: '' }, {
+      get(target, key) {
+        if (key === 'createRadialGradient') return () => ({ addColorStop() {} });
+        if (key === 'fillRect') return () => { if (target.globalCompositeOperation === 'source-atop') night.push(target.fillStyle); };
+        return key in target ? target[key] : () => {};
+      },
+      set(target, key, value) { target[key] = value; return true; },
+    });
+  } });
+  return { night, document: { createElement: make } };
 }
 function recorder() {
   const log = [];
@@ -73,23 +75,42 @@ const bounds = { width: 1366, height: 768 };
 const fightOf = minute => ({ id: 'seen', phase: 'fight', minute, caption: 'x', live: true, over: false, lines: [], fallen: [], members: [], commands: null, formations: [],
   sides: [side('texian', -0.08, 0, { style: 'loose', fire: 'scattered', drawn: 20, spread: { width: 0.2, depth: 0.08 } }), side('mexican', 0.1, 0, { fire: 'volley', drawn: 20, facing: { x: -1, y: 0 } })] });
 
-test('every man in the fight is seen through its smoke: the banks thinned round each of them, a fresh plume over a man drawn thinner', () => {
-  const { stamps, document } = fakeDocument();
+test('the men stand in their smoke: thick on the ground behind every one of them, thin over them, and never a hole cut in it', () => {
+  const { night, document } = fakeDocument();
   globalThis.document = document;
   try {
     const { log, ctx, art } = recorder(), view = createBattleView(art);
+    ctx.drawImage = image => { if (image?.isLayer) log.push(['smoke', ctx.globalAlpha]); };
     let shown = null;
-    for (let t = 0; t < 40000; t += 1000 / 30) { log.length = 0; stamps.length = 0; shown = view.draw(ctx, fightOf(Math.floor(t / 1000)), { camera, time: t, now: t, tickMs: 1000, bounds }); }
-    const men = log.filter(entry => entry[0] === 'figure' && /^(volunteer|regular)/.test(entry[1]));
+    for (let t = 0; t < 40000; t += 1000 / 30) { log.length = 0; shown = view.draw(ctx, fightOf(Math.floor(t / 1000)), { camera, time: t, now: t, tickMs: 1000, bounds }); }
+    const isMan = entry => entry[0] === 'figure' && /^(volunteer|regular)/.test(entry[1]);
     assert.ok(shown.banksInView > 5 && shown.cover >= 0.85, `the fight did not build its smoke: ${shown.banksInView} banks, cover ${shown.cover}`);
-    assert.ok(men.length >= 30, `only ${men.length} men drawn`);
-    // Every man drawn has the smoke thinned at him: a stamp at his middle, at the layer's third of the screen.
-    assert.equal(shown.menThinned, men.length, `the smoke was thinned round ${shown.menThinned} of the ${men.length} men drawn`);
-    const ratio = Math.ceil(bounds.width / 3) / bounds.width;
-    const unmatched = men.filter(man => !stamps.some(stamp => Math.abs(stamp.x / ratio - man[2]) < 2 / ratio && Math.abs(stamp.y / ratio - (man[3] - man[4] * 0.5)) < man[4] * 0.6));
-    assert.equal(unmatched.length, 0, `${unmatched.length} men with no clearing at them`);
-    assert.ok(stamps.every(stamp => stamp.alpha > 0.4 && stamp.alpha < 0.8), 'the smoke is taken away wholly, or hardly at all, at a man');
-    // A plume drawn over a man is thinner than one over open ground.
-    assert.ok(shown.puffsThinned > 0, 'no plume over a man was drawn thinner');
+    assert.ok(log.filter(isMan).length >= 30, `only ${log.filter(isMan).length} men drawn`);
+    const laid = log.flatMap((entry, i) => entry[0] === 'smoke' ? [{ i, alpha: entry[1] }] : []);
+    assert.equal(laid.length, 2, `the smoke was laid ${laid.length} times`);
+    assert.ok(laid[0].i < log.findIndex(isMan) && laid[0].alpha === 1, 'the smoke is not lying whole on the ground before the first man is drawn');
+    assert.ok(laid[1].i > log.findLastIndex(isMan) && laid[1].alpha > 0.2 && laid[1].alpha < 0.45, `the smoke over the men is ${laid[1].alpha} of itself`);
+    // Laid already by the page, under its own people (public/app.js): not a second time.
+    log.length = 0;
+    view.smokeUnder(ctx, fightOf(41), { camera, now: 41000, bounds }); view.draw(ctx, fightOf(41), { camera, time: 41000, now: 41000, tickMs: 1000, bounds });
+    assert.equal(log.filter(entry => entry[0] === 'smoke').length, 2, 'the page and the battle both laid the smoke on the ground');
+    // By day it is its own colour; by night the smoke over the men is as dark as they are.
+    assert.equal(night.length, 0, 'the smoke was darkened by day');
+    view.draw(ctx, { ...fightOf(42), light: 'night' }, { camera, time: 42000, now: 42000, tickMs: 1000, bounds });
+    assert.equal(night.length, 1, 'the smoke over the men is white at night');
   } finally { delete globalThis.document; }
+});
+
+test('a wisp of smoke is torn, not a disc: nothing at its edge, uneven inside, and no two alike', () => {
+  const row = seed => { const body = wispBody(seed); return Array.from({ length: 24 * 24 }, (_, i) => body((i % 24 + .5) / 24, (Math.floor(i / 24) + .5) / 24)); };
+  const pictures = [1, 2, 3, 4, 5, 6].map(row);
+  for (const [n, at] of pictures.entries()) {
+    const edge = at.filter((_, i) => i < 24 || i >= 552 || i % 24 === 0 || i % 24 === 23);
+    assert.ok(Math.max(...edge) < 0.02, `wisp ${n + 1} is cut off square at its edge: ${Math.max(...edge)}`);
+    assert.ok(Math.max(...at) > 0.75, `wisp ${n + 1} has no body: ${Math.max(...at)}`);
+    // Round a ring half way out a disc is the same all the way: a wisp is thick here and gone there.
+    const body = wispBody(n + 1), ring = Array.from({ length: 32 }, (_, i) => body(.5 + .3 * Math.cos(i / 32 * 6.283), .5 + .3 * Math.sin(i / 32 * 6.283)));
+    assert.ok(Math.max(...ring) - Math.min(...ring) > 0.25, `wisp ${n + 1} is a disc: ${Math.min(...ring).toFixed(2)} to ${Math.max(...ring).toFixed(2)} round it`);
+  }
+  for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) assert.ok(pictures[a].reduce((sum, v, i) => sum + Math.abs(v - pictures[b][i]), 0) / 576 > 0.04, `wisps ${a + 1} and ${b + 1} are the same`);
 });

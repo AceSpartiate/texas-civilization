@@ -28,7 +28,7 @@ const UNIT = [
     test: MOTION, expect: 'nobody in a fight is drawn moving faster than a quick march on foot or a canter on a horse, at any pace' },
   // The smoke.
   { name: 'the banks never thicker than half', file: 'public/battle-view.js', from: 'const bankAlpha = density => Math.min(0.88,', to: 'const bankAlpha = density => Math.min(0.5,',
-    test: SMOKE, expect: 'the smoke builds up under repeated fire until the firing line stands hidden in it, and is drawn over the men' },
+    test: SMOKE, expect: 'the smoke builds up under repeated fire until the firing line stands hidden in it' },
   { name: 'the banks never thin', file: 'public/battle-view.js', from: '      bank.d *= Math.exp(-dt / (bank.big ? CANNON_BANK_FADE_MS : BANK_FADE_MS));', to: '      bank.d *= 1;',
     test: SMOKE, expect: 'the smoke drifts with the wind, lingers tens of seconds after the fire stops, and thins slowly away' },
   { name: 'the banks blind to the wind', file: 'public/battle-view.js', from: '      vx: w.x * 1.7e-6 + (Math.random() - 0.5) * 1.2e-7, vy: w.y * 1.7e-6, rise: 0.5e-7, h: 0,', to: '      vx: (Math.random() - 0.5) * 1.2e-7, vy: 0, rise: 0.5e-7, h: 0,',
@@ -96,7 +96,7 @@ const BROWSER = [
   { name: 'faded for less motion', file: 'public/battle-cinema.js', from: '      if (c.reduced) return 0;\n      const t = now - c.since;', to: '      const t = now - c.since;', expect: 'a page asking for less motion was faded' },
   { name: 'the camera not put back', file: 'public/app.js', from: '  if (back) { manualView = back.view', to: '  if (false) { manualView = back.view', expect: 'the camera was not put back' },
   { name: 'the smoke gone soon after the firing', file: 'public/battle-view.js', from: '    if (view.banks.some(bank => bank.d <= BANK_GONE)) view.banks = view.banks.filter(bank => bank.d > BANK_GONE);', to: '    view.banks = view.banks.filter(bank => bank.d > BANK_GONE && now - bank.fed < 8000);', expect: 'the smoke did not lie on the field twenty seconds' },
-  { name: 'the smoke not thinned round the class\'s men', file: 'public/battle-view.js', from: '    const clear = clearAt || clearings(camera, figurePx);', to: '    const clear = [];', expect: 'the smoke was thinned round the class\'s men' },
+  { name: 'the smoke as thick over the class\'s men as behind them', file: 'public/battle-view.js', from: 'const SMOKE_VEIL = 0.34;', to: 'const SMOKE_VEIL = 1;', expect: 'the smoke lay whole over the class\'s men' },
   { name: 'the gun\'s smoke never a plume', file: 'public/battle-view.js', from: "      const shape = bank.big && age < 40000 ? 'plume' : bank.wall ? 'wall' : 'heap';", to: "      const shape = bank.wall ? 'wall' : 'heap';", expect: "the gun's shots never went up as a plume" },
   { name: 'the musket at the library clip\'s own speed, on the page', file: 'public/battle-view.js', from: 'const MUSKET = Object.freeze({ aim: 1500, fire: 200, load: 4200, ramrod: 5600 });', to: 'const MUSKET = Object.freeze({ aim: 700, fire: 120, load: 750, ramrod: 900 });', expect: 'shots a man a minute' },
 ];

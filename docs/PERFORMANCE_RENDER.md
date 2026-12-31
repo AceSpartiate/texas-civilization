@@ -540,3 +540,22 @@ Still to do, for group 8: `offsetParent` and the glossary's scan on every snapsh
 
 Nearly all of it is `plainlyOff` (public/art.js): the towns in reach were drawn, with their shadows, wherever they stood. The near views are now cheaper than
 before the light and shadows were added (`light-before`, above). `pacing.plain` leaves the shadows out only past 34 ms, which none of these reach on average.
+
+## Slid, not drawn again (2026-12-30)
+
+The study of 2026-12-30 found the slowest thing in the game: a Watch of San Jacinto on a computer slowed four times drew twice a second. The film's
+camera moves a little on every frame, and the kept ground was drawn again for every one of them.
+
+- A camera that has moved on two frames running, or a film's on its first, is given a ground drawn larger than the screen (22% on each side, `MARGIN`), which is slid under
+  the people for as long as it covers the screen (`groundPlan`, `layGround`, public/map-base.js). Moving in or out, it is stretched by at most
+  7% (`STRETCH`; a film's by 16%, `FILM_STRETCH`) before it is drawn again.
+- A camera at rest has the ground drawn for exactly where it stands: a fifth of a second after it stops if the ground was stretched, two and a
+  half seconds after if it was only slid, which is as sharp. Every still view is as it was.
+- The woods, the size of the trees and what is shown at each zoom go by the screen and not by the larger ground (`viewOf`, public/woods-view.js).
+- What changes on the land is drawn at once, moving or not.
+
+**Measured** (Watch of San Jacinto, same computer slowed four times, headless Chrome): the student's page went from 3.3 whole draws a second to 11.1,
+the middle draw from 172 ms to 32 ms; the Host's page draws 13.5 a second at 27 ms. Not a Chromebook.
+
+Proof: tests/map-base.test.mjs (three tests, each seen failing with its rule taken out). Compared pixel by pixel at four zooms, a slid ground and one
+drawn in place differ in one to two pixels in a hundred: the edges of roads by part of a pixel, and the lean of single trees in the wind.

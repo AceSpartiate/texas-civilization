@@ -6,13 +6,13 @@
   "checks": [
     "a class on the colonies map through the join flow; Isaac of hh-1 in the garrison at Béxar (set in process), hh-2 with nobody there",
     "on 1836-02-23 the card \"The bell at Béxar: the Mexican army is here\" came through Isaac (arrival), and Watch framed the compound",
-    "the guns on 1836-02-24, 1836-02-27, 1836-03-01, 1836-03-03: Mexican batteries {\"eighteen\":33,\"battery-north-far\":66,\"battery-west\":93,\"north-gun\":20,\"battery-south\":74,\"battery-north-mid\":40,\"battery-north-close\":3}; smoke 37/181/190/200; the runner answered \"stay\" 2 times in the meeting",
+    "the guns on 1836-02-24, 1836-02-27, 1836-03-01, 1836-03-03: Mexican batteries {\"eighteen\":33,\"battery-north-far\":67,\"battery-west\":93,\"north-gun\":20,\"battery-south\":75,\"battery-north-mid\":41,\"battery-north-close\":2}; smoke 45/180/188/198; the runner answered \"stay\" 2 times in the meeting",
     "at the alarm on 1836-03-06 the card came at Isaac's side: \"At Isaac Garrison's side, on the guns at the back of the church: “They're coming - they're…\", and Watch was pressed",
-    "fire and smoke on screen at all 11 sampled moments of the assault (alarm, repulse, north-wall, fallback, rooms; shots 518 -> 567; smoke in view 172-222)",
+    "fire and smoke on screen at all 11 sampled moments of the assault (repulse, north-wall, fallback, rooms; shots 522 -> 568; smoke in view 180-219)",
     "the columns come in files and the garrison stands along its walls: Duque's column 0.002, the north wall 0.000 (nearest-neighbour spread)",
-    "words drawn over the speakers: a-bell, a-where, a-look, a-coming, a-corn, a-marchen, a-shut, r-flag, r-answer, r-means, d24-down, d24-help, d24-fuego, d25-close, h-huts, h-fire, h-atras, h-back, d26-cold, d26-wood, d27-closer, d27-fannin, d28-dirt, d29-north, rl-quien, rl-gonzales, rl-open, m1-help, m2-powder, m3-help, m3-close, line-sand, m4-wall, m5-quiet, v-silencio, al-viva, al-ana, al-travis, al-walls, rp-canister, rp-again, rp-escalas, rp-adelante, nw-arriba, nw-over, fb-doors, fb-hold",
+    "words drawn over the speakers: a-bell, a-where, a-look, a-coming, a-corn, a-marchen, a-shut, r-flag, r-means, d24-down, r-answer, d24-help, d25-close, d24-fuego, h-huts, h-fire, h-atras, h-back, d26-cold, d26-wood, d27-closer, d27-fannin, d28-dirt, d29-north, rl-quien, rl-gonzales, rl-open, m1-help, m2-powder, m3-help, m3-close, line-sand, m4-wall, m5-quiet, v-silencio, al-viva, al-ana, al-travis, al-walls, rp-canister, rp-again, rp-escalas, rp-adelante, nw-arriba, nw-over, fb-doors, fb-hold",
     "Isaac was drawn at his post and seen to go down in the rooms, the camera on the fight; the family's journal and record of him say nothing (well)",
-    "the battle draws in 10.0 ms at its slowest 95th percentile, of a map frame of 82.0 ms at most",
+    "the battle draws in 9.7 ms at its slowest 95th percentile, of a map frame of 31.3 ms at most",
     "the Host sees it live (end), its camera battle on the compound, its spotlight lit",
     "the family with nobody there was sent nothing of the Alamo - no battle, no card, no name - before and after a reload",
     "afterwards the card \"What you saw from the walls\" says what the student saw and that nobody at home knows; the journal says nothing of it",
@@ -25,14 +25,14 @@
       "date": "1836-02-24",
       "gunShots": {
         "eighteen": 2,
-        "battery-north-far": 3,
-        "battery-west": 2
+        "battery-north-far": 4,
+        "battery-west": 3
       },
       "shotsBy": {
         "mexican": 2,
         "texian": 1
       },
-      "smoke": 37,
+      "smoke": 45,
       "groups": {
         "north": 3,
         "west": 6,
@@ -52,16 +52,16 @@
       "date": "1836-02-27",
       "gunShots": {
         "eighteen": 15,
-        "battery-north-far": 42,
-        "battery-west": 35,
+        "battery-north-far": 43,
+        "battery-west": 36,
         "north-gun": 8,
-        "battery-south": 23
+        "battery-south": 24
       },
       "shotsBy": {
-        "mexican": 7,
-        "texian": 8
+        "mexican": 5,
+        "texian": 9
       },
-      "smoke": 181,
+      "smoke": 180,
       "groups": {
         "north": 3,
         "west": 3,
@@ -81,17 +81,17 @@
       "date": "1836-03-01",
       "gunShots": {
         "eighteen": 25,
-        "battery-north-far": 66,
+        "battery-north-far": 67,
         "battery-west": 69,
         "north-gun": 15,
-        "battery-south": 52,
+        "battery-south": 53,
         "battery-north-mid": 15
       },
       "shotsBy": {
-        "mexican": 9,
+        "mexican": 7,
         "texian": 9
       },
-      "smoke": 190,
+      "smoke": 188,
       "groups": {
         "north": 3,
         "west": 3,
@@ -99,7 +99,7 @@
         "south": 2,
         "palisade": 2,
         "church": 1,
-        "relief": 8,
+        "relief": 2,
         "lines-north": 0,
         "lines-east": 5,
         "lines-south": 6,
@@ -112,18 +112,18 @@
       "date": "1836-03-03",
       "gunShots": {
         "eighteen": 33,
-        "battery-north-far": 66,
+        "battery-north-far": 67,
         "battery-west": 93,
         "north-gun": 20,
-        "battery-south": 74,
-        "battery-north-mid": 40,
-        "battery-north-close": 3
+        "battery-south": 75,
+        "battery-north-mid": 41,
+        "battery-north-close": 2
       },
       "shotsBy": {
-        "mexican": 12,
+        "mexican": 10,
         "texian": 15
       },
-      "smoke": 200,
+      "smoke": 198,
       "groups": {
         "north": 3,
         "west": 6,
@@ -141,8 +141,8 @@
   "assault": [
     {
       "label": "0",
-      "phase": "alarm",
-      "minute": 230374,
+      "phase": "repulse",
+      "minute": 230376,
       "camera": "battle",
       "size": "1366x768",
       "figures": {
@@ -158,7 +158,7 @@
         "church": 3,
         "cos": 12,
         "duque": 14,
-        "romero": 12,
+        "romero": 11,
         "morales": 5,
         "reserve": 4,
         "lancers-east": 6,
@@ -180,31 +180,32 @@
         "lancers-south": "mounted"
       },
       "groupRegularity": {
-        "north": 1.9611604601327606e-13,
-        "west": 3.0834321381132054e-14,
+        "north": 1.9618493371129174e-13,
+        "west": 3.015417516531945e-14,
         "southwest": null,
         "south": null,
         "palisade": null,
-        "church": 0.018194532324078177,
-        "cos": 0.0019119079340940803,
-        "duque": 0.0019659408491697486,
-        "romero": 0.0019119079340466588,
-        "morales": 0.08758563348607903,
-        "reserve": 0.00007512508027946534,
-        "lancers-east": 0.026090011788134547,
+        "church": 0.018194532324077122,
+        "cos": 0.001911907934052208,
+        "duque": 0.001965940849126089,
+        "romero": 0.0018653112654478995,
+        "morales": 0.0875856334860911,
+        "reserve": 0.00007512508027995325,
+        "lancers-east": 0.026090011788134384,
         "lancers-south": null
       },
-      "shotsTotal": 518,
+      "shotsTotal": 522,
       "shotsBy": {
-        "mexican": 18,
-        "texian": 21
+        "mexican": 19,
+        "texian": 20
       },
-      "smokeInView": 172,
+      "smokeInView": 180,
       "bubbles": [
         "¡Silencio!",
         "¡Viva Santa Anna!",
         "Gregorio, the soldiers have jumped the wall. The fight’s begun.",
-        "Come on boys, the Mexicans are upon us, and we’ll give them Hell."
+        "Come on boys, the Mexicans are upon us, and we’ll give them Hell.",
+        "To the walls! They’re at the walls!"
       ],
       "memberFalls": [],
       "people": [
@@ -216,8 +217,8 @@
           "pose": "fire",
           "drawnAs": "travis-battery-fire-n",
           "first": null,
-          "x": 669,
-          "y": 352,
+          "x": 667,
+          "y": 354,
           "labelled": true,
           "onScreen": true
         },
@@ -229,8 +230,8 @@
           "pose": "fire",
           "drawnAs": "volunteer-fire-reload",
           "first": null,
-          "x": 664,
-          "y": 355,
+          "x": 662,
+          "y": 357,
           "labelled": true,
           "onScreen": true
         },
@@ -242,8 +243,8 @@
           "pose": "fire",
           "drawnAs": "crockett-reload",
           "first": null,
-          "x": 719,
-          "y": 540,
+          "x": 716,
+          "y": 538,
           "labelled": true,
           "onScreen": true
         },
@@ -255,8 +256,8 @@
           "pose": "sick",
           "drawnAs": "bowie-story-sick",
           "first": null,
-          "x": 678,
-          "y": 564,
+          "x": 676,
+          "y": 561,
           "labelled": true,
           "onScreen": true
         },
@@ -268,9 +269,9 @@
           "pose": "sick",
           "drawnAs": "susanna-dickinson-shelter-with-angelina",
           "first": null,
-          "x": 757,
-          "y": 495,
-          "labelled": true,
+          "x": 753,
+          "y": 494,
+          "labelled": false,
           "onScreen": true
         },
         {
@@ -281,9 +282,9 @@
           "pose": "seated",
           "drawnAs": "ana-esparza-seated",
           "first": "volunteer-march",
-          "x": 753,
-          "y": 494,
-          "labelled": false,
+          "x": 750,
+          "y": 493,
+          "labelled": true,
           "onScreen": true
         },
         {
@@ -294,8 +295,8 @@
           "pose": "seated",
           "drawnAs": "maria-de-jesus-seated-huddled",
           "first": "volunteer-march",
-          "x": 751,
-          "y": 496,
+          "x": 747,
+          "y": 495,
           "labelled": false,
           "onScreen": true
         },
@@ -307,8 +308,8 @@
           "pose": "seated",
           "drawnAs": "enrique-esparza-seated-huddled",
           "first": "volunteer-march",
-          "x": 755,
-          "y": 497,
+          "x": 751,
+          "y": 495,
           "labelled": false,
           "onScreen": true
         },
@@ -320,8 +321,8 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 752,
-          "y": 493,
+          "x": 748,
+          "y": 491,
           "labelled": false,
           "onScreen": true
         },
@@ -333,8 +334,8 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 754,
-          "y": 493,
+          "x": 751,
+          "y": 492,
           "labelled": false,
           "onScreen": true
         },
@@ -346,8 +347,8 @@
           "pose": "fire",
           "drawnAs": "almeron-dickinson-ram",
           "first": null,
-          "x": 784,
-          "y": 510,
+          "x": 780,
+          "y": 509,
           "labelled": true,
           "onScreen": true
         },
@@ -359,8 +360,8 @@
           "pose": "fire",
           "drawnAs": "bonham-reload",
           "first": null,
-          "x": 781,
-          "y": 502,
+          "x": 776,
+          "y": 500,
           "labelled": false,
           "onScreen": true
         },
@@ -372,8 +373,8 @@
           "pose": "fire",
           "drawnAs": "esparza-aim",
           "first": "volunteer-march",
-          "x": 777,
-          "y": 508,
+          "x": 773,
+          "y": 506,
           "labelled": false,
           "onScreen": true
         },
@@ -385,8 +386,8 @@
           "pose": "stand",
           "drawnAs": "santa-anna-idle",
           "first": null,
-          "x": 658,
-          "y": -37,
+          "x": 656,
+          "y": -26,
           "labelled": false,
           "onScreen": false
         },
@@ -398,24 +399,24 @@
           "pose": "walk",
           "drawnAs": "cos-walk-e",
           "first": "regular-march",
-          "x": 558,
-          "y": 308,
+          "x": 577,
+          "y": 329,
           "labelled": true,
           "onScreen": true
         }
       ],
-      "light": 0.82,
+      "light": 0.74,
       "frameMs": {
-        "last": 12.8,
-        "median": 3.3,
-        "p95": 7.2
+        "last": 11.3,
+        "median": 2.4,
+        "p95": 6.9
       },
-      "mapDrawMs": 48.69999998807907
+      "mapDrawMs": 31.30000001192093
     },
     {
       "label": "1",
       "phase": "repulse",
-      "minute": 230380,
+      "minute": 230382,
       "camera": "battle",
       "size": "1366x768",
       "figures": {
@@ -429,8 +430,8 @@
         "south": 2,
         "palisade": 2,
         "church": 3,
-        "cos": 12,
-        "duque": 14,
+        "cos": 9,
+        "duque": 11,
         "romero": 12,
         "morales": 5,
         "reserve": 8,
@@ -453,313 +454,26 @@
         "lancers-south": "mounted"
       },
       "groupRegularity": {
-        "north": 1.9716136906461444e-13,
-        "west": 3.1233512081186846e-14,
+        "north": 1.936258763589933e-13,
+        "west": 3.067147611095777e-14,
         "southwest": null,
         "south": null,
         "palisade": null,
-        "church": 0.01819453232408212,
-        "cos": 0.0019119079340596513,
-        "duque": 0.001965940849235895,
-        "romero": 0.0019119079340284796,
-        "morales": 0.08758563348612987,
-        "reserve": 0.0005802005768087477,
-        "lancers-east": 0.02609001178813409,
+        "church": 0.018194532324079735,
+        "cos": 0.002072666053846996,
+        "duque": 0.05842995711769292,
+        "romero": 0.00191190793402835,
+        "morales": 0.08758563348608607,
+        "reserve": 0.00058020057680904,
+        "lancers-east": 0.026090011788134308,
         "lancers-south": null
       },
-      "shotsTotal": 525,
+      "shotsTotal": 531,
       "shotsBy": {
         "mexican": 22,
         "texian": 21
       },
-      "smokeInView": 189,
-      "bubbles": [
-        "¡Silencio!",
-        "¡Viva Santa Anna!",
-        "Gregorio, the soldiers have jumped the wall. The fight’s begun.",
-        "Come on boys, the Mexicans are upon us, and we’ll give them Hell.",
-        "To the walls! They’re at the walls!"
-      ],
-      "memberFalls": [],
-      "people": [
-        {
-          "id": "travis",
-          "name": "Travis",
-          "fell": false,
-          "hurt": false,
-          "pose": "fire",
-          "drawnAs": "travis-battery-fire-n",
-          "first": null,
-          "x": 672,
-          "y": 358,
-          "labelled": true,
-          "onScreen": true
-        },
-        {
-          "id": "joe",
-          "name": "Joe",
-          "fell": false,
-          "hurt": false,
-          "pose": "fire",
-          "drawnAs": "volunteer-fire-reload",
-          "first": null,
-          "x": 668,
-          "y": 360,
-          "labelled": true,
-          "onScreen": true
-        },
-        {
-          "id": "crockett",
-          "name": "Crockett",
-          "fell": false,
-          "hurt": false,
-          "pose": "fire",
-          "drawnAs": "crockett-reload",
-          "first": null,
-          "x": 718,
-          "y": 530,
-          "labelled": true,
-          "onScreen": true
-        },
-        {
-          "id": "bowie",
-          "name": "Bowie",
-          "fell": false,
-          "hurt": false,
-          "pose": "sick",
-          "drawnAs": "bowie-story-sick",
-          "first": null,
-          "x": 681,
-          "y": 551,
-          "labelled": true,
-          "onScreen": true
-        },
-        {
-          "id": "susanna-dickinson",
-          "name": "Mrs. Dickinson",
-          "fell": false,
-          "hurt": false,
-          "pose": "sick",
-          "drawnAs": "susanna-dickinson-shelter-with-angelina",
-          "first": null,
-          "x": 753,
-          "y": 488,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "ana-esparza",
-          "name": "Ana Esparza",
-          "fell": false,
-          "hurt": false,
-          "pose": "seated",
-          "drawnAs": "ana-esparza-seated",
-          "first": "volunteer-march",
-          "x": 750,
-          "y": 488,
-          "labelled": true,
-          "onScreen": true
-        },
-        {
-          "id": "maria-de-jesus",
-          "name": "María de Jesús",
-          "fell": false,
-          "hurt": false,
-          "pose": "seated",
-          "drawnAs": "maria-de-jesus-seated-huddled",
-          "first": "volunteer-march",
-          "x": 748,
-          "y": 489,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "enrique-esparza",
-          "name": "Enrique",
-          "fell": false,
-          "hurt": false,
-          "pose": "seated",
-          "drawnAs": "enrique-esparza-seated-huddled",
-          "first": "volunteer-march",
-          "x": 751,
-          "y": 490,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "manuel-esparza",
-          "name": "Manuel",
-          "fell": false,
-          "hurt": false,
-          "pose": "seated",
-          "drawnAs": "smallchild-rest",
-          "first": "volunteer-march",
-          "x": 749,
-          "y": 486,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "francisco-child",
-          "name": "Francisco",
-          "fell": false,
-          "hurt": false,
-          "pose": "seated",
-          "drawnAs": "smallchild-rest",
-          "first": "volunteer-march",
-          "x": 751,
-          "y": 486,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "almeron-dickinson",
-          "name": "Dickinson",
-          "fell": false,
-          "hurt": false,
-          "pose": "fire",
-          "drawnAs": "almeron-dickinson-ram",
-          "first": null,
-          "x": 778,
-          "y": 502,
-          "labelled": true,
-          "onScreen": true
-        },
-        {
-          "id": "bonham",
-          "name": "Bonham",
-          "fell": false,
-          "hurt": false,
-          "pose": "fire",
-          "drawnAs": "bonham-reload",
-          "first": null,
-          "x": 775,
-          "y": 494,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "esparza",
-          "name": "Esparza",
-          "fell": false,
-          "hurt": false,
-          "pose": "fire",
-          "drawnAs": "esparza-aim",
-          "first": "volunteer-march",
-          "x": 772,
-          "y": 500,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "santa-anna",
-          "name": "Santa Anna",
-          "fell": false,
-          "hurt": false,
-          "pose": "stand",
-          "drawnAs": "santa-anna-idle",
-          "first": null,
-          "x": 662,
-          "y": 1,
-          "labelled": true,
-          "onScreen": true
-        },
-        {
-          "id": "cos",
-          "name": "Cos",
-          "fell": false,
-          "hurt": false,
-          "pose": "stand",
-          "drawnAs": "cos-idle",
-          "first": "regular-march",
-          "x": 551,
-          "y": 295,
-          "labelled": true,
-          "onScreen": true
-        },
-        {
-          "id": "castrillon",
-          "name": "Castrillón",
-          "fell": false,
-          "hurt": false,
-          "pose": "stand",
-          "drawnAs": null,
-          "first": null,
-          "x": 666,
-          "y": 265,
-          "labelled": true,
-          "onScreen": true
-        }
-      ],
-      "light": 0.74,
-      "frameMs": {
-        "last": 4.2,
-        "median": 3.4,
-        "p95": 8.6
-      },
-      "mapDrawMs": 36.099999994039536
-    },
-    {
-      "label": "2",
-      "phase": "repulse",
-      "minute": 230384,
-      "camera": "battle",
-      "size": "1366x768",
-      "figures": {
-        "texian": 0,
-        "mexican": 0
-      },
-      "groups": {
-        "north": 3,
-        "west": 6,
-        "southwest": 1,
-        "south": 2,
-        "palisade": 2,
-        "church": 3,
-        "cos": 9,
-        "duque": 11,
-        "romero": 10,
-        "morales": 5,
-        "reserve": 8,
-        "lancers-east": 6,
-        "lancers-south": 2
-      },
-      "groupStyles": {
-        "north": "wall",
-        "west": "wall",
-        "southwest": "wall",
-        "south": "wall",
-        "palisade": "wall",
-        "church": "wall",
-        "cos": "column",
-        "duque": "column",
-        "romero": "column",
-        "morales": "column",
-        "reserve": "column",
-        "lancers-east": "mounted",
-        "lancers-south": "mounted"
-      },
-      "groupRegularity": {
-        "north": 1.9660717250106192e-13,
-        "west": 3.0656001957878374e-14,
-        "southwest": null,
-        "south": null,
-        "palisade": null,
-        "church": 0.018194532324081136,
-        "cos": 0.0020726660538289894,
-        "duque": 0.058429957117671495,
-        "romero": 0.06766057395638189,
-        "morales": 0.08758563348611005,
-        "reserve": 0.0005802005768084412,
-        "lancers-east": 0.026090011788134068,
-        "lancers-south": null
-      },
-      "shotsTotal": 534,
-      "shotsBy": {
-        "mexican": 25,
-        "texian": 22
-      },
-      "smokeInView": 206,
+      "smokeInView": 200,
       "bubbles": [
         "¡Silencio!",
         "¡Viva Santa Anna!",
@@ -777,8 +491,8 @@
           "pose": "still",
           "drawnAs": "travis-still-ramp",
           "first": null,
-          "x": 671,
-          "y": 358,
+          "x": 665,
+          "y": 354,
           "labelled": true,
           "onScreen": true
         },
@@ -790,8 +504,8 @@
           "pose": "walk",
           "drawnAs": "joe-walk",
           "first": null,
-          "x": 642,
-          "y": 372,
+          "x": 656,
+          "y": 359,
           "labelled": true,
           "onScreen": true
         },
@@ -803,8 +517,8 @@
           "pose": "fire",
           "drawnAs": "crockett-reload",
           "first": null,
-          "x": 715,
-          "y": 523,
+          "x": 710,
+          "y": 524,
           "labelled": true,
           "onScreen": true
         },
@@ -816,8 +530,8 @@
           "pose": "sick",
           "drawnAs": "bowie-story-sick",
           "first": null,
-          "x": 678,
-          "y": 543,
+          "x": 673,
+          "y": 545,
           "labelled": true,
           "onScreen": true
         },
@@ -829,7 +543,7 @@
           "pose": "sick",
           "drawnAs": "susanna-dickinson-shelter-with-angelina",
           "first": null,
-          "x": 747,
+          "x": 744,
           "y": 483,
           "labelled": false,
           "onScreen": true
@@ -842,9 +556,9 @@
           "pose": "seated",
           "drawnAs": "ana-esparza-seated",
           "first": "volunteer-march",
-          "x": 744,
+          "x": 741,
           "y": 482,
-          "labelled": false,
+          "labelled": true,
           "onScreen": true
         },
         {
@@ -855,7 +569,7 @@
           "pose": "seated",
           "drawnAs": "maria-de-jesus-seated-huddled",
           "first": "volunteer-march",
-          "x": 743,
+          "x": 739,
           "y": 484,
           "labelled": false,
           "onScreen": true
@@ -868,7 +582,7 @@
           "pose": "seated",
           "drawnAs": "enrique-esparza-seated-huddled",
           "first": "volunteer-march",
-          "x": 746,
+          "x": 742,
           "y": 485,
           "labelled": false,
           "onScreen": true
@@ -881,9 +595,9 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 743,
+          "x": 740,
           "y": 481,
-          "labelled": true,
+          "labelled": false,
           "onScreen": true
         },
         {
@@ -894,7 +608,7 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 746,
+          "x": 742,
           "y": 481,
           "labelled": false,
           "onScreen": true
@@ -907,8 +621,8 @@
           "pose": "fire",
           "drawnAs": "almeron-dickinson-ram",
           "first": null,
-          "x": 772,
-          "y": 496,
+          "x": 769,
+          "y": 497,
           "labelled": true,
           "onScreen": true
         },
@@ -920,7 +634,7 @@
           "pose": "fire",
           "drawnAs": "bonham-reload",
           "first": null,
-          "x": 769,
+          "x": 766,
           "y": 489,
           "labelled": false,
           "onScreen": true
@@ -933,8 +647,8 @@
           "pose": "fire",
           "drawnAs": "esparza-aim",
           "first": "volunteer-march",
-          "x": 766,
-          "y": 494,
+          "x": 763,
+          "y": 495,
           "labelled": false,
           "onScreen": true
         },
@@ -946,8 +660,8 @@
           "pose": "stand",
           "drawnAs": "santa-anna-idle",
           "first": null,
-          "x": 661,
-          "y": 18,
+          "x": 655,
+          "y": 3,
           "labelled": true,
           "onScreen": true
         },
@@ -956,11 +670,11 @@
           "name": "Cos",
           "fell": false,
           "hurt": false,
-          "pose": "walk",
-          "drawnAs": "cos-walk-e",
+          "pose": "stand",
+          "drawnAs": "cos-idle",
           "first": "regular-march",
-          "x": 558,
-          "y": 301,
+          "x": 545,
+          "y": 293,
           "labelled": true,
           "onScreen": true
         },
@@ -972,24 +686,24 @@
           "pose": "walk",
           "drawnAs": "castrillon-walk-e",
           "first": null,
-          "x": 665,
-          "y": 283,
+          "x": 659,
+          "y": 263,
           "labelled": true,
           "onScreen": true
         }
       ],
       "light": 0.74,
       "frameMs": {
-        "last": 2.4,
-        "median": 3.5,
-        "p95": 8.7
+        "last": 3.8,
+        "median": 2.5,
+        "p95": 9.2
       },
-      "mapDrawMs": 31.5
+      "mapDrawMs": 17.900000005960464
     },
     {
-      "label": "3",
+      "label": "2",
       "phase": "repulse",
-      "minute": 230390,
+      "minute": 230386,
       "camera": "battle",
       "size": "1366x768",
       "figures": {
@@ -997,16 +711,16 @@
         "mexican": 0
       },
       "groups": {
-        "north": 2,
+        "north": 3,
         "west": 6,
         "southwest": 1,
         "south": 2,
         "palisade": 2,
         "church": 3,
         "cos": 9,
-        "duque": 9,
+        "duque": 11,
         "romero": 10,
-        "morales": 4,
+        "morales": 5,
         "reserve": 8,
         "lancers-east": 6,
         "lancers-south": 3
@@ -1027,32 +741,32 @@
         "lancers-south": "mounted"
       },
       "groupRegularity": {
-        "north": null,
-        "west": 2.9898385366712245e-14,
+        "north": 1.962981673127654e-13,
+        "west": 3.086449171584756e-14,
         "southwest": null,
         "south": null,
         "palisade": null,
-        "church": 0.01819453232408249,
-        "cos": 0.002072666053904454,
-        "duque": 0.05282543116476322,
-        "romero": 0.0676605739563726,
-        "morales": 0.3142494011159112,
-        "reserve": 0.0005802005768313559,
-        "lancers-east": 0.026090011788134117,
-        "lancers-south": 0.009703731044834856
+        "church": 0.01819453232407799,
+        "cos": 0.002072666053858077,
+        "duque": 0.05842995711758797,
+        "romero": 0.0676605739563913,
+        "morales": 0.08758563348613625,
+        "reserve": 0.0005802005768083932,
+        "lancers-east": 0.02609001178813386,
+        "lancers-south": 0.00970373104483563
       },
-      "shotsTotal": 539,
+      "shotsTotal": 536,
       "shotsBy": {
-        "mexican": 26,
-        "texian": 23
+        "mexican": 23,
+        "texian": 22
       },
-      "smokeInView": 212,
+      "smokeInView": 211,
       "bubbles": [
+        "¡Silencio!",
         "¡Viva Santa Anna!",
         "Gregorio, the soldiers have jumped the wall. The fight’s begun.",
         "To the walls! They’re at the walls!",
-        "Canister! Load canister!",
-        "Come on boys, the Mexicans are upon us, and we’ll give them Hell."
+        "Canister! Load canister!"
       ],
       "memberFalls": [],
       "people": [
@@ -1064,8 +778,8 @@
           "pose": "still",
           "drawnAs": "travis-still-ramp",
           "first": null,
-          "x": 676,
-          "y": 360,
+          "x": 674,
+          "y": 356,
           "labelled": true,
           "onScreen": true
         },
@@ -1077,8 +791,8 @@
           "pose": "fire-hidden",
           "drawnAs": "joe-fire-door",
           "first": null,
-          "x": 644,
-          "y": 375,
+          "x": 641,
+          "y": 371,
           "labelled": true,
           "onScreen": true
         },
@@ -1090,8 +804,8 @@
           "pose": "fire",
           "drawnAs": "crockett-reload",
           "first": null,
-          "x": 718,
-          "y": 520,
+          "x": 717,
+          "y": 519,
           "labelled": true,
           "onScreen": true
         },
@@ -1103,8 +817,8 @@
           "pose": "sick",
           "drawnAs": "bowie-story-sick",
           "first": null,
-          "x": 683,
-          "y": 540,
+          "x": 681,
+          "y": 539,
           "labelled": true,
           "onScreen": true
         },
@@ -1117,7 +831,7 @@
           "drawnAs": "susanna-dickinson-shelter-with-angelina",
           "first": null,
           "x": 750,
-          "y": 481,
+          "y": 480,
           "labelled": false,
           "onScreen": true
         },
@@ -1130,7 +844,7 @@
           "drawnAs": "ana-esparza-seated",
           "first": "volunteer-march",
           "x": 747,
-          "y": 481,
+          "y": 479,
           "labelled": false,
           "onScreen": true
         },
@@ -1142,8 +856,8 @@
           "pose": "seated",
           "drawnAs": "maria-de-jesus-seated-huddled",
           "first": "volunteer-march",
-          "x": 746,
-          "y": 482,
+          "x": 745,
+          "y": 481,
           "labelled": false,
           "onScreen": true
         },
@@ -1155,8 +869,8 @@
           "pose": "seated",
           "drawnAs": "enrique-esparza-seated-huddled",
           "first": "volunteer-march",
-          "x": 749,
-          "y": 483,
+          "x": 748,
+          "y": 481,
           "labelled": false,
           "onScreen": true
         },
@@ -1169,7 +883,7 @@
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
           "x": 746,
-          "y": 479,
+          "y": 477,
           "labelled": true,
           "onScreen": true
         },
@@ -1181,8 +895,8 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 749,
-          "y": 480,
+          "x": 748,
+          "y": 478,
           "labelled": false,
           "onScreen": true
         },
@@ -1195,7 +909,7 @@
           "drawnAs": "almeron-dickinson-ram",
           "first": null,
           "x": 774,
-          "y": 494,
+          "y": 493,
           "labelled": true,
           "onScreen": true
         },
@@ -1208,7 +922,7 @@
           "drawnAs": "bonham-aim",
           "first": null,
           "x": 771,
-          "y": 487,
+          "y": 485,
           "labelled": false,
           "onScreen": true
         },
@@ -1221,7 +935,7 @@
           "drawnAs": "esparza-aim",
           "first": "volunteer-march",
           "x": 768,
-          "y": 492,
+          "y": 490,
           "labelled": false,
           "onScreen": true
         },
@@ -1230,11 +944,11 @@
           "name": "Santa Anna",
           "fell": false,
           "hurt": false,
-          "pose": "walk",
-          "drawnAs": "santa-anna-walk-e",
+          "pose": "stand",
+          "drawnAs": "santa-anna-idle",
           "first": null,
-          "x": 666,
-          "y": 151,
+          "x": 664,
+          "y": 18,
           "labelled": true,
           "onScreen": true
         },
@@ -1246,8 +960,8 @@
           "pose": "walk",
           "drawnAs": "cos-walk-e",
           "first": "regular-march",
-          "x": 647,
-          "y": 352,
+          "x": 585,
+          "y": 311,
           "labelled": true,
           "onScreen": true
         },
@@ -1256,27 +970,27 @@
           "name": "Castrillón",
           "fell": false,
           "hurt": false,
-          "pose": "stand",
-          "drawnAs": "castrillon-idle",
+          "pose": "walk",
+          "drawnAs": "castrillon-walk-e",
           "first": null,
-          "x": 669,
-          "y": 354,
-          "labelled": false,
+          "x": 668,
+          "y": 309,
+          "labelled": true,
           "onScreen": true
         }
       ],
       "light": 0.74,
       "frameMs": {
-        "last": 3.5,
-        "median": 3.5,
-        "p95": 8.7
+        "last": 1.8,
+        "median": 2.5,
+        "p95": 9.2
       },
-      "mapDrawMs": 33.30000001192093
+      "mapDrawMs": 14.599999994039536
     },
     {
-      "label": "4",
+      "label": "3",
       "phase": "north-wall",
-      "minute": 230396,
+      "minute": 230392,
       "camera": "battle",
       "size": "1366x768",
       "figures": {
@@ -1290,7 +1004,7 @@
         "south": 2,
         "palisade": 2,
         "church": 3,
-        "mass": 26,
+        "mass": 30,
         "morales": 4,
         "reserve": 8,
         "lancers-east": 6,
@@ -1311,23 +1025,23 @@
       },
       "groupRegularity": {
         "north": null,
-        "west": 2.9866160509277626e-14,
+        "west": 3.1612350896579386e-14,
         "southwest": null,
         "south": null,
         "palisade": null,
-        "church": 0.018194532324077133,
-        "mass": 0.35882201987911316,
-        "morales": 0.31424940111611743,
-        "reserve": 0.000580200576808087,
-        "lancers-east": 0.02609001178813466,
-        "lancers-south": 0.009703731044836175
+        "church": 0.018194532324077813,
+        "mass": 0.342392225483943,
+        "morales": 0.3142494011159922,
+        "reserve": 0.0005802005768084002,
+        "lancers-east": 0.0260900117881343,
+        "lancers-south": 0.009703731044835883
       },
-      "shotsTotal": 548,
+      "shotsTotal": 545,
       "shotsBy": {
-        "mexican": 32,
-        "texian": 23
+        "mexican": 29,
+        "texian": 22
       },
-      "smokeInView": 216,
+      "smokeInView": 214,
       "bubbles": [
         "¡Viva Santa Anna!",
         "Gregorio, the soldiers have jumped the wall. The fight’s begun.",
@@ -1345,8 +1059,8 @@
           "pose": "fire-hidden",
           "drawnAs": "joe-fire-door",
           "first": null,
-          "x": 638,
-          "y": 365,
+          "x": 641,
+          "y": 374,
           "labelled": true,
           "onScreen": true
         },
@@ -1358,8 +1072,8 @@
           "pose": "fire",
           "drawnAs": "crockett-reload",
           "first": null,
-          "x": 712,
-          "y": 508,
+          "x": 715,
+          "y": 519,
           "labelled": true,
           "onScreen": true
         },
@@ -1371,8 +1085,8 @@
           "pose": "sick",
           "drawnAs": "bowie-story-sick",
           "first": null,
-          "x": 677,
-          "y": 528,
+          "x": 680,
+          "y": 538,
           "labelled": true,
           "onScreen": true
         },
@@ -1384,8 +1098,8 @@
           "pose": "sick",
           "drawnAs": "susanna-dickinson-shelter-with-angelina",
           "first": null,
-          "x": 743,
-          "y": 470,
+          "x": 747,
+          "y": 480,
           "labelled": false,
           "onScreen": true
         },
@@ -1397,8 +1111,8 @@
           "pose": "seated",
           "drawnAs": "ana-esparza-seated",
           "first": "volunteer-march",
-          "x": 740,
-          "y": 470,
+          "x": 744,
+          "y": 480,
           "labelled": false,
           "onScreen": true
         },
@@ -1410,8 +1124,8 @@
           "pose": "seated",
           "drawnAs": "maria-de-jesus-seated-huddled",
           "first": "volunteer-march",
-          "x": 738,
-          "y": 471,
+          "x": 742,
+          "y": 481,
           "labelled": false,
           "onScreen": true
         },
@@ -1423,8 +1137,8 @@
           "pose": "seated",
           "drawnAs": "enrique-esparza-seated-huddled",
           "first": "volunteer-march",
-          "x": 742,
-          "y": 472,
+          "x": 746,
+          "y": 482,
           "labelled": false,
           "onScreen": true
         },
@@ -1436,8 +1150,8 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 739,
-          "y": 468,
+          "x": 743,
+          "y": 478,
           "labelled": true,
           "onScreen": true
         },
@@ -1449,8 +1163,8 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 741,
-          "y": 468,
+          "x": 745,
+          "y": 479,
           "labelled": false,
           "onScreen": true
         },
@@ -1462,8 +1176,8 @@
           "pose": "fire",
           "drawnAs": "almeron-dickinson-ram",
           "first": null,
-          "x": 766,
-          "y": 483,
+          "x": 770,
+          "y": 493,
           "labelled": true,
           "onScreen": true
         },
@@ -1475,8 +1189,8 @@
           "pose": "fire",
           "drawnAs": "bonham-aim",
           "first": null,
-          "x": 763,
-          "y": 476,
+          "x": 768,
+          "y": 486,
           "labelled": false,
           "onScreen": true
         },
@@ -1488,8 +1202,8 @@
           "pose": "fire",
           "drawnAs": "esparza-aim",
           "first": "volunteer-march",
-          "x": 760,
-          "y": 481,
+          "x": 765,
+          "y": 491,
           "labelled": false,
           "onScreen": true
         },
@@ -1501,8 +1215,8 @@
           "pose": "stand",
           "drawnAs": "santa-anna-idle",
           "first": null,
-          "x": 660,
-          "y": 266,
+          "x": 663,
+          "y": 274,
           "labelled": true,
           "onScreen": true
         },
@@ -1514,8 +1228,8 @@
           "pose": "stand",
           "drawnAs": "castrillon-idle",
           "first": null,
-          "x": 660,
-          "y": 348,
+          "x": 663,
+          "y": 357,
           "labelled": true,
           "onScreen": true
         },
@@ -1527,24 +1241,24 @@
           "pose": "still",
           "drawnAs": "travis-still-ramp",
           "first": null,
-          "x": 670,
-          "y": 351,
+          "x": 673,
+          "y": 359,
           "labelled": true,
           "onScreen": true
         }
       ],
       "light": 0.62,
       "frameMs": {
-        "last": 3.5,
-        "median": 3.6,
+        "last": 3.1,
+        "median": 2.5,
         "p95": 9.2
       },
-      "mapDrawMs": 37.099999994039536
+      "mapDrawMs": 18
     },
     {
-      "label": "5",
+      "label": "4",
       "phase": "north-wall",
-      "minute": 230402,
+      "minute": 230400,
       "camera": "battle",
       "size": "1366x768",
       "figures": {
@@ -1579,21 +1293,21 @@
       },
       "groupRegularity": {
         "north": null,
-        "west": 3.0063159759762445e-14,
+        "west": 3.1042667703172056e-14,
         "southwest": null,
         "south": null,
         "palisade": null,
-        "church": 0.018194532324079932,
-        "mass": 0.3588220198788463,
-        "morales": 0.314249401116013,
-        "reserve": 0.0005802005768081262,
-        "lancers-east": 0.026090011788134887,
-        "lancers-south": 0.009703731044835675
+        "church": 0.018194532324080335,
+        "mass": 0.35882201987923223,
+        "morales": 0.3142494011160133,
+        "reserve": 0.000580200576808407,
+        "lancers-east": 0.026090011788134387,
+        "lancers-south": 0.00970373104483425
       },
       "shotsTotal": 551,
       "shotsBy": {
-        "mexican": 34,
-        "texian": 23
+        "mexican": 32,
+        "texian": 22
       },
       "smokeInView": 217,
       "bubbles": [
@@ -1614,8 +1328,8 @@
           "drawnAs": "joe-fire-door",
           "first": null,
           "x": 627,
-          "y": 359,
-          "labelled": false,
+          "y": 357,
+          "labelled": true,
           "onScreen": true
         },
         {
@@ -1627,7 +1341,7 @@
           "drawnAs": "crockett-reload",
           "first": null,
           "x": 700,
-          "y": 500,
+          "y": 499,
           "labelled": true,
           "onScreen": true
         },
@@ -1639,8 +1353,8 @@
           "pose": "sick",
           "drawnAs": "bowie-story-sick",
           "first": null,
-          "x": 666,
-          "y": 520,
+          "x": 665,
+          "y": 518,
           "labelled": true,
           "onScreen": true
         },
@@ -1652,8 +1366,8 @@
           "pose": "sick",
           "drawnAs": "susanna-dickinson-shelter-with-angelina",
           "first": null,
-          "x": 732,
-          "y": 463,
+          "x": 731,
+          "y": 461,
           "labelled": false,
           "onScreen": true
         },
@@ -1666,7 +1380,7 @@
           "drawnAs": "ana-esparza-seated",
           "first": "volunteer-march",
           "x": 729,
-          "y": 462,
+          "y": 461,
           "labelled": false,
           "onScreen": true
         },
@@ -1679,7 +1393,7 @@
           "drawnAs": "maria-de-jesus-seated-huddled",
           "first": "volunteer-march",
           "x": 727,
-          "y": 464,
+          "y": 462,
           "labelled": false,
           "onScreen": true
         },
@@ -1692,7 +1406,7 @@
           "drawnAs": "enrique-esparza-seated-huddled",
           "first": "volunteer-march",
           "x": 730,
-          "y": 464,
+          "y": 463,
           "labelled": false,
           "onScreen": true
         },
@@ -1704,8 +1418,8 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 728,
-          "y": 461,
+          "x": 727,
+          "y": 459,
           "labelled": true,
           "onScreen": true
         },
@@ -1718,7 +1432,7 @@
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
           "x": 730,
-          "y": 461,
+          "y": 460,
           "labelled": false,
           "onScreen": true
         },
@@ -1728,10 +1442,10 @@
           "fell": false,
           "hurt": false,
           "pose": "fire",
-          "drawnAs": "almeron-dickinson-ram",
+          "drawnAs": "almeron-dickinson-fire",
           "first": null,
-          "x": 755,
-          "y": 475,
+          "x": 754,
+          "y": 474,
           "labelled": true,
           "onScreen": true
         },
@@ -1744,7 +1458,7 @@
           "drawnAs": "bonham-reload",
           "first": null,
           "x": 752,
-          "y": 468,
+          "y": 467,
           "labelled": false,
           "onScreen": true
         },
@@ -1757,7 +1471,7 @@
           "drawnAs": "esparza-aim",
           "first": "volunteer-march",
           "x": 749,
-          "y": 473,
+          "y": 472,
           "labelled": false,
           "onScreen": true
         },
@@ -1770,7 +1484,7 @@
           "drawnAs": "santa-anna-idle",
           "first": null,
           "x": 649,
-          "y": 260,
+          "y": 258,
           "labelled": true,
           "onScreen": true
         },
@@ -1782,8 +1496,8 @@
           "pose": "walk",
           "drawnAs": "castrillon-walk-e",
           "first": null,
-          "x": 649,
-          "y": 367,
+          "x": 648,
+          "y": 344,
           "labelled": true,
           "onScreen": true
         },
@@ -1795,22 +1509,22 @@
           "pose": "still",
           "drawnAs": "travis-still-ramp",
           "first": null,
-          "x": 659,
-          "y": 344,
-          "labelled": true,
+          "x": 658,
+          "y": 342,
+          "labelled": false,
           "onScreen": true
         }
       ],
       "light": 0.62,
       "frameMs": {
-        "last": 5.4,
-        "median": 3.6,
+        "last": 2.7,
+        "median": 2.5,
         "p95": 9.2
       },
-      "mapDrawMs": 82
+      "mapDrawMs": 16.69999998807907
     },
     {
-      "label": "6",
+      "label": "5",
       "phase": "fallback",
       "minute": 230406,
       "camera": "battle",
@@ -1840,21 +1554,21 @@
         "lancers-south": "mounted"
       },
       "groupRegularity": {
-        "barrack": 0.15391530544217624,
-        "church": 0.29101150908833584,
-        "runners": 0.2259632328255906,
-        "plaza": 0.25608346858249825,
-        "morales": 0.1527942429891185,
-        "low-barrack": 0.12207040085783677,
-        "lancers-east": 0.026090011788155468,
-        "lancers-south": 0.009703731044835252
+        "barrack": 0.1539153054421778,
+        "church": 0.2910115090883359,
+        "runners": 0.22596323282559014,
+        "plaza": 0.2560834685824989,
+        "morales": 0.15279424298911742,
+        "low-barrack": 0.12207040085785342,
+        "lancers-east": 0.02609001178815588,
+        "lancers-south": 0.009703731044836095
       },
-      "shotsTotal": 555,
+      "shotsTotal": 554,
       "shotsBy": {
-        "mexican": 38,
-        "texian": 23
+        "mexican": 33,
+        "texian": 24
       },
-      "smokeInView": 219,
+      "smokeInView": 218,
       "bubbles": [
         "Come on boys, the Mexicans are upon us, and we’ll give them Hell.",
         "Canister! Load canister!",
@@ -1885,8 +1599,8 @@
           "pose": "fire",
           "drawnAs": "crockett-reload",
           "first": null,
-          "x": 701,
-          "y": 496,
+          "x": 702,
+          "y": 497,
           "labelled": true,
           "onScreen": true
         },
@@ -1898,8 +1612,8 @@
           "pose": "fire-hidden",
           "drawnAs": "joe-fire-door",
           "first": null,
-          "x": 628,
-          "y": 355,
+          "x": 629,
+          "y": 356,
           "labelled": true,
           "onScreen": true
         },
@@ -1911,8 +1625,8 @@
           "pose": "sick",
           "drawnAs": "susanna-dickinson-shelter-with-angelina",
           "first": null,
-          "x": 732,
-          "y": 459,
+          "x": 733,
+          "y": 460,
           "labelled": false,
           "onScreen": true
         },
@@ -1925,7 +1639,7 @@
           "drawnAs": "ana-esparza-seated",
           "first": "volunteer-march",
           "x": 730,
-          "y": 458,
+          "y": 459,
           "labelled": false,
           "onScreen": true
         },
@@ -1938,7 +1652,7 @@
           "drawnAs": "maria-de-jesus-seated-huddled",
           "first": "volunteer-march",
           "x": 728,
-          "y": 460,
+          "y": 461,
           "labelled": false,
           "onScreen": true
         },
@@ -1950,8 +1664,8 @@
           "pose": "seated",
           "drawnAs": "enrique-esparza-seated-huddled",
           "first": "volunteer-march",
-          "x": 731,
-          "y": 460,
+          "x": 732,
+          "y": 461,
           "labelled": false,
           "onScreen": true
         },
@@ -1977,7 +1691,7 @@
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
           "x": 731,
-          "y": 457,
+          "y": 458,
           "labelled": false,
           "onScreen": true
         },
@@ -1989,8 +1703,8 @@
           "pose": "fire",
           "drawnAs": "almeron-dickinson-ram",
           "first": null,
-          "x": 755,
-          "y": 471,
+          "x": 756,
+          "y": 472,
           "labelled": true,
           "onScreen": true
         },
@@ -2003,7 +1717,7 @@
           "drawnAs": "bonham-reload",
           "first": null,
           "x": 753,
-          "y": 464,
+          "y": 465,
           "labelled": false,
           "onScreen": true
         },
@@ -2016,7 +1730,7 @@
           "drawnAs": "esparza-aim",
           "first": "volunteer-march",
           "x": 750,
-          "y": 469,
+          "y": 470,
           "labelled": false,
           "onScreen": true
         },
@@ -2029,7 +1743,7 @@
           "drawnAs": "santa-anna-idle",
           "first": null,
           "x": 662,
-          "y": 238,
+          "y": 239,
           "labelled": true,
           "onScreen": true
         },
@@ -2042,23 +1756,23 @@
           "drawnAs": "travis-still-ramp",
           "first": null,
           "x": 660,
-          "y": 340,
+          "y": 341,
           "labelled": true,
           "onScreen": true
         }
       ],
       "light": 0.5,
       "frameMs": {
-        "last": 5.4,
-        "median": 3.7,
+        "last": 1.7,
+        "median": 2.5,
         "p95": 9.2
       },
-      "mapDrawMs": 50.69999998807907
+      "mapDrawMs": 14.5
     },
     {
-      "label": "7",
+      "label": "6",
       "phase": "fallback",
-      "minute": 230412,
+      "minute": 230410,
       "camera": "battle",
       "size": "1366x768",
       "figures": {
@@ -2086,21 +1800,21 @@
         "lancers-south": "mounted"
       },
       "groupRegularity": {
-        "barrack": 0.15391530544217621,
-        "church": 0.2910115090883373,
-        "runners": 0.22596323282562653,
-        "plaza": 0.31857551721586647,
-        "morales": 0.15279424298911576,
-        "low-barrack": 0.12207040085781529,
-        "lancers-east": 0.026090011788118234,
-        "lancers-south": 0.009703731044836192
+        "barrack": 0.15391530544216964,
+        "church": 0.2910115090883279,
+        "runners": 0.22596323282562714,
+        "plaza": 0.3185755172158696,
+        "morales": 0.15279424298911606,
+        "low-barrack": 0.12207040085783738,
+        "lancers-east": 0.02609001178809822,
+        "lancers-south": 0.00970373104483591
       },
-      "shotsTotal": 557,
+      "shotsTotal": 556,
       "shotsBy": {
-        "mexican": 38,
-        "texian": 23
+        "mexican": 34,
+        "texian": 24
       },
-      "smokeInView": 220,
+      "smokeInView": 219,
       "bubbles": [
         "Come on boys, the Mexicans are upon us, and we’ll give them Hell.",
         "Canister! Load canister!",
@@ -2118,8 +1832,8 @@
           "pose": "sick",
           "drawnAs": "bowie-story-sick",
           "first": null,
-          "x": 665,
-          "y": 514,
+          "x": 669,
+          "y": 515,
           "labelled": true,
           "onScreen": true
         },
@@ -2131,8 +1845,8 @@
           "pose": "walk",
           "drawnAs": "crockett-foot-walk-n-v2",
           "first": null,
-          "x": 702,
-          "y": 486,
+          "x": 704,
+          "y": 495,
           "labelled": true,
           "onScreen": true
         },
@@ -2144,7 +1858,7 @@
           "pose": "fire-hidden",
           "drawnAs": "joe-fire-door",
           "first": null,
-          "x": 626,
+          "x": 631,
           "y": 354,
           "labelled": true,
           "onScreen": true
@@ -2157,8 +1871,8 @@
           "pose": "sick",
           "drawnAs": "susanna-dickinson-shelter-with-angelina",
           "first": null,
-          "x": 730,
-          "y": 457,
+          "x": 735,
+          "y": 458,
           "labelled": false,
           "onScreen": true
         },
@@ -2170,7 +1884,7 @@
           "pose": "seated",
           "drawnAs": "ana-esparza-seated",
           "first": "volunteer-march",
-          "x": 727,
+          "x": 732,
           "y": 457,
           "labelled": false,
           "onScreen": true
@@ -2183,8 +1897,8 @@
           "pose": "seated",
           "drawnAs": "maria-de-jesus-seated-huddled",
           "first": "volunteer-march",
-          "x": 726,
-          "y": 458,
+          "x": 730,
+          "y": 459,
           "labelled": false,
           "onScreen": true
         },
@@ -2196,7 +1910,7 @@
           "pose": "seated",
           "drawnAs": "enrique-esparza-seated-huddled",
           "first": "volunteer-march",
-          "x": 729,
+          "x": 733,
           "y": 459,
           "labelled": false,
           "onScreen": true
@@ -2209,8 +1923,8 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 726,
-          "y": 455,
+          "x": 731,
+          "y": 456,
           "labelled": true,
           "onScreen": true
         },
@@ -2222,7 +1936,7 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 728,
+          "x": 733,
           "y": 456,
           "labelled": false,
           "onScreen": true
@@ -2235,7 +1949,7 @@
           "pose": "fire",
           "drawnAs": "almeron-dickinson-ram",
           "first": null,
-          "x": 753,
+          "x": 758,
           "y": 470,
           "labelled": true,
           "onScreen": true
@@ -2248,8 +1962,8 @@
           "pose": "fire",
           "drawnAs": "bonham-reload",
           "first": null,
-          "x": 750,
-          "y": 463,
+          "x": 755,
+          "y": 464,
           "labelled": false,
           "onScreen": true
         },
@@ -2261,7 +1975,7 @@
           "pose": "fire",
           "drawnAs": "esparza-aim",
           "first": "volunteer-march",
-          "x": 747,
+          "x": 752,
           "y": 468,
           "labelled": false,
           "onScreen": true
@@ -2274,7 +1988,253 @@
           "pose": "stand",
           "drawnAs": "santa-anna-idle",
           "first": null,
-          "x": 660,
+          "x": 664,
+          "y": 238,
+          "labelled": true,
+          "onScreen": true
+        },
+        {
+          "id": "travis",
+          "name": "Travis",
+          "fell": true,
+          "hurt": false,
+          "pose": "still",
+          "drawnAs": "travis-still-ramp",
+          "first": null,
+          "x": 662,
+          "y": 340,
+          "labelled": true,
+          "onScreen": true
+        }
+      ],
+      "light": 0.5,
+      "frameMs": {
+        "last": 1.8,
+        "median": 2.5,
+        "p95": 9.2
+      },
+      "mapDrawMs": 13.599999994039536
+    },
+    {
+      "label": "7",
+      "phase": "fallback",
+      "minute": 230414,
+      "camera": "battle",
+      "size": "1366x768",
+      "figures": {
+        "texian": 0,
+        "mexican": 0
+      },
+      "groups": {
+        "barrack": 7,
+        "church": 4,
+        "runners": 5,
+        "plaza": 23,
+        "morales": 4,
+        "low-barrack": 4,
+        "lancers-east": 6,
+        "lancers-south": 3
+      },
+      "groupStyles": {
+        "barrack": "street",
+        "church": "street",
+        "runners": "rout",
+        "plaza": "loose",
+        "morales": "loose",
+        "low-barrack": "loose",
+        "lancers-east": "mounted",
+        "lancers-south": "mounted"
+      },
+      "groupRegularity": {
+        "barrack": 0.12931028462867006,
+        "church": 0.2910115090883353,
+        "runners": 0.22596323282557554,
+        "plaza": 0.3185755172158686,
+        "morales": 0.152794242989112,
+        "low-barrack": 0.12207040085782524,
+        "lancers-east": 0.02609001178812622,
+        "lancers-south": 0.00970373104483739
+      },
+      "shotsTotal": 559,
+      "shotsBy": {
+        "mexican": 34,
+        "texian": 24
+      },
+      "smokeInView": 218,
+      "bubbles": [
+        "Come on boys, the Mexicans are upon us, and we’ll give them Hell.",
+        "¡Escalas al frente!",
+        "They’re coming again!",
+        "¡Adelante!",
+        "¡Arriba!"
+      ],
+      "memberFalls": [],
+      "people": [
+        {
+          "id": "bowie",
+          "name": "Bowie",
+          "fell": true,
+          "hurt": false,
+          "pose": "still-bed",
+          "drawnAs": "bowie-still-bed",
+          "first": null,
+          "x": 662,
+          "y": 514,
+          "labelled": true,
+          "onScreen": true
+        },
+        {
+          "id": "crockett",
+          "name": "Crockett",
+          "fell": false,
+          "hurt": false,
+          "pose": "walk",
+          "drawnAs": "crockett-foot-walk-n-v2",
+          "first": null,
+          "x": 704,
+          "y": 473,
+          "labelled": true,
+          "onScreen": true
+        },
+        {
+          "id": "joe",
+          "name": "Joe",
+          "fell": false,
+          "hurt": false,
+          "pose": "fire-hidden",
+          "drawnAs": "joe-fire-door",
+          "first": null,
+          "x": 624,
+          "y": 353,
+          "labelled": true,
+          "onScreen": true
+        },
+        {
+          "id": "susanna-dickinson",
+          "name": "Mrs. Dickinson",
+          "fell": false,
+          "hurt": false,
+          "pose": "sick",
+          "drawnAs": "susanna-dickinson-shelter-with-angelina",
+          "first": null,
+          "x": 727,
+          "y": 457,
+          "labelled": true,
+          "onScreen": true
+        },
+        {
+          "id": "ana-esparza",
+          "name": "Ana Esparza",
+          "fell": false,
+          "hurt": false,
+          "pose": "seated",
+          "drawnAs": "ana-esparza-seated",
+          "first": "volunteer-march",
+          "x": 725,
+          "y": 456,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "maria-de-jesus",
+          "name": "María de Jesús",
+          "fell": false,
+          "hurt": false,
+          "pose": "seated",
+          "drawnAs": "maria-de-jesus-seated-huddled",
+          "first": "volunteer-march",
+          "x": 723,
+          "y": 458,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "enrique-esparza",
+          "name": "Enrique",
+          "fell": false,
+          "hurt": false,
+          "pose": "seated",
+          "drawnAs": "enrique-esparza-seated-huddled",
+          "first": "volunteer-march",
+          "x": 726,
+          "y": 458,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "manuel-esparza",
+          "name": "Manuel",
+          "fell": false,
+          "hurt": false,
+          "pose": "seated",
+          "drawnAs": "smallchild-rest",
+          "first": "volunteer-march",
+          "x": 724,
+          "y": 455,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "francisco-child",
+          "name": "Francisco",
+          "fell": false,
+          "hurt": false,
+          "pose": "seated",
+          "drawnAs": "smallchild-rest",
+          "first": "volunteer-march",
+          "x": 726,
+          "y": 455,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "almeron-dickinson",
+          "name": "Dickinson",
+          "fell": false,
+          "hurt": false,
+          "pose": "fire",
+          "drawnAs": "almeron-dickinson-ram",
+          "first": null,
+          "x": 750,
+          "y": 470,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "bonham",
+          "name": "Bonham",
+          "fell": false,
+          "hurt": false,
+          "pose": "fire",
+          "drawnAs": "bonham-reload",
+          "first": null,
+          "x": 747,
+          "y": 463,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "esparza",
+          "name": "Esparza",
+          "fell": false,
+          "hurt": false,
+          "pose": "fire",
+          "drawnAs": "esparza-aim",
+          "first": "volunteer-march",
+          "x": 745,
+          "y": 467,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "santa-anna",
+          "name": "Santa Anna",
+          "fell": false,
+          "hurt": false,
+          "pose": "stand",
+          "drawnAs": "santa-anna-idle",
+          "first": null,
+          "x": 657,
           "y": 237,
           "labelled": true,
           "onScreen": true
@@ -2287,7 +2247,7 @@
           "pose": "still",
           "drawnAs": "travis-still-ramp",
           "first": null,
-          "x": 657,
+          "x": 655,
           "y": 339,
           "labelled": true,
           "onScreen": true
@@ -2295,16 +2255,16 @@
       ],
       "light": 0.5,
       "frameMs": {
-        "last": 3.5,
-        "median": 3.7,
+        "last": 1.3,
+        "median": 2.4,
         "p95": 9.2
       },
-      "mapDrawMs": 50.80000001192093
+      "mapDrawMs": 12.600000023841858
     },
     {
       "label": "8",
       "phase": "rooms",
-      "minute": 230416,
+      "minute": 230420,
       "camera": "battle",
       "size": "1366x768",
       "figures": {
@@ -2313,250 +2273,6 @@
       },
       "groups": {
         "barrack": 5,
-        "church": 4,
-        "plaza": 17,
-        "doors": 8,
-        "church-door": 6,
-        "lancers-east": 6,
-        "lancers-south": 3
-      },
-      "groupStyles": {
-        "barrack": "street",
-        "church": "street",
-        "plaza": "loose",
-        "doors": "ranks",
-        "church-door": "loose",
-        "lancers-east": "mounted",
-        "lancers-south": "mounted"
-      },
-      "groupRegularity": {
-        "barrack": 0.39378883181420576,
-        "church": 0.29101150908833073,
-        "plaza": 0.2261507083031926,
-        "doors": 0.05425217603748543,
-        "church-door": 0.21172573059441796,
-        "lancers-east": 0.026090011788117633,
-        "lancers-south": 0.009703731044836345
-      },
-      "shotsTotal": 561,
-      "shotsBy": {
-        "mexican": 40,
-        "texian": 23
-      },
-      "smokeInView": 222,
-      "bubbles": [
-        "Come on boys, the Mexicans are upon us, and we’ll give them Hell.",
-        "¡Escalas al frente!",
-        "They’re coming again!",
-        "¡Adelante!",
-        "¡Arriba!"
-      ],
-      "memberFalls": [],
-      "people": [
-        {
-          "id": "joe",
-          "name": "Joe",
-          "fell": false,
-          "hurt": false,
-          "pose": "fire-hidden",
-          "drawnAs": "joe-fire-door",
-          "first": null,
-          "x": 626,
-          "y": 345,
-          "labelled": true,
-          "onScreen": true
-        },
-        {
-          "id": "crockett",
-          "name": "Crockett",
-          "fell": false,
-          "hurt": false,
-          "pose": "fire",
-          "drawnAs": "crockett-reload",
-          "first": null,
-          "x": 708,
-          "y": 464,
-          "labelled": true,
-          "onScreen": true
-        },
-        {
-          "id": "susanna-dickinson",
-          "name": "Mrs. Dickinson",
-          "fell": false,
-          "hurt": false,
-          "pose": "sick",
-          "drawnAs": "susanna-dickinson-shelter-with-angelina",
-          "first": null,
-          "x": 729,
-          "y": 449,
-          "labelled": true,
-          "onScreen": true
-        },
-        {
-          "id": "ana-esparza",
-          "name": "Ana Esparza",
-          "fell": false,
-          "hurt": false,
-          "pose": "seated",
-          "drawnAs": "ana-esparza-seated",
-          "first": "volunteer-march",
-          "x": 726,
-          "y": 448,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "maria-de-jesus",
-          "name": "María de Jesús",
-          "fell": false,
-          "hurt": false,
-          "pose": "seated",
-          "drawnAs": "maria-de-jesus-seated-huddled",
-          "first": "volunteer-march",
-          "x": 725,
-          "y": 450,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "enrique-esparza",
-          "name": "Enrique",
-          "fell": false,
-          "hurt": false,
-          "pose": "seated",
-          "drawnAs": "enrique-esparza-seated-huddled",
-          "first": "volunteer-march",
-          "x": 728,
-          "y": 450,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "manuel-esparza",
-          "name": "Manuel",
-          "fell": false,
-          "hurt": false,
-          "pose": "seated",
-          "drawnAs": "smallchild-rest",
-          "first": "volunteer-march",
-          "x": 725,
-          "y": 446,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "francisco-child",
-          "name": "Francisco",
-          "fell": false,
-          "hurt": false,
-          "pose": "seated",
-          "drawnAs": "smallchild-rest",
-          "first": "volunteer-march",
-          "x": 728,
-          "y": 447,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "almeron-dickinson",
-          "name": "Dickinson",
-          "fell": false,
-          "hurt": false,
-          "pose": "fire",
-          "drawnAs": "almeron-dickinson-ram",
-          "first": null,
-          "x": 752,
-          "y": 461,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "bonham",
-          "name": "Bonham",
-          "fell": false,
-          "hurt": false,
-          "pose": "fire",
-          "drawnAs": "bonham-reload",
-          "first": null,
-          "x": 749,
-          "y": 454,
-          "labelled": true,
-          "onScreen": true,
-          "tag": "Place: a story told of him"
-        },
-        {
-          "id": "esparza",
-          "name": "Esparza",
-          "fell": false,
-          "hurt": false,
-          "pose": "fire",
-          "drawnAs": "esparza-aim",
-          "first": "volunteer-march",
-          "x": 747,
-          "y": 459,
-          "labelled": false,
-          "onScreen": true
-        },
-        {
-          "id": "santa-anna",
-          "name": "Santa Anna",
-          "fell": false,
-          "hurt": false,
-          "pose": "stand",
-          "drawnAs": "santa-anna-idle",
-          "first": null,
-          "x": 659,
-          "y": 229,
-          "labelled": true,
-          "onScreen": true
-        },
-        {
-          "id": "travis",
-          "name": "Travis",
-          "fell": true,
-          "hurt": false,
-          "pose": "still",
-          "drawnAs": "travis-still-ramp",
-          "first": null,
-          "x": 657,
-          "y": 330,
-          "labelled": true,
-          "onScreen": true
-        },
-        {
-          "id": "bowie",
-          "name": "Bowie",
-          "fell": true,
-          "hurt": false,
-          "pose": "still-bed",
-          "drawnAs": "bowie-still-bed",
-          "first": null,
-          "x": 664,
-          "y": 505,
-          "labelled": true,
-          "onScreen": true
-        }
-      ],
-      "light": 0.32,
-      "frameMs": {
-        "last": 3.7,
-        "median": 3.7,
-        "p95": 9.5
-      },
-      "mapDrawMs": 47.099999994039536
-    },
-    {
-      "label": "9",
-      "phase": "rooms",
-      "minute": 230422,
-      "camera": "battle",
-      "size": "1366x768",
-      "figures": {
-        "texian": 0,
-        "mexican": 0
-      },
-      "groups": {
-        "barrack": 2,
         "church": 4,
         "plaza": 17,
         "doors": 8,
@@ -2574,20 +2290,20 @@
         "lancers-south": "mounted"
       },
       "groupRegularity": {
-        "barrack": null,
-        "church": 0.2910115090883347,
-        "plaza": 0.22615070830319006,
-        "doors": 0.05425217603748506,
-        "church-door": 0.21172573059493893,
-        "lancers-east": 0.026090011788117907,
-        "lancers-south": 0.2500017590387371
+        "barrack": 0.3937888318142026,
+        "church": 0.29101150908833634,
+        "plaza": 0.22615070830319206,
+        "doors": 0.05425217603748513,
+        "church-door": 0.21172573059469393,
+        "lancers-east": 0.026090011788117724,
+        "lancers-south": 0.250001759038737
       },
-      "shotsTotal": 564,
+      "shotsTotal": 561,
       "shotsBy": {
-        "mexican": 40,
-        "texian": 23
+        "mexican": 34,
+        "texian": 24
       },
-      "smokeInView": 222,
+      "smokeInView": 218,
       "bubbles": [
         "Come on boys, the Mexicans are upon us, and we’ll give them Hell.",
         "¡Escalas al frente!",
@@ -2605,8 +2321,8 @@
           "pose": "fire-hidden",
           "drawnAs": "joe-fire-door",
           "first": null,
-          "x": 624,
-          "y": 331,
+          "x": 623,
+          "y": 338,
           "labelled": true,
           "onScreen": true
         },
@@ -2618,8 +2334,8 @@
           "pose": "fire",
           "drawnAs": "crockett-aim",
           "first": null,
-          "x": 707,
-          "y": 450,
+          "x": 706,
+          "y": 456,
           "labelled": true,
           "onScreen": true
         },
@@ -2631,8 +2347,8 @@
           "pose": "sick",
           "drawnAs": "susanna-dickinson-shelter-with-angelina",
           "first": null,
-          "x": 728,
-          "y": 435,
+          "x": 727,
+          "y": 442,
           "labelled": true,
           "onScreen": true
         },
@@ -2644,8 +2360,8 @@
           "pose": "seated",
           "drawnAs": "ana-esparza-seated",
           "first": "volunteer-march",
-          "x": 725,
-          "y": 434,
+          "x": 724,
+          "y": 441,
           "labelled": false,
           "onScreen": true
         },
@@ -2657,8 +2373,8 @@
           "pose": "seated",
           "drawnAs": "maria-de-jesus-seated-huddled",
           "first": "volunteer-march",
-          "x": 723,
-          "y": 436,
+          "x": 722,
+          "y": 443,
           "labelled": false,
           "onScreen": true
         },
@@ -2670,8 +2386,8 @@
           "pose": "seated",
           "drawnAs": "enrique-esparza-seated-huddled",
           "first": "volunteer-march",
-          "x": 726,
-          "y": 436,
+          "x": 725,
+          "y": 443,
           "labelled": false,
           "onScreen": true
         },
@@ -2683,8 +2399,8 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 724,
-          "y": 433,
+          "x": 723,
+          "y": 439,
           "labelled": false,
           "onScreen": true
         },
@@ -2696,8 +2412,8 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 726,
-          "y": 433,
+          "x": 725,
+          "y": 440,
           "labelled": false,
           "onScreen": true
         },
@@ -2709,8 +2425,8 @@
           "pose": "fire",
           "drawnAs": "almeron-dickinson-ram",
           "first": null,
-          "x": 751,
-          "y": 447,
+          "x": 750,
+          "y": 454,
           "labelled": false,
           "onScreen": true
         },
@@ -2722,8 +2438,8 @@
           "pose": "fire",
           "drawnAs": "bonham-reload",
           "first": null,
-          "x": 748,
-          "y": 440,
+          "x": 747,
+          "y": 447,
           "labelled": true,
           "onScreen": true,
           "tag": "Place: a story told of him"
@@ -2736,8 +2452,8 @@
           "pose": "fire",
           "drawnAs": "esparza-aim",
           "first": "volunteer-march",
-          "x": 745,
-          "y": 445,
+          "x": 744,
+          "y": 452,
           "labelled": false,
           "onScreen": true
         },
@@ -2749,8 +2465,8 @@
           "pose": "stand",
           "drawnAs": "santa-anna-idle",
           "first": null,
-          "x": 657,
-          "y": 215,
+          "x": 656,
+          "y": 222,
           "labelled": true,
           "onScreen": true
         },
@@ -2762,8 +2478,8 @@
           "pose": "still",
           "drawnAs": "travis-still-ramp",
           "first": null,
-          "x": 655,
-          "y": 317,
+          "x": 654,
+          "y": 323,
           "labelled": true,
           "onScreen": true
         },
@@ -2775,24 +2491,268 @@
           "pose": "still-bed",
           "drawnAs": "bowie-still-bed",
           "first": null,
-          "x": 663,
-          "y": 491,
+          "x": 662,
+          "y": 498,
           "labelled": true,
           "onScreen": true
         }
       ],
       "light": 0.32,
       "frameMs": {
-        "last": 4.8,
-        "median": 3.8,
-        "p95": 9.5
+        "last": 2.4,
+        "median": 2.4,
+        "p95": 9.2
       },
-      "mapDrawMs": 53.900000005960464
+      "mapDrawMs": 12.300000011920929
+    },
+    {
+      "label": "9",
+      "phase": "rooms",
+      "minute": 230424,
+      "camera": "battle",
+      "size": "1366x768",
+      "figures": {
+        "texian": 0,
+        "mexican": 0
+      },
+      "groups": {
+        "barrack": 2,
+        "church": 4,
+        "plaza": 17,
+        "doors": 6,
+        "church-door": 6,
+        "lancers-east": 6,
+        "lancers-south": 4
+      },
+      "groupStyles": {
+        "barrack": "street",
+        "church": "street",
+        "plaza": "loose",
+        "doors": "ranks",
+        "church-door": "loose",
+        "lancers-east": "mounted",
+        "lancers-south": "mounted"
+      },
+      "groupRegularity": {
+        "barrack": null,
+        "church": 0.29101150908833207,
+        "plaza": 0.2261507083031932,
+        "doors": 0.24284771850530756,
+        "church-door": 0.21172573059327557,
+        "lancers-east": 0.026090011788117415,
+        "lancers-south": 0.25000175903873717
+      },
+      "shotsTotal": 566,
+      "shotsBy": {
+        "mexican": 36,
+        "texian": 25
+      },
+      "smokeInView": 219,
+      "bubbles": [
+        "¡Escalas al frente!",
+        "They’re coming again!",
+        "¡Adelante!",
+        "¡Arriba!",
+        "They’re over the north wall!"
+      ],
+      "memberFalls": [],
+      "people": [
+        {
+          "id": "joe",
+          "name": "Joe",
+          "fell": false,
+          "hurt": false,
+          "pose": "fire-hidden",
+          "drawnAs": "joe-fire-door",
+          "first": null,
+          "x": 620,
+          "y": 329,
+          "labelled": true,
+          "onScreen": true
+        },
+        {
+          "id": "crockett",
+          "name": "Crockett",
+          "fell": false,
+          "hurt": false,
+          "pose": "fire",
+          "drawnAs": "crockett-fire",
+          "first": null,
+          "x": 703,
+          "y": 448,
+          "labelled": true,
+          "onScreen": true
+        },
+        {
+          "id": "susanna-dickinson",
+          "name": "Mrs. Dickinson",
+          "fell": false,
+          "hurt": false,
+          "pose": "sick",
+          "drawnAs": "susanna-dickinson-shelter-with-angelina",
+          "first": null,
+          "x": 723,
+          "y": 433,
+          "labelled": true,
+          "onScreen": true
+        },
+        {
+          "id": "ana-esparza",
+          "name": "Ana Esparza",
+          "fell": false,
+          "hurt": false,
+          "pose": "seated",
+          "drawnAs": "ana-esparza-seated",
+          "first": "volunteer-march",
+          "x": 721,
+          "y": 432,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "maria-de-jesus",
+          "name": "María de Jesús",
+          "fell": false,
+          "hurt": false,
+          "pose": "seated",
+          "drawnAs": "maria-de-jesus-seated-huddled",
+          "first": "volunteer-march",
+          "x": 719,
+          "y": 434,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "enrique-esparza",
+          "name": "Enrique",
+          "fell": false,
+          "hurt": false,
+          "pose": "seated",
+          "drawnAs": "enrique-esparza-seated-huddled",
+          "first": "volunteer-march",
+          "x": 722,
+          "y": 434,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "manuel-esparza",
+          "name": "Manuel",
+          "fell": false,
+          "hurt": false,
+          "pose": "seated",
+          "drawnAs": "smallchild-rest",
+          "first": "volunteer-march",
+          "x": 720,
+          "y": 430,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "francisco-child",
+          "name": "Francisco",
+          "fell": false,
+          "hurt": false,
+          "pose": "seated",
+          "drawnAs": "smallchild-rest",
+          "first": "volunteer-march",
+          "x": 722,
+          "y": 431,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "almeron-dickinson",
+          "name": "Dickinson",
+          "fell": false,
+          "hurt": false,
+          "pose": "fire",
+          "drawnAs": "almeron-dickinson-ram",
+          "first": null,
+          "x": 746,
+          "y": 445,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "bonham",
+          "name": "Bonham",
+          "fell": false,
+          "hurt": false,
+          "pose": "fire",
+          "drawnAs": "bonham-reload",
+          "first": null,
+          "x": 743,
+          "y": 438,
+          "labelled": true,
+          "onScreen": true,
+          "tag": "Place: a story told of him"
+        },
+        {
+          "id": "esparza",
+          "name": "Esparza",
+          "fell": false,
+          "hurt": false,
+          "pose": "fire",
+          "drawnAs": "esparza-aim",
+          "first": "volunteer-march",
+          "x": 741,
+          "y": 443,
+          "labelled": false,
+          "onScreen": true
+        },
+        {
+          "id": "santa-anna",
+          "name": "Santa Anna",
+          "fell": false,
+          "hurt": false,
+          "pose": "stand",
+          "drawnAs": "santa-anna-idle",
+          "first": null,
+          "x": 653,
+          "y": 213,
+          "labelled": true,
+          "onScreen": true
+        },
+        {
+          "id": "travis",
+          "name": "Travis",
+          "fell": true,
+          "hurt": false,
+          "pose": "still",
+          "drawnAs": "travis-still-ramp",
+          "first": null,
+          "x": 651,
+          "y": 314,
+          "labelled": true,
+          "onScreen": true
+        },
+        {
+          "id": "bowie",
+          "name": "Bowie",
+          "fell": true,
+          "hurt": false,
+          "pose": "still-bed",
+          "drawnAs": "bowie-still-bed",
+          "first": null,
+          "x": 658,
+          "y": 489,
+          "labelled": true,
+          "onScreen": true
+        }
+      ],
+      "light": 0.32,
+      "frameMs": {
+        "last": 1.7,
+        "median": 2.5,
+        "p95": 9.2
+      },
+      "mapDrawMs": 14.100000023841858
     },
     {
       "label": "10",
       "phase": "rooms",
-      "minute": 230426,
+      "minute": 230428,
       "camera": "battle",
       "size": "1366x768",
       "figures": {
@@ -2819,19 +2779,19 @@
       },
       "groupRegularity": {
         "barrack": null,
-        "church": 0.2910115090883342,
-        "plaza": 0.2261507083031923,
-        "doors": 0.24284771850530745,
-        "church-door": 0.2117257305948768,
-        "lancers-east": 0.026090011788117585,
-        "lancers-south": 0.016945477341272944
+        "church": 0.2910115090883339,
+        "plaza": 0.22615070830319334,
+        "doors": 0.2428477185053072,
+        "church-door": 0.21172573059487654,
+        "lancers-east": 0.026090011788117196,
+        "lancers-south": 0.016945477341272937
       },
-      "shotsTotal": 567,
+      "shotsTotal": 568,
       "shotsBy": {
-        "mexican": 41,
-        "texian": 23
+        "mexican": 36,
+        "texian": 25
       },
-      "smokeInView": 222,
+      "smokeInView": 219,
       "bubbles": [
         "¡Escalas al frente!",
         "They’re coming again!",
@@ -2853,8 +2813,8 @@
           "pose": "fire-hidden",
           "drawnAs": "joe-fire-door",
           "first": null,
-          "x": 617,
-          "y": 322,
+          "x": 618,
+          "y": 319,
           "labelled": true,
           "onScreen": true
         },
@@ -2864,10 +2824,10 @@
           "fell": false,
           "hurt": false,
           "pose": "fire",
-          "drawnAs": "crockett-aim",
+          "drawnAs": "crockett-reload",
           "first": null,
-          "x": 700,
-          "y": 440,
+          "x": 701,
+          "y": 438,
           "labelled": true,
           "onScreen": true
         },
@@ -2879,8 +2839,8 @@
           "pose": "sick",
           "drawnAs": "susanna-dickinson-shelter-with-angelina",
           "first": null,
-          "x": 721,
-          "y": 425,
+          "x": 722,
+          "y": 423,
           "labelled": true,
           "onScreen": true
         },
@@ -2892,8 +2852,8 @@
           "pose": "seated",
           "drawnAs": "ana-esparza-seated",
           "first": "volunteer-march",
-          "x": 718,
-          "y": 425,
+          "x": 719,
+          "y": 422,
           "labelled": false,
           "onScreen": true
         },
@@ -2905,8 +2865,8 @@
           "pose": "seated",
           "drawnAs": "maria-de-jesus-seated-huddled",
           "first": "volunteer-march",
-          "x": 716,
-          "y": 426,
+          "x": 717,
+          "y": 424,
           "labelled": false,
           "onScreen": true
         },
@@ -2918,8 +2878,8 @@
           "pose": "seated",
           "drawnAs": "enrique-esparza-seated-huddled",
           "first": "volunteer-march",
-          "x": 719,
-          "y": 427,
+          "x": 720,
+          "y": 424,
           "labelled": false,
           "onScreen": true
         },
@@ -2931,8 +2891,8 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 717,
-          "y": 423,
+          "x": 718,
+          "y": 421,
           "labelled": false,
           "onScreen": true
         },
@@ -2944,8 +2904,8 @@
           "pose": "seated",
           "drawnAs": "smallchild-rest",
           "first": "volunteer-march",
-          "x": 719,
-          "y": 424,
+          "x": 720,
+          "y": 421,
           "labelled": false,
           "onScreen": true
         },
@@ -2957,8 +2917,8 @@
           "pose": "fire",
           "drawnAs": "almeron-dickinson-ram",
           "first": null,
-          "x": 743,
-          "y": 438,
+          "x": 745,
+          "y": 435,
           "labelled": false,
           "onScreen": true
         },
@@ -2970,8 +2930,8 @@
           "pose": "fire",
           "drawnAs": "bonham-reload",
           "first": null,
-          "x": 741,
-          "y": 431,
+          "x": 742,
+          "y": 428,
           "labelled": true,
           "onScreen": true,
           "tag": "Place: a story told of him"
@@ -2984,8 +2944,8 @@
           "pose": "fire",
           "drawnAs": "esparza-aim",
           "first": "volunteer-march",
-          "x": 738,
-          "y": 436,
+          "x": 739,
+          "y": 433,
           "labelled": false,
           "onScreen": true
         },
@@ -2997,8 +2957,8 @@
           "pose": "stand",
           "drawnAs": "santa-anna-idle",
           "first": null,
-          "x": 650,
-          "y": 206,
+          "x": 651,
+          "y": 203,
           "labelled": true,
           "onScreen": true
         },
@@ -3010,8 +2970,8 @@
           "pose": "still",
           "drawnAs": "travis-still-ramp",
           "first": null,
-          "x": 648,
-          "y": 307,
+          "x": 649,
+          "y": 305,
           "labelled": true,
           "onScreen": true
         },
@@ -3023,24 +2983,24 @@
           "pose": "still-bed",
           "drawnAs": "bowie-still-bed",
           "first": null,
-          "x": 655,
-          "y": 482,
+          "x": 657,
+          "y": 479,
           "labelled": true,
           "onScreen": true
         }
       ],
       "light": 0.32,
       "frameMs": {
-        "last": 3.4,
-        "median": 3.8,
-        "p95": 9.5
+        "last": 2.5,
+        "median": 2.5,
+        "p95": 9.2
       },
-      "mapDrawMs": 42.900000005960464
+      "mapDrawMs": 13.5
     },
     {
       "label": "11",
       "phase": "end",
-      "minute": 230440,
+      "minute": 230450,
       "camera": "battle",
       "size": "1024x768",
       "figures": {
@@ -3062,18 +3022,18 @@
         "at-joe": "loose"
       },
       "groupRegularity": {
-        "taken": 0.034815228349330325,
-        "plaza": 0.20847962104494563,
-        "church-door": 0.21172573059487526,
-        "officers": 0.12207040085807198,
+        "taken": 0.034815228349331664,
+        "plaza": 0.2084796210449454,
+        "church-door": 0.21172573059488545,
+        "officers": 0.12207040085747102,
         "at-joe": null
       },
-      "shotsTotal": 569,
+      "shotsTotal": 568,
       "shotsBy": {
-        "mexican": 41,
-        "texian": 24
+        "mexican": 36,
+        "texian": 25
       },
-      "smokeInView": 225,
+      "smokeInView": 219,
       "bubbles": [
         "¡Escalas al frente!",
         "They’re coming again!",
@@ -3092,12 +3052,12 @@
           "id": "joe",
           "name": "Joe",
           "fell": false,
-          "hurt": false,
-          "pose": "emerge",
-          "drawnAs": "joe-emerge",
+          "hurt": true,
+          "pose": "wounded",
+          "drawnAs": "joe-hurt-e",
           "first": null,
-          "x": 454,
-          "y": 327,
+          "x": 449,
+          "y": 322,
           "labelled": true,
           "onScreen": true
         },
@@ -3106,11 +3066,11 @@
           "name": "Barragán",
           "fell": false,
           "hurt": false,
-          "pose": "walk",
-          "drawnAs": "barragan-walk-e",
+          "pose": "command",
+          "drawnAs": "barragan-intervene",
           "first": null,
-          "x": 473,
-          "y": 376,
+          "x": 449,
+          "y": 322,
           "labelled": true,
           "onScreen": true
         },
@@ -3122,8 +3082,8 @@
           "pose": "stand",
           "drawnAs": "susanna-child-hold",
           "first": null,
-          "x": 538,
-          "y": 428,
+          "x": 541,
+          "y": 432,
           "labelled": true,
           "onScreen": true
         },
@@ -3132,11 +3092,11 @@
           "name": "Ana Esparza",
           "fell": false,
           "hurt": false,
-          "pose": "walk",
-          "drawnAs": "ana-esparza-walk-e",
+          "pose": "stand",
+          "drawnAs": "ana-esparza-idle",
           "first": "volunteer-march",
           "x": 538,
-          "y": 426,
+          "y": 432,
           "labelled": false,
           "onScreen": true
         },
@@ -3145,12 +3105,12 @@
           "name": "María de Jesús",
           "fell": false,
           "hurt": false,
-          "pose": "walk",
-          "drawnAs": "maria-de-jesus-walk-e",
+          "pose": "stand",
+          "drawnAs": "maria-de-jesus-idle",
           "first": "volunteer-march",
-          "x": 536,
-          "y": 427,
-          "labelled": false,
+          "x": 537,
+          "y": 433,
+          "labelled": true,
           "onScreen": true
         },
         {
@@ -3158,11 +3118,11 @@
           "name": "Enrique",
           "fell": false,
           "hurt": false,
-          "pose": "walk",
-          "drawnAs": "enrique-esparza-walk-e",
+          "pose": "stand",
+          "drawnAs": "enrique-esparza-idle",
           "first": "volunteer-march",
-          "x": 539,
-          "y": 427,
+          "x": 540,
+          "y": 434,
           "labelled": false,
           "onScreen": true
         },
@@ -3171,11 +3131,11 @@
           "name": "Manuel",
           "fell": false,
           "hurt": false,
-          "pose": "walk",
-          "drawnAs": "smallchild-walk",
+          "pose": "stand",
+          "drawnAs": "smallchild-idle-e",
           "first": "volunteer-march",
           "x": 537,
-          "y": 424,
+          "y": 430,
           "labelled": false,
           "onScreen": true
         },
@@ -3184,11 +3144,11 @@
           "name": "Francisco",
           "fell": false,
           "hurt": false,
-          "pose": "walk",
-          "drawnAs": "smallchild-walk",
+          "pose": "stand",
+          "drawnAs": "smallchild-idle-e",
           "first": "volunteer-march",
-          "x": 538,
-          "y": 425,
+          "x": 539,
+          "y": 431,
           "labelled": false,
           "onScreen": true
         },
@@ -3200,8 +3160,8 @@
           "pose": "captive",
           "drawnAs": "crockett-captive",
           "first": null,
-          "x": 524,
-          "y": 428,
+          "x": 526,
+          "y": 433,
           "labelled": true,
           "onScreen": true,
           "tag": "One account (de la Peña) · disputed"
@@ -3214,8 +3174,8 @@
           "pose": "stand",
           "drawnAs": "castrillon-idle",
           "first": null,
-          "x": 535,
-          "y": 428,
+          "x": 538,
+          "y": 432,
           "labelled": false,
           "onScreen": true
         },
@@ -3224,12 +3184,12 @@
           "name": "Santa Anna",
           "fell": false,
           "hurt": false,
-          "pose": "walk",
-          "drawnAs": "santa-anna-walk-e",
+          "pose": "command",
+          "drawnAs": "santa-anna-command-cycle",
           "first": null,
-          "x": 509,
-          "y": 402,
-          "labelled": true,
+          "x": 519,
+          "y": 432,
+          "labelled": false,
           "onScreen": true
         },
         {
@@ -3240,8 +3200,8 @@
           "pose": "still",
           "drawnAs": "travis-still-ramp",
           "first": null,
-          "x": 481,
-          "y": 314,
+          "x": 479,
+          "y": 308,
           "labelled": true,
           "onScreen": true
         },
@@ -3253,8 +3213,8 @@
           "pose": "still-bed",
           "drawnAs": "bowie-still-bed",
           "first": null,
-          "x": 488,
-          "y": 470,
+          "x": 486,
+          "y": 478,
           "labelled": true,
           "onScreen": true
         },
@@ -3266,8 +3226,8 @@
           "pose": "still",
           "drawnAs": "bonham-still",
           "first": null,
-          "x": 564,
-          "y": 424,
+          "x": 569,
+          "y": 429,
           "labelled": true,
           "onScreen": true,
           "tag": "Place: a story told of him"
@@ -3280,8 +3240,8 @@
           "pose": "still",
           "drawnAs": "almeron-dickinson-still",
           "first": null,
-          "x": 567,
-          "y": 431,
+          "x": 572,
+          "y": 435,
           "labelled": false,
           "onScreen": true
         },
@@ -3293,19 +3253,19 @@
           "pose": "still",
           "drawnAs": "esparza-still",
           "first": "volunteer-march",
-          "x": 562,
-          "y": 429,
+          "x": 566,
+          "y": 433,
           "labelled": false,
           "onScreen": true
         }
       ],
-      "light": 0.133,
+      "light": 0.067,
       "frameMs": {
-        "last": 2.9,
-        "median": 3.8,
-        "p95": 10
+        "last": 2,
+        "median": 2.5,
+        "p95": 9.7
       },
-      "mapDrawMs": 8.600000023841858
+      "mapDrawMs": 16.19999998807907
     }
   ],
   "screens": [
@@ -3319,34 +3279,34 @@
   ],
   "runners": 4,
   "frameMs": {
-    "battleP95Max": 10,
+    "battleP95Max": 9.7,
     "battleMedian": [
-      3.3,
-      3.4,
-      3.5,
-      3.5,
-      3.6,
-      3.6,
-      3.7,
-      3.7,
-      3.7,
-      3.8,
-      3.8,
-      3.8
+      2.4,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.4,
+      2.4,
+      2.5,
+      2.5,
+      2.5
     ],
     "mapDrawMs": [
-      48.69999998807907,
-      36.099999994039536,
-      31.5,
-      33.30000001192093,
-      37.099999994039536,
-      82,
-      50.69999998807907,
-      50.80000001192093,
-      47.099999994039536,
-      53.900000005960464,
-      42.900000005960464,
-      8.600000023841858
+      31.30000001192093,
+      17.900000005960464,
+      14.599999994039536,
+      18,
+      16.69999998807907,
+      14.5,
+      13.599999994039536,
+      12.600000023841858,
+      12.300000011920929,
+      14.100000023841858,
+      13.5,
+      16.19999998807907
     ]
   },
   "word": {

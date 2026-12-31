@@ -18,6 +18,52 @@ export function sameLayerKey(kept, wanted) {
 }
 
 /**
+ * **The ground under a moving camera** (2026-12-30, docs/PERFORMANCE_RENDER.md "Slid, not drawn again"). The film of a fight and a camera
+ * following somebody move a little on every frame, and each move drew the whole country again: a Watch of San Jacinto on a slowed computer
+ * drew twice a second. A camera that has moved on two frames running is given a ground with a margin round it (`MARGIN` of the screen on each
+ * side), and one the page itself is moving (`camera.film`, `camera.following`) on the first; that one is slid under the people, and stretched
+ * by no more than `STRETCH` (`FILM_STRETCH` for a film, which moves in and out all through a fight), for as long as it covers the screen. A camera that has stood still for `SETTLE_MS` is given the ground drawn for
+ * exactly where it stands, as every still view always was; one whose ground is only slid, and so as sharp as a new one, after `REST_MS`: a
+ * film's camera that stops and starts would else pay for three grounds each time.
+ */
+export const MARGIN = 0.22, STRETCH = 0.07, FILM_STRETCH = 0.16, SETTLE_MS = 200, REST_MS = 2500;
+/** How long a camera has to have stood still before a ground laid like this is drawn afresh. */
+export const settleMs = lay => lay.ratio === 1 ? REST_MS : SETTLE_MS;
+/** Where a ground drawn for one camera lies on the screen of another: its corner, and how much it is stretched. */
+export function layGround(at, camera, view) {
+  const ratio = camera.scale / at.scale, w = view.width / 2, h = view.height / 2;
+  const x = w - (w + at.margin.x) * ratio + (at.cx - camera.cx) * camera.scale, y = h - (h + at.margin.y) * ratio + (at.cy - camera.cy) * camera.scale;
+  // Unstretched it goes down on whole pixels, as sharp as it was drawn.
+  return ratio === 1 ? { ratio, x: Math.round(x), y: Math.round(y) } : { ratio, x, y };
+}
+/** Whether a ground laid there covers the whole screen, stretched no further than it may be. */
+export function covers(lay, at, view, stretch = STRETCH) {
+  return Math.abs(lay.ratio - 1) <= stretch && lay.x <= 0 && lay.y <= 0
+    && lay.x + (view.width + at.margin.x * 2) * lay.ratio >= view.width && lay.y + (view.height + at.margin.y * 2) * lay.ratio >= view.height;
+}
+/**
+ * What to do about the ground this frame. `kept` is the ground kept (`from`, everything it was drawn from but the camera, and `at`, the
+ * camera and margin it was drawn with) and what is remembered of the camera between frames; `from` and `camera` are this frame's.
+ * Returns `{ draw, margin, lay }`: draw it again with that margin, or lay down the one kept.
+ */
+export function groundPlan(kept, from, camera, view, now) {
+  const last = kept.seen, moved = Boolean(last) && (last.cx !== camera.cx || last.cy !== camera.cy || last.scale !== camera.scale);
+  const run = moved ? last.run + 1 : 0, movedAt = moved ? now : last?.movedAt ?? -Infinity;
+  kept.seen = { cx: camera.cx, cy: camera.cy, scale: camera.scale, run, movedAt };
+  const none = { x: 0, y: 0 }, margin = run >= (camera.film || camera.following ? 1 : 2) ? { x: Math.round(view.width * MARGIN), y: Math.round(view.height * MARGIN) } : none;
+  if (!kept.at || !sameLayerKey(kept.from, from)) return { draw: true, margin };
+  const lay = layGround(kept.at, camera, view), exact = !kept.at.margin.x && kept.at.cx === camera.cx && kept.at.cy === camera.cy && kept.at.scale === camera.scale;
+  if (exact) return { draw: false, margin: none, lay };
+  // Moving, or only just come to rest: the one kept, while it reaches. A ground with no margin reaches nowhere.
+  if (kept.at.margin.x && now - movedAt < settleMs(lay) && covers(lay, kept.at, view, camera.film ? FILM_STRETCH : STRETCH)) return { draw: false, margin: kept.at.margin, lay };
+  return { draw: true, margin };
+}
+/** The camera of a ground with a margin: the same country at the same size, its corner that much further out. */
+export function withMargin(camera, margin) {
+  return { ...camera, margin, toScreen: p => { const at = camera.toScreen(p); return { x: at.x + margin.x, y: at.y + margin.y }; }, toWorld: s => camera.toWorld({ x: s.x - margin.x, y: s.y - margin.y }) };
+}
+
+/**
  * What in a snapshot the kept ground is drawn from, as one string: the ground is drawn again when this changes, and not when
  * only people move, the clock turns or the story grows (2026-09-18, docs/PERFORMANCE_RENDER.md "Redrawn only when it
  * changed"). Until then every snapshot - and every click, which renders one - drew the whole country again.

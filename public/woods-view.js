@@ -96,11 +96,12 @@ function fetchTiles(level, size, box, onLoad) {
   }
 }
 
-/** The part of the map in view, in miles, and how wide it is. */
+/** The part of the map in view, in miles, and how wide it is: how wide the screen is, where the ground is drawn with a margin round it (`withMargin`), so that both show the same woods. */
 function viewOf(camera, canvas, margin = 0) {
   const a = camera.toWorld({ x: 0, y: 0 }), b = camera.toWorld({ x: canvas.width, y: canvas.height });
   const pad = (b.x - a.x) * margin;
-  return { minX: a.x - pad, minY: a.y - pad, maxX: b.x + pad, maxY: b.y + pad, wide: Math.max(b.x - a.x, b.y - a.y), area: (b.x - a.x) * (b.y - a.y) };
+  const wide = b.x - a.x - (camera.margin ? 2 * camera.margin.x / camera.scale : 0), tall = b.y - a.y - (camera.margin ? 2 * camera.margin.y / camera.scale : 0);
+  return { minX: a.x - pad, minY: a.y - pad, maxX: b.x + pad, maxY: b.y + pad, wide: Math.max(wide, tall), area: wide * tall };
 }
 
 /** Ask for whatever tiles the view needs now. `catalogue` is `/api/chores`' `woods`; `onLoad` redraws. */

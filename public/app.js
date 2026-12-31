@@ -60,7 +60,7 @@ import { bindLooks, renderLooks } from '/appearance.js';
 import { avatarBinding, avatarVariant, drawAvatar, drawAvatarPortrait } from '/avatar-art.js';
 import { decodeAppearance } from '/look-vocabulary.js';
 import { bindCreation, creationStep, metFamily, renderCreation, showTitle } from '/creation.js';
-import { aroundHole, groundInputs, applyDrawState, canvasRatio, cellHash, creekOpacity, distanceToSegments, ramp, readDrawState, sameLayerKey, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, landPictureData, landUpscale, away, wadesOf } from '/map-base.js';
+import { aroundHole, groundInputs, applyDrawState, canvasRatio, cellHash, creekOpacity, distanceToSegments, ramp, readDrawState, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, landPictureData, landUpscale, away, wadesOf, groundPlan, layGround, withMargin, settleMs } from '/map-base.js';
 import { canSmoothOffThread, smoothOffThread, toBitmap } from '/smooth-worker.js';
 import { DEFAULT_GROUND, groundClass, groundClassAt, markFor } from '/ground-classes.js';
 import { decodeLand, decodeOutside, decodeProvince, emptyMiddle, landWeights, lineBand, tileGrid, withoutClaims } from '/land-levels.js';
@@ -3982,7 +3982,9 @@ function drawHolding(ctx, world, camera) {
  */
 // `missing`: the sheets the kept ground was last drawn without (public/art.js `watchMissing`); null when that is not known.
 const mapBase = { canvas: null, key: null, state: null, time: 0, audited: null, missing: null };
-const GROUND_KEY_PARTS = ['art or tiles', 'land', 'pick', 'weather', 'map', 'width', 'height', 'camera', 'camera', 'zoom', 'flowers'];
+const GROUND_KEY_PARTS = ['art or tiles', 'land', 'pick', 'weather', 'map', 'flowers', 'width', 'height', 'margin', 'camera', 'camera', 'zoom'];
+/** The kept ground's fog, set where the ground is laid while a moving camera slides it (`groundPlan`). */
+let slidFog = null, slideTimer = 0;
 /** The ground audit's comparison: how much of the ground drawn afresh differs from the kept one (`window.__groundAudit`). */
 function auditGround(fresh, kept, world) {
   const a = fresh.getContext('2d').getImageData(0, 0, fresh.width, fresh.height).data, b = kept.getContext('2d').getImageData(0, 0, kept.width, kept.height).data;
@@ -4427,24 +4429,26 @@ function drawWorldNow(world) {
   const weatherNow = weather
     ? weatherSpans(weather, world.minute, camera.toWorld({ x: 0, y: 0 }).x, camera.toWorld({ x: canvas.width, y: 0 }).x, canvas.width)
     : null;
-  // The same spans with the day fully up, for what is drawn into the kept ground: see the ground pass below.
-  const weatherSteady = weather
-    ? weatherSpans(weather, world.minute, camera.toWorld({ x: 0, y: 0 }).x, camera.toWorld({ x: canvas.width, y: 0 }).x, canvas.width, 12, STEADY)
-    : null;
-  const baseKey =[mapBaseEpoch, groundInputs(world), pick, weather ? weatherGroundKey(weather) : '', world.map, canvas.width, canvas.height, camera.cx, camera.cy, camera.scale, inFlower(springMinute(world))];
+  // What the ground is drawn from, the camera apart. A camera on the move is given a ground drawn larger than the screen, which is then slid
+  // under the people for as long as it covers it, instead of the whole country being drawn again for every step (`groundPlan`, public/map-base.js).
+  const drawnFrom = [mapBaseEpoch, groundInputs(world), pick, weather ? weatherGroundKey(weather) : '', world.map, inFlower(springMinute(world)), canvas.width, canvas.height];
+  const plan = groundPlan(mapBase, drawnFrom, camera, canvas, frameNow);
   // `ground` is the context the ground is drawn into this frame, or null when the kept ground is still right.
   let ground = null, audit = null;
-  if (!sameLayerKey(mapBase.key, baseKey)) {
+  if (plan.draw) {
     mapBase.canvas ??= document.createElement('canvas');
-    if (mapBase.canvas.width !== canvas.width || mapBase.canvas.height !== canvas.height) { mapBase.canvas.width = canvas.width; mapBase.canvas.height = canvas.height; }
+    const width = canvas.width + plan.margin.x * 2, height = canvas.height + plan.margin.y * 2;
+    if (mapBase.canvas.width !== width || mapBase.canvas.height !== height) { mapBase.canvas.width = width; mapBase.canvas.height = height; }
     ground = mapBase.canvas.getContext('2d');
+    const baseKey = [...drawnFrom, plan.margin.x, camera.cx, camera.cy, camera.scale];
     // Presentation evidence, like `__groundDrawn`: what made the ground be drawn again, by the first part of the key that moved.
     const why = mapBase.key ? GROUND_KEY_PARTS[baseKey.findIndex((part, i) => !Object.is(part, mapBase.key[i]))] || 'first' : 'first';
     (window.__groundWhy ||= {})[why] = (window.__groundWhy[why] || 0) + 1;
-    mapBase.key = baseKey; mapBase.time = animationTime; mapBase.audited = world; mapBase.startState = readDrawState(ground);
+    mapBase.key = baseKey; mapBase.from = drawnFrom; mapBase.at = { cx: camera.cx, cy: camera.cy, scale: camera.scale, margin: plan.margin };
+    mapBase.time = animationTime; mapBase.audited = world; mapBase.startState = readDrawState(ground);
     // Presentation evidence, read by scripts/perf-render-measure.mjs and by nothing in the application: how often the ground is drawn.
     window.__groundDrawn = (window.__groundDrawn || 0) + 1;
-  } else if (window.__groundAudit && mapBase.audited !== world) {
+  } else if (window.__groundAudit && mapBase.audited !== world && !mapBase.at.margin.x && plan.lay.ratio === 1) {
     // The ground audit, for proofs only: on each snapshot the kept ground was not redrawn for, draw it afresh aside, at the
     // moment the kept one was drawn, and compare. A difference is something drawn into the ground that `groundInputs` does
     // not know of, and would have stood stale on a student's map.
@@ -4454,12 +4458,14 @@ function drawWorldNow(world) {
     // From the drawing state the kept ground began in: it is drawn into a canvas that keeps its state from one drawing to the next.
     if (mapBase.startState) applyDrawState(ground, mapBase.startState);
   }
+  // The ground's own camera and the size of what it is drawn into: the page's, unless this ground has a margin round it.
+  const over = ground && !audit ? plan.margin : { x: 0, y: 0 }, groundView = over.x ? mapBase.canvas : canvas, groundCamera = over.x ? withMargin(camera, over) : camera;
   // The woods are asked for what the view needs whenever the ground is drawn, and whenever their revision moves - a tree
   // felled somewhere - which no longer draws the ground by itself: the tiles that come back do (`redrawForWoods`).
   const woodsRevision = window.__snapshot?.woodsRevision || 0;
   if ((ground && !audit) || woodsRevision !== mapBase.woodsRevision) {
     mapBase.woodsRevision = woodsRevision;
-    ensureWoods(world, camera, canvas, window.__snapshot?.mapId, woodsCatalogue, redrawForWoods, woodsRevision);
+    ensureWoods(world, groundCamera, groundView, window.__snapshot?.mapId, woodsCatalogue, redrawForWoods, woodsRevision);
   }
   // The sheets the kept ground is drawn without, from here to where it goes down on the page (`redrawForArrival`). What this
   // span draws straight onto the page's canvas is noted too, and the arrival of one of those draws the ground again as well.
@@ -4469,25 +4475,25 @@ function drawWorldNow(world) {
   if (ground) {
     const frameTime = animationTime;
     if (audit) animationTime = mapBase.time;
-    ground.clearRect(0, 0, canvas.width, canvas.height);
-    ground.fillStyle = '#9fbe73'; ground.fillRect(0, 0, canvas.width, canvas.height);
-    window.__relief = drawRelief(ground, world, camera);
+    ground.clearRect(0, 0, groundView.width, groundView.height);
+    ground.fillStyle = '#9fbe73'; ground.fillRect(0, 0, groundView.width, groundView.height);
+    window.__relief = drawRelief(ground, world, groundCamera);
     if (woodsShown(world) && woodsCatalogue) {
-      drawWoodsCover(ground, camera, canvas, woodsCatalogue, layer => canopyPattern(layer, camera));
+      drawWoodsCover(ground, groundCamera, groundView, woodsCatalogue, layer => canopyPattern(layer, groundCamera));
     }
     // The water over the woods' green, which lies on the land and not on the rivers and the bays.
-    laidWater = levelsOf(world) ? layWater(ground, world, camera, weather) : null;
+    laidWater = levelsOf(world) ? layWater(ground, world, groundCamera, weather) : null;
     // The family's paths and its yard's swept earth, under the trees and the grass (owner, 2026-10-02).
-    try { drawLandPaths(ground, world, camera); } catch { /* the ground without its paths */ }
+    try { drawLandPaths(ground, world, groundCamera); } catch { /* the ground without its paths */ }
     // The trees it draws kept by where they stand (`groundTrees`), but not by the audit's second drawing aside.
     if (!audit) { groundTrees.clear(); treesNearBy.clear(); }
     // The trees' shadows are laid in the ground with them; the grass and the small things throw none.
-    castShadows(camera.figure > 9 ? { ...SHADOW, foot: null, least: camera.figure * 1.1, seen: null } : null);
-    try { drawGroundDetail(ground, world, camera, audit ? null : groundTrees); } finally { castShadows(null); }
-    drawTerrain(ground, world, camera);
-    drawHolding(ground, world, camera);
-    drawPlots(ground, world, camera);
-    try { drawYardFence(ground, world, camera); } catch { /* the ground without the yard's rails */ }
+    castShadows(groundCamera.figure > 9 ? { ...SHADOW, foot: null, least: groundCamera.figure * 1.1, seen: null } : null);
+    try { drawGroundDetail(ground, world, groundCamera, audit ? null : groundTrees); } finally { castShadows(null); }
+    drawTerrain(ground, world, groundCamera);
+    drawHolding(ground, world, groundCamera);
+    drawPlots(ground, world, groundCamera);
+    try { drawYardFence(ground, world, groundCamera); } catch { /* the ground without the yard's rails */ }
     // The ground's own clips (the oaks' wind) are kept with it, and still named on the frames that only lay it down.
     // ceiling: the trees in the kept ground stand still between redraws of it; a few swaying trees drawn on each frame over
     // the kept ground is the way out, if the stillness is missed.
@@ -4502,20 +4508,20 @@ function drawWorldNow(world) {
   // Presentation evidence for proofs: each wade drawn on a family's lane when the ground was last drawn (`wadesOf`).
   if (ground && !audit) window.__wadesDrawn = [];
   // Worn dirt, not a drafting line: a soft verge with a packed track down the middle.
-  const worldOrigin = camera.toScreen({ x: 0, y: 0 }), roadTile = Math.max(40, Math.min(46, camera.scale * .012 + camera.figure * .22) * 2.6);
+  const worldOrigin = groundCamera.toScreen({ x: 0, y: 0 }), roadTile = Math.max(40, Math.min(46, groundCamera.scale * .012 + groundCamera.figure * .22) * 2.6);
   // Every way in view is gathered and laid as one trodden ground (public/trodden.js), the towns' streets and squares with the roads.
   const trod = { ways: [], squares: [], aprons: [] }, crossings = [];
   // A road that comes to a ferry over open water stops at each bank, and only the ferry goes over (`ferryBanks`).
-  const banks = ground ? Object.values(world.map?.sites || {}).filter(site => site.kind === 'ferry' && site.span).map(site => ferryBanks(world, levelsOf(world), camera, site)).filter(Boolean) : [];
+  const banks = ground ? Object.values(world.map?.sites || {}).filter(site => site.kind === 'ferry' && site.span).map(site => ferryBanks(world, levelsOf(world), groundCamera, site)).filter(Boolean) : [];
   if (ground) for (const route of Object.values(world.map?.routes || {})) {
-    const ctx = ground, width = wayWidth(route, camera), shows = wayShows(route, camera, ctx.canvas, width);
-    const points = shows ? route.points.filter(Boolean).map(camera.toScreen) : [];
+    const ctx = ground, width = wayWidth(route, groundCamera), shows = wayShows(route, groundCamera, ctx.canvas, width);
+    const points = shows ? route.points.filter(Boolean).map(groundCamera.toScreen) : [];
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     // The family's own lane, marked but not all cut (sim/homesite.mjs): the uncut stretch is a line of stakes through the
     // grass, and the cut stretch from the house outward is track. Only its own: how far a neighbour has cut is theirs.
     const lane = hostView(world) ? landBySite.get(route.to)?.lane : route.to === world.household?.homeSiteId && world.land?.lane;
     const uncutMiles = lane ? Math.max(0, lane.miles - lane.cut) : 0;
-    const [marked, worn] = shows && uncutMiles > 0 ? splitAlong(route.points, uncutMiles).map(part => part.map(camera.toScreen)) : [[], points];
+    const [marked, worn] = shows && uncutMiles > 0 ? splitAlong(route.points, uncutMiles).map(part => part.map(groundCamera.toScreen)) : [[], points];
     if (marked.length > 1) {
       ctx.save(); ctx.setLineDash([Math.max(3, width * .5), Math.max(4, width * .9)]);
       ctx.beginPath(); marked.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
@@ -4527,7 +4533,7 @@ function drawWorldNow(world) {
       // ground, pinned to the world's origin so the dirt stays where it lies as the map is dragged.
       const over = banks.find(one => one.routeId === route.id);
       if (!over) trod.ways.push({ kind: 'road', points: worn, width });
-      else for (const part of [splitAlong(route.points.filter(Boolean), over.from)[0], splitAlong(route.points.filter(Boolean), over.to)[1]]) trod.ways.push({ kind: 'road', points: part.map(camera.toScreen), width });
+      else for (const part of [splitAlong(route.points.filter(Boolean), over.from)[0], splitAlong(route.points.filter(Boolean), over.to)[1]]) trod.ways.push({ kind: 'road', points: part.map(groundCamera.toScreen), width });
     }
     // A family's lane wades the smaller water between its house and the road (sim/colonies-region.mjs), as the roads do;
     // a road's wade is a ford of the map's, and a lane's is drawn as the same ford, where the lane meets the water as it
@@ -4541,26 +4547,26 @@ function drawWorldNow(world) {
     if (world.map.sites?.[route.to]?.kind === 'homestead') {
       for (const wade of lanesWades(world, route)) {
         const creek = wade.kind === 'creek';
-        if (camera.scale < LANDING_LEGIBLE || (creek && creekOpacity(camera.scale) <= .5)) continue;
-        const at = camera.toScreen(wade), a = camera.toScreen(wade.a), b = camera.toScreen(wade.b);
+        if (groundCamera.scale < LANDING_LEGIBLE || (creek && creekOpacity(groundCamera.scale) <= .5)) continue;
+        const at = groundCamera.toScreen(wade), a = groundCamera.toScreen(wade.a), b = groundCamera.toScreen(wade.b);
         if (at.x < -60 || at.y < -60 || at.x > ctx.canvas.width + 60 || at.y > ctx.canvas.height + 60) continue;
         const across = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
-        const water = creek ? waterWidth(WATER.creek.miles, camera.scale, WATER.creek.floor) : waterWidth(WATER.river.miles, camera.scale, WATER.river.floor);
-        const length = world.map?.source ? Math.max(creek ? 8 : 12, creek ? water * 2.2 : camera.scale * .065) : Math.max(12, camera.figure * 1.8);
+        const water = creek ? waterWidth(WATER.creek.miles, groundCamera.scale, WATER.creek.floor) : waterWidth(WATER.river.miles, groundCamera.scale, WATER.river.floor);
+        const length = world.map?.source ? Math.max(creek ? 8 : 12, creek ? water * 2.2 : groundCamera.scale * .065) : Math.max(12, groundCamera.figure * 1.8);
         crossings.push(() => drawCrossing(ctx, at.x, at.y, length, across));
         if (!audit) (window.__wadesDrawn ||= []).push({ routeId: route.id, water: wade.name, kind: wade.kind, x: Math.round(at.x), y: Math.round(at.y) });
       }
     }
   }
   if (ground) {
-    if (camera.scale >= 200) for (const site of Object.values(world.map?.sites || {})) {
+    if (groundCamera.scale >= 200) for (const site of Object.values(world.map?.sites || {})) {
       const layout = TOWN_LAYOUTS[site.id]; if (!layout && site.id !== 'gonzales' && site.id !== 'bexar') continue;
-      const q = camera.toScreen(site), far = 3 * camera.scale; if (q.x < -far || q.y < -far || q.x > ground.canvas.width + far || q.y > ground.canvas.height + far) continue;
-      const project = p => camera.toScreen({ x: site.x + p.x, y: site.y + p.y });
-      const town = layout ? townTrod(layout, project, camera.scale) : site.id === 'gonzales' ? gonzalesTrod(project, camera.scale) : bexarTrod(p => project(bexarToSite(p)), camera.scale / 5280);
+      const q = groundCamera.toScreen(site), far = 3 * groundCamera.scale; if (q.x < -far || q.y < -far || q.x > ground.canvas.width + far || q.y > ground.canvas.height + far) continue;
+      const project = p => groundCamera.toScreen({ x: site.x + p.x, y: site.y + p.y });
+      const town = layout ? townTrod(layout, project, groundCamera.scale) : site.id === 'gonzales' ? gonzalesTrod(project, groundCamera.scale) : bexarTrod(p => project(bexarToSite(p)), groundCamera.scale / 5280);
       for (const part of ['ways', 'squares', 'aprons']) trod[part].push(...town[part]);
     }
-    const laid = drawTrodden(ground, { ...trod, scale: camera.scale, origin: worldOrigin, tile: roadTile, wet: groundWet && (p => { const at = camera.toWorld(p); return groundWet(at.x, at.y, .006); }) });
+    const laid = drawTrodden(ground, { ...trod, scale: groundCamera.scale, origin: worldOrigin, tile: roadTile, wet: groundWet && (p => { const at = groundCamera.toWorld(p); return groundWet(at.x, at.y, .006); }) });
     if (!audit) window.__trodDrawn = { ways: trod.ways.length, squares: trod.squares.length, aprons: trod.aprons.length, painted: laid };
     for (const draw of crossings) draw();
   }
@@ -4771,16 +4777,16 @@ function drawWorldNow(world) {
       // come in with the county, a creek's with its creek.
       const creek = site.waterKind === 'creek', shown = site.id === 'ford' || (camera.scale >= LANDING_LEGIBLE && (!creek || creekOpacity(camera.scale) > .5));
       if (ground && shown) {
-        const at = site.over ? camera.toScreen(site.over) : q, angle = Number.isFinite(site.across) ? site.across : crossingAngle(site, world.map?.terrain || [], camera.toScreen);
-        const width = creek ? waterWidth(WATER.creek.miles, camera.scale, WATER.creek.floor) : waterWidth(WATER.river.miles, camera.scale, WATER.river.floor);
+        const at = groundCamera.toScreen(site.over || site), angle = Number.isFinite(site.across) ? site.across : crossingAngle(site, world.map?.terrain || [], groundCamera.toScreen);
+        const width = creek ? waterWidth(WATER.creek.miles, groundCamera.scale, WATER.creek.floor) : waterWidth(WATER.river.miles, groundCamera.scale, WATER.river.floor);
         // Open water drawn as the sea's, not as a line (Lynch's ferry): the build measured it bank to bank (`span`).
-        const length = world.map?.source ? Math.max(creek ? 8 : 12, creek ? width * 2.2 : camera.scale * .065, (site.span || 0) * camera.scale * 1.1) : Math.max(12, camera.figure * 1.8);
+        const length = world.map?.source ? Math.max(creek ? 8 : 12, creek ? width * 2.2 : groundCamera.scale * .065, (site.span || 0) * groundCamera.scale * 1.1) : Math.max(12, groundCamera.figure * 1.8);
         // The road's width as the roads above are drawn, so the river can be laid back over it between the landings.
-        const banked = ferryBanks(world, levelsOf(world), camera, site);
+        const banked = ferryBanks(world, levelsOf(world), groundCamera, site);
         // Over open water, from the one landing to the other, where its road stops.
         if (!audit && banked) (window.__ferryBanks ||= {})[site.id] = banked;
-        if (banked) { const a = camera.toScreen(banked.a), b = camera.toScreen(banked.b); drawFerry(ground, (a.x + b.x) / 2, (a.y + b.y) / 2, Math.hypot(b.x - a.x, b.y - a.y), Math.atan2(b.y - a.y, b.x - a.x), camera.figure); }
-        else if (site.kind === 'ferry') drawFerry(ground, at.x, at.y, Math.max(length, width * 1.8 * (site.oblique || 1)), angle, camera.figure, Math.max(2, Math.min(46, camera.scale * .012 + camera.figure * .22)));
+        if (banked) { const a = groundCamera.toScreen(banked.a), b = groundCamera.toScreen(banked.b); drawFerry(ground, (a.x + b.x) / 2, (a.y + b.y) / 2, Math.hypot(b.x - a.x, b.y - a.y), Math.atan2(b.y - a.y, b.x - a.x), groundCamera.figure); }
+        else if (site.kind === 'ferry') drawFerry(ground, at.x, at.y, Math.max(length, width * 1.8 * (site.oblique || 1)), angle, groundCamera.figure, Math.max(2, Math.min(46, groundCamera.scale * .012 + groundCamera.figure * .22)));
         else drawCrossing(ground, at.x, at.y, length, angle, site.kind === 'bridge');
         if (!audit) (window.__crossingsDrawn ||= {})[site.id] = { kind: site.kind, x: Math.round(at.x), y: Math.round(at.y) };
       }
@@ -4987,12 +4993,13 @@ function drawWorldNow(world) {
   }
   // The weather the ground gets before anybody is drawn on it (below), as one pass, so the trees drawn again over somebody get
   // exactly what the ground under them got. Read when it is laid: the fog's layer is filled further down this frame.
+  let fogLaid = null;
   const groundWeather = weatherNow ? on => {
     // The wet, darkened earth belongs here rather than in the kept ground: it comes up with the day, and the ground is
     // drawn only when the day turns. A multiply, so the grass, the track and the field darken together and keep their own
     // colours instead of being greyed out under a flat sheet, and it is over the ground image and under every figure.
     drawWetGround(on, weatherNow, farEmphasis(camera.scale));
-    drawWeatherVeil(on, weatherNow, fogBase.shapes ? fogBase.canvas : null, dayMinute(world), farEmphasis(camera.scale));
+    drawWeatherVeil(on, weatherNow, fogBase.shapes ? fogLaid || fogBase.canvas : null, dayMinute(world), farEmphasis(camera.scale));
   } : null;
   treesInFront(ctx, world, camera, canvas, onLand, standing, groundWeather);
   // The Host's page and a page watching another family are as they were: nobody's row is greyed there.
@@ -5037,37 +5044,55 @@ function drawWorldNow(world) {
   // a whole-screen difference falling tick by tick as the day came up. The wet earth is now drawn with the veil, on the
   // page's own canvas, every frame.
   if (ground && weather) {
-    const courses = weatherCourses(world, camera, canvas);
+    // The view's spans again with the day fully up, and across the whole of what is drawn: a ground with a margin is wider than the screen,
+    // and the dawn mist at Gonzales stopped at a straight edge where the screen used to end (seen 2026-12-30).
+    const weatherSteady = weatherSpans(weather, world.minute, groundCamera.toWorld({ x: 0, y: 0 }).x, groundCamera.toWorld({ x: groundView.width, y: 0 }).x, groundView.width, 12, STEADY);
+    const courses = weatherCourses(world, groundCamera, groundView);
     // The level where this course runs, read at its own middle: a river crossing a region boundary takes what it meets.
-    const level = course => weatherMix(weather, camera.toWorld(course.points[Math.floor(course.points.length / 2)]).x, world.minute, STEADY).water;
+    const level = course => weatherMix(weather, groundCamera.toWorld(course.points[Math.floor(course.points.length / 2)]).x, world.minute, STEADY).water;
     // On the real land the water has been laid already, high and muddy, and goes over the roads and the fords it has shut; only what
     // floats on it is left to draw, and only on the land: in the bays and ponds the current is lost.
-    const waters = openWaters(levelsOf(world), camera, canvas); let drawn;
+    const waters = openWaters(levelsOf(world), groundCamera, groundView); let drawn;
     if (laidWater) {
-      ground.save(); clipToLand(ground, waters, { longest: SHORE_MILES * camera.scale });
+      ground.save(); clipToLand(ground, waters, { longest: SHORE_MILES * groundCamera.scale });
       if (courses.some(course => level(course) > WATER_HIGH * .75)) ground.drawImage(laidWater.canvas, laidWater.x, laidWater.y);
       drawn = drawHighWater(ground, courses, level, { body: false }); ground.restore();
     } else drawn = drawHighWater(ground, courses, level);
     if (!audit) {
-      floodCurrents = floodCurrentMarks(courses, level, canvas).filter(mark => !waterTest(waters)(mark.x, mark.y));
+      floodCurrents = floodCurrentMarks(courses, level, groundView).filter(mark => !waterTest(waters)(mark.x, mark.y));
       // The fog's shape into a layer of its own, so the veil is one drawImage a frame at the morning's own strength and
       // the ground beneath it is not redrawn every time the hour moves.
       fogBase.canvas ??= document.createElement('canvas');
-      if (fogBase.canvas.width !== canvas.width || fogBase.canvas.height !== canvas.height) { fogBase.canvas.width = canvas.width; fogBase.canvas.height = canvas.height; }
+      if (fogBase.canvas.width !== groundView.width || fogBase.canvas.height !== groundView.height) { fogBase.canvas.width = groundView.width; fogBase.canvas.height = groundView.height; }
       fogBase.shapes = drawFogShape(fogBase.canvas.getContext('2d'), fogBase.canvas, weatherSteady, courses);
+      fogBase.across = [weatherSteady[0].x, weatherSteady.at(-1).x + weatherSteady.at(-1).width];
       window.__weatherGround = { courses: courses.length, flooded: drawn.drawn, over: drawn.shut, fog: fogBase.shapes, key: weatherGroundKey(weather) };
     }
   } else if (ground && !audit) { fogBase.shapes = 0; floodCurrents=[]; window.__weatherGround = null; }
   // A river in flood has its own current drawn on it, and no glints: short white lines down a dark band are a paved road's (seen 2026-12-29).
-  if (ground && !audit) glints = floodCurrents.length ? [] : riverGlints(weatherCourses(world, camera, canvas), canvas).filter(mark => !waterTest(openWaters(levelsOf(world), camera, canvas))(mark.x, mark.y));
+  if (ground && !audit) glints = floodCurrents.length ? [] : riverGlints(weatherCourses(world, groundCamera, groundView), groundView).filter(mark => !waterTest(openWaters(levelsOf(world), groundCamera, groundView))(mark.x, mark.y));
   // The ground goes down whole, and the drawing state it ended in is carried over, as when it was drawn on this canvas.
   if (ground && !audit) mapBase.state = readDrawState(ground);
   if (groundMissing) mapBase.missing = groundMissing();
   if (audit) auditGround(audit, mapBase.canvas, world);
   main.setTransform(1, 0, 0, 1, 0, 0); main.globalAlpha = 1; main.globalCompositeOperation = 'source-over';
+  // Where the kept ground lies under this frame's camera: at the corner, or slid (and by a little, stretched) while the camera moves.
+  const lay = layGround(mapBase.at, camera, canvas);
+  window.__groundLaid = { ...lay, margin: mapBase.at.margin.x, fog: fogBase.shapes ? fogBase.across?.map(x => lay.x + x * lay.ratio) : null, width: canvas.width };
+  // Come to rest, the still view is drawn for exactly where it is, though nothing else should ask for a frame (a paused class, less motion).
+  clearTimeout(slideTimer); if (mapBase.at.margin.x) slideTimer = setTimeout(requestMapDraw, settleMs(lay) + 40);
+  main.save();
+  main.setTransform(lay.ratio, 0, 0, lay.ratio, lay.x, lay.y);
   main.drawImage(mapBase.canvas, 0, 0);
   drawFloodCurrent(main,floodCurrents,animationTime,{still:reducedMotion.matches});
   window.__glints = drawRiverGlints(main, pacing.plain ? [] : glints, animationTime, { still: reducedMotion.matches });
+  main.restore();
+  if (fogBase.shapes && (lay.x || lay.y || lay.ratio !== 1)) {
+    slidFog ??= document.createElement('canvas');
+    if (slidFog.width !== canvas.width || slidFog.height !== canvas.height) { slidFog.width = canvas.width; slidFog.height = canvas.height; }
+    const on = slidFog.getContext('2d'); on.setTransform(1, 0, 0, 1, 0, 0); on.clearRect(0, 0, canvas.width, canvas.height);
+    on.setTransform(lay.ratio, 0, 0, lay.ratio, lay.x, lay.y); on.drawImage(fogBase.canvas, 0, 0); fogLaid = slidFog;
+  }
   // The veil: the fog on the bottoms at the strength the hour leaves it, and the shadow a rain cloud lays on the country.
   // Here, and not at the end, on purpose. Everything a student is entitled to see - a person, a house, a marker, a name -
   // is drawn after this line and at full strength, so the fog can never hide a fact. What a family knows is the server's
@@ -5089,6 +5114,9 @@ function drawWorldNow(world) {
   const pathHome = !host && world.courtship?.offer ? pathGlowAt(world, camera, canvas) : null;
   if (pathHome) drawPathGlow(ctx, pathHome, camera);
   standing.sort((a, b) => a.y - b.y);
+  // A fight's smoke lies on the ground, behind everybody and everything standing in it (docs/BATTLES.md §20); thin over them, it comes last.
+  battleView.smokeUnder(ctx, world.battle?.sides ? world.battle : null, { camera, now: frameNow, reducedMotion: reducedMotion.matches,
+    bounds: { width: canvas.width, height: canvas.height }, smokeShare: cinemaFor(world).driving ? cinemaFor(world).smoke(frameNow) : 1 });
   // Everything standing throws its shadow (public/art.js `castShadows`), as the ground's own trees did into the kept ground. Not zoomed
   // out, where a figure is a speck and its shadow a smudge.
   // Nor on a machine that is hard put to draw at all (`pacing.plain`): there none is laid (`bare`); the lamps and fires of the night are still lit.
@@ -5269,9 +5297,7 @@ function drawWorldNow(world) {
   const battleSeen = window.__battleView = battleView.draw(ctx, fight, {
     camera, time: animationTime, now: frameNow, tickMs: window.__snapshot?.tickMs ?? 1000, wind: fightWind,
     reducedMotion: reducedMotion.matches, paused: world.status !== 'running', bounds: { width: canvas.width, height: canvas.height }, named: camera.named,
-    // The class's own men in it as drawn this frame: the smoke is thinned round them so they are seen (public/battle-view.js `clearings`).
     smokeShare: cinemaFor(world).driving ? cinemaFor(world).smoke(frameNow) : 1,
-    clear: (fight?.members || []).map(id => drawnAt.get(id)).filter(Boolean).map(one => ({ x: one.x, y: one.y })),
   });
   castShadows(null);
   fightWords.show(fight, canvas, frameNow);

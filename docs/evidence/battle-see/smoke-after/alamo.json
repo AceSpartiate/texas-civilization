@@ -1,0 +1,267 @@
+{
+  "fight": "alamo",
+  "label": "smoke-after",
+  "shots": [
+    {
+      "phase": "alarm",
+      "host": {
+        "phase": "alarm",
+        "figurePx": 75,
+        "scale": 4136,
+        "cinema": "follow",
+        "followed": "hh-1-parent-1",
+        "figures": {
+          "texian": 0,
+          "mexican": 0
+        },
+        "cover": 0.663,
+        "banksInView": 6,
+        "smokeInView": 13,
+        "veil": 0.34,
+        "tint": 0.82,
+        "ms": null,
+        "film": "host",
+        "messages": {
+          "accent": null,
+          "open": true,
+          "title": null,
+          "go": null,
+          "toggle": "Messages"
+        },
+        "alert": null
+      },
+      "student1366": {
+        "phase": "alarm",
+        "figurePx": 34,
+        "scale": 1860,
+        "cinema": "follow",
+        "followed": null,
+        "figures": {
+          "texian": 0,
+          "mexican": 0
+        },
+        "cover": 0.671,
+        "banksInView": 7,
+        "smokeInView": 15,
+        "veil": 0.34,
+        "tint": 0.82,
+        "ms": null,
+        "film": "student",
+        "messages": {
+          "accent": "battle",
+          "open": false,
+          "title": "The walls are stormed",
+          "go": "Watch",
+          "toggle": "Open messages · 2"
+        },
+        "alert": {
+          "id": "battle:alamo:assault:hh-1",
+          "field": true
+        }
+      },
+      "student1024": {
+        "phase": "alarm",
+        "figurePx": 28,
+        "scale": 1576,
+        "cinema": "follow",
+        "followed": null,
+        "figures": {
+          "texian": 0,
+          "mexican": 0
+        },
+        "cover": 0.644,
+        "banksInView": 7,
+        "smokeInView": 15,
+        "veil": 0.34,
+        "tint": 0.82,
+        "ms": null,
+        "film": "student",
+        "messages": {
+          "accent": "battle",
+          "open": false,
+          "title": "The walls are stormed",
+          "go": "Watch",
+          "toggle": "Open messages · 2"
+        },
+        "alert": {
+          "id": "battle:alamo:assault:hh-1",
+          "field": true
+        }
+      }
+    },
+    {
+      "phase": "repulse",
+      "host": {
+        "phase": "repulse",
+        "figurePx": 44,
+        "scale": 2429,
+        "cinema": "follow",
+        "followed": null,
+        "figures": {
+          "texian": 0,
+          "mexican": 0
+        },
+        "cover": 0.88,
+        "banksInView": 40,
+        "smokeInView": 164,
+        "veil": 0.34,
+        "tint": 0.74,
+        "ms": null,
+        "film": "host",
+        "messages": {
+          "accent": null,
+          "open": true,
+          "title": null,
+          "go": null,
+          "toggle": "Messages"
+        },
+        "alert": null
+      },
+      "student1366": {
+        "phase": "repulse",
+        "figurePx": 75,
+        "scale": 4170,
+        "cinema": "follow",
+        "followed": "hh-1-parent-1",
+        "figures": {
+          "texian": 0,
+          "mexican": 0
+        },
+        "cover": 0.88,
+        "banksInView": 39,
+        "smokeInView": 142,
+        "veil": 0.34,
+        "tint": 0.74,
+        "ms": null,
+        "film": "student",
+        "messages": {
+          "accent": "battle",
+          "open": false,
+          "title": "The walls are stormed",
+          "go": "Watch",
+          "toggle": "Open messages · 2"
+        },
+        "alert": {
+          "id": "battle:alamo:assault:hh-1",
+          "field": true
+        }
+      },
+      "student1024": {
+        "phase": "repulse",
+        "figurePx": 64,
+        "scale": 3539,
+        "cinema": "follow",
+        "followed": "hh-1-parent-1",
+        "figures": {
+          "texian": 0,
+          "mexican": 0
+        },
+        "cover": 0.88,
+        "banksInView": 36,
+        "smokeInView": 143,
+        "veil": 0.34,
+        "tint": 0.74,
+        "ms": null,
+        "film": "student",
+        "messages": {
+          "accent": "battle",
+          "open": false,
+          "title": "The walls are stormed",
+          "go": "Watch",
+          "toggle": "Open messages · 2"
+        },
+        "alert": {
+          "id": "battle:alamo:assault:hh-1",
+          "field": true
+        }
+      }
+    },
+    {
+      "phase": "north-wall",
+      "host": {
+        "phase": "north-wall",
+        "figurePx": 58,
+        "scale": 3238,
+        "cinema": "follow",
+        "followed": null,
+        "figures": {
+          "texian": 0,
+          "mexican": 0
+        },
+        "cover": 0.88,
+        "banksInView": 56,
+        "smokeInView": 199,
+        "veil": 0.34,
+        "tint": 0.62,
+        "ms": null,
+        "film": "host",
+        "messages": {
+          "accent": null,
+          "open": true,
+          "title": null,
+          "go": null,
+          "toggle": "Messages"
+        },
+        "alert": null
+      },
+      "student1366": {
+        "phase": "north-wall",
+        "figurePx": 33,
+        "scale": 1821,
+        "cinema": "follow",
+        "followed": null,
+        "figures": {
+          "texian": 0,
+          "mexican": 0
+        },
+        "cover": 0.88,
+        "banksInView": 59,
+        "smokeInView": 202,
+        "veil": 0.34,
+        "tint": 0.62,
+        "ms": null,
+        "film": "student",
+        "messages": {
+          "accent": "battle",
+          "open": false,
+          "title": "The walls are stormed",
+          "go": "Watch",
+          "toggle": "Open messages · 1"
+        },
+        "alert": {
+          "id": "battle:alamo:assault:hh-1",
+          "field": true
+        }
+      },
+      "student1024": {
+        "phase": "north-wall",
+        "figurePx": 27,
+        "scale": 1519,
+        "cinema": "follow",
+        "followed": null,
+        "figures": {
+          "texian": 0,
+          "mexican": 0
+        },
+        "cover": 0.88,
+        "banksInView": 59,
+        "smokeInView": 203,
+        "veil": 0.34,
+        "tint": 0.62,
+        "ms": null,
+        "film": "student",
+        "messages": {
+          "accent": "battle",
+          "open": false,
+          "title": "The walls are stormed",
+          "go": "Watch",
+          "toggle": "Open messages · 1"
+        },
+        "alert": {
+          "id": "battle:alamo:assault:hh-1",
+          "field": true
+        }
+      }
+    }
+  ]
+}

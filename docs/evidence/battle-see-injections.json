@@ -127,23 +127,43 @@
       ]
     },
     {
-      "name": "the smoke thinned round the class's own men only, as before 2026-10-27",
+      "name": "the smoke laid over the men as thick as behind them",
       "file": "public/battle-view.js",
       "test": "tests/battle-see.test.mjs",
-      "expect": "every man in the fight is seen through its smoke: the banks thinned round each of them, a fresh plume over a man drawn thinner",
+      "expect": "the men stand in their smoke: thick on the ground behind every one of them, thin over them, and never a hole cut in it",
       "caught": true,
       "failed": [
-        "every man in the fight is seen through its smoke: the banks thinned round each of them, a fresh plume over a man drawn thinner"
+        "the men stand in their smoke: thick on the ground behind every one of them, thin over them, and never a hole cut in it"
       ]
     },
     {
-      "name": "a fresh plume over a man drawn at full strength",
+      "name": "the smoke not behind the men at all",
       "file": "public/battle-view.js",
       "test": "tests/battle-see.test.mjs",
-      "expect": "every man in the fight is seen through its smoke: the banks thinned round each of them, a fresh plume over a man drawn thinner",
+      "expect": "the men stand in their smoke: thick on the ground behind every one of them, thin over them, and never a hole cut in it",
       "caught": true,
       "failed": [
-        "every man in the fight is seen through its smoke: the banks thinned round each of them, a fresh plume over a man drawn thinner"
+        "the men stand in their smoke: thick on the ground behind every one of them, thin over them, and never a hole cut in it"
+      ]
+    },
+    {
+      "name": "the smoke white at night",
+      "file": "public/battle-view.js",
+      "test": "tests/battle-see.test.mjs",
+      "expect": "the men stand in their smoke: thick on the ground behind every one of them, thin over them, and never a hole cut in it",
+      "caught": true,
+      "failed": [
+        "the men stand in their smoke: thick on the ground behind every one of them, thin over them, and never a hole cut in it"
+      ]
+    },
+    {
+      "name": "the smoke in round discs again",
+      "file": "public/smoke-wisps.js",
+      "test": "tests/battle-see.test.mjs",
+      "expect": "a wisp of smoke is torn, not a disc: nothing at its edge, uneven inside, and no two alike",
+      "caught": true,
+      "failed": [
+        "a wisp of smoke is torn, not a disc: nothing at its edge, uneven inside, and no two alike"
       ]
     }
   ],
@@ -189,8 +209,7 @@
       "checksPassedFirst": 10
     }
   ],
-  "cleanBrowserChecks": 18,
-  "at": "2026-10-27T15:36:41.423Z",
-  "caught": 19,
-  "of": 19
+  "at": "2026-12-30T23:05:01.345Z",
+  "caught": 21,
+  "of": 21
 }

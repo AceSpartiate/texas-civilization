@@ -7,11 +7,11 @@
       "3 students joined on the page and the Host started the class",
       "hh-1 pressed \"go with Bowie and Fannin\" on its man's card (\"Isaac is with the army at the Salado, 66.4 miles from your land. Bowie and Fannin are taki…\") and hh-2 kept its man with the main army",
       "the alert \"The division marches\" came through the person before contact (\"At Isaac's side: Bowie and Fannin are taking their division up the river from Es…\"), and Watch framed the fight with the family's person on screen",
-      "fire and smoke on the screen at every one of 10 sampled moments (smoke in view 13-106 puffs; the Texians firing again between every two moments of a phase)",
+      "fire and smoke on the screen at every one of 10 sampled moments (smoke in view 13-109 puffs; the Texians firing through every phase)",
       "fog over the field while ringed (0.958); in the charges the Texians loose under the bank (0.323) and the Mexican infantry in ranks (0.051); the gun fired",
-      "words drawn over the speakers: c-close, c-sanjose, c-here, c-guns, c-arms, c-fog, c-scout, c-karnes, c-alli, c-tobank, c-under, c-steps, c-waste, c-many, c-ten, c-knife, c-lifts, c-gun, c-bugle-1, c-bayoneta, c-marchen, c-gunners, c-wait, c-bugle-2, c-pecans, command:0, c-comeon, c-bugle-3, c-down, command:1, c-bugle-4, c-take, c-retirada, c-turn",
+      "words drawn over the speakers: c-close, c-sanjose, c-here, c-guns, c-arms, c-fog, c-scout, c-karnes, c-alli, c-tobank, c-under, c-steps, c-many, c-ten, c-waste, c-knife, c-lifts, c-gun, c-bugle-1, c-bayoneta, c-marchen, c-gunners, c-wait, c-bugle-2, c-comeon, command:0, c-bugle-3, c-pecans, c-down, c-bugle-4, c-take, c-retirada, c-turn",
       "the family's own person hh-1-thomas is drawn in the force in its poses (elder-rig-walk-e, elder-rig-idle-e, elder-rig-fire-reload, elder-rig-load, elder-rig-fall, elder-rig-still), and hh-1-thomas is drawn killed in the retreat at minute 43365, their panel saying dead",
-      "the Host sees it live (charges), its camera framed on the field (battle), smoke in view 82, its spotlight lit there",
+      "the Host sees it live (charges), its camera framed on the field (battle), smoke in view 83, its spotlight lit there",
       "the family with its man at Espada is sent the fight it can hear (Firing up the river), with nobody's person in it",
       "the family with nobody there was sent nothing of the fight - no battle, no alert, no name - before and after a reload",
       "the account came through the person on 1835-10-28 (\"What Isaac saw at Concepción\") and the journal keeps it",
@@ -33,10 +33,10 @@
             "cavalry": 40
           },
           "regularityBy": {
-            "texian": 0.3234809585835145,
+            "texian": 0.323480958583514,
             "mexican": null,
-            "bowie": 0.5794125514644131,
-            "cavalry": 0.024414062432961393
+            "bowie": 0.5794125514644143,
+            "cavalry": 0.02441406243296095
           },
           "shotsBy": {
             "mexican": 5,
@@ -45,6 +45,8 @@
           "smokeInView": 13,
           "fog": 0.958,
           "bubbles": [
+            "Saddle up for the scout.",
+            "Horsemen in the fog! They’ve fired on Karnes!",
             "¡Allí están! ¡Fuego!",
             "Get your rifles! Down under the bank!"
           ],
@@ -59,8 +61,8 @@
           "memberFalls": [],
           "gunShots": 0,
           "frameMs": {
-            "last": 1.2,
-            "median": 0.7,
+            "last": 1.5,
+            "median": 1.1,
             "p95": 2.5
           }
         }
@@ -79,10 +81,10 @@
             "cavalry": 40
           },
           "regularityBy": {
-            "texian": 0.32348095858351417,
+            "texian": 0.3234809585835129,
             "mexican": null,
-            "bowie": 0.579412551464414,
-            "cavalry": 0.024414062432961323
+            "bowie": 0.5794125514644142,
+            "cavalry": 0.024414062432961188
           },
           "shotsBy": {
             "mexican": 8,
@@ -105,9 +107,9 @@
           "memberFalls": [],
           "gunShots": 0,
           "frameMs": {
-            "last": 1.4,
-            "median": 1,
-            "p95": 2.4
+            "last": 1.8,
+            "median": 1.2,
+            "p95": 2.5
           }
         }
       },
@@ -125,10 +127,10 @@
             "cavalry": 40
           },
           "regularityBy": {
-            "texian": 0.3234809585835139,
+            "texian": 0.32348095858351333,
             "mexican": null,
-            "bowie": 0.5794125514644127,
-            "cavalry": 0.02441406243296137
+            "bowie": 0.5794125514644126,
+            "cavalry": 0.024414062432961195
           },
           "shotsBy": {
             "mexican": 20,
@@ -139,7 +141,6 @@
           "bubbles": [
             "Keep under the bank!",
             "Cut steps — here, with your knife.",
-            "Don’t waste powder on the fog.",
             "How many are out there?"
           ],
           "members": [
@@ -153,9 +154,9 @@
           "memberFalls": [],
           "gunShots": 0,
           "frameMs": {
-            "last": 2.1,
-            "median": 1.2,
-            "p95": 2.4
+            "last": 2,
+            "median": 1.3,
+            "p95": 2.6
           }
         }
       },
@@ -174,11 +175,11 @@
             "cavalry": 40
           },
           "regularityBy": {
-            "texian": 0.32348095858353454,
-            "mexican": 0.05294983185109585,
-            "bowie": 0.2103184755755412,
-            "coleman": 0.04356437096880784,
-            "cavalry": 0.024414062432966618
+            "texian": 0.3234809585835346,
+            "mexican": 0.052949831851096224,
+            "bowie": 0.21031847557554217,
+            "coleman": 0.04356437096880833,
+            "cavalry": 0.024414062432966607
           },
           "shotsBy": {
             "mexican": 23,
@@ -187,10 +188,10 @@
           "smokeInView": 73,
           "fog": 0,
           "bubbles": [
+            "Don’t waste powder on the fog.",
             "Can’t see ten yards.",
             "I’m hit — no. The knife took it.",
-            "The fog’s lifting!",
-            "Infantry — a whole line of them, and a cannon!"
+            "The fog’s lifting!"
           ],
           "members": [
             "hh-1-thomas"
@@ -204,9 +205,9 @@
           "memberFalls": [],
           "gunShots": 0,
           "frameMs": {
-            "last": 2,
+            "last": 2.3,
             "median": 1.6,
-            "p95": 3.2
+            "p95": 3
           }
         }
       },
@@ -225,11 +226,11 @@
             "cavalry": 40
           },
           "regularityBy": {
-            "texian": 0.3234809585835054,
-            "mexican": 0.05115854177320352,
-            "bowie": 0.21031847557557942,
-            "coleman": 0.04356437096879158,
-            "cavalry": 0.024414062432966458
+            "texian": 0.3234809585835053,
+            "mexican": 0.05115854177320297,
+            "bowie": 0.21031847557558067,
+            "coleman": 0.043564370968791837,
+            "cavalry": 0.02441406243296689
           },
           "shotsBy": {
             "mexican": 24,
@@ -242,8 +243,7 @@
             "Infantry — a whole line of them, and a cannon!",
             "[The bugle sounds the charge]",
             "¡Armen la bayoneta!",
-            "¡Marchen!",
-            "The gunners! Pick off the gunners!"
+            "¡Marchen!"
           ],
           "members": [
             "hh-1-thomas"
@@ -263,9 +263,9 @@
           ],
           "gunShots": 1,
           "frameMs": {
-            "last": 1.9,
+            "last": 3,
             "median": 1.8,
-            "p95": 3.9
+            "p95": 3.3
           }
         }
       },
@@ -284,25 +284,24 @@
             "cavalry": 40
           },
           "regularityBy": {
-            "texian": 0.3234809585835143,
-            "mexican": 0.09986695175575558,
+            "texian": 0.3234809585835137,
+            "mexican": 0.0998669517557557,
             "bowie": 0.21031847557554334,
-            "coleman": 0.0435643709688582,
-            "cavalry": 0.024414062432966503
+            "coleman": 0.04356437096885773,
+            "cavalry": 0.024414062432967003
           },
           "shotsBy": {
             "mexican": 24,
             "texian": 33
           },
-          "smokeInView": 100,
+          "smokeInView": 101,
           "fog": 0,
           "bubbles": [
+            "Infantry — a whole line of them, and a cannon!",
             "[The bugle sounds the charge]",
             "¡Armen la bayoneta!",
             "¡Marchen!",
-            "The gunners! Pick off the gunners!",
-            "Load, and wait for them!",
-            "[The charge is sounded again]"
+            "The gunners! Pick off the gunners!"
           ],
           "members": [
             "hh-1-thomas"
@@ -323,9 +322,9 @@
           ],
           "gunShots": 3,
           "frameMs": {
-            "last": 3.4,
-            "median": 2,
-            "p95": 3.9
+            "last": 2.3,
+            "median": 1.8,
+            "p95": 3.4
           }
         }
       },
@@ -344,25 +343,24 @@
             "cavalry": 40
           },
           "regularityBy": {
-            "texian": 0.32348095858353554,
-            "mexican": 0.16346528982479988,
-            "bowie": 0.21031847557554204,
-            "coleman": 0.05843417431490867,
-            "cavalry": 0.024414062432966867
+            "texian": 0.3234809585835337,
+            "mexican": 0.1634652898247998,
+            "bowie": 0.21031847557554223,
+            "coleman": 0.05843417431490856,
+            "cavalry": 0.02441406243296621
           },
           "shotsBy": {
             "mexican": 25,
             "texian": 38
           },
-          "smokeInView": 105,
+          "smokeInView": 107,
           "fog": 0,
           "bubbles": [
+            "¡Marchen!",
             "The gunners! Pick off the gunners!",
             "Load, and wait for them!",
             "[The charge is sounded again]",
-            "That’s pecans, not grape!",
-            "Come on, then!",
-            "¡Preparen las armas!"
+            "Come on, then!"
           ],
           "members": [
             "hh-1-thomas"
@@ -383,9 +381,9 @@
           ],
           "gunShots": 4,
           "frameMs": {
-            "last": 1.9,
-            "median": 2.2,
-            "p95": 4.1
+            "last": 2.4,
+            "median": 1.9,
+            "p95": 3.3
           }
         }
       },
@@ -404,20 +402,78 @@
             "cavalry": 40
           },
           "regularityBy": {
-            "texian": 0.3234809585835135,
-            "mexican": 0.1630363320030055,
-            "bowie": 0.21031847557554317,
-            "coleman": 0.0584341743149078,
-            "cavalry": 0.02441406243296618
+            "texian": 0.32348095858351444,
+            "mexican": 0.16303633200300624,
+            "bowie": 0.2103184755755424,
+            "coleman": 0.0584341743149075,
+            "cavalry": 0.02441406243296621
           },
           "shotsBy": {
             "mexican": 26,
             "texian": 42
           },
-          "smokeInView": 102,
+          "smokeInView": 109,
           "fog": 0,
           "bubbles": [
+            "Load, and wait for them!",
             "[The charge is sounded again]",
+            "That’s pecans, not grape!",
+            "Come on, then!",
+            "[A third time the charge is sounded]"
+          ],
+          "members": [
+            "hh-1-thomas"
+          ],
+          "memberClips": [
+            "elder-rig-walk-e",
+            "elder-rig-idle-e",
+            "elder-rig-fire-reload",
+            "elder-rig-load",
+            "elder-rig-fall",
+            "elder-rig-still"
+          ],
+          "memberFalls": [
+            {
+              "id": "hh-1-thomas",
+              "fate": "killed"
+            }
+          ],
+          "gunShots": 5,
+          "frameMs": {
+            "last": 2.5,
+            "median": 1.9,
+            "p95": 3.1
+          }
+        }
+      },
+      {
+        "label": "1024 retreat 0",
+        "phase": "retreat",
+        "minute": 43355,
+        "size": "1024x768",
+        "camera": "battle",
+        "followed": null,
+        "film": "follow",
+        "view": {
+          "groups": {
+            "bowie": 20,
+            "cavalry": 39,
+            "gun-mules": 3
+          },
+          "regularityBy": {
+            "texian": 0.14343675663541602,
+            "mexican": 0.35338686699425664,
+            "bowie": 0.19012807478759083,
+            "cavalry": 0.09768801870904363,
+            "gun-mules": 0.003211846996331401
+          },
+          "shotsBy": {
+            "mexican": 26,
+            "texian": 50
+          },
+          "smokeInView": 101,
+          "fog": 0,
+          "bubbles": [
             "That’s pecans, not grape!",
             "Come on, then!",
             "[A third time the charge is sounded]",
@@ -442,66 +498,9 @@
           ],
           "gunShots": 5,
           "frameMs": {
-            "last": 2,
-            "median": 2.3,
-            "p95": 4.1
-          }
-        }
-      },
-      {
-        "label": "1024 retreat 0",
-        "phase": "retreat",
-        "minute": 43355,
-        "size": "1024x768",
-        "camera": "battle",
-        "followed": null,
-        "film": "follow",
-        "view": {
-          "groups": {
-            "bowie": 20,
-            "cavalry": 39,
-            "gun-mules": 3
-          },
-          "regularityBy": {
-            "texian": 0.14343675663541564,
-            "mexican": 0.35338686699425614,
-            "bowie": 0.19012807478759086,
-            "cavalry": 0.09768801870904387,
-            "gun-mules": 0.0032118469963326223
-          },
-          "shotsBy": {
-            "mexican": 27,
-            "texian": 49
-          },
-          "smokeInView": 105,
-          "fog": 0,
-          "bubbles": [
-            "Come on, then!",
-            "[A third time the charge is sounded]",
-            "Down! Load under the bank!"
-          ],
-          "members": [
-            "hh-1-thomas"
-          ],
-          "memberClips": [
-            "elder-rig-walk-e",
-            "elder-rig-idle-e",
-            "elder-rig-fire-reload",
-            "elder-rig-load",
-            "elder-rig-fall",
-            "elder-rig-still"
-          ],
-          "memberFalls": [
-            {
-              "id": "hh-1-thomas",
-              "fate": "killed"
-            }
-          ],
-          "gunShots": 5,
-          "frameMs": {
-            "last": 2.9,
-            "median": 2.2,
-            "p95": 4.2
+            "last": 2.8,
+            "median": 2,
+            "p95": 3.2
           }
         }
       },
@@ -520,17 +519,17 @@
             "gun-mules": 3
           },
           "regularityBy": {
-            "texian": 0.14343675663539418,
-            "mexican": 0.35338686699426786,
-            "bowie": 0.1901280747876707,
-            "cavalry": 0.024414062432993232,
-            "gun-mules": 0.0032118469963009016
+            "texian": 0.14343675663539227,
+            "mexican": 0.3533868669942675,
+            "bowie": 0.19012807478767044,
+            "cavalry": 0.024414062432992968,
+            "gun-mules": 0.0032118469963067072
           },
           "shotsBy": {
-            "mexican": 27,
+            "mexican": 26,
             "texian": 52
           },
-          "smokeInView": 106,
+          "smokeInView": 101,
           "fog": 0,
           "bubbles": [
             "Down! Load under the bank!",
@@ -558,9 +557,9 @@
           ],
           "gunShots": 6,
           "frameMs": {
-            "last": 2,
-            "median": 2.2,
-            "p95": 4.1
+            "last": 2.7,
+            "median": 2,
+            "p95": 3.1
           }
         }
       }
@@ -599,7 +598,7 @@
         "texian": 26,
         "mexican": 47
       },
-      "smoke": 82,
+      "smoke": 83,
       "seen": [
         "concepcion:43320"
       ]
@@ -616,12 +615,12 @@
       "4 students joined on the page and the Host started the class",
       "at the alarm hh-1's rider and hh-2's man on foot pressed \"go\" and hh-3's pressed \"stay in camp\" (\"Alvin is with the army at the old mill above Béxar, 179.7 miles from your land. Deaf Smith…\")",
       "the alert \"After the pack train\" came through the person before contact (\"At Alvin's side: Alvin is going out with Bowie's horsemen after the pack train, …\"), and Watch framed the fight with the family's person on screen",
-      "fire and smoke on the screen at every one of 7 sampled moments (smoke in view 7-124 puffs; the Texians firing again between every two moments of a phase)",
+      "fire and smoke on the screen at every one of 7 sampled moments (smoke in view 6-114 puffs; the Texians firing through every phase)",
       "the guard scattered in its creek bed (0.261), Jack's men in double file (0.026), the ditch and the sortie's ranks drawn",
       "words drawn over the speakers: g-ugartechea, g-silver, g-horse, g-foot, g-double, g-file, g-cold, g-pie, g-fuego, g-ravine, g-cover, g-down, g-flank, g-charge, g-cleared, g-other, g-turn, g-grape",
-      "the family's own person hh-1-thomas is drawn in the force in its poses (father-beard-rig-idle-w, ochre-rig-idle-w, ochre-rig-walk-e, father-beard-rig-walk-e, father-beard-rig-fire-reload, father-beard-rig-load, ochre-rig-fire-reload, ochre-rig-wounded), and hh-2-thomas is drawn wounded in the follow at minute 85310, their panel saying minor-injury",
+      "the family's own person hh-1-thomas is drawn in the force in its poses (father-beard-rig-idle-w, ochre-rig-idle-w, ochre-rig-walk-e, father-beard-rig-walk-e, father-beard-rig-fire-reload, father-beard-rig-load, ochre-rig-load, ochre-rig-fire-reload, ochre-rig-wounded), and hh-2-thomas is drawn wounded in the follow at minute 85310, their panel saying minor-injury",
       "the Host sees it live (ambush), its camera framed on the field (battle), smoke in view 62, its spotlight lit there",
-      "the Watch card went up over the army's request for flour, nobody having answered it (messages: \"Open messages · 2\"); through the fighting the request stayed open with its time (298 s left at the card, 298 s with the card still up)",
+      "the Watch card went up over the army's request for flour, nobody having answered it (messages: \"Open messages · 2\"); through the fighting the request stayed open with its time (297 s left at the card, 297 s with the card still up)",
       "the family with its man in camp is sent the fight it can hear (Firing to the west), with nobody's person in it",
       "the family with nobody there was sent nothing of the fight - no battle, no alert, no name - before and after a reload",
       "the account came through the person on 1835-12-03 (\"Word of the fight west of Béxar\") and the journal keeps it",
@@ -643,16 +642,15 @@
             "train": 16
           },
           "regularityBy": {
-            "texian": 0.22987844205288013,
-            "mexican": 0.26105330116807746,
-            "jack": 0.026416351053399505,
-            "train": 0.0012342287185358517
+            "texian": 0.2298784420528804,
+            "mexican": 0.2610533011680763,
+            "jack": 0.02641635105339874,
+            "train": 0.0012342287185341358
           },
           "shotsBy": {
-            "mexican": 3,
-            "texian": 1
+            "mexican": 4
           },
-          "smokeInView": 7,
+          "smokeInView": 6,
           "fog": 0,
           "bubbles": [
             "Keep your file!",
@@ -673,9 +671,9 @@
           "memberFalls": [],
           "gunShots": 0,
           "frameMs": {
-            "last": 1.7,
-            "median": 1.1,
-            "p95": 3.3
+            "last": 1.2,
+            "median": 1.5,
+            "p95": 2.7
           }
         }
       },
@@ -693,16 +691,16 @@
             "train": 16
           },
           "regularityBy": {
-            "texian": 0.22987844205284041,
-            "mexican": 0.2610533011680861,
-            "jack": 0.026416351053417393,
-            "train": 0.0012342287185756649
+            "texian": 0.22987844205284103,
+            "mexican": 0.2610533011680862,
+            "jack": 0.02641635105341761,
+            "train": 0.0012342287185756228
           },
           "shotsBy": {
             "mexican": 8,
             "texian": 5
           },
-          "smokeInView": 22,
+          "smokeInView": 23,
           "fog": 0,
           "bubbles": [
             "Keep your file!",
@@ -724,9 +722,9 @@
           "memberFalls": [],
           "gunShots": 0,
           "frameMs": {
-            "last": 1.6,
-            "median": 1.1,
-            "p95": 3.3
+            "last": 3,
+            "median": 1.6,
+            "p95": 3.1
           }
         }
       },
@@ -744,16 +742,16 @@
             "train": 16
           },
           "regularityBy": {
-            "texian": 0.22987844205284014,
-            "mexican": 0.2610533011680863,
-            "jack": 0.0014795299273517367,
-            "train": 0.0012342287185758
+            "texian": 0.2298784420528405,
+            "mexican": 0.2610533011680859,
+            "jack": 0.0014795299273517673,
+            "train": 0.0012342287185764197
           },
           "shotsBy": {
-            "mexican": 8,
+            "mexican": 10,
             "texian": 7
           },
-          "smokeInView": 26,
+          "smokeInView": 30,
           "fog": 0,
           "bubbles": [
             "¡Pie a tierra!",
@@ -774,9 +772,9 @@
           "memberFalls": [],
           "gunShots": 0,
           "frameMs": {
-            "last": 4.1,
-            "median": 1.3,
-            "p95": 3.2
+            "last": 3.2,
+            "median": 1.7,
+            "p95": 3.3
           }
         }
       },
@@ -795,17 +793,17 @@
             "train": 16
           },
           "regularityBy": {
-            "texian": 0.22987844205284105,
-            "mexican": 0.27060687287108687,
-            "jack": 0.1900521294098529,
-            "ditch": 0.27091339016762767,
-            "train": 0.0012342287185747518
+            "texian": 0.22987844205284017,
+            "mexican": 0.2706068728710866,
+            "jack": 0.1900521294098539,
+            "ditch": 0.270913390167628,
+            "train": 0.001234228718574522
           },
           "shotsBy": {
-            "mexican": 17,
-            "texian": 20
+            "mexican": 18,
+            "texian": 19
           },
-          "smokeInView": 64,
+          "smokeInView": 63,
           "fog": 0,
           "bubbles": [
             "They’re in the creek bed — keep your heads down!"
@@ -821,14 +819,15 @@
             "father-beard-rig-walk-e",
             "father-beard-rig-fire-reload",
             "father-beard-rig-load",
+            "ochre-rig-load",
             "ochre-rig-fire-reload"
           ],
           "memberFalls": [],
           "gunShots": 0,
           "frameMs": {
-            "last": 3.2,
-            "median": 1.8,
-            "p95": 4
+            "last": 3.8,
+            "median": 2.3,
+            "p95": 3.7
           }
         }
       },
@@ -847,19 +846,20 @@
             "train": 16
           },
           "regularityBy": {
-            "texian": 0.22987844205283978,
-            "mexican": 0.2706068728710863,
-            "jack": 0.19442612182267122,
-            "ditch": 0.27091339016762817,
-            "train": 0.0012342287185747867
+            "texian": 0.22987844205284158,
+            "mexican": 0.27060687287108637,
+            "jack": 0.19442612182267116,
+            "ditch": 0.2709133901676289,
+            "train": 0.0012342287185747667
           },
           "shotsBy": {
-            "mexican": 21,
-            "texian": 31
+            "mexican": 22,
+            "texian": 27
           },
-          "smokeInView": 86,
+          "smokeInView": 80,
           "fog": 0,
           "bubbles": [
+            "They’re in the creek bed — keep your heads down!",
             "Down! They’re in the ditch!",
             "Right and left — flank them!"
           ],
@@ -874,6 +874,7 @@
             "father-beard-rig-walk-e",
             "father-beard-rig-fire-reload",
             "father-beard-rig-load",
+            "ochre-rig-load",
             "ochre-rig-fire-reload",
             "ochre-rig-wounded"
           ],
@@ -885,9 +886,9 @@
           ],
           "gunShots": 0,
           "frameMs": {
-            "last": 3.1,
-            "median": 1.9,
-            "p95": 4.2
+            "last": 3.2,
+            "median": 2.5,
+            "p95": 3.9
           }
         }
       },
@@ -907,18 +908,18 @@
             "train": 16
           },
           "regularityBy": {
-            "texian": 0.22509905126413282,
-            "mexican": 0.27060687287108715,
-            "jack": 0.19442612182268135,
+            "texian": 0.22509905126413227,
+            "mexican": 0.2706068728710865,
+            "jack": 0.19442612182268473,
             "sortie": null,
-            "swisher": 0.15183986688497672,
-            "train": 0.0012342287185755957
+            "swisher": 0.15183986688497925,
+            "train": 0.0012342287185751423
           },
           "shotsBy": {
-            "mexican": 25,
-            "texian": 37
+            "mexican": 24,
+            "texian": 33
           },
-          "smokeInView": 97,
+          "smokeInView": 87,
           "fog": 0,
           "bubbles": [
             "Down! They’re in the ditch!",
@@ -936,6 +937,7 @@
             "father-beard-rig-walk-e",
             "father-beard-rig-fire-reload",
             "father-beard-rig-load",
+            "ochre-rig-load",
             "ochre-rig-fire-reload",
             "ochre-rig-wounded"
           ],
@@ -947,9 +949,9 @@
           ],
           "gunShots": 0,
           "frameMs": {
-            "last": 5.9,
-            "median": 2,
-            "p95": 4.3
+            "last": 4.9,
+            "median": 2.5,
+            "p95": 4.2
           }
         }
       },
@@ -969,18 +971,18 @@
             "train": 16
           },
           "regularityBy": {
-            "texian": 0.2250990512641159,
-            "mexican": 0.2706068728710688,
-            "jack": 0.19442612182268498,
-            "sortie": 0.04384166775256383,
-            "swisher": 0.13364091255400334,
-            "train": 0.001234228718566101
+            "texian": 0.22509905126411509,
+            "mexican": 0.27060687287106994,
+            "jack": 0.19442612182268382,
+            "sortie": 0.04384166775256266,
+            "swisher": 0.1336409125540025,
+            "train": 0.0012342287185653493
           },
           "shotsBy": {
-            "mexican": 26,
-            "texian": 40
+            "mexican": 24,
+            "texian": 39
           },
-          "smokeInView": 101,
+          "smokeInView": 96,
           "fog": 0,
           "bubbles": [
             "Right and left — flank them!",
@@ -998,6 +1000,7 @@
             "father-beard-rig-walk-e",
             "father-beard-rig-fire-reload",
             "father-beard-rig-load",
+            "ochre-rig-load",
             "ochre-rig-fire-reload",
             "ochre-rig-wounded"
           ],
@@ -1009,9 +1012,9 @@
           ],
           "gunShots": 0,
           "frameMs": {
-            "last": 2.5,
-            "median": 2.2,
-            "p95": 4.4
+            "last": 4,
+            "median": 2.6,
+            "p95": 4.3
           }
         }
       },
@@ -1031,18 +1034,18 @@
             "train": 16
           },
           "regularityBy": {
-            "texian": 0.22509905126412824,
-            "mexican": 0.27060687287109436,
-            "jack": 0.19442612182268412,
-            "sortie": 0.043841667752560896,
-            "swisher": 0.133640912553915,
-            "train": 0.00123422871857141
+            "texian": 0.22509905126412688,
+            "mexican": 0.2706068728710932,
+            "jack": 0.19442612182268465,
+            "sortie": 0.043841667752561285,
+            "swisher": 0.13364091255391375,
+            "train": 0.0012342287185722048
           },
           "shotsBy": {
-            "mexican": 26,
-            "texian": 51
+            "mexican": 25,
+            "texian": 47
           },
-          "smokeInView": 124,
+          "smokeInView": 114,
           "fog": 0,
           "bubbles": [
             "They’re out of it — running for the creek!",
@@ -1060,6 +1063,7 @@
             "father-beard-rig-walk-e",
             "father-beard-rig-fire-reload",
             "father-beard-rig-load",
+            "ochre-rig-load",
             "ochre-rig-fire-reload",
             "ochre-rig-wounded"
           ],
@@ -1071,9 +1075,9 @@
           ],
           "gunShots": 2,
           "frameMs": {
-            "last": 2.4,
-            "median": 2.3,
-            "p95": 4.7
+            "last": 3.6,
+            "median": 2.7,
+            "p95": 4.4
           }
         }
       },
@@ -1092,17 +1096,17 @@
             "train": 16
           },
           "regularityBy": {
-            "texian": 0.22509905126410606,
+            "texian": 0.22509905126410648,
             "mexican": null,
-            "jack": 0.19442612182268487,
-            "sortie": 0.029212626448236724,
-            "train": 0.0012342287185732074
+            "jack": 0.1944261218226849,
+            "sortie": 0.02921262644823742,
+            "train": 0.0012342287185730123
           },
           "shotsBy": {
-            "mexican": 26,
-            "texian": 55
+            "mexican": 25,
+            "texian": 54
           },
-          "smokeInView": 122,
+          "smokeInView": 119,
           "fog": 0,
           "bubbles": [
             "They’re out of it — running for the creek!",
@@ -1121,6 +1125,7 @@
             "father-beard-rig-walk-e",
             "father-beard-rig-fire-reload",
             "father-beard-rig-load",
+            "ochre-rig-load",
             "ochre-rig-fire-reload",
             "ochre-rig-wounded"
           ],
@@ -1132,9 +1137,9 @@
           ],
           "gunShots": 3,
           "frameMs": {
-            "last": 4.1,
-            "median": 2.4,
-            "p95": 4.9
+            "last": 3.6,
+            "median": 2.7,
+            "p95": 4.4
           }
         }
       }
@@ -1149,7 +1154,7 @@
       "request": {
         "kind": "supply",
         "status": "open",
-        "leftMs": 297990
+        "leftMs": 296989
       },
       "toggle": "Open messages · 2"
     },
@@ -1167,6 +1172,7 @@
         "father-beard-rig-walk-e",
         "father-beard-rig-fire-reload",
         "father-beard-rig-load",
+        "ochre-rig-load",
         "ochre-rig-fire-reload",
         "ochre-rig-wounded"
       ],
@@ -1191,7 +1197,7 @@
     "requestAfterFight": {
       "kind": "supply",
       "status": "open",
-      "leftMs": 297990,
+      "leftMs": 296989,
       "alert": true
     },
     "account": {

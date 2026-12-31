@@ -6,19 +6,20 @@
       "phase": "alarm",
       "host": {
         "phase": "alarm",
-        "figurePx": 33,
-        "scale": 1817,
+        "figurePx": 44,
+        "scale": 2460,
         "cinema": "follow",
         "followed": null,
         "figures": {
           "texian": 0,
           "mexican": 0
         },
-        "cover": 0.641,
+        "cover": 0.647,
         "banksInView": 7,
         "smokeInView": 15,
-        "menThinned": 84,
-        "puffsThinned": 2,
+        "veil": 0.34,
+        "tint": 0.82,
+        "ms": null,
         "film": "host",
         "messages": {
           "accent": null,
@@ -32,18 +33,19 @@
       "student1366": {
         "phase": "alarm",
         "figurePx": 33,
-        "scale": 1840,
+        "scale": 1843,
         "cinema": "follow",
         "followed": null,
         "figures": {
           "texian": 0,
           "mexican": 0
         },
-        "cover": 0.653,
+        "cover": 0.66,
         "banksInView": 8,
         "smokeInView": 17,
-        "menThinned": 86,
-        "puffsThinned": 2,
+        "veil": 0.34,
+        "tint": 0.82,
+        "ms": null,
         "film": "student",
         "messages": {
           "accent": "battle",
@@ -59,8 +61,8 @@
       },
       "student1024": {
         "phase": "repulse",
-        "figurePx": 27,
-        "scale": 1519,
+        "figurePx": 28,
+        "scale": 1539,
         "cinema": "follow",
         "followed": null,
         "figures": {
@@ -68,10 +70,11 @@
           "mexican": 0
         },
         "cover": 0.88,
-        "banksInView": 12,
-        "smokeInView": 48,
-        "menThinned": 86,
-        "puffsThinned": 5,
+        "banksInView": 10,
+        "smokeInView": 45,
+        "veil": 0.34,
+        "tint": 0.74,
+        "ms": null,
         "film": "student",
         "messages": {
           "accent": "battle",
@@ -90,19 +93,20 @@
       "phase": "repulse",
       "host": {
         "phase": "repulse",
-        "figurePx": 71,
-        "scale": 3918,
+        "figurePx": 44,
+        "scale": 2428,
         "cinema": "follow",
-        "followed": "hh-1-parent-1",
+        "followed": null,
         "figures": {
           "texian": 0,
           "mexican": 0
         },
         "cover": 0.88,
-        "banksInView": 42,
-        "smokeInView": 177,
-        "menThinned": 70,
-        "puffsThinned": 70,
+        "banksInView": 43,
+        "smokeInView": 178,
+        "veil": 0.34,
+        "tint": 0.74,
+        "ms": null,
         "film": "host",
         "messages": {
           "accent": null,
@@ -115,19 +119,20 @@
       },
       "student1366": {
         "phase": "repulse",
-        "figurePx": 54,
-        "scale": 2996,
+        "figurePx": 75,
+        "scale": 4176,
         "cinema": "follow",
-        "followed": null,
+        "followed": "hh-1-parent-1",
         "figures": {
           "texian": 0,
           "mexican": 0
         },
         "cover": 0.88,
-        "banksInView": 42,
-        "smokeInView": 178,
-        "menThinned": 76,
-        "puffsThinned": 88,
+        "banksInView": 37,
+        "smokeInView": 157,
+        "veil": 0.34,
+        "tint": 0.74,
+        "ms": null,
         "film": "student",
         "messages": {
           "accent": "battle",
@@ -143,8 +148,8 @@
       },
       "student1024": {
         "phase": "repulse",
-        "figurePx": 33,
-        "scale": 1830,
+        "figurePx": 59,
+        "scale": 3250,
         "cinema": "follow",
         "followed": null,
         "figures": {
@@ -152,10 +157,11 @@
           "mexican": 0
         },
         "cover": 0.88,
-        "banksInView": 46,
-        "smokeInView": 200,
-        "menThinned": 79,
-        "puffsThinned": 95,
+        "banksInView": 39,
+        "smokeInView": 164,
+        "veil": 0.34,
+        "tint": 0.74,
+        "ms": null,
         "film": "student",
         "messages": {
           "accent": "battle",
@@ -174,8 +180,8 @@
       "phase": "north-wall",
       "host": {
         "phase": "north-wall",
-        "figurePx": 33,
-        "scale": 1823,
+        "figurePx": 45,
+        "scale": 2501,
         "cinema": "follow",
         "followed": null,
         "figures": {
@@ -184,9 +190,10 @@
         },
         "cover": 0.88,
         "banksInView": 58,
-        "smokeInView": 205,
-        "menThinned": 98,
-        "puffsThinned": 69,
+        "smokeInView": 201,
+        "veil": 0.34,
+        "tint": 0.62,
+        "ms": null,
         "film": "host",
         "messages": {
           "accent": null,
@@ -208,10 +215,11 @@
           "mexican": 0
         },
         "cover": 0.88,
-        "banksInView": 58,
-        "smokeInView": 201,
-        "menThinned": 96,
-        "puffsThinned": 65,
+        "banksInView": 57,
+        "smokeInView": 204,
+        "veil": 0.34,
+        "tint": 0.62,
+        "ms": null,
         "film": "student",
         "messages": {
           "accent": "battle",
@@ -227,8 +235,8 @@
       },
       "student1024": {
         "phase": "north-wall",
-        "figurePx": 28,
-        "scale": 1552,
+        "figurePx": 29,
+        "scale": 1582,
         "cinema": "follow",
         "followed": null,
         "figures": {
@@ -236,10 +244,11 @@
           "mexican": 0
         },
         "cover": 0.88,
-        "banksInView": 58,
-        "smokeInView": 206,
-        "menThinned": 95,
-        "puffsThinned": 62,
+        "banksInView": 57,
+        "smokeInView": 200,
+        "veil": 0.34,
+        "tint": 0.62,
+        "ms": null,
         "film": "student",
         "messages": {
           "accent": "battle",

@@ -71,7 +71,7 @@ const TRACE = () => {
   window.__cinemaTrace = [];
   setInterval(() => {
     const c = window.__cinema, cam = window.__camera;
-    if (c) window.__cinemaTrace.push({ t: Math.round(performance.now()), state: c.state, fade: c.fade, title: c.title, bars: c.bars, followed: c.followed, tags: c.tags.length, cx: cam?.cx, cy: cam?.cy, scale: cam?.scale, kind: cam?.kind, smoke: window.__battleView?.smokeInView ?? null, banks: window.__battleView?.banks ?? null, cover: window.__battleView?.cover ?? null, plumes: window.__battleView?.smokePlumes ?? null, walls: window.__battleView?.smokeWalls ?? null, clearings: window.__battleView?.clearings ?? null, shotsTexian: window.__battleView?.shotsBy?.texian ?? null, cannonShots: window.__battleView?.cannonShots ?? null, frameP95: window.__battleView?.frameMs?.p95 ?? null, linger: window.__battleView?.lingerMs ?? null, density: window.__battleView?.bankDensity ?? null, haze: window.__battleView?.haze ?? null, phase: window.__snapshot?.world.battle?.phase || null, tickMs: window.__snapshot?.tickMs, paceMs: window.__snapshot?.paceMs });
+    if (c) window.__cinemaTrace.push({ t: Math.round(performance.now()), state: c.state, fade: c.fade, title: c.title, bars: c.bars, followed: c.followed, tags: c.tags.length, cx: cam?.cx, cy: cam?.cy, scale: cam?.scale, kind: cam?.kind, smoke: window.__battleView?.smokeInView ?? null, banks: window.__battleView?.banks ?? null, cover: window.__battleView?.cover ?? null, plumes: window.__battleView?.smokePlumes ?? null, walls: window.__battleView?.smokeWalls ?? null, veil: window.__battleView?.smokeVeil ?? null, shotsTexian: window.__battleView?.shotsBy?.texian ?? null, cannonShots: window.__battleView?.cannonShots ?? null, frameP95: window.__battleView?.frameMs?.p95 ?? null, linger: window.__battleView?.lingerMs ?? null, density: window.__battleView?.bankDensity ?? null, haze: window.__battleView?.haze ?? null, phase: window.__snapshot?.world.battle?.phase || null, tickMs: window.__snapshot?.tickMs, paceMs: window.__snapshot?.paceMs });
     if (window.__cinemaTrace.length > 4000) window.__cinemaTrace.shift();
   }, 100);
 };
@@ -327,11 +327,11 @@ try {
   const thickest = Math.max(...smoky.map(one => one.cover || 0));
   assert.ok(thickest >= 0.8, `the smoke never banked up thick over the lines: ${thickest}`);
   // The owner, 2026-09-30: "more and more dramatic smoke plumes for weapons fire" (docs/BATTLES.md §16.3). The gun's shot goes up
-  // in a plume; and through all of it the class's own men are seen, the smoke thinned round each of them.
+  // in a plume; and through all of it the class's own men are seen, standing in the smoke and not under it (§20).
   assert.ok(evidence.trace.some(one => one.plumes > 0), "the gun's shots never went up as a plume");
-  const thinned = smoky.filter(one => one.clearings > 0).length;
-  assert.ok(thinned / smoky.length > 0.8, `the smoke was thinned round the class's men at only ${thinned} of ${smoky.length} looks`);
-  ok(`the gun's smoke went up in a plume (seen at ${evidence.trace.filter(one => one.plumes > 0).length} looks), and the smoke was thinned round the class's own men at ${thinned} of ${smoky.length} looks at the fighting`);
+  const veiled = smoky.filter(one => one.veil > 0 && one.veil < 0.5).length;
+  assert.equal(veiled, smoky.length, `the smoke lay whole over the class's men at ${smoky.length - veiled} of ${smoky.length} looks`);
+  ok(`the gun's smoke went up in a plume (seen at ${evidence.trace.filter(one => one.plumes > 0).length} looks), and the smoke lay thick behind the class's own men and thin over them at all ${smoky.length} looks at the fighting`);
   await host.waitForTimeout(12000);
   const lingering = (await trace(host)).concat(evidence.trace).filter(one => one.banks > 0 && one.density > 0.3);
   const longest = Math.max(0, ...lingering.map(one => one.linger || 0));

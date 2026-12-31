@@ -7,7 +7,7 @@
 // how a class of ground looks - is here, pure, and held.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CANVAS_PIXEL_BUDGET, canvasRatio, groundInputs, distanceToSegments, ramp, sameLayerKey, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, creekOpacity } from '../public/map-base.js';
+import { MARGIN, REST_MS, SETTLE_MS, groundPlan, layGround, withMargin, CANVAS_PIXEL_BUDGET, canvasRatio, groundInputs, distanceToSegments, ramp, sameLayerKey, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, creekOpacity } from '../public/map-base.js';
 import { curveThrough, visibleSegments } from '../public/curve.js';
 import { WOODS_BANDS, woodsLayers } from '../public/woods-view.js';
 import { DEFAULT_GROUND, GROUND_CLASSES, groundClassAt, markFor } from '../public/ground-classes.js';
@@ -392,4 +392,67 @@ test('the ground\'s key holds while only people move, the clock turns and the st
   hostCopy.overview.lands[someone].plots = [plot];
   assert.notEqual(groundInputs(hostCopy), groundInputs(host), 'a family\'s plot on the Host\'s map did not redraw the ground');
   assert.equal(groundInputs(null), '');
+});
+
+const VIEW = { width: 1366, height: 768 };
+const cameraAt = (cx, cy, scale) => ({ cx, cy, scale, toScreen: p => ({ x: VIEW.width / 2 + (p.x - cx) * scale, y: VIEW.height / 2 + (p.y - cy) * scale }), toWorld: s => ({ x: cx + (s.x - VIEW.width / 2) / scale, y: cy + (s.y - VIEW.height / 2) / scale }) });
+/** Play a camera over a kept ground as public/app.js does; returns how often it was drawn, and every frame's lay. */
+function play(cameras, { from = ['land'], every = 80, kept = {} } = {}) {
+  let drawn = 0; const lays = [];
+  cameras.forEach((camera, i) => {
+    const plan = groundPlan(kept, from, camera, VIEW, i * every);
+    if (plan.draw) { drawn++; kept.from = from; kept.at = { cx: camera.cx, cy: camera.cy, scale: camera.scale, margin: plan.margin }; }
+    lays.push({ lay: layGround(kept.at, camera, VIEW), at: kept.at });
+  });
+  return { drawn, lays, kept };
+}
+
+/** Whether the ground laid there reaches every edge of the screen, measured here and not by the rule under test. */
+const reaches = ({ lay, at }) => lay.x <= 0 && lay.y <= 0 && lay.x + (VIEW.width + 2 * at.margin.x) * lay.ratio >= VIEW.width && lay.y + (VIEW.height + 2 * at.margin.y) * lay.ratio >= VIEW.height;
+
+test('a camera on the move slides the ground it has, and draws it again only when it would run out', () => {
+  // A film's camera drifting five pixels a frame for ten seconds: drawn again a handful of times, not a hundred and twenty.
+  const drift = Array.from({ length: 125 }, (_, i) => cameraAt(i * 5 / 900, i * 2 / 900, 900)), { drawn, lays } = play(drift);
+  assert.ok(drawn <= 7, `the ground was drawn ${drawn} times in 125 frames`);
+  for (const [i, one] of lays.entries()) assert.ok(reaches(one), `the ground does not reach the edge of the screen on frame ${i}: ${JSON.stringify(one.lay)}`);
+  // The other way too, which runs out at the other edges.
+  const back = play([...drift].reverse()); assert.ok(back.drawn <= 7 && back.lays.every(reaches), `going back drew the ground ${back.drawn} times`);
+  // Moving in on a fight is the same, until it would be stretched more than a little.
+  const inward = play(Array.from({ length: 40 }, (_, i) => cameraAt(0, 0, 900 * 1.004 ** i)));
+  assert.ok(inward.drawn <= 6 && inward.lays.every(reaches), `moving in drew the ground ${inward.drawn} times`);
+});
+
+test('the slid ground lies exactly where it would have been drawn', () => {
+  const from = cameraAt(3, 2, 900), at = { cx: 3, cy: 2, scale: 900, margin: { x: 300, y: 170 } }, bigger = withMargin(from, at.margin), tree = { x: 3.31, y: 1.87 };
+  for (const now of [from, cameraAt(3.2, 1.95, 900), cameraAt(3.1, 2.05, 930)]) {
+    const lay = layGround(at, now, VIEW), kept = bigger.toScreen(tree), want = now.toScreen(tree);
+    assert.ok(Math.hypot(lay.x + kept.x * lay.ratio - want.x, lay.y + kept.y * lay.ratio - want.y) < 0.75, `a tree stands ${JSON.stringify([lay.x + kept.x * lay.ratio, lay.y + kept.y * lay.ratio])}, not ${JSON.stringify(want)}`);
+  }
+  const back = bigger.toWorld(bigger.toScreen(tree)); assert.ok(Math.hypot(back.x - tree.x, back.y - tree.y) < 1e-9);
+});
+
+test('a still view has the ground drawn for exactly where it stands, and what changes on the land is always drawn', () => {
+  const still = cameraAt(1, 1, 900), { drawn, kept } = play([still, still, still]);
+  assert.equal(drawn, 1, 'a still view was drawn again'); assert.equal(kept.at.margin.x, 0, 'a still view was given a margin');
+  // Moved and come to rest: at once the slid one, and after a moment the exact one.
+  const moving = play(Array.from({ length: 6 }, (_, i) => cameraAt(1 + i * .01, 1, 900))), rest = cameraAt(1.05, 1, 900);
+  assert.equal(moving.kept.at.margin.x, Math.round(VIEW.width * MARGIN));
+  assert.equal(groundPlan(moving.kept, ['land'], rest, VIEW, 440).draw, false, 'the ground was drawn the moment the camera stopped');
+  assert.equal(groundPlan(moving.kept, ['land'], rest, VIEW, 400 + SETTLE_MS + 40).draw, false, 'a ground only slid was drawn at the first pause');
+  const settled = groundPlan(moving.kept, ['land'], rest, VIEW, 400 + REST_MS + 40);
+  assert.ok(settled.draw && settled.margin.x === 0, 'a camera come to rest keeps a slid ground');
+  // One that was moving in has a ground a little stretched, which is put right at once.
+  const inward = play(Array.from({ length: 8 }, (_, i) => cameraAt(0, 0, 900 * 1.004 ** i)));
+  assert.equal(groundPlan(inward.kept, ['land'], cameraAt(0, 0, 900 * 1.004 ** 7), VIEW, 560 + SETTLE_MS + 40).draw, true, 'a stretched ground was left on a still view');
+  // Moving in to nearly three times the size, as a film does on a fight, draws it seven times or so, and a hand's zoom keeps it truer.
+  const closer = film => play(Array.from({ length: 100 }, (_, i) => ({ ...cameraAt(0, 0, 900 * 1.01 ** i), film })));
+  assert.ok(closer('follow').drawn <= 8 && closer('follow').lays.every(({ lay }) => lay.ratio <= 1.161), `a film moving in drew the ground ${closer('follow').drawn} times`);
+  assert.ok(closer(null).lays.every(({ lay }) => lay.ratio <= 1.071), 'the ground under a hand was stretched too far');
+  // A film's camera that stops for a second and starts again, over and over, does not pay for the ground each time.
+  const film = [], step = cameraAt(0, 0, 900).scale; for (let i = 0, x = 0; i < 120; i++) { if (i % 24 < 12) x += 4 / step; film.push({ ...cameraAt(x, 0, 900), film: 'follow' }); }
+  assert.ok(play(film).drawn <= 3, `a film that stops and starts drew the ground ${play(film).drawn} times`);
+  // One step only, a jump to a place, is not a camera on the move.
+  assert.equal(play([still, cameraAt(5, 5, 900), cameraAt(5, 5, 900)]).kept.at.margin.x, 0);
+  // A plot cleared while the camera moves is drawn, however far the kept ground would have reached.
+  assert.equal(groundPlan(moving.kept, ['another land'], cameraAt(1.06, 1, 900), VIEW, 480).draw, true, 'the land changed and the ground was not drawn');
 });

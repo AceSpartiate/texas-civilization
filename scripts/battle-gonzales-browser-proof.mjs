@@ -107,7 +107,8 @@ try {
   assert.ok(alert.field && /side/.test(alert.words), `the alert did not come through the person: ${JSON.stringify(alert)}`);
   assert.equal(alert.fighting, false, 'no alert before contact: it came only once the fighting had begun');
   await fighter.locator('#military-go').click();
-  await fighter.waitForTimeout(300);
+  // As soon as the page draws: a frame can take longer than a fixed third of a second on a busy computer.
+  await fighter.waitForFunction(field => Math.hypot(window.__camera.cx - field.x, window.__camera.cy - field.y) < 0.5, alert.field, { timeout: 5000 }).catch(() => {});
   const watched = await fighter.evaluate(() => ({ camera: window.__camera, field: window.__snapshot.world.battleAlert?.field }));
   const off = Math.hypot(watched.camera.cx - alert.field.x, watched.camera.cy - alert.field.y);
   assert.ok(off < 0.5 && watched.camera.following === false, `Watch did not frame the field: the camera is ${off.toFixed(2)} miles from it`);
@@ -118,8 +119,11 @@ try {
   // ------------------------------------------------------------------ the fighting, sampled at several moments
   await fighter.waitForFunction(() => window.__snapshot.world.battle?.phase === 'dawn-skirmish', null, { timeout: 180000 });
   await fighter.locator('#military-go').isVisible().then(visible => visible && fighter.locator('#military-go').click()).catch(() => {});
+  let mist = 0;
   const sample = async (page, label) => {
-    const one = await page.evaluate(() => ({ phase: window.__snapshot.world.battle?.phase, minute: window.__snapshot.world.minute, view: window.__battleView, frame: window.__animation?.drawMs, size: `${innerWidth}x${innerHeight}`, camera: window.__camera?.kind }));
+    const one = await page.evaluate(() => ({ phase: window.__snapshot.world.battle?.phase, minute: window.__snapshot.world.minute, view: window.__battleView, frame: window.__animation?.drawMs, size: `${innerWidth}x${innerHeight}`, camera: window.__camera?.kind, laid: window.__groundLaid }));
+    // The dawn mist lies across the whole screen while the film's camera slides the ground (docs/PERFORMANCE_RENDER.md, 2026-12-30).
+    if (one.laid?.fog) { assert.ok(one.laid.fog[0] <= 0 && one.laid.fog[1] >= one.laid.width, `the mist stops short of the screen's edge: ${JSON.stringify(one.laid)}`); mist++; }
     // Watch keeps the fight framed as it moves, both sides in view, until the student moves the camera themselves.
     assert.equal(one.camera, 'battle', `at ${one.minute} the camera Watch set was not on the fight: ${one.camera}`);
     evidence.samples.push({ label, ...one, view: one.view && { figures: one.view.figures, regularity: one.view.regularity, shotsTotal: one.view.shotsTotal, shotsBy: one.view.shotsBy, smoke: one.view.smoke, smokeInView: one.view.smokeInView, bubbles: one.view.bubbles.map(b => b.text), members: one.view.members, memberClips: one.view.memberClips, frameMs: one.view.frameMs, cannonShots: one.view.cannonShots } });
@@ -161,6 +165,7 @@ try {
   }
   for (const one of firing) assert.ok(one.view.smokeInView >= 3, `no smoke on screen at ${one.minute} in the ${one.phase}: ${one.view.smokeInView}`);
   ok(`fire and smoke on the screen at every one of ${firing.length} sampled moments of the fighting (shots ${firing[0].view.shotsTotal} -> ${firing.at(-1).view.shotsTotal}; smoke in view ${Math.min(...firing.map(one => one.view.smokeInView))}-${Math.max(...firing.map(one => one.view.smokeInView))} puffs)`);
+  assert.ok(mist > 0, 'no moment of the fight was seen with the mist on the ground');
   // Loose against ranks: how unevenly the figures of each side stand from their nearest neighbour.
   const spread = moments.find(one => one.view?.regularity?.texian && one.view.regularity.mexican);
   assert.ok(spread && spread.view.regularity.texian > 4 * spread.view.regularity.mexican, `the Texian spread is not looser than the Mexican ranks: ${JSON.stringify(spread?.view.regularity)}`);

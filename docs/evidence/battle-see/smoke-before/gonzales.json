@@ -1,0 +1,174 @@
+{
+  "fight": "gonzales",
+  "label": "smoke-before",
+  "shots": [
+    {
+      "phase": "dawn-skirmish",
+      "host": {
+        "phase": "dawn-skirmish",
+        "figurePx": 30,
+        "scale": 1650,
+        "cinema": "follow",
+        "followed": null,
+        "figures": {
+          "texian": 55,
+          "mexican": 48
+        },
+        "cover": 0.644,
+        "banksInView": 31,
+        "smokeInView": 63,
+        "menThinned": 104,
+        "puffsThinned": 21,
+        "film": "host",
+        "messages": {
+          "accent": null,
+          "open": true,
+          "title": null,
+          "go": null,
+          "toggle": "Messages"
+        },
+        "alert": null
+      },
+      "student1366": {
+        "phase": "dawn-skirmish",
+        "figurePx": 22,
+        "scale": 1192,
+        "cinema": "follow",
+        "followed": null,
+        "figures": {
+          "texian": 55,
+          "mexican": 48
+        },
+        "cover": 0.645,
+        "banksInView": 53,
+        "smokeInView": 114,
+        "menThinned": 106,
+        "puffsThinned": 25,
+        "film": "student",
+        "messages": {
+          "accent": "battle",
+          "open": false,
+          "title": "The fight at Williams’s place",
+          "go": "Watch",
+          "toggle": "Open messages · 1"
+        },
+        "alert": {
+          "id": "battle:gonzales:hh-1",
+          "field": true
+        }
+      },
+      "student1024": {
+        "phase": "dawn-skirmish",
+        "figurePx": 20,
+        "scale": 1084,
+        "cinema": "follow",
+        "followed": null,
+        "figures": {
+          "texian": 55,
+          "mexican": 48
+        },
+        "cover": 0.66,
+        "banksInView": 54,
+        "smokeInView": 116,
+        "menThinned": 104,
+        "puffsThinned": 26,
+        "film": "student",
+        "messages": {
+          "accent": "battle",
+          "open": false,
+          "title": "The fight at Williams’s place",
+          "go": "Watch",
+          "toggle": "Open messages · 1"
+        },
+        "alert": {
+          "id": "battle:gonzales:hh-1",
+          "field": true
+        }
+      }
+    },
+    {
+      "phase": "fight",
+      "host": {
+        "phase": "fight",
+        "figurePx": 26,
+        "scale": 1436,
+        "cinema": "follow",
+        "followed": null,
+        "figures": {
+          "texian": 56,
+          "mexican": 47
+        },
+        "cover": 0.88,
+        "banksInView": 46,
+        "smokeInView": 79,
+        "menThinned": 106,
+        "puffsThinned": 29,
+        "film": "host",
+        "messages": {
+          "accent": null,
+          "open": true,
+          "title": null,
+          "go": null,
+          "toggle": "Messages"
+        },
+        "alert": null
+      },
+      "student1366": {
+        "phase": "fight",
+        "figurePx": 22,
+        "scale": 1205,
+        "cinema": "follow",
+        "followed": null,
+        "figures": {
+          "texian": 55,
+          "mexican": 47
+        },
+        "cover": 0.88,
+        "banksInView": 64,
+        "smokeInView": 104,
+        "menThinned": 107,
+        "puffsThinned": 28,
+        "film": "student",
+        "messages": {
+          "accent": "battle",
+          "open": false,
+          "title": "The fight at Williams’s place",
+          "go": "Watch",
+          "toggle": "Open messages · 1"
+        },
+        "alert": {
+          "id": "battle:gonzales:hh-1",
+          "field": true
+        }
+      },
+      "student1024": {
+        "phase": "fight",
+        "figurePx": 14,
+        "scale": 765,
+        "cinema": "follow",
+        "followed": null,
+        "figures": {
+          "texian": 55,
+          "mexican": 47
+        },
+        "cover": 0.88,
+        "banksInView": 60,
+        "smokeInView": 100,
+        "menThinned": 107,
+        "puffsThinned": 21,
+        "film": "student",
+        "messages": {
+          "accent": "battle",
+          "open": false,
+          "title": "The fight at Williams’s place",
+          "go": "Watch",
+          "toggle": "Open messages · 1"
+        },
+        "alert": {
+          "id": "battle:gonzales:hh-1",
+          "field": true
+        }
+      }
+    }
+  ]
+}

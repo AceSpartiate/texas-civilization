@@ -1,21 +1,21 @@
 {
   "record": "battle-san-jacinto-browser",
-  "date": "2026-10-27",
-  "browser": "156.0.8078.47",
+  "date": "2026-12-30",
+  "browser": "159.0.8154.113",
   "environment": "Same computer: a local classroom server and headless Chrome at 1366x768 and 1024x768. Not physical LAN or district acceptance.",
   "checks": [
     "the father Reuben Lineman was pressed to join Houston from the refuge at Lynchburg; the control said \"Going on foot, Reuben Lineman would be with the army at Harrisburg about April 18.\"",
     "he joined the army at Harrisburg",
-    "\"The armies face each other\" came through Reuben Lineman at 295560 (arrive), before contact; Watch put the camera 0.65 miles from the field",
+    "\"The armies face each other\" came through Reuben Lineman at 295560 (arrive), before contact; Watch put the camera 0.64 miles from the field",
     "\"The attack at San Jacinto\" came at the parade (parade), before contact: \"At Reuben Lineman's side: the captain passes the word down the company - \"Parade under arms. We're going at them this afternoon.\" Reuben Lineman is in the line.\"",
     "Emily West and Santa Anna are visible at the picnic as a labelled later story, with animated conversation before the guns",
     "the formed Texian line against the camp at rest: nearest-neighbour spread 0.037 against 0.369; the breastwork and the marsh drawn (76 pieces)",
-    "fire and smoke on the screen at every one of 13 sampled moments (shots 11 -> 121; smoke in view 8-172; the guns fired 14 times)",
+    "fire and smoke on the screen at every one of 13 sampled moments (shots 31 -> 120; smoke in view 10-149; the guns fired 14 times)",
     "the line came apart into a rout on both sides; 37 figures down and lying still, 10 with hands raised - no blood, no gore",
-    "words over the speakers: sj-stop-firing, sj-there, sj-many, command:2, sj-grape, sj-colonel, sj-out, sj-taunt, sj-cobardes, sj-back, sj-more, sj-bridge, sj-wait, sj-emily-waiting-0, sj-emily-waiting-1, sj-fall-in, sj-emily-parade-0, sj-finally, sj-about-time, sj-hold, sj-emily-advance-0, sj-dress, sj-tejanos, sj-formar, sj-emily-guns-0, sj-armas, sj-alamo-0, sj-alamo-1, sj-fuego, sj-alamo-2, sj-goliad-0, sj-goliad-1, sj-goliad-2, sj-over, sj-rindo, sj-me-no-alamo, sj-alamo-again-0, sj-alamo-again-1, sj-alamo-again-2, sj-stop, sj-piedad, sj-cease",
+    "words over the speakers: sj-stop-firing, sj-there, sj-many, command:1, sj-grape, command:2, sj-colonel, sj-out, sj-taunt, sj-cobardes, sj-back, sj-more, sj-bridge, sj-wait, sj-emily-waiting-0, sj-emily-waiting-1, sj-fall-in, sj-emily-parade-0, sj-finally, sj-about-time, sj-hold, sj-emily-advance-0, sj-dress, sj-formar, sj-emily-guns-0, sj-tejanos, sj-armas, sj-alamo-0, sj-alamo-1, sj-fuego, sj-alamo-2, sj-goliad-0, sj-goliad-1, sj-goliad-2, sj-over, sj-rindo, sj-me-no-alamo, sj-alamo-again-0, sj-alamo-again-1, sj-alamo-again-2, sj-stop, sj-piedad, sj-cease",
     "Reuben Lineman is in the line and drawn doing what it does: ochre-rig-idle-w, ochre-rig-idle-e, ochre-rig-walk-e, ochre-rig-fire-reload, ochre-rig-aim",
-    "the battle draws in 5.0 ms at its slowest 95th percentile",
-    "the Host sees it live (killing), its camera on the field; spotlights seen: sj-arrive:295560, sj-skirmish:295800, sj-bridge:296880, sj-parade:297210, san-jacinto:297270",
+    "the battle draws in 11.6 ms at its slowest 95th percentile",
+    "the Host sees it live (prisoners), its camera on the field; spotlights seen: sj-arrive:295560, sj-skirmish:295800, sj-bridge:296880, sj-parade:297210, san-jacinto:297270",
     "the family with nobody there was sent nothing of the fight - no battle, no alert, no name - before and after a reload",
     "Santa Anna brought before the wounded Houston, the prisoners calling ¡El Presidente! ¡El Presidente!",
     "the account came through the person (\"What Reuben Lineman saw at San Jacinto\") and the journal keeps it"
@@ -33,19 +33,21 @@
           "mexican": 60
         },
         "regularity": {
-          "texian": 0.03707125162306714,
-          "mexican": 0.368929994369483
+          "texian": 0.037071251623065335,
+          "mexican": 0.36892999436948304
         },
         "styles": {
           "texian": "ranks",
           "mexican": "camp"
         },
-        "shotsTotal": 9,
+        "shotsTotal": 30,
         "shotsBy": {
-          "texian": 3
+          "texian": 4,
+          "mexican": 20
         },
-        "smokeInView": 29,
+        "smokeInView": 40,
         "bubbles": [
+          "Is he finally going to fight?",
           "About time."
         ],
         "fallen": 2,
@@ -69,9 +71,9 @@
           "y": 572
         },
         "frameMs": {
-          "last": 1.8,
-          "median": 1.8,
-          "p95": 2.7
+          "last": 3.1,
+          "median": 3.8,
+          "p95": 6.3
         }
       }
     },
@@ -87,22 +89,20 @@
           "mexican": 16
         },
         "regularity": {
-          "texian": 0.03791708243708338,
-          "mexican": 0.251866691412787
+          "texian": 0.037917082437083305,
+          "mexican": 0.2518666914127896
         },
         "styles": {
           "texian": "ranks",
           "mexican": "ranks"
         },
-        "shotsTotal": 11,
+        "shotsTotal": 31,
         "shotsBy": {
-          "texian": 3,
-          "mexican": 1
+          "texian": 4,
+          "mexican": 20
         },
-        "smokeInView": 8,
-        "bubbles": [
-          "¡Los tejanos! ¡A las armas!"
-        ],
+        "smokeInView": 10,
+        "bubbles": [],
         "fallen": 2,
         "surrendering": 0,
         "members": [
@@ -114,19 +114,19 @@
           "ochre-rig-walk-e"
         ],
         "gunShots": 7,
-        "works": 20,
+        "works": 19,
         "legendScene": {
           "id": "emily-west-picnic",
           "kind": "tradition",
           "claimId": "HIST-TEX-560",
           "moment": "alarm",
-          "x": 1271,
-          "y": 732
+          "x": 1269,
+          "y": 733
         },
         "frameMs": {
-          "last": 1.1,
-          "median": 1.6,
-          "p95": 4.8
+          "last": 3,
+          "median": 3.5,
+          "p95": 11
         }
       }
     },
@@ -142,19 +142,19 @@
           "mexican": 17
         },
         "regularity": {
-          "texian": 0.037917082437083166,
-          "mexican": 0.20398471767127116
+          "texian": 0.037917082437083194,
+          "mexican": 0.2039847176712693
         },
         "styles": {
           "texian": "ranks",
           "mexican": "ranks"
         },
-        "shotsTotal": 14,
+        "shotsTotal": 34,
         "shotsBy": {
-          "texian": 3,
-          "mexican": 2
+          "texian": 4,
+          "mexican": 21
         },
-        "smokeInView": 15,
+        "smokeInView": 20,
         "bubbles": [
           "¡Los tejanos! ¡A las armas!",
           "¡A formar! ¡A formar!",
@@ -178,42 +178,43 @@
           "kind": "tradition",
           "claimId": "HIST-TEX-560",
           "moment": "alarm",
-          "x": 1266,
-          "y": 724
+          "x": 1257,
+          "y": 720
         },
         "frameMs": {
-          "last": 1.5,
-          "median": 1.6,
-          "p95": 4.8
+          "last": 13.6,
+          "median": 3.4,
+          "p95": 11.3
         }
       }
     },
     {
       "label": "1366 fighting 2",
       "phase": "volley",
-      "minute": 297270,
+      "minute": 297271,
       "camera": "battle",
       "size": "1366x768",
       "view": {
         "figures": {
           "texian": 59,
-          "mexican": 56
+          "mexican": 59
         },
         "regularity": {
-          "texian": 0.03791708243708309,
-          "mexican": 0.20566000620349298
+          "texian": 0.03791708243708326,
+          "mexican": 0.1909320510831906
         },
         "styles": {
           "texian": "ranks",
           "mexican": "ranks"
         },
-        "shotsTotal": 18,
+        "shotsTotal": 41,
         "shotsBy": {
-          "texian": 5,
-          "mexican": 2
+          "texian": 4,
+          "mexican": 26
         },
-        "smokeInView": 28,
+        "smokeInView": 42,
         "bubbles": [
+          "¡Los tejanos! ¡A las armas!",
           "¡A formar! ¡A formar!",
           "¡Mi fusil! ¿Dónde está mi fusil?"
         ],
@@ -226,16 +227,15 @@
           "ochre-rig-idle-w",
           "ochre-rig-idle-e",
           "ochre-rig-walk-e",
-          "ochre-rig-fire-reload",
-          "ochre-rig-aim"
+          "ochre-rig-fire-reload"
         ],
         "gunShots": 11,
-        "works": 26,
+        "works": 27,
         "legendScene": null,
         "frameMs": {
-          "last": 1.7,
-          "median": 1.5,
-          "p95": 4.9
+          "last": 3.7,
+          "median": 3.5,
+          "p95": 11.3
         }
       }
     },
@@ -251,20 +251,21 @@
           "mexican": 57
         },
         "regularity": {
-          "texian": 0.29525499079488327,
-          "mexican": 0.22229647465365845
+          "texian": 0.2952549907948833,
+          "mexican": 0.22229647465365923
         },
         "styles": {
           "texian": "loose",
           "mexican": "ranks"
         },
-        "shotsTotal": 25,
+        "shotsTotal": 50,
         "shotsBy": {
-          "texian": 7,
-          "mexican": 5
+          "texian": 5,
+          "mexican": 32
         },
-        "smokeInView": 48,
+        "smokeInView": 60,
         "bubbles": [
+          "¡Los tejanos! ¡A las armas!",
           "¡A formar! ¡A formar!",
           "¡Mi fusil! ¿Dónde está mi fusil?"
         ],
@@ -277,47 +278,48 @@
           "ochre-rig-idle-w",
           "ochre-rig-idle-e",
           "ochre-rig-walk-e",
-          "ochre-rig-fire-reload",
-          "ochre-rig-aim"
+          "ochre-rig-fire-reload"
         ],
         "gunShots": 13,
-        "works": 40,
+        "works": 43,
         "legendScene": null,
         "frameMs": {
-          "last": 2.1,
-          "median": 1.5,
-          "p95": 5
+          "last": 4,
+          "median": 3.6,
+          "p95": 11.6
         }
       }
     },
     {
       "label": "1366 fighting 4",
       "phase": "charge",
-      "minute": 297273,
+      "minute": 297274,
       "camera": "battle",
       "size": "1366x768",
       "view": {
         "figures": {
-          "texian": 58,
+          "texian": 59,
           "mexican": 57
         },
         "regularity": {
-          "texian": 0.2965051234893697,
-          "mexican": 0.22229647465356445
+          "texian": 0.2941312176951589,
+          "mexican": 0.22229647465365418
         },
         "styles": {
           "texian": "loose",
           "mexican": "ranks"
         },
-        "shotsTotal": 37,
+        "shotsTotal": 56,
         "shotsBy": {
-          "texian": 12,
-          "mexican": 12
+          "texian": 7,
+          "mexican": 35
         },
-        "smokeInView": 70,
+        "smokeInView": 73,
         "bubbles": [
           "¡Mi fusil! ¿Dónde está mi fusil?",
-          "Remember the Alamo!"
+          "Remember the Alamo!",
+          "Remember the Alamo!",
+          "¡Fuego! ¡Fuego!"
         ],
         "fallen": 5,
         "surrendering": 0,
@@ -328,16 +330,15 @@
           "ochre-rig-idle-w",
           "ochre-rig-idle-e",
           "ochre-rig-walk-e",
-          "ochre-rig-fire-reload",
-          "ochre-rig-aim"
+          "ochre-rig-fire-reload"
         ],
-        "gunShots": 13,
-        "works": 48,
+        "gunShots": 14,
+        "works": 50,
         "legendScene": null,
         "frameMs": {
-          "last": 1.8,
-          "median": 1.5,
-          "p95": 4.9
+          "last": 4.9,
+          "median": 3.8,
+          "p95": 11.6
         }
       }
     },
@@ -353,20 +354,21 @@
           "mexican": 49
         },
         "regularity": {
-          "texian": 0.2453280204865765,
-          "mexican": 0.3124808427080567
+          "texian": 0.24532802048657623,
+          "mexican": 0.3129975228334998
         },
         "styles": {
           "texian": "rout",
           "mexican": "rout"
         },
-        "shotsTotal": 86,
+        "shotsTotal": 88,
         "shotsBy": {
-          "texian": 44,
-          "mexican": 27
+          "texian": 30,
+          "mexican": 44
         },
-        "smokeInView": 155,
+        "smokeInView": 123,
         "bubbles": [
+          "Remember the Alamo!",
           "Remember Goliad!",
           "Remember Goliad!",
           "Over! Over the top!"
@@ -387,9 +389,9 @@
         "works": 44,
         "legendScene": null,
         "frameMs": {
-          "last": 2,
-          "median": 1.9,
-          "p95": 2.7
+          "last": 4.8,
+          "median": 4,
+          "p95": 7.9
         }
       }
     },
@@ -405,20 +407,21 @@
           "mexican": 45
         },
         "regularity": {
-          "texian": 0.24532802048647465,
-          "mexican": 0.39810466893098734
+          "texian": 0.2453280204864748,
+          "mexican": 0.4086648064025118
         },
         "styles": {
           "texian": "rout",
           "mexican": "rout"
         },
-        "shotsTotal": 90,
+        "shotsTotal": 93,
         "shotsBy": {
-          "texian": 48,
-          "mexican": 27
+          "texian": 34,
+          "mexican": 44
         },
-        "smokeInView": 159,
+        "smokeInView": 130,
         "bubbles": [
+          "Remember the Alamo!",
           "Remember Goliad!",
           "Over! Over the top!",
           "¡Me rindo! ¡Me rindo!"
@@ -436,12 +439,12 @@
           "ochre-rig-aim"
         ],
         "gunShots": 14,
-        "works": 44,
+        "works": 46,
         "legendScene": null,
         "frameMs": {
-          "last": 2.2,
-          "median": 2.1,
-          "p95": 2.8
+          "last": 4.4,
+          "median": 4,
+          "p95": 7.1
         }
       }
     },
@@ -457,19 +460,19 @@
           "mexican": 45
         },
         "regularity": {
-          "texian": 0.2453280204865536,
-          "mexican": 0.4639582950784654
+          "texian": 0.24532802048655358,
+          "mexican": 0.48672313780779497
         },
         "styles": {
           "texian": "rout",
           "mexican": "rout"
         },
-        "shotsTotal": 94,
+        "shotsTotal": 100,
         "shotsBy": {
-          "texian": 52,
-          "mexican": 27
+          "texian": 41,
+          "mexican": 44
         },
-        "smokeInView": 167,
+        "smokeInView": 140,
         "bubbles": [
           "¡Me rindo! ¡Me rindo!"
         ],
@@ -486,12 +489,12 @@
           "ochre-rig-aim"
         ],
         "gunShots": 14,
-        "works": 52,
+        "works": 53,
         "legendScene": null,
         "frameMs": {
-          "last": 2.1,
-          "median": 2.1,
-          "p95": 2.8
+          "last": 4.9,
+          "median": 4.2,
+          "p95": 7.1
         }
       }
     },
@@ -507,19 +510,19 @@
           "mexican": 40
         },
         "regularity": {
-          "texian": 0.24532802048655045,
-          "mexican": 0.49352578348949555
+          "texian": 0.24532802048654975,
+          "mexican": 0.517650658669223
         },
         "styles": {
           "texian": "rout",
           "mexican": "rout"
         },
-        "shotsTotal": 98,
+        "shotsTotal": 105,
         "shotsBy": {
-          "texian": 56,
-          "mexican": 27
+          "texian": 46,
+          "mexican": 44
         },
-        "smokeInView": 168,
+        "smokeInView": 146,
         "bubbles": [
           "¡Me rindo! ¡Me rindo!",
           "Me no Alamo!"
@@ -537,19 +540,19 @@
           "ochre-rig-aim"
         ],
         "gunShots": 14,
-        "works": 68,
+        "works": 76,
         "legendScene": null,
         "frameMs": {
-          "last": 2.6,
-          "median": 2.1,
-          "p95": 3
+          "last": 2.4,
+          "median": 4.2,
+          "p95": 6.2
         }
       }
     },
     {
       "label": "1024 rout 4",
       "phase": "rout",
-      "minute": 297285,
+      "minute": 297286,
       "camera": "battle",
       "size": "1024x768",
       "view": {
@@ -558,21 +561,22 @@
           "mexican": 41
         },
         "regularity": {
-          "texian": 0.2453280204865254,
-          "mexican": 0.5133171063519043
+          "texian": 0.24532802048647093,
+          "mexican": 0.5294380231316632
         },
         "styles": {
           "texian": "rout",
           "mexican": "rout"
         },
-        "shotsTotal": 103,
+        "shotsTotal": 109,
         "shotsBy": {
-          "texian": 61,
-          "mexican": 27
+          "texian": 50,
+          "mexican": 44
         },
-        "smokeInView": 172,
+        "smokeInView": 149,
         "bubbles": [
           "Me no Alamo!",
+          "Remember the Alamo!",
           "Remember the Alamo!"
         ],
         "fallen": 24,
@@ -588,12 +592,12 @@
           "ochre-rig-aim"
         ],
         "gunShots": 14,
-        "works": 81,
+        "works": 82,
         "legendScene": null,
         "frameMs": {
-          "last": 2.5,
-          "median": 2.2,
-          "p95": 3.1
+          "last": 3.8,
+          "median": 4.2,
+          "p95": 6
         }
       }
     },
@@ -605,29 +609,29 @@
       "size": "1024x768",
       "view": {
         "figures": {
-          "texian": 54,
-          "mexican": 24
+          "texian": 53,
+          "mexican": 23
         },
         "regularity": {
-          "texian": 0.25869486383969403,
-          "mexican": 0.596693484062712
+          "texian": 0.2612885188950238,
+          "mexican": 0.5765815545870825
         },
         "styles": {
           "texian": "loose",
           "mexican": "rout"
         },
-        "shotsTotal": 113,
+        "shotsTotal": 117,
         "shotsBy": {
-          "texian": 71,
-          "mexican": 27
+          "texian": 58,
+          "mexican": 44
         },
-        "smokeInView": 115,
+        "smokeInView": 87,
         "bubbles": [
           "Remember the Alamo!",
           "Remember the Alamo!"
         ],
         "fallen": 30,
-        "surrendering": 8,
+        "surrendering": 7,
         "members": [
           "hh-1-parent-1"
         ],
@@ -639,12 +643,12 @@
           "ochre-rig-aim"
         ],
         "gunShots": 14,
-        "works": 39,
+        "works": 35,
         "legendScene": null,
         "frameMs": {
-          "last": 1.7,
-          "median": 2.3,
-          "p95": 3.1
+          "last": 4.2,
+          "median": 4.1,
+          "p95": 5.9
         }
       }
     },
@@ -660,19 +664,19 @@
           "mexican": 18
         },
         "regularity": {
-          "texian": 0.2661900231867678,
-          "mexican": 0.5170015599575241
+          "texian": 0.26619002318676754,
+          "mexican": 0.5166215118889455
         },
         "styles": {
           "texian": "loose",
           "mexican": "rout"
         },
-        "shotsTotal": 114,
+        "shotsTotal": 120,
         "shotsBy": {
-          "texian": 72,
-          "mexican": 27
+          "texian": 61,
+          "mexican": 44
         },
-        "smokeInView": 58,
+        "smokeInView": 50,
         "bubbles": [
           "Remember the Alamo!",
           "Stop! They’ve surrendered!",
@@ -694,9 +698,9 @@
         "works": 22,
         "legendScene": null,
         "frameMs": {
-          "last": 1.5,
-          "median": 2.2,
-          "p95": 3.1
+          "last": 2.5,
+          "median": 3.9,
+          "p95": 6.2
         }
       }
     },
@@ -713,21 +717,20 @@
         },
         "regularity": {
           "texian": 0.25979900816286444,
-          "mexican": 0.873706750541231
+          "mexican": 0.8685480394628089
         },
         "styles": {
           "texian": "loose",
           "mexican": "rout"
         },
-        "shotsTotal": 121,
+        "shotsTotal": 120,
         "shotsBy": {
-          "texian": 78,
-          "mexican": 27
+          "texian": 61,
+          "mexican": 44
         },
-        "smokeInView": 67,
+        "smokeInView": 51,
         "bubbles": [
           "Stop! They’ve surrendered!",
-          "¡Piedad!",
           "Cease firing! Cease firing, I said!"
         ],
         "fallen": 37,
@@ -743,12 +746,12 @@
           "ochre-rig-aim"
         ],
         "gunShots": 14,
-        "works": 26,
+        "works": 25,
         "legendScene": null,
         "frameMs": {
-          "last": 1.8,
-          "median": 2.2,
-          "p95": 3.1
+          "last": 3.4,
+          "median": 3.7,
+          "p95": 5.5
         }
       }
     }
@@ -783,22 +786,22 @@
   ],
   "estimate": "Going on foot, Reuben Lineman would be with the army at Harrisburg about April 18.",
   "frameMs": {
-    "battleP95Max": 5,
-    "battleMedianMax": 2.3,
+    "battleP95Max": 11.6,
+    "battleMedianMax": 4.2,
     "mapDrawMs": [
-      9.5,
-      9.700000002980232,
-      10.799999997019768,
-      10.5,
-      10.5,
-      11,
-      13.900000005960464,
-      11.400000005960464,
-      11.700000002980232,
-      10.799999997019768,
-      9.699999988079071,
-      8.5,
-      9.700000002980232
+      10.200000017881393,
+      24.099999994039536,
+      37.80000001192093,
+      14.800000011920929,
+      18.400000005960464,
+      15.600000023841858,
+      15.900000005960464,
+      16,
+      10,
+      19.299999982118607,
+      11.5,
+      10.599999994039536,
+      13.700000017881393
     ]
   },
   "heard": "nobody of the family was standing at Lynchburg when the guns opened",

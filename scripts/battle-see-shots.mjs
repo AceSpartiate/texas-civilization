@@ -112,7 +112,7 @@ const record = { fight, label, shots: [] };
 const look = page => page.evaluate(() => {
   const b = window.__battleView, cam = window.__camera;
   return { phase: window.__snapshot?.world.battle?.phase || null, figurePx: cam?.figure ? Math.round(cam.figure * 0.95) : null, scale: cam ? Math.round(cam.scale) : null, cinema: window.__cinema?.state || 'off', followed: window.__cinema?.followed || null,
-    figures: b?.figures, cover: b?.cover, banksInView: b?.banksInView, smokeInView: b?.smokeInView, menThinned: b?.menThinned ?? null, puffsThinned: b?.puffsThinned ?? null, film: document.body.dataset.film || null,
+    figures: b?.figures, cover: b?.cover, banksInView: b?.banksInView, smokeInView: b?.smokeInView, veil: b?.smokeVeil ?? null, tint: b?.smokeTint ?? null, ms: b?.ms ?? null, film: document.body.dataset.film || null,
     messages: { accent: document.querySelector('#military-notice')?.dataset.accent || null, open: !document.querySelector('#military-message')?.hidden, title: document.querySelector('#military-title')?.textContent || null, go: document.querySelector('#military-go')?.textContent || null, toggle: document.querySelector('#military-toggle')?.textContent || null }, alert: window.__snapshot?.world.battleAlert ? { id: window.__snapshot.world.battleAlert.id, field: Boolean(window.__snapshot.world.battleAlert.field) } : null };
 });
 try {

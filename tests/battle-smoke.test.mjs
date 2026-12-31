@@ -40,7 +40,7 @@ function run(view, make, { seconds, from = 0, wind = { x: 0, y: 0 }, ctx = null,
   return last;
 }
 
-test('the smoke builds up under repeated fire until the firing line stands hidden in it, and is drawn over the men', () => {
+test('the smoke builds up under repeated fire until the firing line stands hidden in it', () => {
   const view = createBattleView(recorder().art);
   const early = run(view, battle, { seconds: 2 });
   const later = run(view, battle, { seconds: 28, from: 2000 });
@@ -49,13 +49,6 @@ test('the smoke builds up under repeated fire until the firing line stands hidde
   // Thick enough to hide most of what is behind it (0.82 is a bank at its thickest).
   assert.ok(later.cover >= 0.6, `the line is not hidden in its own smoke after half a minute of fire: cover ${later.cover}`);
   assert.ok(later.banksInView >= 4, `the smoke lies in ${later.banksInView} banks, not along the lines`);
-  // Over the figures: in one frame of a field full of smoke, every bank's gradient comes after the last man drawn.
-  const { log, ctx, art } = recorder(), drawn = createBattleView(art);
-  run(drawn, battle, { seconds: 10, ctx });
-  log.length = 0;
-  drawn.draw(ctx, battle(10), { camera, time: 10000, now: 10000, tickMs: 1000, bounds });
-  const lastFigure = log.findLastIndex(entry => entry[0] === 'figure'), firstBank = log.findIndex(entry => entry[0] === 'gradient');
-  assert.ok(lastFigure > 0 && firstBank > lastFigure, `the smoke was not drawn over the men (last man at ${lastFigure}, first bank at ${firstBank})`);
 });
 
 test('the smoke drifts with the wind, lingers tens of seconds after the fire stops, and thins slowly away', () => {
