@@ -1544,6 +1544,13 @@ body:has(#sound-panel:not([hidden])) #tip{display:none}
    where the question will lapse; the first to answer is ringed and keeps moving, the rest are still. */
 .panel-attention-badge{position:absolute;left:18px;top:19px;padding:0 4px;border-radius:7px;background:#fff8e6;color:#7a2e12;border:1px solid #c2582c;font:700 12px/1.35 system-ui;white-space:nowrap;pointer-events:none}
 .panel-attention-badge[hidden]{display:none}
+/* The tag stood on the person's name and the mark under the roof badge (seen 2026-12-31: "1 · 5 min" across "Sarah"). The mark is over
+   the portrait's other badges, and the tag stands where "Mother" or "Son" does, which gives up its room until it is answered. */
+.panel-attention{z-index:4}
+@media(min-width:761px){
+  #family-panel:not([data-collapsed=true]) .panel-row:has(.panel-attention:not([hidden]) .panel-attention-badge:not([hidden])) .panel-label{visibility:hidden;min-width:60px}
+  #family-panel:not([data-collapsed=true]) .panel-attention-badge{left:28px;top:9px}
+}
 .panel-attention[data-urgent=true]{outline:3px solid #f2c14e;outline-offset:1px}
 .panel-attention[data-rank]:not([data-rank=""]):not([data-rank="1"]){animation:none}
 
