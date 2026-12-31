@@ -4,7 +4,7 @@ import { SWARD, drawSward, inFlower, thickness } from '/sward.js';
 import { castShadows, drawSprite, drawClip, clipHere, clipInfo, clipKnown, clipReady, hasSprite, loadArt, onArtReady, paintOnly, paintsAt, pickSprite, sheetsFirstDrawn, spriteFrame, spriteReady, watchMissing } from '/art.js';
 import { drawArmy } from '/army-view.js';
 import { drawFamous, famousArt } from '/famous-view.js';
-import { ProjectionMotion, GaitClock, clipGait, STRIDE, entityClip, drawnClipName, travelHeading, travelDirection, figureScale, carryingInfantClip, mountedInfantClip, carriedWithRider, mountOf, seatOf, teamDrivenBy, wagonTeams, seatedClip, seatLayout, wagonRigClip, openCoverClip, OPEN_WAGON, rigReach, DrawnHeading, passengersOf, bedLayout, passengerClip, SEAT, walksBeside, drawnAlone, mounted, MOUNTED_HEIGHT, figureOf, alongRoute, drawnHeightsPerSecond, drawnMilesASecond, fadeToward, FADE_STALE_MS, GAIT_CEILING, landRuns, paceMilesASecond, travelMilesATick, travelSight, passBegin, passRide, passStep, sameRoad, PASS_BEFORE_MILES, routeIndexAfter, sameJourney, gaitMilesASecond, trailHolds, walkToward, roundCorners } from '/motion.js';
+import { ProjectionMotion, takenAway, GaitClock, clipGait, STRIDE, entityClip, drawnClipName, travelHeading, travelDirection, figureScale, carryingInfantClip, mountedInfantClip, carriedWithRider, mountOf, seatOf, teamDrivenBy, wagonTeams, seatedClip, seatLayout, wagonRigClip, openCoverClip, OPEN_WAGON, rigReach, DrawnHeading, passengersOf, bedLayout, passengerClip, SEAT, walksBeside, drawnAlone, mounted, MOUNTED_HEIGHT, figureOf, alongRoute, drawnHeightsPerSecond, drawnMilesASecond, fadeToward, FADE_STALE_MS, GAIT_CEILING, landRuns, paceMilesASecond, travelMilesATick, travelSight, passBegin, passRide, passStep, sameRoad, PASS_BEFORE_MILES, routeIndexAfter, sameJourney, gaitMilesASecond, trailHolds, walkToward, roundCorners } from '/motion.js';
 import { emptyPauseWords, familyRows, HUNGER_LABELS, hungerView, PRESENCE_LABELS, sicknessView, steadyView, storyView, spotlightBanner, spotlightCamera } from '/live-page.js';
 import { stoppedBy, portraitSetsMain, herdMarkOf, actingOf, iconPress, takenInWords, autoLabel, autoLine, callMenu, callPlan, columnRoom, drawIcon, drawMark, drawPortrait, focusFor, isIdle, leftWords, lifeLine, goneWord, lifeWord, meetingFor, nameToSave, needsOf, storyLines, panelActions, panelOrder, rankNeeds, requestFor, rowReason, scrollToShow, sickLine, standing, travellingLine, awayLine, armyAwayWords, RENAME_PAUSE_MS, barPerson, larderLevel, larderFill, larderLabel, larderWorse, hungerOf, HUNGER_WORDS, feedsNow, barIcons, nextSteps, goalRoom, WANT_NAMES, plotStage, plotJobFor, plotWorkFor, plotHand, plotHands, keepList, pressHold } from '/family-panel.js';
 import { createLeaving } from './leaving.js';
@@ -84,7 +84,13 @@ import { createCinema, familyColour } from '/battle-cinema.js';
 import { createChaseView } from '/chase-view.js';
 import { FAR_SCALE, herdFigures, herdHover } from '/herd-view.js';
 import { activityOf, drawnStroke, drawsAtWork, drawWashProps, drawWorkLayer, fetchPose, fetchStep, strokeClock, strokeFace, strokeLean, strokeShift, workBeat, workSlot } from '/work-art.js';
-const say = message => { for (const id of ['#error', '#join-error', '#rejoin-error', '#away-error']) { const el = $(id); if (el) el.textContent = message; } };
+let refusalTimer = 0;
+const say = message => {
+  for (const id of ['#error', '#join-error', '#rejoin-error', '#away-error']) { const el = $(id); if (el) el.textContent = message; }
+  // In a class a refusal is read and gone: it stood until the next order went through, long after what it was about (found by pressing at random, 2026-12-31).
+  clearTimeout(refusalTimer);
+  if (message && window.__snapshot) refusalTimer = setTimeout(() => { const el = $('#error'); if (el?.textContent === message) el.textContent = ''; }, 12000);
+};
 const hostPage = location.pathname === '/host';
 let events;
 // A page going away ends its own stream (2026-09-27). Play Solo's server takes the stream closing as its player leaving
@@ -5064,7 +5070,7 @@ function drawWorldNow(world) {
     if (horse) rangeHorses.add(horse.id);
   }
   for (const entity of [...entities].sort((a, b) => Boolean(carriedOn(a)) - Boolean(carriedOn(b)))) {
-    if (rangeHorses.has(entity.id)) continue;
+    if (rangeHorses.has(entity.id) || takenAway(entity)) continue;
     if (entity.kind === 'person' && entity.shelter?.at === 'house' && entity.shelter.phase === 'in' && !entity.travel) { window.__inside.push(entity.id); continue; }
     const holder = entity.carriedBy || (entity.baby?.state === 'held' ? entity.baby.by : null);
     if (holder && babiesHeldLast.has(holder)) { window.__babiesInArms[entity.id] = holder; continue; }
@@ -6131,7 +6137,7 @@ function renderFlight(world, chosen, running) {
   // On whoever is with the family and answers for it (sim/acting.mjs, `actingOf`): not a father away with the army (interactions B1).
   const main = actingOf(world);
   const taken = world.household?.takenIn;
-  if ((!flight && !taken) || world.role === 'host' || chosen.id !== main) { wrap.hidden = true; wrap.replaceChildren(); flightFormKey = ''; return; }
+  if ((!flight && !taken) || world.role === 'host' || chosen.id !== main || storyOver(world)) { wrap.hidden = true; wrap.replaceChildren(); flightFormKey = ''; return; }
   wrap.hidden = false;
   // Taken in by a neighbour family (sim/acting.mjs): nothing here is the family's to decide; it goes where they go.
   if (taken) {
@@ -6240,7 +6246,7 @@ function renderFlight(world, chosen, running) {
 /** The wide leaving panel, kept every snapshot for whoever answers for the family, whichever person is chosen (public/leaving.js). */
 function renderLeaving(world, running) {
   const flight = world.flight || world.early, main = actingOf(world);
-  const going = world.role !== 'host' && !world.household?.takenIn && flight && ['ordered', 'stayed', 'early'].includes(flight.status);
+  const going = world.role !== 'host' && !storyOver(world) && !world.household?.takenIn && flight && ['ordered', 'stayed', 'early'].includes(flight.status);
   leaving.sync(world, going ? flight : null, going ? world.entities.find(one => one.id === main) : null, running);
 }
 /**
@@ -6685,7 +6691,7 @@ function renderFamilyPanel(world) {
     // same line of ten `canLead` reads above.
     // Since 2026-09-26 a child of two or more has automation of their own (sim/childhood.mjs, owner: "yes, kids should be able to
     // be automated. no, it shouldn't go forever"); an infant has nothing it could choose, and has no switch.
-    const noSwitch = Boolean((reason && /too young/.test(reason) && !(entity.age >= 2)) || entity.age < 2 || goneWord(entity));
+    const noSwitch = Boolean((reason && /too young/.test(reason) && !(entity.age >= 2)) || entity.age < 2 || storyOver(world) || goneWord(entity));
     if (row.auto.hidden !== noSwitch) row.auto.hidden = noSwitch;
     // Idle: nothing to do and something could be given them. Everybody else on the panel is visibly at something (a glow).
     const idle = isIdle(entity, icons, { withArmy: army.has(id), dark: Boolean(world.dark) });
@@ -8431,6 +8437,8 @@ function houseCard({ shown, quiet = false, title = 'Choose your house', note = '
 }
 /** Whether the family is off its land on the road east: nothing there can be chosen, and a box left open for it only stood in the way. */
 const goneFromLand = world => ['fled', 'refuged', 'returning'].includes(world?.flight?.status);
+/** Whether the day's story is told (`slice.complete`) or the class over: nothing more can be chosen, and a box left open stood over the ending. */
+const storyOver = world => Boolean(world?.slice?.complete) || world?.status === 'ended';
 /** One thing on the land is chosen at a time: the house's place and plan put away, and with `plot` the plot's chooser too. */
 function putAwayPlacing({ plot = false } = {}) {
   housePlacement = null; housePlanOpen = false;
@@ -8440,7 +8448,7 @@ function putAwayPlacing({ plot = false } = {}) {
 function renderHousePlan(world) {
   const panel = $('#house-plan');
   if (!panel) return;
-  if (goneFromLand(world) && (housePlacement || housePlanOpen || surveyFor)) putAwayPlacing({ plot: true });
+  if ((goneFromLand(world) || storyOver(world)) && (housePlacement || housePlanOpen || surveyFor)) putAwayPlacing({ plot: true });
   // A family that plans its house piece by piece has the house plot instead (public/house-plot.js), open while it builds.
   if (plotted(world, plotCatalogue)) {
     panel.hidden = true;
@@ -8503,7 +8511,8 @@ let siteHouse = null, siteHousesShown = '';
 /** The house whose place is being chosen: the one picked here, or the one the family planned already; null while none is, or none can be. */
 const housePicked = world => world?.land?.house?.plan || siteHouse;
 const picksHouse = world => Boolean(plotted(world, plotCatalogue) && world.land.choosingSite?.can && !world.land.house && world.land.choices);
-const siteLooking = () => Boolean(window.__snapshot?.world?.land?.choosingSite?.can);
+// Not while a plot, a hunt or a felling is being chosen: a press on the map for the hunt put the house there instead (2026-12-31).
+const siteLooking = () => Boolean(window.__snapshot?.world?.land?.choosingSite?.can) && !surveyLooking() && !storyOver(window.__snapshot.world);
 async function lookAtSite(point) {
   if (siteLookPending) return;
   siteLookPending = true; sitePick = { point, facts: null }; $('#site-note').textContent = '';
@@ -8574,7 +8583,7 @@ function renderSurvey(world) {
   const panel = $('#survey-choose');
   if (!panel) return;
   const person = surveyLooking() && world.entities.find(entity => entity.id === surveyFor);
-  panel.hidden = !person || world.role === 'host';
+  panel.hidden = !person || world.role === 'host' || storyOver(world);
   if (panel.hidden) { if (!person) { surveyFor = null; plotPick = null; plotFromMap = false; } delete $('#survey-suggested').dataset.key; return; }
   const facts = plotPick?.facts, words = PLOT_JOB_WORDS[plotJob];
   // A plot tapped on the map: what it is now - bare, growing, ripe or staked (owner, 2026-09-30).
@@ -8755,8 +8764,9 @@ function renderSite(world) {
   if (!panel) return;
   const choosing = world.land?.choosingSite;
   // Not while the family is on the road east: there is nobody on the land to choose (2026-12-28).
-  panel.hidden = !choosing || Boolean(choosing.away) || world.role === 'host';
-  if (choosing?.away) houseCard({ shown: false });
+  // Nor under the plot's own chooser, which opened over it in the same place (2026-12-31): it comes back when that is put away.
+  panel.hidden = !choosing || Boolean(choosing.away) || world.role === 'host' || storyOver(world) || surveyLooking();
+  if (choosing) houseCard({ shown: false });
   if (panel.hidden) { sitePick = null; delete $('#site-suggested').dataset.key; return; }
   // The house waits for its site, and these words say so: its card comes when the place is chosen (`houseCard`).
   houseCard({ shown: false });

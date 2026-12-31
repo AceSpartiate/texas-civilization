@@ -400,6 +400,10 @@ test('the gauge: the days the store lasts at the family\'s eating, and its level
   assert.equal(larderLevel({ days: 0, stage: 'weak' }, 0), 'weak');
   assert.equal(larderLevel({ days: 0, stage: 'starving' }, 0), 'starving');
   assert.equal(larderLevel(null, 5), null);
+  // Hungry still, with food in the house again: the box says how long it lasts, never "none left" over a full store (2026-12-31).
+  assert.deepEqual([larderLevel({ days: 16, stage: 'hungry' }, 35), larderLevel({ days: 5, stage: 'weak' }, 11), larderLevel({ days: null, stage: 'starving' }, 9)], ['plenty', 'low', 'plenty']);
+  assert.ok(!larderLabel({ days: 16, stage: 'hungry' }, 35).includes('none left'));
+  assert.equal(larderLevel({ days: .4, stage: 'starving' }, 1), 'starving', 'a mouthful in the house put the warning out');
   assert.equal(larderFill({ days: 7 }), 0.5);
   assert.ok(larderWorse('low', 'short') && !larderWorse('short', 'low') && !larderWorse(null, 'short'));
   assert.ok(larderLabel({ days: 0, stage: 'starving' }, 0).length <= 40, 'the gauge\'s label is a sentence');

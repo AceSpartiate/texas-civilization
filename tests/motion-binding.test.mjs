@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { entityClip, inTheSaddle, underARider, mounted, MOUNTED_HEIGHT, travelHeading, visualVariant, PRINCIPAL_VARIANT, HURT_CONDITIONS, STILL_CONDITIONS, ORDINARY_CONDITIONS } from '../public/motion.js';
+import { entityClip, inTheSaddle, underARider, mounted, MOUNTED_HEIGHT, travelHeading, visualVariant, PRINCIPAL_VARIANT, HURT_CONDITIONS, STILL_CONDITIONS, ORDINARY_CONDITIONS, takenAway } from '../public/motion.js';
 import { marchCost } from '../sim/directors.mjs';
 
 const clips = JSON.parse(readFileSync(fileURLToPath(new URL('../public/assets/frontier-v1/animation.json', import.meta.url)), 'utf8')).clips;
@@ -353,4 +353,12 @@ test('a child running at tag is drawn running the way the drawing goes: north, s
   assert.equal(seen.update('a', 0.012, 0.5), 'e', 'small steps the same way do not add up');
   assert.equal(seen.update('a', 0.012, 0.2), 'n');
   assert.equal(seen.update('b', 5, 5), null, 'one person’s heading is another’s');
+});
+
+test('somebody the army took from the farm is not left standing in its yard', () => {
+  const taken = { kind: 'person', health: { condition: 'captured' } };
+  assert.equal(takenAway(taken), true);
+  assert.equal(takenAway({ kind: 'person', condition: 'captured' }), true, 'nor as another family sees them');
+  assert.equal(takenAway({ ...taken, service: { status: 'captured' } }), false, 'a prisoner of a battle is that battle’s to draw');
+  assert.equal(takenAway({ kind: 'person', health: { condition: 'sick' } }), false);
 });

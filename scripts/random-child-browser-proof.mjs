@@ -1,14 +1,15 @@
 // A child who presses whatever is on the screen (2026-12-31). No written test found what this did in one night: a dead child's switch that
 // stopped Auto for the whole class, words that went out under the pointer, a "Send" that could only be refused, a box over an urgent question.
-// It goes through the autumn and the Scrape on a Chromebook's usable screen, then does the same to the Host's page with a class of six, and holds
-// the class to four things:
+// It goes through the autumn, the winter, the Scrape and the last days with their ending on a Chromebook's usable screen, then does the same to the Host's page with a class of six, and holds
+// the class to five things:
 //   - no error on the page;
 //   - no fault the server has to leave out of a tick to go on (server/app.mjs `inParts`);
 //   - no button whose words cannot be read, with the pointer on it or off it;
+//   - one box to choose in at a time, and none left up over the ending;
 //   - the class still running, and time still passing, at the end.
 // What the server refused is printed and not judged: some refusals are the game's own answer.
 //
-//   npm run test:random-child                     all three parts, 70 seconds each
+//   npm run test:random-child                     all five parts, 70 seconds each
 //   SEED=x PART=autumn FOR=600000 SHOTS=<folder> npm run test:random-child
 //
 // ceiling: the presses are drawn from the seed, but what is on the screen when each lands is the clock's, so a run is not the same twice. A fault is
@@ -20,25 +21,33 @@ import { createClassroom } from '../server/app.mjs';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { beginSecondPeriod, beginThirdPeriod } from '../sim/periods.mjs';
 import { stepWorld } from '../sim/world.mjs';
+import { dateOf } from '../sim/clock.mjs';
 import { meetFamily } from './support/meet-family.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const SEED = process.env.SEED || 'random-child', FOR = Number(process.env.FOR || 70000), SHOTS = process.env.SHOTS || null;
-const PARTS = process.env.PART ? [process.env.PART] : ['autumn', 'spring', 'host'];
+const PARTS = process.env.PART ? [process.env.PART] : ['autumn', 'winter', 'spring', 'last', 'host'];
 /** Words under this contrast against what they stand on cannot be read at all; the marks that are a picture (★) are not words. */
 const UNREADABLE = 2;
 
 const finish = world => { for (let i = 0; i < 9000 && !world.director.complete; i++) stepWorld(world); assert.ok(world.director.complete, 'the days before did not finish'); };
+function later(seed, count, periods, there) {
+  const world = createGonzalesWorld(seed, count, { map: 'colonies' });
+  for (const begin of periods) { world.status = 'running'; finish(world); begin(world); }
+  world.status = 'running';
+  world.periodStart = world.minute;
+  for (let i = 0; i < 6000 && !there(world, i); i++) stepWorld(world);
+  delete world.periodStart;
+  world.status = 'lobby';
+  return world;
+}
 const WORLDS = {
   autumn: (seed, count) => createGonzalesWorld(seed, count, { map: 'colonies', neighbours: true, starts: true }),
-  spring(seed, count) {
-    const world = createGonzalesWorld(seed, count, { map: 'colonies' });
-    for (const begin of [beginSecondPeriod, beginThirdPeriod]) { world.status = 'running'; finish(world); begin(world); }
-    world.status = 'running';
-    for (let i = 0; i < 60; i++) stepWorld(world);
-    world.status = 'lobby';
-    return world;
-  },
+  // The second day, from its first morning: the winter's town, its votes, the enlistings and the word from Béxar.
+  winter: (seed, count) => later(seed, count, [beginSecondPeriod], world => world.minute >= world.periodStart + 60 * 24),
+  spring: (seed, count) => later(seed, count, [beginSecondPeriod, beginThirdPeriod], (_, ticks) => ticks >= 60),
+  // The last days, with San Jacinto and the ending in them.
+  last: (seed, count) => later(seed, count, [beginSecondPeriod, beginThirdPeriod], world => dateOf(world, world.minute) >= Date.UTC(1836, 3, 19)),
 };
 WORLDS.host = WORLDS.autumn;
 /** Never pressed: what leaves the class, ends it, or makes a noise. A teacher means those. */
@@ -93,6 +102,14 @@ function unreadable(least) {
   }
   return found;
 }
+/** On the page: boxes that stand in one another's place, and any left up when the story is told. */
+function crowded() {
+  const up = ids => ids.filter(id => { const one = document.querySelector(id); return one && one.getClientRects().length > 0; });
+  const choosing = up(['#site-choose', '#survey-choose', '#house-plan', '#house-placement']), sheets = up(['#neighbours', '#tips-list', '#family-journal[data-open=true]']), world = window.__snapshot?.world;
+  const over = world?.slice?.complete || world?.status === 'ended';
+  return [choosing.length > 1 && `${choosing.join(' and ')} up together`, sheets.length > 1 && `${sheets.join(' and ')} up together`,
+    over && [...choosing, ...up(['#flight-open', '#leaving'])].length && `${[...choosing, ...up(['#flight-open', '#leaving'])].join(' and ')} still up when the story is told`].filter(Boolean);
+}
 /** On the page: the middle of every kind of button not yet looked at with the pointer on it. */
 function newKinds() {
   window.__pointed ??= new Set();
@@ -112,7 +129,7 @@ console.error = (...words) => { const said = words.map(word => word?.stack || St
 try {
   for (const part of PARTS) {
     const roll = dice(`${SEED}:${part}`), app = createClassroom({ seed: SEED, playerCount: 22, tickMs: 1100, worldFactory: WORLDS[part] });
-    const url = `http://127.0.0.1:${await app.listen(0, '127.0.0.1')}`, errors = [], faint = new Set(), refused = new Set(), trail = [];
+    const url = `http://127.0.0.1:${await app.listen(0, '127.0.0.1')}`, errors = [], faint = new Set(), crowds = new Set(), refused = new Set(), trail = [];
     const page = await (await browser.newContext({ viewport: { width: 1366, height: 633 } })).newPage();
     page.on('pageerror', error => errors.push(`${error.stack?.slice(0, 300)} << ${trail.slice(-6).join(' > ')}`));
     await page.goto(url);
@@ -132,9 +149,9 @@ try {
       await meetFamily(page);
     }
     await order('start');
-    const from = app.state.world.tick, begun = Date.now(), look = async () => { for (const words of await page.evaluate(unreadable, UNREADABLE).catch(() => [])) faint.add(words); };
+    const from = app.state.world.tick, begun = Date.now(), look = async () => { for (const words of await page.evaluate(unreadable, UNREADABLE).catch(() => [])) faint.add(words); for (const words of await page.evaluate(crowded).catch(() => [])) crowds.add(`${words} << ${trail.slice(-3).join(' > ')}`); };
     let presses = 0, shot = 0;
-    while (Date.now() - begun < FOR && app.state.world.status !== 'ended') {
+    while (Date.now() - begun < FOR) {
       if (app.state.world.status === 'paused') await order('resume');
       const open = (await page.evaluate(pressable).catch(() => [])).filter(one => !NOT_PRESSED.test(one.words + one.id));
       let at = roll() * open.reduce((sum, one) => sum + weight(one), 0);
@@ -159,14 +176,15 @@ try {
       if (SHOTS && Date.now() - shot > 9000) { shot = Date.now(); mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${part}-${String(presses).padStart(4, '0')}.png` }).catch(() => {}); }
     }
     const { world } = app.state;
-    report.push({ part, seed: SEED, presses, ticks: world.tick - from, refused: [...refused], faint: [...faint], errors, leftOut: [...leftOut] });
+    report.push({ part, seed: SEED, presses, ticks: world.tick - from, refused: [...refused], faint: [...faint], crowds: [...crowds], errors, leftOut: [...leftOut] });
     for (const words of refused) console.log(`refused: ${words}`);
     assert.deepEqual(errors, [], `${part}: the page threw`);
     assert.deepEqual(leftOut, [], `${part}: the server left something out of a tick to go on`);
     assert.deepEqual([...faint], [], `${part}: words on a button that cannot be read`);
+    assert.deepEqual([...crowds], [], `${part}: boxes in each other's place`);
     assert.ok(presses > 25, `${part}: only ${presses} presses`);
     // A teacher's own presses pause the class for a question, so there it is only asked that time went on at all.
-    assert.ok(world.status === 'ended' || (part === 'host' && world.tick - from > 3) || world.tick - from > FOR / 1100 / 2, `${part}: the class stood still (${world.status}, ${world.tick - from} ticks)`);
+    assert.ok(world.status === 'ended' || part === 'last' || (part === 'host' && world.tick - from > 3) || world.tick - from > FOR / 1100 / 2, `${part}: the class stood still (${world.status}, ${world.tick - from} ticks)`);
     console.log(`PASS ${part}: ${presses} presses at random over ${world.tick - from} ticks; no error on the page, nothing left out by the server, every button's words can be read`);
     await page.context().close();
     await app.close();

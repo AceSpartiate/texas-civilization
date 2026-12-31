@@ -432,8 +432,6 @@ export function panelActions({ entity, offered = [], catalogue = new Map(), main
  * `entity` and `offered` are the row's person and `world.work[id]` as the server sent it. They are read for one case only:
  * somebody dead or captured, whose row `panelActions` empties outright, so no icon is left to carry the reason the server
  * did send with the work it refused them.
- * ceiling: the dead and the captured share one sentence, `choreAvailability`'s "This person cannot work.", which does not
- * name them the way every other line here does. The way out is the server's own wording, not a sentence invented here.
  * ceiling: a row refused for several different reasons at once keeps its line of dimmed pictures, each carrying its own;
  * one line cannot say two things, and the reasons are read on the icons as they always were.
  */
@@ -1430,12 +1428,14 @@ export const LARDER_FULL_DAYS = 14;
 /** Where the family's food stands: a level of `LARDER_LEVELS`, or null when the server sent no gauge (a family nobody plays). */
 export function larderLevel(larder, food = 0) {
   if (!larder) return null;
+  // People stay hungry for a while after there is food again, and the box stood red over a store of weeks and said "none left" (found by
+  // pressing at random, 2026-12-31): with a day's food in the house it says how long that lasts, and the hunger is on the faces.
+  if (food > 0 && (!Number.isFinite(larder.days) || larder.days >= 1)) return daysLevel(larder.days);
   if (larder.stage === 'starving' || larder.stage === 'weak') return larder.stage;
   if (larder.stage === 'hungry' || (!(food > 0) && larder.days !== null && larder.days !== undefined)) return 'empty';
-  const days = larder.days;
-  if (days === null || days === undefined) return 'plenty';
-  return days < 3 ? 'short' : days < 7 ? 'low' : days < LARDER_FULL_DAYS ? 'fair' : 'plenty';
+  return daysLevel(larder.days);
 }
+const daysLevel = days => (days === null || days === undefined ? 'plenty' : days < 3 ? 'short' : days < 7 ? 'low' : days < LARDER_FULL_DAYS ? 'fair' : 'plenty');
 /** How full the gauge is drawn, 0 to 1: the days the store lasts against a fortnight, full while nothing runs it down. */
 export const larderFill = larder => (!larder || larder.days === null || larder.days === undefined ? 1 : Math.max(0, Math.min(1, larder.days / LARDER_FULL_DAYS)));
 /** The gauge's hover and screen-reader label: a few words, never an explanation. */

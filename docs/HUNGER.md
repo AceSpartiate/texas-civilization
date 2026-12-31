@@ -96,6 +96,9 @@ The owner asked for highlights and colour, not words. Every number that was ther
   | weak | somebody weak | deep red box with a steady glow |
   | starving | somebody starving | darker red, **pulsing** |
 
+  The last three are for a house with less than a day's food (2026-12-31). People stay hungry for a while after there is food
+  again, and the box stood red and said *"none left"* over a store of two weeks; the hunger is still on their faces.
+
   When a worse level is reached the box **flashes** three times. The words are only the hover and a screen reader's
   (`role="meter"`, `aria-valuetext`: *"Food 0.0, none left, starving"*), at most a few words.
 - **The line of seed, powder, coin and the field** (`#supplies`, `paintSupplies`) is the same words, each lit by where it stands:

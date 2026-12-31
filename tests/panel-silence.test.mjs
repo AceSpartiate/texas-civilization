@@ -117,7 +117,7 @@ test('somebody dead or captured has no icons at all, and their row still says wh
     const server = choreAvailability(world, household, world.entities[id], 'build-house');
     assert.equal(server.can, false);
     assert.equal(measured.reason, server.why, `a ${condition} person's line is not the server's own refusal`);
-    assert.ok(measured.reason, `a ${condition} person's row is silent`);
+    assert.equal(measured.reason, `${world.entities[id].name} ${condition === 'dead' ? 'has died' : 'has been taken prisoner'}.`);
   }
 });
 

@@ -1073,7 +1073,7 @@ Found by sweeping a played class person by person and tick by tick, not by listi
 | --- | --- | --- |
 | A child under ten | `tooYoungWhy` | *"Simeon Proofwright is too young to be sent."* |
 | An infant | `tooYoungWhy` — the same rule, not a second one | *"Delia Proofwright is too young to be sent."* |
-| Dead, or captured | `choreAvailability` | *"This person cannot work."* |
+| Dead, or captured | `choreAvailability` | *"Ezra has died."*, *"Ezra has been taken prisoner."* (2026-12-31; *"This person cannot work."* until then) |
 | On the road anywhere | the page's own word since 2026-09-22 (§14.7) | *"Travelling"* |
 | Away, carried faster than a student can follow (`sim/sight.mjs`) | `choreAvailability` | *"…is away on the road to Gonzales, about 12 miles off, and should be back…"* |
 | Shut in the Alamo, or ridden for it | the serving row's own sentence (`panelActions`) | *"…is shut in the Alamo."* |
@@ -1095,9 +1095,8 @@ the road, the work on the road because the wagon is fast in the mud, and choosin
 deciding which of the server's sentences is truer. That row is not an *empty* bar — it is a full one, each icon carrying
 its own reason on hover, which is where every refusal in this game is read.
 
-`ceiling:` **the dead and the captured share one sentence that does not name them** — `choreAvailability`'s *"This person
-cannot work."* Every other line here names the person. The way out is the server's own wording, not a sentence invented
-in the page.
+The dead and the captured shared one sentence that did not name them until 2026-12-31. The server's own wording now names the
+person and what became of them.
 
 `ceiling:` **on a phone the line follows the body it lives in**, so only the opened row shows it
 (`.panel-row:not([data-expanded=true]) .panel-body`). The screen this was built for is 1366x768.
@@ -2413,3 +2412,15 @@ measured under the pointer. No page error in over 4,000 presses. What they did f
 
 The random child is a check of its own now: `npm run test:random-child` (`scripts/random-child-browser-proof.mjs`), through the autumn and the Scrape. It was
 seen failing with the old hover colour put back and with a fault thrown inside `advanceAuto`.
+
+## Amendment, 2026-12-31 (b): found by pressing the winter and the last days at random
+
+`npm run test:random-child` plays the winter and the last days with their ending as well, and holds the page to one rule more: **one box to
+choose in at a time, and none left up when the story is told** (`crowded`). What it and its pictures found:
+
+- The house's place and a plot's chooser stood one on the other. The house's gives way to the plot's and comes back after it. With both up, a
+  press on the map for a hunt had moved the *house* (`siteLooking`).
+- After the ending the planting box, *Get ready to leave* and the Auto switches were still there, and could only be refused (`storyOver`).
+- Somebody taken prisoner at home stood on in the yard (`takenAway`, `public/motion.js`). A prisoner of a battle is still that battle's to draw.
+- A refusal stayed on the screen until the next order went through. It goes after twelve seconds.
+- The neighbours, the journal and the tips read again put each other away.

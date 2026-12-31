@@ -99,6 +99,9 @@ export function travelHeading(entity) { const direction=travelDirection(entity);
 export const HURT_CONDITIONS = ['minor-injury', 'injured', 'wounded'];
 // Distinct server states, and this project draws no casualty.
 export const STILL_CONDITIONS = ['dead', 'captured'];
+/** Marched off by the army from their own farm or the road east: gone from the map, not left standing in the yard they were taken from
+ *  (found by playing, 2026-12-31). A prisoner of the war's own fights is that battle's to draw (`service`). */
+export const takenAway = entity => entity.kind === 'person' && (entity.health?.condition || entity.condition) === 'captured' && !entity.service;
 // Conditions that need no pose of their own: the person is drawn doing whatever they are
 // doing, and the state is carried in words.
 // Somebody sick is drawn as they are while they travel or work, and lying down while they rest (`restingSick`, below; since

@@ -1845,7 +1845,9 @@ export function choreAvailability(world, household, entity, choreId, logsOut = n
   // Kept only for somebody saved in the middle of it (the old walk to the shops, the haul that felling became): never begun again.
   if (chore.retired) return { can: false, why: 'Nobody does that work any more.' };
   if (entity.kind !== 'person' || entity.householdId !== household.id) return { can: false, why: 'Not one of your family.' };
-  if (entity.health.condition === 'dead' || entity.health.condition === 'captured') return { can: false, why: 'This person cannot work.' };
+  // Named, and the reason with it, as every other line on a row is (docs/FAMILY_PANEL.md §14.4; 2026-12-31).
+  if (entity.health.condition === 'dead') return { can: false, why: `${entity.name} has died.` };
+  if (entity.health.condition === 'captured') return { can: false, why: `${entity.name} has been taken prisoner.` };
   // Very sick is too sick to get up (sim/disease.mjs, the owner 2026-09-27); only sick may work, and the row says what it costs.
   if (entity.health.grave) return { can: false, why: `${entity.name} is too sick to get up.` };
   // A child under ten is refused every work but the children's own (`chore.child`, sim/children.mjs), which carry their own

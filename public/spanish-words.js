@@ -250,6 +250,8 @@ const people = '([\\p{Lu}][\\p{L}’\'-]*(?: [\\p{Lu}][\\p{L}’\'-]*)*)';
 export const SPANISH_PATTERNS = Object.freeze([
   [`^Pick a house for (\\d+)$`, 'Elige una casa para $1'],
   [`^(\\d+) of (\\d+)$`, '$1 de $2'],
+  [`^${people} has died\.$`, '$1 ha muerto.'],
+  [`^${people} has been taken prisoner\.$`, '$1 ha caído prisionero o prisionera.'],
   [`^${people} is on the road\. On auto, this is remembered and done when it can be; until then they work about the place\.$`, '$1 va en camino. En automático, esto se recuerda y se hace cuando se pueda; mientras tanto trabaja en la granja.'],
   [`^Ask ${people} to…$`, 'Pídele a $1 que…'],
   [`^What should ${people} keep doing\\?$`, '¿Qué debe seguir haciendo $1?'],
