@@ -2428,3 +2428,8 @@ choose in at a time, and none left up when the story is told** (`crowded`). What
 - A line of words on the job bar lies flat across it. A person's card and a trade's card step clear of the bar and of the boxes on the right; the
   bar is measured again twice a second, for it grows and shrinks between ticks.
 - *Show names* moves an open chooser off the rows at once. It had waited for the next tick, nine seconds at Study.
+- *Pick a house* can be put off: **Later** folds it to its title and *Choose now*, the names open again and a tap on the map is the map's. On a farm the
+  army has burned it begins folded.
+- Once the story is told there is no star, no Auto line, no work on the bar and no *Neighbours*; an order sent anyway is answered "The story is told."
+  It had said "Wait until the class is running."
+- *Get ready to leave* is drawn as the button the card is there for. Its dun looked switched off.

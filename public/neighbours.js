@@ -92,7 +92,8 @@ export function closeNeighbours() { if (open) setOpen(false); }
 export function renderNeighbours(world) {
   const toggle = $('#neighbours-toggle'), sheet = $('#neighbours');
   if (!toggle || !sheet) return;
-  const shown = world?.role !== 'host' && world?.neighbourly;
+  // Not once the story is told: every order in it would be refused.
+  const shown = world?.role !== 'host' && world?.neighbourly && !world.slice?.complete && world.status !== 'ended';
   toggle.hidden = !shown;
   if (!shown) { if (open) setOpen(false); return; }
   const { asks = [], neighbours = [], lent = null } = world.neighbourly;

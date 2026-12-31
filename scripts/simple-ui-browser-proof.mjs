@@ -102,6 +102,16 @@ try {
   // back now is the card alone.
   await page.waitForTimeout(17000);
   const onSite = await page.evaluate(() => ({ site: !document.querySelector('#site-choose').hidden, tip: !document.querySelector('#tip').hidden, standing: window.__tip, waiting: window.__tipWaitingFor }));
+  // "Later" folds the chooser to its title, gives the names and the map back, and "Choose now" opens it again (2026-12-31).
+  const card = () => page.evaluate(() => { const one = document.querySelector('#site-choose'), box = one.getBoundingClientRect(), rows = document.querySelector('#family-rows').getBoundingClientRect();
+    return { tall: Math.round(box.height), folded: document.querySelector('#family-panel').dataset.collapsed, houses: Boolean(document.querySelector('#site-houses')?.offsetParent), over: box.left < rows.right - 2 && box.right > rows.left + 2 && box.top < rows.bottom - 2 && box.bottom > rows.top + 2 }; });
+  await page.locator('#site-later').click(); await page.waitForTimeout(400);
+  observed.later = await card();
+  await shot(page, 'site-later');
+  await page.locator('#site-later').click(); await page.waitForTimeout(400);
+  observed.again = await card();
+  assert.ok(observed.later.tall < 90 && observed.later.folded !== 'true' && !observed.later.houses && !observed.later.over, `"Later" did not put the houses away: ${JSON.stringify(observed.later)}`);
+  assert.ok(observed.again.tall > 200 && observed.again.houses && !observed.again.over, `"Choose now" did not open the houses: ${JSON.stringify(observed.again)}`);
   observed.onSite = onSite;
   assert.equal(onSite.site, true, 'the house-site card is not open on arrival');
   assert.equal(onSite.tip, false, `a tip (${onSite.standing}) stands while the house-site card is open`);

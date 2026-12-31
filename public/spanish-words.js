@@ -213,6 +213,7 @@ export const SPANISH_LINES = Object.freeze({
   // ---- choosing a place, a house, a way of going, a job to keep
   'Tap a place inside the dashed line, or press a suggested one, to look it over.': 'Toca un lugar dentro de la línea punteada, o presiona uno sugerido, para verlo.',
   'The wagon has not reached the land yet.': 'La carreta todavía no llega a la tierra.',
+  Later: 'Más tarde', 'Choose now': 'Elegir ahora', 'The story is told.': 'La historia ya terminó.',
   'Pick a house first. Then you choose where on your land it stands.': 'Primero elige una casa. Después eliges dónde ponerla en tu tierra.',
   'Your land is not on the screen.': 'Tu tierra no está en la pantalla.', 'Go to your land': 'Ir a tu tierra', 'Set the house here': 'Poner la casa aquí', 'Suggested places': 'Lugares sugeridos',
   'Or move the map with the arrow keys and press Enter for the spot in its middle.': 'O mueve el mapa con las flechas y presiona Enter para elegir el centro.',

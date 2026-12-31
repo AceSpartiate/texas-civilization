@@ -1074,7 +1074,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     // The lobby is not dead time. A family may set its own people to work while the class fills up, and none of it moves
     // until the teacher starts; which actions that means is `LOBBY_ACTIONS`, beside the actions themselves.
     // Nor is a pause: names, looks and the family's roll move nothing in the world (the study, 2026-12-30).
-    if (!['running', 'lobby'].includes(s.world.status) && !(s.world.status === 'paused' && PAUSED_ACTIONS.has(input.action))) throw new Error('Wait until the class is running.');
+    if (!['running', 'lobby'].includes(s.world.status) && !(s.world.status === 'paused' && PAUSED_ACTIONS.has(input.action))) throw new Error(s.world.status === 'ended' ? 'The story is told. Nothing more can be done in it.' : 'Wait until the class is running.');
     applyAction(s.world, identity.householdId, input, { now: at });
     client.commands.push(input.id); if (client.commands.length > 256) client.commands.shift();
     return { ok: true };

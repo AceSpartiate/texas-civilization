@@ -165,7 +165,7 @@ test('a box for the house or a plot gives way to what asks with the clock runnin
 });
 test('no star and no Auto on somebody dead or taken, who cannot be asked for either', () => {
   const page = source('../public/app.js');
-  assert.match(page, /const starless = !focused && !canLead;/);
+  assert.match(page, /const starless = storyOver\(world\) \|\| \(!focused && !canLead\);/);
   assert.match(page, /const canLead = !\(entity\.age < 10\) && !\['dead', 'captured'\]/);
   assert.match(page, /if \(message && window\.__snapshot\) refusalTimer = setTimeout\(/, 'a refusal stands until the next order goes through');
   assert.match(page, /const noSwitch = [^;]*\|\| goneWord\(entity\)\);/);

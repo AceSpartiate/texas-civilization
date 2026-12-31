@@ -6582,7 +6582,8 @@ function renderFamilyPanel(world) {
     if (row.portrait.title !== about) row.portrait.title = about;
     row.portrait.setAttribute('aria-pressed', String(bar));
     // No star on a child under ten, the dead or a prisoner: they cannot be the main person, and theirs did nothing but say so (found by playing, 2026-12-31).
-    const starless = !focused && !canLead;
+    // Nor once the story is told: nobody can be given anything to do, and the star was refused (2026-12-31).
+    const starless = storyOver(world) || (!focused && !canLead);
     if (row.focus.hidden !== starless) row.focus.hidden = starless;
     const focusLabel = focused ? `Go back to ${entity.name}, your main person` : `Make ${entity.name} your main person`;
     if (row.focus.getAttribute('aria-label') !== focusLabel) { row.focus.setAttribute('aria-label', focusLabel); row.focus.title = focusLabel; setText(row.focus.querySelector('.panel-mark-text'), focused ? '★' : '☆'); row.focus.setAttribute('aria-pressed', String(focused)); }
@@ -6600,7 +6601,7 @@ function renderFamilyPanel(world) {
     // Off on the road east until the family is home, and the switch says so (owner, 2026-12-30; sim/auto-road.mjs).
     if (row.auto.disabled !== Boolean(entity.noAuto)) row.auto.disabled = Boolean(entity.noAuto);
     if (row.auto.getAttribute('aria-label') !== autoWords) { row.auto.setAttribute('aria-label', autoWords); row.auto.title = autoWords; }
-    const autoSays = autoLine(entity);
+    const autoSays = storyOver(world) ? '' : autoLine(entity);
     setText(row.autoSays, autoSays);
     if (row.autoSays.hidden !== !autoSays) row.autoSays.hidden = !autoSays;
     // What the family's little ones are doing to this person, or this little one is doing (docs/CHILDREN.md): the server's own
@@ -6662,7 +6663,7 @@ function renderFamilyPanel(world) {
     // good trip gives, and the chooser what each way brings home of it.
     const carry = null;
     const offered = world.work?.[id] || [];
-    const icons = panelActions({ entity, offered, stopper: stoppedBy(entity, entitiesOf(world)), catalogue: choreCache || new Map(), main: focused, homeId, homesteads,
+    const icons = storyOver(world) ? [] : panelActions({ entity, offered, stopper: stoppedBy(entity, entitiesOf(world)), catalogue: choreCache || new Map(), main: focused, homeId, homesteads,
       atHome: entity.location?.siteId === homeId, settable, carry, wants: world.watching ? null : household.wants,
       nameOf: other => { const one = (world.entities || []).find(candidate => candidate.id === other); return one ? one.given || one.name : null; } });
     // The one icon "Show me" on the First days list points at (public/first-days.js), until it is pressed or a short while has gone.
@@ -6670,7 +6671,7 @@ function renderFamilyPanel(world) {
     // Why this person can do nothing at all, in the server's own words (docs/FAMILY_PANEL.md §14, owner 2026-09-21).
     // `offered` and `entity` are read for the row `panelActions` empties outright - somebody dead or captured - which has
     // no icon left to carry a reason.
-    const reason = rowReason(icons, { offered, entity });
+    const reason = storyOver(world) ? '' : rowReason(icons, { offered, entity });
     // On a journey the row says Travelling (owner, 2026-09-22: "their icon should say 'Travelling' next to it"). It goes
     // where a reason goes, by §14.1's rule, and it outranks the server's "... is on the road." because it is the same fact
     // in the owner's own word. Somebody carried away out of sight keeps the server's fuller sentence (`awayLine`), in the same place
@@ -6706,7 +6707,7 @@ function renderFamilyPanel(world) {
     const visibleIcons = barIcons(icons, pressable, phone ? 6 : goalRoom(icons.filter(pressable).length + 1, innerWidth - 220));
     // Somebody with the men in a fight says why nothing can be asked of them (sim/battle-stage.mjs `heldByBattle`).
     // A baby's bar says what the baby is doing (docs/CHILDREN.md §6): it is given no work, and "too young" is not news.
-    const visibleReason = visibleIcons.length ? null : travelling || entity.held || (entity.baby && life) || reason || 'No actions available right now.';
+    const visibleReason = visibleIcons.length ? null : travelling || entity.held || (entity.baby && life) || reason || (storyOver(world) ? 'The story is told.' : 'No actions available right now.');
     // Somebody chosen who is not the main person: their bar opens with the labelled way to make them main, and says why it matters.
     const makeMain = bar && !focused && canLead && settable ? `Make ${entity.given || entity.name} the main person` : '';
     // The rooms of the house, as the last icon of the bar shown, whoever's it is, once the family has a house (owner, 2026-09-30,
@@ -7675,7 +7676,7 @@ $('#family-collapse')?.addEventListener('click', () => {
   try { localStorage.setItem(COLLAPSE_KEY, folded ? 'yes' : 'no'); } catch { /* a private window is allowed to forget */ }
   setPanelFolded(folded);
   // The house's or the plot's box stands beside the names from now, not from the class's next tick: at Study it lay over them for nine seconds.
-  if (placingWas) placeCards();
+  if (document.body.dataset.placing === 'true') placeCards();
 });
 // After the module body, so the placement boxes this clears already exist.
 queueMicrotask(() => setPanelFolded(panelFolded()));
@@ -8521,11 +8522,15 @@ $('#house-options')?.addEventListener('click', async event => {
 let sitePick = null, siteLookPending = false, siteSetPending = false;
 // The house picked before its place (the game review, 2026-12-28), sent with the place when the student sets it there.
 let siteHouse = null, siteHousesShown = '';
+// Put off with "Later": the card folds to its title and "Choose now", and the map is the map again (2026-12-31). Null until the student says; a farm that has
+// been burned begins folded, for the family there has more to think of than which house.
+let siteLater = null;
+const sitePutOff = world => siteLater ?? Boolean(world?.flight?.burned);
 /** The house whose place is being chosen: the one picked here, or the one the family planned already; null while none is, or none can be. */
 const housePicked = world => world?.land?.house?.plan || siteHouse;
 const picksHouse = world => Boolean(plotted(world, plotCatalogue) && world.land.choosingSite?.can && !world.land.house && world.land.choices);
 // Not while a plot, a hunt or a felling is being chosen: a press on the map for the hunt put the house there instead (2026-12-31).
-const siteLooking = () => Boolean(window.__snapshot?.world?.land?.choosingSite?.can) && !surveyLooking() && !storyOver(window.__snapshot.world);
+const siteLooking = () => Boolean(window.__snapshot?.world?.land?.choosingSite?.can) && !sitePutOff(window.__snapshot.world) && !surveyLooking() && !storyOver(window.__snapshot.world);
 async function lookAtSite(point) {
   if (siteLookPending) return;
   siteLookPending = true; sitePick = { point, facts: null }; $('#site-note').textContent = '';
@@ -8780,6 +8785,12 @@ function renderSite(world) {
   // Nor under the plot's own chooser, which opened over it in the same place (2026-12-31): it comes back when that is put away.
   panel.hidden = !choosing || Boolean(choosing.away) || world.role === 'host' || storyOver(world) || surveyLooking();
   if (choosing) houseCard({ shown: false });
+  if (!choosing) siteLater = null;
+  const later = Boolean(choosing) && sitePutOff(world);
+  setData(panel, 'later', String(later));
+  setText($('#site-later'), later ? 'Choose now' : 'Later');
+  $('#site-later').setAttribute('aria-expanded', String(!later));
+  if (later) sitePick = null;
   if (panel.hidden) { sitePick = null; delete $('#site-suggested').dataset.key; return; }
   // The house waits for its site, and these words say so: its card comes when the place is chosen (`houseCard`).
   houseCard({ shown: false });
@@ -8829,6 +8840,10 @@ $('#site-houses')?.addEventListener('click', event => {
   siteHouse = button.dataset.siteHouse; suggestedFocus = true;
   // A place already looked at is looked at again for this house.
   if (sitePick) lookAtSite(sitePick.point); else if (window.__snapshot) render(window.__snapshot);
+});
+$('#site-later')?.addEventListener('click', () => {
+  siteLater = !sitePutOff(window.__snapshot?.world);
+  if (window.__snapshot) render(window.__snapshot);
 });
 $('#site-house-change')?.addEventListener('click', () => { siteHouse = null; if (window.__snapshot) render(window.__snapshot); $('#site-houses button:not([disabled])')?.focus(); });
 /**
@@ -9240,7 +9255,7 @@ const TIP_WAITS_FOR = [...TIP_HELD_BY, '#house-placement', '#call-menu', '#encou
 function tipHeld() {
   // The house-site card stands from the lobby through the drive in, saying the wagon has not reached the land: it asks nothing until
   // the family is there (`choosingSite.can`), and the arrival's own tip is for that drive. It holds a tip once a place can be chosen.
-  const siteAsks = Boolean(window.__snapshot?.world?.land?.choosingSite?.can);
+  const siteAsks = Boolean(window.__snapshot?.world?.land?.choosingSite?.can) && !sitePutOff(window.__snapshot.world);
   return TIP_WAITS_FOR.some(selector => {
     if (selector === '#site-choose' && !siteAsks) return false;
     const one = $(selector); if (!one || one.hidden) return false;
@@ -10313,7 +10328,9 @@ function renderScreenMoments() {
   document.body.dataset.meeting = String(shown('#encounter'));
   const placing = shown('#site-choose') || shown('#survey-choose');
   document.body.dataset.placing = String(placing);
-  if (placing !== placingWas) { placingWas = placing; setPanelFolded(placing || filmingWas || panelFolded()); }
+  // Put off, the little card stands by and the names may be read.
+  const folds = shown('#survey-choose') || (placing && $('#site-choose').dataset.later !== 'true');
+  if (folds !== placingWas) { placingWas = folds; setPanelFolded(folds || filmingWas || panelFolded()); }
   if (placing) placeCards();
 }
 /** Where the house's and the field's cards stand: beside the family as it is drawn now, folded or not, and how far down. */
@@ -10331,7 +10348,8 @@ function placeCards() {
   setData(document.body, 'cardsRight', String(right));
   document.body.style.setProperty('--place-left', `${left}px`);
   const list = $('#first-days'), under = right && list && !list.hidden ? list.getBoundingClientRect().bottom + 8 : null;
-  const top = under > 0 ? under : Math.min(...faces.map(box => box.top));
+  // With no list there it begins near the top of the right side, so its buttons are not cut off under it by the tips (2026-12-31).
+  const top = under > 0 ? under : right ? game.top + 64 : Math.min(...faces.map(box => box.top));
   document.body.style.setProperty('--place-top', `${Math.round(top - game.top)}px`);
   // Down past the bar where the card stands clear of it, and above it where it does not.
   const cards = ['#site-choose', '#survey-choose'].map(selector => $(selector)).filter(one => one && !one.hidden).map(one => one.getBoundingClientRect());
