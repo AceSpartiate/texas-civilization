@@ -776,6 +776,8 @@ export function drawClip(ctx, name, x, y, height, {
     ctx.restore();
   }
   ctx.restore();
+  // On again for whatever is drawn next: until 2026-12-31 the first swaying oak took the shadow of every tree and bush after it.
+  sun = shone;
   return width * Math.abs(motion.scaleX);
 }
 

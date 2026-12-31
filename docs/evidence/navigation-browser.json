@@ -1,43 +1,43 @@
 {
   "record": "navigation-browser",
-  "date": "2026-09-28",
+  "date": "2026-12-31",
   "verdict": "PASS",
-  "browser": "153.0.8010.53",
+  "browser": "159.0.8154.113",
   "task": "Navigating the map on a slow computer: drag, wheel, touchpad swipe and pinch, taps that wobble, Follow across snapshots, keyboard, and touch pan, pinch and tap.",
   "environment": "Same computer: an in-process Play Solo classroom on the colonies map at 1000 ms a tick, headless Chrome at 1366 by 768 with the CPU throttled 6 times and touch emulated through CDP. Not a Chromebook, a real touchpad or a touchscreen.",
   "checks": [
-    "a mouse drag pans exactly with the pointer (0 px off), shown by 52 moved pictures and 0 whole draws, latency median 20 ms",
+    "a mouse drag pans exactly with the pointer (0 px off), shown by 52 moved pictures and 0 whole draws, latency median 18 ms",
     "three wheel notches zoom by all three (0.6086) and the ground under the cursor stays put (0 px)",
-    "a touchpad swipe of 30 small deltas zooms as far as its travel (0.8199), anchored, and settles 71 ms after the fingers stop",
-    "a touchpad pinch zooms the map, not the page, by the fingers' 1.5 (1.4993), anchored, settling in 100 ms",
-    "a touchpad click that moves 5 px between press and release chooses the person under it (hh-1-child-7)",
-    "a click sent straight after a drag, before the page has drawn it, chooses the person where the drag put them (hh-1-child-7)",
-    "from Follow, a drag held across three snapshots stays where the hand put it (0 px) and is still there three snapshots later",
-    "with the map focused, an arrow pans an eighth of the view (171 px) and + zooms in (1.4)",
-    "a finger pans exactly (0 px off), shown by 37 moved pictures and 1 whole draws, latency median 104 ms",
+    "a touchpad swipe of 30 small deltas zooms as far as its travel (0.8199), anchored, and settles 56 ms after the fingers stop",
+    "a touchpad pinch zooms the map, not the page, by the fingers' 1.5 (1.4993), anchored, settling in 49 ms",
+    "a touchpad click that moves 5 px between press and release chooses the person under it (hh-1-child-16)",
+    "a click sent straight after a drag, before the page has drawn it, chooses the person where the drag put them (hh-1-child-16)",
+    "from Follow, a drag held across three snapshots stays where the hand put it (0.1 px) and is still there three snapshots later",
+    "with the map focused, an arrow pans an eighth of the view (171 px) and + zooms in (1.3975)",
+    "a finger pans exactly (0 px off), shown by 49 moved pictures and 1 whole draws, latency median 54 ms",
     "two fingers spread to twice apart zoom twice (2) about the point between them (0 px)",
     "a pinch whose last finger lifts on a person does not choose them",
-    "a finger tap that rolls 6 px chooses the person under it (hh-1-child-16)",
+    "a finger tap that rolls 6 px chooses the person under it (hh-1-child-14)",
     "no page errors"
   ],
   "measured": {
     "load (context only)": {
-      "msToRunningAndDrawn": 2284
+      "msToRunningAndDrawn": 1728
     },
     "idle map (context only)": {
-      "drawsIn3s": 3,
-      "drawMsMedian": 190
+      "drawsIn3s": 24,
+      "drawMsMedian": 53
     },
     "mouse drag": {
-      "handled": 53,
+      "handled": 54,
       "latency": {
-        "median": 20,
-        "p95": 34,
-        "max": 83
+        "median": 18,
+        "p95": 29,
+        "max": 61
       },
-      "fps": 39.6,
-      "settleMs": 14,
-      "drawMsMedian": 217,
+      "fps": 40,
+      "settleMs": 8,
+      "drawMsMedian": 41,
       "movedPictureMsMedian": 0,
       "wholeDraws": 0,
       "movedPictures": 52,
@@ -47,13 +47,13 @@
     "mouse wheel 3 notches out": {
       "handled": 3,
       "latency": {
-        "median": 137,
-        "p95": 665,
-        "max": 665
+        "median": 89,
+        "p95": 465,
+        "max": 465
       },
       "fps": 7.8,
-      "settleMs": 665,
-      "drawMsMedian": 87,
+      "settleMs": 465,
+      "drawMsMedian": 20,
       "movedPictureMsMedian": 0,
       "wholeDraws": 1,
       "movedPictures": 2,
@@ -61,69 +61,67 @@
       "anchorErrorPx": 0
     },
     "touchpad scroll 30x4": {
-      "handled": 26,
+      "handled": 29,
       "latency": {
-        "median": 66,
-        "p95": 152,
-        "max": 163
+        "median": 55,
+        "p95": 57,
+        "max": 58
       },
-      "fps": 24,
-      "settleMs": 71,
-      "drawMsMedian": 83,
+      "fps": 45.8,
+      "settleMs": 56,
+      "drawMsMedian": 39,
       "movedPictureMsMedian": 0,
-      "wholeDraws": 1,
-      "movedPictures": 16,
+      "wholeDraws": 0,
+      "movedPictures": 26,
       "zoom": 0.8199,
       "anchorErrorPx": 0
     },
     "touchpad pinch 30x-1.35": {
-      "handled": 28,
+      "handled": 29,
       "latency": {
-        "median": 52,
-        "p95": 150,
-        "max": 158
+        "median": 53,
+        "p95": 78,
+        "max": 102
       },
-      "fps": 29.9,
-      "settleMs": 100,
-      "drawMsMedian": 387,
+      "fps": 38,
+      "settleMs": 49,
+      "drawMsMedian": 30,
       "movedPictureMsMedian": 0,
       "wholeDraws": 0,
-      "movedPictures": 21,
+      "movedPictures": 24,
       "zoom": 1.4993,
       "anchorErrorPx": 0,
       "pageZoom": 1
     },
     "touchpad tap, 5px jitter": {
-      "person": "hh-1-child-7",
-      "room": 55,
-      "chose": "hh-1-child-7",
+      "person": "hh-1-child-16",
+      "room": 81,
+      "chose": "hh-1-child-16",
       "selected": true
     },
     "click right after a drag": {
-      "person": "hh-1-child-7",
-      "chose": "hh-1-child-7",
+      "person": "hh-1-child-16",
+      "chose": "hh-1-child-16",
       "selected": true,
       "clickedAt": {
-        "x": 827.0526315789435,
-        "y": 353.949291497976
+        "x": 557.3076923076923,
+        "y": 380.0019230769231
       },
       "standsAt": {
-        "x": 827,
-        "y": 354
+        "x": 557,
+        "y": 380
       },
       "missPx": 0,
       "scene": {
         "under": "world-map",
         "near": [
           {
-            "id": "hh-1-child-7",
+            "id": "hh-1-child-16",
             "d": 0,
             "size": 50
           }
         ],
-        "overlays": [
-          "selection"
-        ],
+        "overlays": [],
         "lastInputs": [
           "pointermove",
           "pointermove",
@@ -132,69 +130,69 @@
           "pointerdown",
           "pointerup"
         ],
-        "selectedId": "hh-1-child-7"
+        "selectedId": null
       }
     },
     "Follow, then drag held 3 ticks": {
-      "endErrorPx": 0,
+      "endErrorPx": 0.1,
       "movedAfterReleasePx": 0,
       "worstJumpLateInHoldPx": 1,
       "followingAfter": false
     },
     "view button home": {
-      "latencyMs": 500
+      "latencyMs": 172
     },
     "view button follow": {
-      "latencyMs": 116
+      "latencyMs": 425
     },
     "view button in": {
-      "latencyMs": 126
+      "latencyMs": 280
     },
     "keyboard arrow and +": {
       "focusable": true,
       "panPx": 171,
-      "zoom": 1.4
+      "zoom": 1.3975
     },
     "touch pan": {
-      "handled": 38,
+      "handled": 51,
       "latency": {
-        "median": 104,
-        "p95": 641,
-        "max": 705
+        "median": 54,
+        "p95": 89,
+        "max": 113
       },
-      "fps": 7.1,
-      "settleMs": 57,
-      "drawMsMedian": 436,
+      "fps": 45.4,
+      "settleMs": 43,
+      "drawMsMedian": 38,
       "movedPictureMsMedian": 0,
       "wholeDraws": 1,
-      "movedPictures": 37,
+      "movedPictures": 49,
       "endErrorPx": 0
     },
     "touch pinch 2x": {
-      "handled": 50,
+      "handled": 80,
       "latency": {
-        "median": 113,
-        "p95": 317,
-        "max": 838
+        "median": 54,
+        "p95": 89,
+        "max": 96
       },
-      "fps": 9.5,
-      "settleMs": 838,
-      "drawMsMedian": 436,
+      "fps": 37.9,
+      "settleMs": 54,
+      "drawMsMedian": 38,
       "movedPictureMsMedian": 0,
-      "wholeDraws": 0,
-      "movedPictures": 23,
+      "wholeDraws": 1,
+      "movedPictures": 36,
       "zoom": 2,
       "anchorErrorPx": 0
     },
     "pinch lifted over a person": {
-      "person": "hh-1-child-16",
-      "before": null,
-      "after": null,
+      "person": "hh-1-child-14",
+      "before": "hh-1-child-15",
+      "after": "hh-1-child-15",
       "takenForATap": false
     },
     "finger tap, 6px jitter": {
-      "person": "hh-1-child-16",
-      "chose": "hh-1-child-16",
+      "person": "hh-1-child-14",
+      "chose": "hh-1-child-14",
       "selected": true
     }
   },

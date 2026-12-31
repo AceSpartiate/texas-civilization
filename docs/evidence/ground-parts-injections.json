@@ -1,8 +1,8 @@
 {
   "record": "ground-parts-injections",
   "date": "2026-12-31",
-  "caught": 8,
-  "of": 8,
+  "caught": 10,
+  "of": 10,
   "injections": [
     {
       "name": "the whole country is painted again at every drag",
@@ -76,6 +76,24 @@
       "caught": true,
       "failed": [
         "a river is as loud as its nearest reach, however far the rest of it runs, and one out of earshot is silent"
+      ]
+    },
+    {
+      "name": "the grass is reckoned on the screen, and bushes come and go",
+      "file": "public/sward.js",
+      "expected": "dragged by any distance",
+      "caught": true,
+      "failed": [
+        "dragged by any distance, not a bush that stood on the edge of a drift comes or goes"
+      ]
+    },
+    {
+      "name": "the first swaying oak takes every shadow after it",
+      "file": "public/art.js",
+      "expected": "a swaying oak throws",
+      "caught": true,
+      "failed": [
+        "a swaying oak throws its shadow and leaves the next thing its own"
       ]
     }
   ]

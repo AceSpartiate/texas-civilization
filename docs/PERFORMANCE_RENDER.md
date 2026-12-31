@@ -576,5 +576,15 @@ With it, three things that every frame did for nothing: every town laid out buil
 and every river in Texas measured point by point for its sound.
 
 **Measured** here at six times slowed, six drags on a wooded farm: 1,784 to 2,025 ms of ground drawing before (best of three quiet runs), 1,285 to 1,300 after. In Gonzales little changed
-(1,337 to 1,226): a town's ground is mostly its streets. The other work of a frame in Gonzales fell by about a fifth. The pieced ground was compared with one drawn whole at twenty-five
-views (`__groundAudit`): it differs by no more than two whole drawings do. Same computer only; no Chromebook has been timed.
+(1,337 to 1,226): a town's ground is mostly its streets. The other work of a frame in Gonzales fell by about a fifth. Same computer only; no Chromebook has been timed.
+
+**What comparing it with a whole drawing found** (`__groundAudit`, which the farm proof runs; all from before this, but a seam makes them show):
+
+- Something left the canvas a thirteenth of a pixel out, so every part had a hairline down its edge. Each drawing of the ground now starts square.
+- The new part stood in another moment's wind. It is painted at the kept part's.
+- Bushes at the edge of a drift, and trees with a foot just off the screen, came and went as the map was dragged: the grass was reckoned on the
+  screen's grid. It is reckoned on the land's now (`swardField`), and the scatter looks past the edge.
+- The first swaying oak switched off the shadow of every tree and bush drawn after it (`drawClip`), since 2026-12-29.
+- Ground drawn from a half-size sheet was not drawn again when the whole sheet came.
+
+After them the two differ by under a thousandth of the picture, in the grain of the road. Tests: `npm run test:ground-parts-injections`.

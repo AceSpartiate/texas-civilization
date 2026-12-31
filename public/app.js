@@ -3349,7 +3349,7 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
   // ceiling: the channel only. Timber crowding right up to the bank is correct and stays.
   // A thing just outside the view can still reach into it: the finest cell, or three figures, whichever is further.
   // Zoomed far enough out no level of the scatter is drawn at all (`scatterLevels` gives none), and nothing reaches in.
-  const reach = Math.max(levels[0]?.cell ?? 0, figure * 3 / camera.scale), margin = figure * 3;
+  const reach = Math.max(levels[0]?.cell ?? 0, figure * 6 / camera.scale), margin = figure * 3;
   const viewBox = { minX: topLeft.x, minY: topLeft.y, maxX: bottomRight.x, maxY: bottomRight.y };
   const landHere = levelsOf(world);
   const courses = [
@@ -3386,8 +3386,10 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
   const landGrid = (landHere?.outside ? landHere.outside.boxGrids[0] : landHere?.land?.[0]) || null;
   const outsideGrid = landHere?.outside?.grids[0] || null;
   for (const { level, cell, alpha } of levels) {
-    const startX = Math.floor(topLeft.x / cell), endX = Math.floor(bottomRight.x / cell);
-    const startY = Math.floor(topLeft.y / cell), endY = Math.floor(bottomRight.y / cell);
+    // And what stands past the edge and reaches in: a tree whose foot was just below the view came and went by which cell it fell in.
+    const past = margin / camera.scale;
+    const startX = Math.floor((topLeft.x - past) / cell), endX = Math.floor((bottomRight.x + past) / cell);
+    const startY = Math.floor((topLeft.y - past) / cell), endY = Math.floor((bottomRight.y + past * 2) / cell);
     for (let cy = startY; cy <= endY; cy++) {
       for (let cx = startX; cx <= endX; cx++) {
         const item = scatterItem(level, cx, cy);
@@ -4016,7 +4018,8 @@ function drawHolding(ctx, world, camera) {
   ctx.save();
   ctx.beginPath(); corners.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
   const dash = Math.max(4, Math.min(16, camera.figure * .35));
-  ctx.setLineDash([dash, dash * .7]);
+  // Its own ends: whatever was drawn before it left them round in one drawing of the ground and square in the next.
+  ctx.setLineDash([dash, dash * .7]); ctx.lineCap = 'round'; ctx.lineJoin = 'miter';
   ctx.lineWidth = Math.max(1.5, Math.min(4, camera.figure * .06));
   ctx.strokeStyle = 'rgba(255,248,226,.75)'; ctx.lineWidth += 2; ctx.stroke();
   ctx.strokeStyle = '#6b4f2a'; ctx.lineWidth -= 2; ctx.stroke();
@@ -4061,7 +4064,7 @@ function auditGround(fresh, kept, world) {
     differ++; const p = i / 4, x = p % fresh.width, y = Math.floor(p / fresh.width);
     minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
   }
-  const share = differ / (a.length / 4);
+  const share = differ / (a.length / 4); if (window.__auditPictures && share > .001) window.__auditBad ||= [kept.toDataURL(), fresh.toDataURL()];
   window.__groundAudits = (window.__groundAudits || 0) + 1;
   if (share > 0.001) (window.__groundAuditMisses ||= []).push({ tick: world.tick, minute: world.minute, share: +share.toFixed(4), box: [minX, minY, maxX, maxY] });
 }
@@ -4515,19 +4518,24 @@ function drawWorldNow(world) {
     ground = mapBase.canvas.getContext('2d');
     if (reuse) {
       if (mapBase.state) applyDrawState(ground, mapBase.state);
-      ground.globalAlpha = 1; ground.globalCompositeOperation = 'copy'; ground.drawImage(old, reuse.x, reuse.y); ground.globalCompositeOperation = 'source-over';
+      ground.setTransform(1, 0, 0, 1, 0, 0); ground.globalAlpha = 1; ground.globalCompositeOperation = 'copy'; ground.drawImage(old, reuse.x, reuse.y); ground.globalCompositeOperation = 'source-over';
       window.__groundParts = (window.__groundParts || 0) + 1;
     }
+    // Whatever turned or moved the drawing last time, this one starts square on its pixels: a thirteenth of a pixel left over from the
+    // one before drew a hairline down the edge of every part painted (2026-12-31).
+    ground.setTransform(1, 0, 0, 1, 0, 0);
     const baseKey = [...drawnFrom, plan.margin.x, camera.cx, camera.cy, camera.scale];
     // Presentation evidence, like `__groundDrawn`: what made the ground be drawn again, by the first part of the key that moved.
     const why = mapBase.key ? GROUND_KEY_PARTS[baseKey.findIndex((part, i) => !Object.is(part, mapBase.key[i]))] || 'first' : 'first';
     (window.__groundWhy ||= {})[why] = (window.__groundWhy[why] || 0) + 1;
     mapBase.fresh = [];
     mapBase.key = baseKey; mapBase.from = drawnFrom; mapBase.at = reuse ? reuse.at : { cx: camera.cx, cy: camera.cy, scale: camera.scale, margin: plan.margin };
-    mapBase.time = animationTime; mapBase.audited = world; mapBase.startState = readDrawState(ground);
+    // What is painted beside a kept part stands in the wind the kept part was painted in: a tree across the two is one tree.
+    if (!reuse) mapBase.time = animationTime;
+    mapBase.audited = world; mapBase.startState = readDrawState(ground);
     // Presentation evidence, read by scripts/perf-render-measure.mjs and by nothing in the application: how often the ground is drawn.
     window.__groundDrawn = (window.__groundDrawn || 0) + 1;
-  } else if (window.__groundAudit && mapBase.audited !== world && !mapBase.at.margin.x && plan.lay.ratio === 1) {
+  } else if (window.__groundAudit && mapBase.audited !== world && !woodsLanded.length && !mapBase.at.margin.x && plan.lay.ratio === 1) {
     // The ground audit, for proofs only: on each snapshot the kept ground was not redrawn for, draw it afresh aside, at the
     // moment the kept one was drawn, and compare. A difference is something drawn into the ground that `groundInputs` does
     // not know of, and would have stood stale on a student's map.
@@ -4559,7 +4567,7 @@ function drawWorldNow(world) {
   }
   if (ground) {
     const frameTime = animationTime;
-    if (audit) animationTime = mapBase.time;
+    if (audit || reuse) animationTime = mapBase.time;
     ground.clearRect(0, 0, groundView.width, groundView.height);
     ground.fillStyle = '#9fbe73'; ground.fillRect(0, 0, groundView.width, groundView.height);
     window.__relief = drawRelief(ground, world, groundCamera);

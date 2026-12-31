@@ -1,7 +1,7 @@
 {
   "record": "weather-browser",
   "label": "after",
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "seed": "perf-render-1",
   "browser": "159.0.8154.113",
   "viewport": "1366x768 @1x",

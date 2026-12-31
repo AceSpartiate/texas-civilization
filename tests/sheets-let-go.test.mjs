@@ -91,3 +91,19 @@ test('on a machine hard put to draw, nothing standing throws a shadow, and its l
     art.castShadows(null);
   } finally { Object.assign(globalThis, saved); if (!saved.document) delete globalThis.document; }
 });
+
+test('a swaying oak throws its shadow and leaves the next thing its own', async () => {
+  const saved = { fetch: globalThis.fetch, createImageBitmap: globalThis.createImageBitmap, document: globalThis.document };
+  globalThis.fetch = async url => (url.endsWith('/frontier-v1/atlas.json') ? { ok: true, json: async () => ATLAS } : url.endsWith('/frontier-v1/animation.json') ? { ok: true, json: async () => ({ clips: { oak: { frames: [{ sprite: 'f-nature', duration: 100 }] } } }) } : url.endsWith('.json') ? { ok: false } : { ok: true, blob: async () => ({}) });
+  globalThis.createImageBitmap = async () => ({ width: 64, height: 64 });
+  try {
+    const art = await import(`../public/art.js?swayed=${Date.now()}`);
+    await art.loadArt();
+    let laid = 0; const seen = [], ctx = { ...context(), save() {}, restore() {}, translate() {}, rotate() {}, scale() {}, drawImage() { laid++; } }, inner = { ...ctx, drawImage() {}, fillRect() {} };
+    globalThis.document = { createElement: () => ({ getContext: () => inner }) };
+    art.castShadows({ alpha: .3, reach: .5, flat: .4, foot: null, least: 1, seen: name => seen.push(name) });
+    art.drawClip(ctx, 'oak', 50, 50, 20); assert.deepEqual([laid, seen.length], [2, 1], 'the oak and one shadow');
+    art.drawSprite(ctx, 'f-nature', 80, 50, 20); assert.deepEqual([laid, seen.length], [4, 2], 'nothing after the oak has a shadow');
+    art.castShadows(null);
+  } finally { Object.assign(globalThis, saved); if (!saved.document) delete globalThis.document; }
+});

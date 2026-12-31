@@ -314,7 +314,8 @@ try {
   // ------------------------------------------------------------------------------------------------ 3. the reveal
   // The history first (owner, 2026-12-30; sim/what-came-next.mjs): each family's film for its own kind of ending and then what came next
   // in Texas; the class screen, what came next alone. It plays by itself, one part after another, each shot under its own words.
-  for (const [page, who] of [[host, 'host'], [one, 'hh-1'], [two, 'hh-2']]) {
+  // All three at once: they began together, and one looked at after another has gone on without it.
+  await Promise.all([[host, 'host'], [one, 'hh-1'], [two, 'hh-2']].map(async ([page, who]) => {
     const parts = await page.evaluate(() => { const ending = window.__snapshot.world.ending; return (ending.host || ending.family).film; });
     assert.equal(parts.at(-1), 'next'); if (who === 'host') assert.deepEqual(parts, ['next']); else assert.equal(parts[0], reckoned[who].kind === 'burned' ? 'burned' : reckoned[who].kind === 'none' ? 'nobody' : 'home');
     const film = page.locator('#film'); await film.waitFor({ state: 'visible', timeout: 15000 });
@@ -330,7 +331,7 @@ try {
     }
     await film.waitFor({ state: 'hidden', timeout: 15000 });
     ok(`${who === 'host' ? 'the class screen' : `${who}'s screen`} played its film before the numbers: ${parts.join(', ')}`);
-  }
+  }));
   await one.reload(); await one.waitForFunction(() => window.__snapshot?.world?.ending?.family); await one.waitForTimeout(1500);
   assert.equal(await one.locator('#film').isHidden(), true, 'the film came again on a reload');
   await host.locator('#ending').waitFor({ state: 'visible', timeout: 15000 });

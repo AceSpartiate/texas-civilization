@@ -88,7 +88,7 @@ try {
   ok(`the questions for the class: ${questions.length - DISCUSSION.length} of the class's own first, then ${DISCUSSION.length} standing ones, none about the scoring`);
   const hostText = await host.locator('#ending').innerText();
   assert.ok(hostText.includes(sent.formulaWords), 'the Host\'s footer is not the server\'s formula');
-  assert.match(hostText, /1\.5 parts for each person taken prisoner/, 'the Host\'s footer leaves out the prisoners\' share');
+  assert.match(hostText, /Each person taken prisoner in the spring takes away 1\.5 of those shares/, 'the Host\'s footer leaves out the prisoners\' share');
   assert.doesNotMatch(hostText, /Road miles from Gonzales/);
   assert.doesNotMatch(hostText, VIRTUE, 'the Host\'s page names a virtue');
   ok('the footer is the whole formula as the server counts it, prisoners\' share and all; no "Road miles from Gonzales" and no virtue word');

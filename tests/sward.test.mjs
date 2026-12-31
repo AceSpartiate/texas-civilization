@@ -7,7 +7,7 @@ import { springMinute } from '../public/light.js';
 const W = 1366, H = 768;
 const camera = (cx, cy, scale) => ({ scale, toWorld: p => ({ x: cx + (p.x - W / 2) / scale, y: cy + (p.y - H / 2) / scale }), toScreen: p => ({ x: (p.x - cx) * scale + W / 2, y: (p.y - cy) * scale + H / 2 }) });
 const field = (cx, cy, scale) => swardField(W, H, scale, camera(cx, cy, scale).toWorld);
-const at = (f, x, y) => f.values[Math.round(y / STEP) * f.columns + Math.round(x / STEP)];
+const at = (f, x, y) => f.values[Math.round((y - f.y0) / STEP) * f.columns + Math.round((x - f.x0) / STEP)];
 /** A canvas that only remembers what was laid on it. */
 function paper(width, height) {
   const laid = [], ctx = { canvas: null, globalAlpha: 1, drawImage: (picture, x, y) => laid.push({ picture, x, y, alpha: ctx.globalAlpha }), createRadialGradient: () => ({ addColorStop() {} }) };
@@ -26,6 +26,14 @@ test('the grass belongs to the land: the camera moves and a drift stays where it
     const view = camera(40, -12, scale), moved = camera(40 + 120 / scale, -12, scale), key = (l, dx) => `${Math.round((l.x + dx) / 2)},${Math.round(l.y / 2)}`;
     const one = lay(view, {}).laid.filter(l => l.x > 200 && l.x < 1000 && l.y > 100 && l.y < 500), two = new Set(lay(moved, {}).laid.flatMap(l => [-1, 0, 1].flatMap(e => [-1, 0, 1].map(f => `${Math.round((l.x + 120) / 2) + e},${Math.round(l.y / 2) + f}`))));
     assert.ok(one.length > 10); assert.ok(one.every(l => two.has(key(l, 0))), `at ${scale} a patch left its place`);
+  }
+});
+
+test('dragged by any distance, not a bush that stood on the edge of a drift comes or goes', () => {
+  for (const scale of [120, 260, 900]) for (const [dx, dy] of [[5, 0], [-3.4, 7.7], [301.25, -140.5]]) {
+    const a = field(40, -12, scale), b = field(40 + dx / scale, -12 + dy / scale, scale); let changed = 0, seen = 0;
+    for (let i = 0; i < 3000; i++) { const x = i * 37.31 % W, y = i * 53.77 % H; if (x - dx < 0 || x - dx > W || y - dy < 0 || y - dy > H) continue; seen++; if (Math.abs(thickness(a, x, y) - thickness(b, x - dx, y - dy)) > 1e-6) changed++; }
+    assert.ok(seen > 1000); assert.ok(changed <= seen * .002, `at ${scale}, dragged ${dx}, ${dy}, ${changed} of ${seen} places grew thicker or thinner`);
   }
 });
 
