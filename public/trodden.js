@@ -138,6 +138,28 @@ export function wornRing(points, place, round, by) {
 }
 const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
+/** How much country one patch of grass in a town's square takes, in miles (about a hundred and eighty feet). */
+export const PATCH = .034;
+/**
+ * Where grass stands in the middle of a square, where nobody walks: `[{ x, y, r }]` on the screen, always the same by the place. None near a way
+ * (`clear(point)`, pixels), a door or the square's own edge. A square drawn three times its survey was one bare floor of the same footprints,
+ * as wide as the screen (seen at Liberty, 2026-12-31).
+ */
+export function grassIn(ring, { scale, origin, clear = () => Infinity, doors = [], W = Infinity, H = Infinity }) {
+  const cell = PATCH * scale, out = []; if (cell < 14) return out;
+  let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity; for (const p of ring) { left = Math.min(left, p.x); right = Math.max(right, p.x); top = Math.min(top, p.y); bottom = Math.max(bottom, p.y); }
+  left = Math.max(left, -cell); right = Math.min(right, W + cell); top = Math.max(top, -cell); bottom = Math.min(bottom, H + cell);
+  for (let i = Math.floor((left - origin.x) / cell); i <= (right - origin.x) / cell; i++) for (let j = Math.floor((top - origin.y) / cell); j <= (bottom - origin.y) / cell; j++) {
+    if (hash(i + .3, j + .7) > .55 + .5 * noise(i / 3.1, j / 3.1)) continue;
+    const p = { x: origin.x + (i + hash(i, j)) * cell, y: origin.y + (j + hash(j, i + 9)) * cell }, r = cell * (.26 + .34 * hash(i + 5, j + 2));
+    if (!within(p, ring) || clear(p) < r + cell * .1) continue;
+    if (doors.some(door => Math.hypot((p.x - door.x) / (door.wide * 1.3 + r), (p.y - door.y) / (door.high * 1.6 + r)) < 1)) continue;
+    let edge = Infinity; for (let k = 0; k < ring.length; k++) edge = Math.min(edge, apart(p, ring[k], ring[(k + 1) % ring.length])); if (edge < r) continue;
+    out.push({ x: p.x, y: p.y, r });
+  }
+  return out;
+}
+
 /** Under this many pixels across the widest road in view is drawn as a thread. */
 export const THREAD = 5;
 function threads(ctx, ways, W, H) {
@@ -204,6 +226,14 @@ export function drawTrodden(ctx, { ways, squares = [], aprons = [], scale, origi
     small.quadraticCurveTo((door.x + to.x) / 2 - (to.y - door.y) / near * bow, (door.y + to.y) / 2 + (to.x - door.x) / near * bow, to.x, to.y); small.stroke();
   }
   for (const door of doors) { small.globalAlpha = door.strength ?? .95; small.beginPath(); small.ellipse(door.x, door.y, door.wide, door.high, 0, 0, Math.PI * 2); small.fill(); }
+  // The grass left standing in the squares: holes in the dirt and its verge, through which the country itself is seen.
+  let grass = null; const patches = worn.flatMap(ring => grassIn(ring, { scale, origin, clear: p => clearOf(p, null, laid), doors, W, H }));
+  if (patches.length) {
+    const spots = layer(13, small.canvas.width, small.canvas.height); spots.scale(1 / SMALL, 1 / SMALL); spots.fillStyle = '#000';
+    for (const p of patches) for (let k = 0; k < 5; k++) { const turn = hash(p.x - origin.x + k, k) * 6.28, off = k ? p.r * .55 : 0; spots.beginPath(); spots.ellipse(p.x + Math.cos(turn) * off, p.y + Math.sin(turn) * off * .7, p.r * (k ? .5 : .85), p.r * (k ? .42 : .62), 0, 0, Math.PI * 2); spots.fill(); }
+    grass = blurred(14, spots.canvas, Math.max(3, Math.min(12, PATCH * scale * .05))).canvas;
+    small.globalAlpha = 1; small.globalCompositeOperation = 'destination-out'; small.setTransform(1, 0, 0, 1, 0, 0); small.drawImage(grass, 0, 0); small.globalCompositeOperation = 'source-over';
+  }
   const soft = Math.max(3, Math.min(15, widest * .3)), verge = layer(12, small.canvas.width, small.canvas.height);
   // The two softnesses put together small, so only one picture is stretched over the screen.
   verge.globalAlpha = .72; verge.drawImage(tinted(blurred(11, small.canvas, soft), TROD.verge), 0, 0); verge.globalAlpha = .62; verge.drawImage(tinted(blurred(11, small.canvas, soft * .4), TROD.edge), 0, 0);
@@ -211,7 +241,11 @@ export function drawTrodden(ctx, { ways, squares = [], aprons = [], scale, origi
   ctx.globalAlpha = base; ctx.drawImage(verge.canvas, 0, 0, verge.canvas.width * SMALL, verge.canvas.height * SMALL);
   // The dirt: every way and every square in one fill.
   const pattern = groundPattern(ctx, 'street', tile, origin); ctx.fillStyle = pattern || TROD.dirt;
-  ctx.globalAlpha = base; ctx.beginPath(); for (const [way, part] of whole) outline(ctx, way, part); for (const ring of worn) ringPath(ctx, ring); ctx.fill();
+  ctx.globalAlpha = base; ctx.beginPath(); for (const [way, part] of whole) outline(ctx, way, part); if (!grass) for (const ring of worn) ringPath(ctx, ring); ctx.fill();
+  if (grass) {
+    const floor = layer(15, W, H); floor.fillStyle = groundPattern(floor, 'street', tile, origin) || TROD.dirt; floor.beginPath(); for (const ring of worn) ringPath(floor, ring); floor.fill();
+    floor.globalCompositeOperation = 'destination-out'; floor.drawImage(grass, 0, 0, grass.width * SMALL, grass.height * SMALL); floor.globalCompositeOperation = 'source-over'; ctx.drawImage(floor.canvas, 0, 0);
+  }
   for (const [way, part] of going) { ctx.globalAlpha = base * part.strength; ctx.beginPath(); outline(ctx, way, part); ctx.fill(); }
   // The ruts, where nothing else crosses.
   for (const way of laid) {

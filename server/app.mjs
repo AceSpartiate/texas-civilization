@@ -172,6 +172,7 @@ const files = new Map([
   // The weather, drawn: rain, a norther, a storm, fog and high water (docs/WEATHER.md, public/weather-art.js).
   ['/weather-art.js', ['../public/weather-art.js', 'text/javascript']],
   ['/trodden.js', ['../public/trodden.js', 'text/javascript']],
+  ['/fence.js', ['../public/fence.js', 'text/javascript']],
   ['/sward.js', ['../public/sward.js', 'text/javascript']],
   ['/wood-edge.js', ['../public/wood-edge.js', 'text/javascript']],
   ['/woods-view.js', ['../public/woods-view.js', 'text/javascript']],

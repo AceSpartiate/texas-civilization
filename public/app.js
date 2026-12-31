@@ -37,6 +37,7 @@ import { renderInterior, clearInteriorChoice } from '/interior.js';
 import { TOWN_LAYOUTS, townPoint } from '/town-layouts.js';
 import { SHORE_MILES, clipToLand, inOpenWater, inSight, waterTest } from '/open-water.js';
 import { drawWaterBody, naturalShore } from '/water-body.js';
+import { wormPanels, drawPanel } from '/fence.js';
 import {drawTrodden,landings,roadOverWater} from '/trodden.js';
 import {drawWater,drawCrossing,drawFerry,drawFerryWater,crossingAngle} from '/landscape-art.js';
 import {groundPattern,layPrairie,paveWay} from '/ground-texture.js';
@@ -991,23 +992,7 @@ function paintTree(ctx, { tree, standIn = null, point, height, seed = 0, lean = 
 const FENCE_TALL = .6;
 function fencePanels(ctx, points, sides, name, tall, gap) {
   const frame = spriteFrame(name); if (!frame) return false;
-  const wide = tall * frame.w / frame.h, panels = [];
-  for (let i = 0; i < sides; i++) {
-    const a = points[i], b = points[(i + 1) % points.length], length = Math.hypot(b.x - a.x, b.y - a.y);
-    if (length < 1) continue;
-    const ux = (b.x - a.x) / length, uy = (b.y - a.y) / length, worm = .3 + .65 * Math.abs(uy);
-    const count = Math.max(2, Math.round(length / (wide * Math.cos(worm) * gap)));
-    const step = length / count;
-    for (let n = 0; n < count; n++) {
-      const turn = n % 2 ? -worm : worm, dx = ux * Math.cos(turn) - uy * Math.sin(turn), dy = uy * Math.cos(turn) + ux * Math.sin(turn);
-      panels.push({ x: a.x + ux * step * (n + .5), y: a.y + uy * step * (n + .5), dx, dy, k: gap > 1 ? 1 : step / Math.cos(worm) / wide });
-    }
-  }
-  panels.sort((p, q) => p.y - q.y);
-  for (const p of panels) {
-    ctx.save(); ctx.transform(p.dx * p.k, p.dy * p.k, 0, 1, p.x, p.y);
-    drawSprite(ctx, name, 0, 0, tall, { anchor: [.5, .93] }); ctx.restore();
-  }
+  for (const panel of wormPanels(points, sides, tall * frame.w / frame.h, gap)) drawPanel(ctx, panel, () => drawSprite(ctx, name, 0, 0, tall, { anchor: [.5, .93] }));
   return true;
 }
 function railFence(ctx, points, size, broken = false, { open = false } = {}) {

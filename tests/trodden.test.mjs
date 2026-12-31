@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { clearOf, drawTrodden, landings, pieces, roadOverWater, sides, stretches, turned, wornRing } from '../public/trodden.js';
+import { clearOf, drawTrodden, grassIn, landings, pieces, roadOverWater, sides, stretches, turned, wornRing } from '../public/trodden.js';
 import { curvePoints } from '../public/weather-art.js';
 import { useTextureSource } from '../public/ground-texture.js';
 
@@ -112,4 +112,19 @@ test('a ford or a bridge lies where its road is drawn over the water, the way th
   assert.ok(Math.abs(met.slant - Math.SQRT2) < 1e-9, 'and is longer for going over at a slant');
   assert.equal(roadOverWater([road], [creek], { x: 60, y: 30 }, 5), null, 'nothing so near');
   assert.equal(roadOverWater([road], [[{ x: 0, y: 10 }, { x: 5, y: 10 }]], { x: 5, y: 10 }, 60), null, 'water that stops short of the road');
+});
+
+test('grass stands in a wide square, never in a way, at a door or over its edge, and always in the same places', () => {
+  const ring = [{ x: 0, y: 0 }, { x: 900, y: 0 }, { x: 900, y: 600 }, { x: 0, y: 600 }], door = { x: 450, y: 300, wide: 60, high: 25 }, scale = 4000;
+  const at = grassIn(ring, { scale, origin: { x: 0, y: 0 }, clear: p => Math.abs(p.x - 200) - 20, doors: [door] });
+  assert.ok(at.length > 3, `only ${at.length} patches`);
+  for (const p of at) {
+    assert.ok(p.x - p.r >= -1e-6 && p.x + p.r <= 900 && p.y - p.r >= -1e-6 && p.y + p.r <= 600, 'over the edge');
+    assert.ok(Math.abs(p.x - 200) - 20 >= p.r, 'in the street');
+    assert.ok(Math.hypot((p.x - door.x) / (door.wide + p.r), (p.y - door.y) / (door.high + p.r)) >= 1, 'on the doorstep');
+  }
+  // Dragged, the grass goes with the ground.
+  const moved = grassIn(ring.map(p => ({ x: p.x + 40, y: p.y + 10 })), { scale, origin: { x: 40, y: 10 }, clear: p => Math.abs(p.x - 240) - 20, doors: [{ ...door, x: 490, y: 310 }] });
+  assert.deepEqual(moved.map(p => [Math.round(p.x - 40), Math.round(p.y - 10)]), at.map(p => [Math.round(p.x), Math.round(p.y)]));
+  assert.deepEqual(grassIn(ring, { scale: 500, origin: { x: 0, y: 0 } }), [], 'too far out to see it');
 });

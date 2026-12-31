@@ -4,6 +4,7 @@
 // squares go on the ground first; buildings are returned as drawables so they sort with the people standing among them.
 import { drawClip, drawSprite, hasSprite, spriteFrame } from '/art.js';
 import { drawTrodden } from '/trodden.js';
+import { drawPanel, wormPanels } from '/fence.js';
 import { burnedPicture } from '/burned-town.js';
 import { FEET_PER_MILE, townDrawnHeight, townPoint, townSpread } from '/town-layouts.js';
 import { PERSON_MILES } from '/sim/house-footprint.mjs';
@@ -94,6 +95,13 @@ function makeTownDrawables(ctx, layout, project, scale, labels, burned, townId) 
   const pixelsPerFoot = scale / FEET_PER_MILE, spread = townSpread(layout), tall = townDrawnHeight(layout);
   // A wall is its pieces laid along its line, every `spacing` feet, with a breach piece where the research has it broken.
   const walls = (layout.walls || []).flatMap(wall => {
+    // A rail fence is one fence along its line, as a farm's is: a panel every `spacing` feet of the survey stood far apart once the lots were
+    // drawn wider, and Velasco was strewn with pieces of broken fence (2026-12-31).
+    if (wall.sprite === 'fence-rail') {
+      const high = wall.height * tall * pixelsPerFoot, frame = spriteFrame(wall.sprite);
+      return wormPanels(wall.points.map(point => project(townPoint(layout, point))), wall.points.length - 1, high * (frame ? frame.w / frame.h : 1.4))
+        .map(panel => ({ y: panel.y, draw: () => drawPanel(ctx, panel, () => drawSprite(ctx, wall.sprite, 0, 0, high, { anchor: [.5, .93] })) }));
+    }
     const pieces = [];
     for (let i = 1; i < wall.points.length; i++) {
       const a = wall.points[i - 1], b = wall.points[i], span = Math.hypot(b.x - a.x, b.y - a.y), count = Math.max(1, Math.round(span / wall.spacing));

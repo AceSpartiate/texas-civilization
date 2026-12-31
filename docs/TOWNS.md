@@ -629,6 +629,11 @@ Columbia and Liberty — are drawn from the layout sketches in `docs/town-resear
 - Tests `tests/towns.test.mjs` (5, each proven by injection); browser `npm run test:towns`
   ([evidence](evidence/towns-browser.json), a wide and a close screenshot of each town).
 
+*(2026-12-31: a town's rail enclosure is laid as one worm fence along its line, `public/fence.js`, shared with the farms' fences; laid a panel every
+40 surveyed feet, it stood in pieces once the lots were drawn three times wider, and Velasco looked strewn with broken fence. A town's square keeps
+its trodden ground at the streets and doors and has grass standing in its middle where nobody walks (`grassIn`, `public/trodden.js`): drawn three times
+its survey, Liberty's was one bare floor of repeated footprints as wide as the screen. Both are how the ground is drawn, not what the record says was there.)*
+
 ## 5c. Only the streets built along (2026-10-13)
 
 Owner: "there's a lot of unnecessary streets in towns." The towns had been drawn with their whole plats - Matagorda's
