@@ -6,6 +6,7 @@
 // scene draw with it. Pure drawing: who stands where, what is said and when is each scene's own (and the server's).
 import { clipReady, drawClip, drawSprite } from './art.js';
 import { avatarVariant } from './avatar-art.js';
+import { familyRigClip } from './family-rig-bindings.js';
 
 /** A grown person's drawn height, as a share of the scene's height (and never wider than a share of its width). */
 export const PERSON_SHARE = 0.27, PERSON_WIDTH_SHARE = 0.15;
@@ -40,7 +41,12 @@ export function figureOf(person) {
  * drawn now (public/art.js `clipReady`): a pose not drawn yet falls back to the nearest delivered one (`POSE_STANDIN`).
  */
 export function clipFor(person, pose, face, ready = clipReady) {
-  const { figure, grown } = figureOf(person);
+  const { figure, grown, appearance } = figureOf(person);
+  // In what they were dressed in at the start (2026-12-31): the older sheets have one shirt and one apron, so a father in a frock coat stood
+  // through every scene in his shirtsleeves. The parts with their own clothes are used wherever they have the pose and are here.
+  // They have no talking pose - every hand of theirs is at some work - so a speaker stands and nods with the words (`talks`, `drawPerson`).
+  const dressed = grown && appearance?.outfit && ['idle', 'front', 'speak', undefined, null].includes(pose) && familyRigClip(figure, pose === 'front' ? 'idle-s' : `idle-${face}`);
+  if (dressed && ready(dressed)) return { id: dressed, flip: false, ...(pose === 'speak' && { talks: true }) };
   // Astra's family figures of 2026-10-02 (`father-*`, `mother-*`, `youth-*`) have no west idle: the east one is mirrored.
   const idle = face === 'w' && /^(father|mother|youth)-/.test(figure) ? { id: `${figure}-idle-e`, flip: true } : { id: `${figure}-idle-${face}`, flip: false };
   if (!grown || !pose || pose === 'idle') return idle;
@@ -183,7 +189,15 @@ export function createStage(canvas) {
   /** One person of the scene in their clip: only the speaker moves; the rest stand and breathe (a paused clip). */
   function drawPerson(person, place, clip, { at = 0, speaking = false } = {}) {
     shadow(place.x, place.y, place.h);
-    return drawClip(ctx, clip.id, place.x, place.y, place.h, { timeMs: at, seed: place.id, paused: !speaking, reducedMotion: reducedMotion(), flip: clip.flip, appearance: figureOf(person).appearance });
+    const draw = (x, y) => drawClip(ctx, clip.id, x, y, place.h, { timeMs: at, seed: place.id, paused: !speaking, reducedMotion: reducedMotion(), flip: clip.flip, appearance: figureOf(person).appearance });
+    if (!clip.talks || !speaking || reducedMotion()) return draw(place.x, place.y);
+    ctx.save();
+    ctx.translate(place.x, place.y);
+    ctx.rotate(.022 * Math.sin(at / 210) + .014 * Math.sin(at / 83));
+    ctx.scale(1, 1 + .008 * Math.sin(at / 130));
+    const width = draw(0, 0);
+    ctx.restore();
+    return width;
   }
 
   /** The speaker's name over their head, in a small warm tag with its point toward them. */

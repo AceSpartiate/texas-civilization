@@ -21,6 +21,9 @@
 import { clipInfo, drawClip, drawSprite, sampleClip, spriteFrame } from './art.js';
 import { clamp, clipFor, createStage, personHeight, placeCast, reducedMotion, skyTones } from './cutscene.js';
 import { castVariant } from './motion.js';
+import { avatarVariant } from './avatar-identity.js';
+import { familyRigClip } from './family-rig-bindings.js';
+import { gettingDown, HORSE, riderLook, riderParts, STANDS_AT } from './riders.js';
 
 /** The riding in, the getting down, the getting up and the riding on, in milliseconds; the fade from and to the map. */
 export const RIDE_IN_MS = 1700, DISMOUNT_MS = 2050, REMOUNT_MS = 1850, RIDE_OUT_MS = 1500, FADE_MS = 700, REDUCED_FADE_MS = 220;
@@ -299,6 +302,8 @@ export function createRiderScene({ root, hooks = {} }) {
       else { const clip = clipFor(figure, talking ? 'speak' : 'idle', 'w'); sprite = stage.drawPerson(figure, { x, y, h, id: rider.id }, clip, { at: now, speaking: talking }) ? clip.id : null; }
       return { x, y, state, sprite, top: y - h * 1.05 };
     }
+    const look = riderLook(rider.name);
+    if (look) return drawWoman(look, rider, { width, h, x0: x0 + h * .75, y, now, elapsed, talking });
     stage.shadow(x0, y, h * 1.6, 0.35);
     if (phase === 'arrive') {
       if (elapsed < RIDE_IN_MS) {
@@ -327,6 +332,41 @@ export function createRiderScene({ root, hooks = {} }) {
       sprite = `loading:${clip.id}`;
     }
     return { x, y, state, sprite, top: y - COURIER_MAN * k * 1.04 };
+  }
+
+  /** A woman who carries word (public/riders.js), through the same moments as the painted courier: her horse stands where his does. */
+  function drawWoman(look, rider, { width, h, x0, y, now, elapsed, talking }) {
+    const figure = { band: 'adult', sex: look.sex, appearance: look.appearance };
+    const onHorse = (x, dir, moving, seated = true) => {
+      stage.shadow(x, y, h * 1.6, 0.35);
+      let sprite = null;
+      for (const part of riderParts(look, { dir, moving })) {
+        if (part.part === 'rider' && !seated) continue;
+        if (drawClip(ctx, part.clip, x, y + part.dy * h, part.height * h, { timeMs: now, flip: part.flip, appearance: part.appearance, seed: rider.id, reducedMotion: reducedMotion() }) > 0) sprite = part.clip;
+      }
+      return sprite;
+    };
+    const onFoot = (dx, dy, pose, face) => {
+      const clip = pose === 'walk' ? { id: familyRigClip(avatarVariant(look.appearance, look.sex), 'walk'), flip: face === 'w' } : clipFor(figure, pose, face);
+      return stage.drawPerson(figure, { x: x0 + dx * h, y: y + dy * h, h, id: rider.id }, clip, { at: now, speaking: talking || pose === 'walk' }) ? clip.id : null;
+    };
+    const down = (t, state) => {
+      const at = gettingDown(t), horse = onHorse(x0, 'w', false, at.seated);
+      return { x: x0 + at.dx * h, y, state, sprite: at.seated ? horse : onFoot(at.dx, at.dy, at.walking ? 'walk' : 'idle', at.walking && state === 'mounting' ? 'e' : 'w'), top: y - h * 1.05 };
+    };
+    if (phase === 'arrive') {
+      if (elapsed >= RIDE_IN_MS) return down((elapsed - RIDE_IN_MS) / DISMOUNT_MS, 'dismounting');
+      const t = elapsed / RIDE_IN_MS, x = x0 + width * 0.7 * (1 - t) * (1 - t);
+      return { x, y, state: 'riding-in', sprite: onHorse(x, 'w', true), top: y - h * HORSE };
+    }
+    if (['leave', 'gone', 'departing', 'away'].includes(phase)) {
+      if (phase === 'away' || elapsed >= REMOUNT_MS + RIDE_OUT_MS) return { x: width * 2, y, state: 'gone', sprite: null, top: y };
+      if (elapsed < REMOUNT_MS && !reducedMotion()) return down(1 - elapsed / REMOUNT_MS, 'mounting');
+      const t = clamp((elapsed - REMOUNT_MS) / RIDE_OUT_MS, 0, 1), x = x0 + width * 0.7 * t * t;
+      return { x, y, state: 'riding-on', sprite: onHorse(x, 'e', true), top: y - h * HORSE };
+    }
+    onHorse(x0, 'w', false, false);
+    return { x: x0 + STANDS_AT * h, y, state: talking ? 'speaking' : 'listening', sprite: onFoot(STANDS_AT, 0, talking ? 'speak' : 'idle', 'w'), top: y - h * 1.05 };
   }
 
   function drawPeople(width, height, now) {

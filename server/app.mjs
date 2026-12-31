@@ -131,6 +131,7 @@ const files = new Map([
   // The cutscene's stage both kinds of scene draw with, and a rider's visit as a scene (owner, 2026-10-05).
   ['/cutscene.js', ['../public/cutscene.js', 'text/javascript']],
   ['/rider-scene.js', ['../public/rider-scene.js', 'text/javascript']],
+  ['/riders.js', ['../public/riders.js', 'text/javascript']],
   ['/road-scene.js', ['../public/road-scene.js', 'text/javascript']],
   // What the game teaches from (docs/TEACHING.md): the sheet, the words to tap, and the report's own page.
   ['/teaching.js', ['../public/teaching.js', 'text/javascript']],

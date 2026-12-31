@@ -126,7 +126,7 @@ try {
     assert.deepEqual(talking.scene.drawn.map(one => one.id).sort(), castIds, 'the people drawn are not the people the server put in the scene');
     assert.ok(talking.scene.drawn.every(one => one.drawn), `somebody of the scene was not drawn: ${JSON.stringify(talking.scene.drawn)}`);
     assert.ok(talking.scene.pieces.some(name => /^house-|^tent$|^cabin-ruin$/.test(name)), `the family's house or camp is not in its yard: ${talking.scene.pieces}`);
-    assert.match(talking.scene.rider.sprite || '', /^courier-onfoot-|^courier-dismount-/, `the rider is not standing by his horse: ${talking.scene.rider.sprite}`);
+    assert.match(talking.scene.rider.sprite || '', /^courier-onfoot-|^courier-dismount-|-rig-idle-w$/, `the rider is not standing by his horse: ${talking.scene.rider.sprite}`);
     // Everybody of the family standing near is in it, and nobody who is not.
     const world = app.state.world;
     const listener = world.entities[server.listenerId];

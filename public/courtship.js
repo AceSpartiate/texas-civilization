@@ -303,7 +303,7 @@ export function createCourtship({ root, send, onMood = () => {} }) {
       const speaking = place.id === speakerId ? one : null;
       const pose = poseOf(here, place, speaking, step);
       const face = place.face === 's' ? 's' : place.face;
-      const clip = pose === 'front' || face === 's' ? { id: `${figureOf(person).figure}-idle-s`, flip: false } : clipFor(person, pose, face);
+      const clip = clipFor(person, face === 's' ? 'front' : pose, face);
       // Only the speaker moves; the rest stand and breathe (a paused clip), so the eye goes to whoever is talking.
       const width_ = stage.drawPerson(person, place, clip, { at, speaking: Boolean(speaking) });
       drawnPeople.push({ id: place.id, clip: clip.id, x: Math.round(place.x), y: Math.round(place.y), h: Math.round(place.h), drawn: width_ > 0 });

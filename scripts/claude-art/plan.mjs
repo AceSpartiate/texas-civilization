@@ -112,6 +112,7 @@ const R = {
   starts: 'Request 2026-09-29 — the family\'s start: Tejano and free Black families, and the people of the road east',
   homecoming: 'Request 2026-09-29 — the homecoming\'s scenes',
   riderScenes: 'Request 2026-10-05 — rider scenes\' backdrops',
+  womanCourier: 'Request 2026-12-31 — a woman courier getting down and up',
   armies: 'Claude-drawn stand-ins (replace with Astra\'s)',
 };
 
@@ -404,6 +405,9 @@ export const ITEMS = [
     frames: '1', size: SCENE, standIn: 'the map\'s ground at the family\'s land laid back, graded dark, with the house as it stands (or the tent and fire) and the field', kind: 'code', plugs: '`drawBackdrop` and `piecesOf` in `public/rider-scene.js`', status: 'skipped: delivered 2026-10-26 by the local pipeline (klein 4B, batch 1): `scene-yard-night`, the house and field of the family still set on it' },
   { id: 'E44', area: 'E', priority: 2, request: R.riderScenes, item: 'item 7', deliver: '`scene-alamo-plaza` (inside the Alamo\'s walls: the plaza, the long barrack, the church front beyond, men on the walls)', names: ['scene-alamo-*'],
     frames: '1', size: SCENE, standIn: 'the map\'s ground laid back with `alamo-wall-corner` and `church-generic` set behind; Travis\'s runner the `courier-march` walk and a grown man of the cast standing', kind: 'code', plugs: '`piecesOf` and `drawRider` in `public/rider-scene.js`', status: 'skipped: delivered 2026-10-26 by the local pipeline (klein 4B, batch 1): `scene-alamo-plaza`, painted empty (owner, 2026-10-25: the page draws the men)' },
+
+  { id: 'A60', area: 'A', priority: 3, request: R.womanCourier, item: '', deliver: '`courier-woman-dismount`, `courier-woman-remount`, `courier-woman-onfoot-speak`, `courier-woman-onfoot-listen`: a woman who carries word getting down from the chestnut horse, talking beside it and getting up, to the contract of `courier-dismount`', names: ['courier-woman-*'],
+    frames: 'as `courier-dismount`', size: 'the courier sheet\'s own scale', standIn: 'Astra\'s family figure in her own clothes, seated on the horse drawn apart, slid from the saddle to the ground and walked to her place; she nods as she talks', kind: 'code', plugs: '`gettingDown` in `public/riders.js`, `drawWoman` in `public/rider-scene.js`', status: 'open', phrases: ['a woman courier getting down and up'] },
 
   // ---------------------------------------------------------------- F: terrain, trees, the norther, fields, icons, marks and effects
   { id: 'F1', area: 'F', priority: 1, request: R.portraits, item: '', deliver: '`portrait-rust`, `-teal`, `-elder`, `-blue`, `-rust-woman`, `-indigo`, `-ochre`, `-blue-girl`, `-girl`, `-boy`, `-smallchild`, `-infant`', names: ['portrait-*'],

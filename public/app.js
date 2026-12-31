@@ -52,6 +52,7 @@ import { bindEnding, renderEnding, setEndingReader } from '/ending.js';
 import { bindFlashback, renderFlashback } from '/flashback.js';
 import { createCourtship } from '/courtship.js';
 import { createRiderScene } from '/rider-scene.js';
+import { riderLook, riderParts } from '/riders.js';
 import { createRoadScene } from '/road-scene.js';
 import { hostTitle, turnToMap } from '/host-title.js';
 import { mountTeaching } from '/teaching.js';
@@ -1667,7 +1668,14 @@ function drawFigure(ctx, entity, x, y, size, height, seat, alpha, marks) {
   const gait = (entity.travel && !entity.travel.halted && !entity.facing && !entity.amb || entity.stepping || entity.strolling) && marks.ground && marks.scale > 0
     ? { id: entity.id, at: marks.ground, bodyMiles: height * (onFoot ? figureScale(entity) : 1) / marks.scale, stride: onFoot ? STRIDE.foot : STRIDE.hoof }
     : null;
+  const look = entity.carrier ? riderLook(entity.name) : null;
   if (seat) drawSeated(ctx, x, y, size, entity, seat, marks.entities || [], flip, gait);
+  else if (look) {
+    // A woman who carries word, in the saddle whether she rides or has reined in (public/riders.js); the men are the painted courier.
+    const dir = entity.facing || travelDirection(entity) || 'e', moving = Boolean(entity.travel) && !entity.travel.halted && !entity.facing;
+    for (const part of riderParts(look, { dir, moving })) animated(ctx, part.clip, x, y + part.dy * size, part.height * size, entity.id, {
+      flip: part.flip, appearance: part.appearance, ...(part.part === 'horse' ? { gait: moving ? gait : undefined, paused: part.still } : {}) });
+  }
   else if (entity.kind === 'person') {
     const carrying=!marks.observed && carryingInfantClip(entity,marks.entities||[]);
     if (!carrying || !animated(ctx,carrying.id,x,y,size*figureScale(entity),entity.id,{paused:carrying.frozen,flip:carrying.upright?false:flip,gait,appearance:entity.appearance}))
@@ -9565,7 +9573,7 @@ function renderEncounter(world) {
       : encounter.reason === 'unanswered' ? `Nobody answered ${encounter.carrierName} in time, and the question lapsed: ${name} stays at their post, and he has gone back to Colonel Travis.` : `${name} gave ${encounter.carrierName} an answer, and he has gone back to Colonel Travis.`
     : live
       // What waits behind him, as a count and nothing more (sim/encounters.mjs `encounterProjection`).
-      ? `${encounter.waiting ? `${encounter.waiting.words} ` : ''}Ask what you like, then press Done. Nothing said is lost when he rides on.`
+      ? `${encounter.waiting ? `${encounter.waiting.words} ` : ''}Ask what you like, then press Done. Nothing said is lost when the rider goes on.`
       : encounter.reason === 'unanswered' ? `${encounter.carrierName} would wait no longer and rode on.`
         : encounter.reason === 'parted' ? `${name} and ${encounter.carrierName} were separated.`
           : `${name} let ${encounter.carrierName} ride on.`;

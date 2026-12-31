@@ -8,13 +8,13 @@ Owner, 2026-09-28: *"Astra wrote this so that you can help make art. make all of
 
 | Area | Items to make | Priority 1 | With a Claude stand-in | Skipped |
 | --- | ---: | ---: | ---: | ---: |
-| A — People at work and ambient poses | 32 | 7 | 17 | 1 |
+| A — People at work and ambient poses | 33 | 7 | 17 | 1 |
 | B — Children, babies and sickness | 15 | 5 | 7 | 7 |
 | C — Soldiers, battles and famous people | 12 | 1 | 7 | 13 |
 | D — Riders, horses, wagons, carreta, ferry, steamboat | 25 | 2 | 9 | 6 |
 | E — Buildings, houses, towns, Béxar, the Alamo, interiors | 9 | 1 | 7 | 20 |
 | F — Terrain, trees, the norther, fields, icons, marks and effects | 10 | 0 | 7 | 30 |
-| **Total** | **103** | **16** | **54** | **77** |
+| **Total** | **104** | **16** | **54** | **77** |
 
 ## How a builder works
 
@@ -33,7 +33,7 @@ Owner, 2026-09-28: *"Astra wrote this so that you can help make art. make all of
 
 ## A — People at work and ambient poses
 
-Scope: the eight grown cast figures' action poses at home and in town, ambient life, the Gonzales town scenes, layered people; the wood pile. 32 to make, 1 skipped.
+Scope: the eight grown cast figures' action poses at home and in town, ambient life, the Gonzales town scenes, layered people; the wood pile. 33 to make, 1 skipped.
 
 - [ ] **A1** (priority 1) — [Request 2026-09-28 — people at work](ART_REQUESTS.md#request-2026-09-28--people-at-work), item 1 — **Claude stand-in held back: Astra has drawn the subject** (rust, teal, elder, blue, rust-woman, indigo, ochre, blue-girl), so the page draws hers (`rust-chop`, `teal-chop`, `elder-chop`, `blue-chop`, `rust-woman-chop`, `indigo-chop`, `ochre-chop`, `blue-girl-chop`)
   - **Deliver:** `<cast>-chop` (felling with an axe) for each of the eight: `<figure>-chop-1`..`-4`, clip `<figure>-chop`, the axe landing on frame 3
@@ -197,6 +197,11 @@ Scope: the eight grown cast figures' action poses at home and in town, ambient l
   - **Frames:** 2 frames each, east. **Size:** People contract (request 2026-09-12): the figure's own logical height and foot baseline, east-facing and mirrored for west; Claude: `personFrame`, 400×400 cell, logical height 300, ground at y 372
   - **Plugs into:** `STROKES.fire` and `WORK['keep-house']` in `public/work-art.js`
   - **Stands in now:** the tending of a fire (`-tend-fire`, Claude-drawn) or the nursing pose (`-care`) with smoke (Astra's library art reused)
+- [ ] **A60** (priority 3) — [Request 2026-12-31 — a woman courier getting down and up](ART_REQUESTS.md#request-2026-12-31--a-woman-courier-getting-down-and-up)
+  - **Deliver:** `courier-woman-dismount`, `courier-woman-remount`, `courier-woman-onfoot-speak`, `courier-woman-onfoot-listen`: a woman who carries word getting down from the chestnut horse, talking beside it and getting up, to the contract of `courier-dismount`
+  - **Frames:** as `courier-dismount`. **Size:** the courier sheet's own scale
+  - **Plugs into:** `gettingDown` in `public/riders.js`, `drawWoman` in `public/rider-scene.js`
+  - **Stands in now:** Astra's family figure in her own clothes, seated on the horse drawn apart, slid from the saddle to the ground and walked to her place; she nods as she talks (drawn in code (canvas or CSS))
 
 Skipped:
 - ~~A2~~ [Request 2026-09-28 — people at work](ART_REQUESTS.md#request-2026-09-28--people-at-work) — skipped: delivered 2026-10-26 by the local pipeline (klein 4B, batch 2): one pile of forty edited down to thirty, twenty and ten; the drawn pile Claude made is retired

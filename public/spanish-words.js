@@ -233,7 +233,7 @@ export const SPANISH_LINES = Object.freeze({
   'Your family can choose how to respond. If nobody answers within a few minutes, the call lapses and nobody from the family turns out. The minutes do not run while the class is paused.':
     'Tu familia puede elegir qué hacer. Si nadie responde en unos minutos, se acaba el plazo y nadie de la familia va. El tiempo no corre cuando la clase está en pausa.',
   'Send the horse': 'Mandar el caballo', 'Buy powder and lead': 'Comprar pólvora y plomo', 'Sell him corn': 'Venderle maíz', 'Send him on': 'Dejarlo seguir', 'The family buys and sells nothing.': 'La familia no compra ni vende nada.',
-  'Ask what you like, then press Done. Nothing said is lost when he rides on.': 'Pregunta lo que quieras y luego presiona Done (listo). No se pierde nada de lo que dijo.',
+  'Ask what you like, then press Done. Nothing said is lost when the rider goes on.': 'Pregunta lo que quieras y luego presiona Done (listo). No se pierde nada de lo que dijo.',
   'Someone in your family died.': 'Murió alguien de tu familia.', 'Got it': 'Entendido', 'Tips you have seen': 'Consejos que ya viste',
 
   // ---- joining

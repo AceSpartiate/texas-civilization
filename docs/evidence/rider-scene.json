@@ -1,8 +1,8 @@
 {
   "proved": "2026-10-05",
   "pass": [
-    "the rider rides into the family's own yard (riding-in, mounted-courier-e); the ground is the map's at the family's land",
-    "\"At home · Afternoon\": 8 of the family in their own looks (ochre-idle-e, father-straw-idle-e, rust-woman-idle-e, teal-idle-e, ochre-idle-e, youth-boy-idle-e, youth-boy-idle-e, youth-girl-idle-e), the tent, campfire behind them, the rider by his horse",
+    "the rider rides into the family's own yard (riding-in, mother-braid-rig-saddle-e); the ground is the map's at the family's land",
+    "\"At home · Afternoon\": 8 of the family in their own looks (ochre-idle-e, father-straw-rig-idle-e, rust-woman-rig-idle-e, teal-idle-e, ochre-idle-e, youth-boy-idle-e, youth-boy-idle-e, youth-girl-idle-e), the tent, campfire behind them, the rider by his horse",
     "Moses asks \"How many of them are there?\", and the rider answers; the family's record keeps it",
     "Done: he gets up and rides on, \"Thank you for stopping. / Good day to you. / Back to work, all of you. Worry never hoed a row.\", and the scene goes",
     "\"Gonzales · Midday\": the painted street (scene-street-gonzales), the family's 1 and the town's 3 (Rafael Cantú, Tobias Rhine, Josiah Pike)",
@@ -72,7 +72,7 @@
         {
           "id": "hh-1-parent-1",
           "role": "family",
-          "clip": "father-straw-idle-e",
+          "clip": "father-straw-rig-idle-e",
           "x": 613,
           "y": 430,
           "h": 184,
@@ -81,7 +81,7 @@
         {
           "id": "hh-1-parent-2",
           "role": "family",
-          "clip": "rust-woman-idle-e",
+          "clip": "rust-woman-rig-idle-e",
           "x": 525,
           "y": 430,
           "h": 184,
@@ -139,8 +139,8 @@
       ],
       "rider": {
         "state": "speaking",
-        "sprite": "courier-onfoot-3",
-        "x": 867,
+        "sprite": "mother-braid-rig-idle-w",
+        "x": 849,
         "y": 430
       },
       "place": "At home · Afternoon",
@@ -186,7 +186,7 @@
         {
           "id": "town-wheelwright-gonzales",
           "role": "town",
-          "clip": "ochre-speak",
+          "clip": "ochre-idle-w",
           "x": 1010,
           "y": 408,
           "h": 162,
@@ -213,7 +213,7 @@
         {
           "id": "hh-1-parent-1",
           "role": "listener",
-          "clip": "father-straw-idle-e",
+          "clip": "father-straw-rig-idle-e",
           "x": 569,
           "y": 430,
           "h": 184,
