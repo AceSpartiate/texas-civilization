@@ -201,6 +201,8 @@ test('the page says what the server says: the switch\'s words, the row\'s line, 
   assert.match(autoLabel(seen, true), /Auto: bring in the crop\. The field is not ready\./);
   assert.match(autoLabel(seen, true), /take the choices back/);
   // The work list: a refused harvest is offered to press, with the server's words, for somebody on auto and nobody else.
+  // With a crop in the ground, so there is a harvest to wait for (a bare field offers none: the test at the foot).
+  world.households['hh-1'].field.state = 'planted';
   const work = view(world).work;
   const theirs = work[elena.id].find(entry => entry.id === 'harvest-field'), rosas = work['hh-1-rosa'].find(entry => entry.id === 'harvest-field');
   assert.equal(theirs.waits, WAITS);
@@ -209,7 +211,8 @@ test('the page says what the server says: the switch\'s words, the row\'s line, 
   const harvest = icons.find(icon => icon.key === 'harvest-field');
   assert.equal(harvest.can, true, 'on auto, the refused harvest cannot be pressed');
   assert.equal(harvest.waits, true);
-  assert.equal(harvest.note, `The field is not ready. ${WAITS}`);
+  assert.match(harvest.note, /^The corn is not ready/);
+  assert.ok(harvest.note.endsWith(WAITS));
   const rosa = panelActions({ entity: shown(world, 'hh-1-rosa'), offered: work['hh-1-rosa'], settable: true }).find(icon => icon.key === 'harvest-field');
   assert.equal(rosa.can, false, 'by hand, the refused harvest can be pressed');
 });
@@ -236,4 +239,16 @@ test('a class saved before opens as it was: a person on auto with a remembered h
     stepWorld(opened);
     assert.equal(him.chore?.id, 'hunt-timber', 'the old save\'s hunt was not taken up again');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('over a bare field, somebody on auto is offered the planting to wait for and not a harvest there is none of', () => {
+  const world = running('auto-bare'), household = world.households['hh-1'];
+  autoOn(world, 'hh-1-elena');
+  household.field = { ...household.field, state: 'planted' };
+  const listed = () => Object.fromEntries(view(world).work['hh-1-elena'].map(entry => [entry.id, entry]));
+  assert.equal(listed()['harvest-field'].waits, WAITS, 'a growing crop cannot be waited for');
+  household.field = { ...household.field, state: 'bare' };
+  const bare = listed();
+  assert.ok(!bare['harvest-field'].can && !bare['harvest-field'].waits, 'a bare field offers its crop');
+  assert.ok(bare['plant-field'].can || bare['plant-field'].waits, 'a bare field does not offer the planting');
 });

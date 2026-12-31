@@ -140,6 +140,7 @@ const files = new Map([
   ['/class-report.css', ['../public/class-report.css', 'text/css']],
   ['/class-report.js', ['../public/class-report.js', 'text/javascript']],
   ['/sim/how-we-got-here.mjs', ['../sim/how-we-got-here.mjs', 'text/javascript']],
+  ['/sim/what-came-next.mjs', ['../sim/what-came-next.mjs', 'text/javascript']],
   ['/sim/documents.mjs', ['../sim/documents.mjs', 'text/javascript']],
   ['/sim/glossary.mjs', ['../sim/glossary.mjs', 'text/javascript']],
   ['/appearance.js', ['../public/appearance.js', 'text/javascript']],

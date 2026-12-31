@@ -1566,7 +1566,7 @@ export function projectWorld(world, householdId, role, { includeMap = true, copy
   // How many logs lie out is asked of every person's work list; counted once for the family here.
   const logsOut = household ? logsLeftOut(world, household) : 0;
   // Somebody on auto may also be given refused work that repeats, to wait for (sim/auto.mjs `waitingWork`, owner 2026-09-25).
-  const work = household ? Object.fromEntries(household.members.map(id => [id, waitingWork(world.entities[id], choresFor(world, household, world.entities[id], logsOut))])) : {};
+  const work = household ? Object.fromEntries(household.members.map(id => [id, waitingWork(world.entities[id], choresFor(world, household, world.entities[id], logsOut), household)])) : {};
   // What the family is short of for the work refused for want of a thing it could get (sim/wants.mjs, owner 2026-09-30, "Every
   // gettable lack"): lifted off every entry onto the household once, and only while it is short of something.
   const wants = household ? liftWants(world, household, work) : null;

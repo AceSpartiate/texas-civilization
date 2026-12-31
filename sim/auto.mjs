@@ -50,7 +50,7 @@ import { CHORES, beginChore, choreAvailability, choresFor, homeWork, quickestFor
 import { customKeepers, customOf } from './custom.mjs';
 import { sexOf } from './family.mjs';
 import { roadAutoOff, withFamilyOnRoad } from './auto-road.mjs';
-import { barePlots, plotsOf, ripePlots } from './fields.mjs';
+import { barePlots, plotsOf, ripePlots, sownPlots } from './fields.mjs';
 import { houseWaitsForLogs } from './houses.mjs';
 import { plotWorkRefusal } from './survey.mjs';
 import { beastsOf, kept } from './beasts.mjs';
@@ -230,9 +230,13 @@ export function giveJob(world, household, entity, choreId, deps) {
 
 /** What the page is told it may press for somebody on auto: refused work that repeats can still be given, to wait for (above). */
 export const WAITS = 'On auto, this is remembered and done when it can be; until then they work about the place.';
-export function waitingWork(person, entries = []) {
+/** Nothing sown anywhere: there is no crop to wait for, and planting, the same task on auto (`fieldTask`), is what the field wants. */
+const nothingSown = household => Boolean(household) && !sownPlots(household).length;
+export function waitingWork(person, entries = [], household = null) {
   if (!person?.auto || GONE.includes(person.health?.condition)) return entries;
-  return entries.map(entry => (entry.can || !REPEATED.includes(entry.id) || ON_MAP.includes(entry.id)) ? entry : { ...entry, waits: WAITS });
+  // "Bring in the crop" stood first on the bar over a bare field, where "Plant the field" belonged (seen in play, 2026-12-31).
+  const bare = nothingSown(household);
+  return entries.map(entry => (entry.can || !REPEATED.includes(entry.id) || ON_MAP.includes(entry.id) || (bare && entry.id === 'harvest-field')) ? entry : { ...entry, waits: WAITS });
 }
 
 /**
