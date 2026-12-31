@@ -86,6 +86,8 @@
     "test:surprise-reveal": "node scripts/surprise-reveal-browser-proof.mjs",
     "test:surprise-injections": "node scripts/surprise-injections.mjs",
     "test:scrape": "node scripts/scrape-browser-proof.mjs",
+    "test:clear-screen": "node scripts/clear-screen-browser-proof.mjs",
+    "test:clear-screen-injections": "node scripts/clear-screen-injections.mjs",
     "test:leaving": "node scripts/leaving-browser-proof.mjs",
     "test:leaving-injections": "node scripts/leaving-injections.mjs",
     "test:neighbours": "node scripts/neighbours-browser-proof.mjs",

@@ -15,7 +15,7 @@ import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { meetFamily } from './support/meet-family.mjs';
 // docs/FAMILY_PANEL.md §12 (owner, 2026-09-21): a person's work is on the screen only while they are the family's main
 // person, so this proof chooses them first, as a student does.
-import { asMain } from './support/main-person.mjs';
+import { asMain, starInSight } from './support/main-person.mjs';
 
 import { openMore, openMoreEverywhere } from './support/short-bar.mjs';
 const require = createRequire(import.meta.url);
@@ -266,6 +266,7 @@ try {
   await page.waitForTimeout(800);
   page.off('request', capture);
   assert.deepEqual(sent.map(command => command.action), [], `pressing the main person's own portrait sent ${sent.map(command => command.action).join(', ')}`);
+  await starInSight(page, worker);
   await page.locator(`.panel-focus[data-focus="${worker}"]`).click();
   await page.waitForFunction(id => (window.__snapshot.world.household.mainId || window.__snapshot.world.household.principalId) === id, worker, { timeout: 10000 });
   const portraitSays = await page.locator(`.panel-portrait[data-portrait="${otherAdult}"]`).getAttribute('aria-label');
@@ -276,7 +277,8 @@ try {
   let refusal = null;
   if (young) {
     await page.evaluate(() => { document.querySelector('#error').textContent = ''; });
-    await page.locator(`.panel-focus[data-focus="${young}"]`).click();
+    await starInSight(page, young);
+  await page.locator(`.panel-focus[data-focus="${young}"]`).click();
     await page.waitForFunction(() => (document.querySelector('#error')?.textContent || '').trim(), null, { timeout: 10000 });
     const starSaid = (await page.locator('#error').textContent()).trim();
     await page.evaluate(() => { document.querySelector('#error').textContent = ''; });

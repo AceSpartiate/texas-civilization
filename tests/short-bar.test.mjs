@@ -25,11 +25,21 @@ test('the owner\'s works and the like wait behind "More"; the field\'s job now, 
     icon('make-carreta', { can: false, goal: true }), icon('milk-cow'), icon('keep-house'), icon('work-garden'), icon('wash-clothes'),
     icon('travel-gonzales'), icon('visit'), icon('work'), icon('rest')];
   const { shown, more } = shortBar(bar);
-  assert.deepEqual(keys(shown), ['plant-field', 'visit-shop', 'fell-trees', 'hunt-land', 'take-small-game', 'work-garden', 'travel-gonzales', 'rest']);
+  // Six at most (2026-12-30): with the town to trade in on the bar, travelling there gives way, and then the garden.
+  assert.deepEqual(keys(shown), ['plant-field', 'visit-shop', 'fell-trees', 'hunt-land', 'take-small-game', 'rest']);
   for (const key of ['butcher-beef', 'butcher-hog', 'make-carreta', 'make-furniture', 'look-to-stock', 'wash-clothes']) assert.ok(keys(more).includes(key), `${key}, which the owner named, is on the short bar`);
   assert.equal(shown.length + more.length, bar.length, 'a work went missing from both');
   // The bar's own order, on both sides.
   assert.deepEqual(keys(more), keys(bar).filter(key => keys(more).includes(key)));
+});
+
+test('six works at most stand on the bar, and never at the cost of one the person is at, that is named, or that glows', () => {
+  const bar = ['plant-field', 'fell-trees', 'hunt-land', 'hunt-timber', 'take-small-game', 'work-garden', 'visit-shop', 'travel-gonzales', 'travel-bexar', 'rest'].map(key => icon(key));
+  assert.deepEqual(keys(shortBar(bar).shown), ['plant-field', 'fell-trees', 'hunt-land', 'hunt-timber', 'visit-shop', 'rest']);
+  // No town to trade in from here: the road stays, and the garden goes first.
+  assert.deepEqual(keys(shortBar(bar.filter(one => one.key !== 'visit-shop')).shown).includes('travel-gonzales'), true);
+  const all = shortBar(bar, { named: new Set(keys(bar)) });
+  assert.equal(all.shown.length, bar.length, 'a work named on the screen was put behind "More" to make six');
 });
 
 test('the field\'s job now is the one that matters first: a ripe crop, then bare ground, then staked ground, then new ground', () => {

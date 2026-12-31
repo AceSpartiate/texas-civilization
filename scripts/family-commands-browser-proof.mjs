@@ -28,6 +28,7 @@ import { createClassroom } from '../server/app.mjs';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction, projectWorld, stepWorld } from '../sim/world.mjs';
 import { pickSite } from '../sim/neighbours.mjs';
+import { starInSight } from './support/main-person.mjs';
 import { meetFamily } from './support/meet-family.mjs';
 import { rowsFit } from './support/row-fit.mjs';
 // docs/FAMILY_PANEL.md §12 (owner, 2026-09-21): a person's work is on the screen only while they are the family's main
@@ -537,6 +538,7 @@ try {
   assert.ok(principalJourneys.length, `the principal is on the road, so no journey is open to test (${JSON.stringify(world().entities[principalId].location)})`);
   const principalBar = await page.evaluate(id => [...document.querySelectorAll(`.panel-row[data-entity-id="${id}"] .panel-icon`)].map(icon => icon.dataset.key), principalId);
   assert.ok(principalJourneys.every(key => principalBar.includes(key)), `the principal, main until somebody is chosen, lacks the journeys open to him (${principalJourneys}): ${principalBar}`);
+  await starInSight(page, mother);
   await page.locator(`.panel-row[data-entity-id="${mother}"] .panel-focus`).click();
   // The bar moves at the press (a choice is the page's own since 2026-09-28, design audit B11); the gold edge of the main person
   // moves only when the server's snapshot says so, which is what is waited for.
@@ -580,6 +582,7 @@ try {
   // Away and back: the star on the main person returns the camera to them.
   await page.locator('#map-nav [data-view=gonzales]').click();
   await page.waitForTimeout(300);
+  await starInSight(page, mother);
   await page.locator(`.panel-row[data-entity-id="${mother}"] .panel-focus`).click();
   await page.waitForFunction(() => document.querySelector('#map-nav [data-view=follow]')?.textContent.startsWith('Watching'));
   await page.waitForTimeout(400);

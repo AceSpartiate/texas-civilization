@@ -2366,3 +2366,25 @@ not be enough."* The rule and its measure are docs/HUNGER.md §12.
 - **The journal without the day's round.** The server no longer sends a family its lines of importance 1 (sim/world.mjs `projectWorld`):
   about forty a day of setting out, helping and finishing pushed out the sale and the sickness. A line said again is listed once, with
   how often (`storyLines`). The family's whole story is kept, and the ending still reads it.
+
+## Amendment, 2026-12-30 — clear space on a small screen (the study's fifth suggestion; owner: "I like all eight of your suggestions")
+
+At 1366x633, a Chromebook's page, a family of eight showed three faces with 200 px of map empty under them, and a card or a list of jobs stood over the rest.
+
+- **The whole family is in sight.** The column stops above the ability bar only where the bar stands *across* it (`columnRoom`); beside a bar in the middle of the
+  screen it runs down to the foot. This gives way on the 2026-09-21 rule ("the left column stops above the ability bar") only where the two do not meet. A bar that grows
+  wide - "More" opened - is stopped above, in the same frame. While the bar steps aside it is remembered where it stood.
+- **Two to a line** (`#family-panel[data-faces=true]`). When the rows still do not all fit with the auto sentences gone, everybody but the person chosen is a face with
+  a name and the auto switch, two to a line; a baby keeps its one word. Choosing somebody gives them their whole row. Eleven fit at 1024x600, twenty at 1366x768. Making
+  somebody else the main person there takes their face first, then the star.
+- **Six works, then "More"** (`SHOWN_AT_MOST`). What a person is at, what glows and what is named on the screen is never moved to make six. Travelling to a town
+  gives way first where going there to trade is on the bar, then the garden and small game, then the last on the bar.
+- **The house's and the field's cards** run down past the bar where they stand clear of it, so five houses can be read without scrolling, and go to the right, under
+  First days, where the open names leave no room before the middle of the map (they were 94 px wide at 1024x600).
+- **The rider's news stays.** His first words are pinned over the scene once the talk has gone on past them (`#encounter-news`; docs/HOST_PAGE.md is not touched).
+- **People stand out.** A soft pale light stands behind the student's own people on the map (`standOut`, public/app.js), one for a crowd standing together.
+- **Words only over somebody there.** A bubble whose speaker is off the picture is not drawn (it stood at the top of the screen over nobody), and two children
+  talking at once never say the same thing (`talkLines`).
+
+Checks: `npm run test:clear-screen` (three sizes, names shown and hidden), `tests/clear-screen.test.mjs`, `tests/family-column.test.mjs`, `tests/short-bar.test.mjs`,
+`npm run test:clear-screen-injections`. On this computer only; a real Chromebook has not been tried.

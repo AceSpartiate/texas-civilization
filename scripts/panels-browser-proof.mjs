@@ -11,6 +11,7 @@
 // fault this whole file exists to stop repeating.
 //
 // Same computer only: headless Chrome at the supported desktop sizes, 1366x768 and 1024x768. Run: npm run test:panels
+import { starInSight } from './support/main-person.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -220,7 +221,7 @@ async function measureTheColumn(browser) {
         const middle = inView ? document.elementFromPoint(face.left + face.width / 2, (from + to) / 2) : null;
         const visibleBottom = Math.min(whole.bottom, box.bottom);
         return { id: row.dataset.entityId, inView, onTop: Boolean(middle && row.contains(middle)), by: middle && !row.contains(middle) ? `${middle.tagName}#${middle.id}.${middle.className}` : null,
-          whole: plain(whole), underBar: Boolean(bar && bar.width && inView && across(whole, { left: 0, right: innerWidth }) && visibleBottom > bar.top),
+          whole: plain(whole), underBar: Boolean(bar && bar.width && inView && across(whole, bar) && visibleBottom > bar.top),
           offScreen: inView && (visibleBottom > innerHeight || whole.left < 0) };
       });
       // The main person's row. Since the design audit's B11 (2026-09-28) the bar is the row whose portrait was chosen
@@ -236,21 +237,22 @@ async function measureTheColumn(browser) {
         viewport: { width: innerWidth, height: innerHeight }, column: plain(box), bar: bar && bar.width ? { ...plain(bar), rows: Math.round((bar.height - 16 + 4) / 74) } : null,
         tools: plain(tools), toolsAcross: Boolean(tools && across(tools, box)), room: getComputedStyle(document.querySelector('#hud-left')).bottom,
         scrolls: panel.scrollHeight > panel.clientHeight + 1, scrollTop: Math.round(panel.scrollTop), scrollHeight: panel.scrollHeight, clientHeight: panel.clientHeight,
-        tight: panel.dataset.tight === 'true', faces, switches,
+        tight: panel.dataset.tight === 'true', twoToALine: panel.dataset.faces === 'true', faces, switches,
         main: main ? { id: main.dataset.entityId, inside: mainBox.top >= box.top - 1 && mainBox.bottom <= box.bottom + 1 } : null,
       };
     });
     /** The rules, for one reading. */
     const hold = (at, seen) => {
       assert.ok(seen.bar, `${at}: no ability bar on the screen, so nothing was measured against it`);
-      assert.ok(seen.column.bottom <= seen.bar.top, `${at}: the column ends at ${seen.column.bottom}px, under the bar's top at ${seen.bar.top}px`);
+      // Above the bar only where the bar stands across the column; beside a narrow one the family runs down (2026-12-30).
+      if (seen.bar.left < seen.column.right && seen.bar.right > seen.column.left) assert.ok(seen.column.bottom <= seen.bar.top, `${at}: the column ends at ${seen.column.bottom}px, under the bar's top at ${seen.bar.top}px`);
       assert.ok(seen.column.bottom <= seen.viewport.height, `${at}: the column runs off the screen to ${seen.column.bottom}px`);
       if (seen.toolsAcross) assert.ok(seen.column.bottom <= seen.tools.top, `${at}: the column ends under the Journal and Land buttons (${seen.tools.top}px)`);
       const shown = seen.faces.filter(face => face.inView);
       assert.ok(shown.length >= 3, `${at}: only ${shown.length} rows are in the column's view`);
       const wrong = shown.filter(face => face.underBar || face.offScreen || !face.onTop);
       assert.deepEqual(wrong, [], `${at}: rows under the bar, off the screen or covered: ${JSON.stringify(wrong)}`);
-      assert.ok(seen.scrolls, `${at}: twenty rows fit without scrolling, which this proof does not believe`);
+      assert.ok(seen.scrolls || seen.twoToALine, `${at}: twenty rows fit without scrolling, which this proof does not believe`);
       assert.ok(seen.main?.inside, `${at}: the main person's row is not in the column's view: ${JSON.stringify(seen.main)}`);
       // The two on auto keep their word and their green glow, whether or not the sentence is on the row.
       assert.equal(seen.switches.length, 2, `${at}: ${seen.switches.length} rows are on auto, not 2`);
@@ -275,7 +277,7 @@ async function measureTheColumn(browser) {
       const bar = document.querySelector('.panel-row[data-focused=true] .panel-icons')?.getBoundingClientRect();
       const top = document.elementFromPoint(face.left + face.width / 2, face.top + face.height / 2);
       return { inside: face.top >= box.top - 1 && face.bottom <= box.bottom + 1 && face.bottom <= innerHeight, onTop: Boolean(top && last.contains(top)),
-        aboveBar: !bar?.width || last.getBoundingClientRect().bottom <= bar.top, scrollTop: Math.round(panel.scrollTop), by: top && !last.contains(top) ? `${top.tagName}#${top.id}.${top.className}` : null };
+        aboveBar: !bar?.width || last.getBoundingClientRect().right <= bar.left || last.getBoundingClientRect().left >= bar.right || last.getBoundingClientRect().bottom <= bar.top, scrollTop: Math.round(panel.scrollTop), by: top && !last.contains(top) ? `${top.tagName}#${top.id}.${top.className}` : null };
     });
     /** The last grown row made the main person with the list scrolled to its top, as the star does: brought into view. */
     const chooseLater = async () => {
@@ -297,6 +299,7 @@ async function measureTheColumn(browser) {
     const father = await page.evaluate(() => document.querySelector('#family-rows .panel-row').dataset.entityId);
     const toFather = async () => {
       await page.evaluate(() => { document.querySelector('#family-panel').scrollTop = 0; });
+      await starInSight(page, father);
       await page.locator(`.panel-focus[data-focus="${father}"]`).click();
       await page.waitForFunction(id => document.querySelector(`.panel-row[data-entity-id="${id}"]`)?.dataset.focused === 'true', father, { timeout: 15000 });
       await close();

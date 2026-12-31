@@ -302,9 +302,13 @@ try {
     const state = household().field?.state;
     if ((measured.seedTrace ??= []).at(-1) !== household().resources.seed) measured.seedTrace.push(household().resources.seed);
     if (state && fieldStates.at(-1) !== state) fieldStates.push(state);
-    const shown = await page.evaluate(ids => ids.map(id => window.__familyPanel?.find(row => row.id === id)), [planterId, reaperId]);
-    if (shown[0]?.autoSays) said.planter.add(`${shown[0].autoWaiting ? 'waiting' : 'at it'}: ${shown[0].autoSays}`);
-    if (shown[1]?.autoSays) said.reaper.add(`${shown[1].autoWaiting ? 'waiting' : 'at it'}: ${shown[1].autoSays}`);
+    // Every line either row has shown since the last look, not only the one up now: "at it" can last a single tick, and a busy machine
+    // looked past it (2026-12-30).
+    const { shown, lines } = await page.evaluate(ids => {
+      if (!window.__autoLines) { window.__autoLines = ids.map(() => new Set()); const note = () => { ids.forEach((id, i) => { const row = window.__familyPanel?.find(one => one.id === id); if (row?.autoSays) window.__autoLines[i].add(`${row.autoWaiting ? 'waiting' : 'at it'}: ${row.autoSays}`); }); requestAnimationFrame(note); }; note(); }
+      return { shown: ids.map(id => window.__familyPanel?.find(row => row.id === id)), lines: window.__autoLines.map(set => [...set]) };
+    }, [planterId, reaperId]);
+    lines[0].forEach(line => said.planter.add(line)); lines[1].forEach(line => said.reaper.add(line));
     // Both on, and one of them waiting: the moment the screenshots are for.
     if (!glowSeen && shown.every(row => row?.auto) && shown.some(row => row?.autoWaiting) && state === 'planted') {
       glowSeen = { at: Math.round((Date.now() - seasonStarted) / 100) / 10, looks: await switchLooks(page), lines: shown.map(row => row.autoSays) };
@@ -331,7 +335,7 @@ try {
   // Since 2026-10-03 a woman on auto keeps house, washes and gardens while her task waits (owner, "a woman on auto at home keeps
   // house"; sim/auto.mjs `houseworkMeanwhile`), so her husband may bring the crop in while she is at the hearth: her row then says
   // the crop is hers once the work in hand is done.
-  assert.ok([...said.planter].some(line => /^at it: Auto: plant the field, over and over\./.test(line)) && [...said.reaper].some(line => /^at it: Auto: bring in the crop(, over and over\.|, once the work in hand is done\.)/.test(line)), `a row never said what auto was doing: ${[...said.reaper].join(' / ')}`);
+  assert.ok([...said.planter].some(line => /^at it: Auto: plant the field, over and over\./.test(line)) && [...said.reaper].some(line => /^at it: Auto: bring in the crop(, over and over\.|, once the work in hand is done\.)/.test(line)), `a row never said what auto was doing: ${[...said.planter].join(' / ')} // ${[...said.reaper].join(' / ')}`);
   ok('each row said what auto was doing and, while it waited, why, in the server\'s words');
   assert.ok(glowSeen, 'the two switches were never seen on together with one waiting');
   for (const looks of [glowSeen.looks1366, glowSeen.looks1024]) {

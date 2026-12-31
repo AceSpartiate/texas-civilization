@@ -1200,6 +1200,24 @@ function townGround(world, entity, camera, now, frozen) {
   window.__townWalkers?.push({ id: entity.id, stepping: one.moving ? one.dir : null, pose: posed?.pose || null, x: one.at.x, y: one.at.y });
   return { at: one.at, stepping: one.moving ? one.dir : null, pose: posed };
 }
+/**
+ * A soft pale light behind one of the student's own family, so a small figure stands clear of dark trees and grass (2026-12-30: in
+ * the study's pictures the horses were easier to find than the people). One picture made once and drawn scaled; nobody else has it.
+ * A family standing close together shares one light: each after the first has less, or theirs lies over the first like fog.
+ */
+let standOutLight = null;
+const standOutsDrawn = [];
+function standOut(ctx, x, y, height, alpha) {
+  if (!standOutLight) {
+    standOutLight = document.createElement('canvas'); standOutLight.width = standOutLight.height = 96;
+    const paint = standOutLight.getContext('2d'), light = paint.createRadialGradient(48, 48, 6, 48, 48, 48);
+    light.addColorStop(0, 'rgba(255,244,208,.62)'); light.addColorStop(.55, 'rgba(255,240,196,.34)'); light.addColorStop(1, 'rgba(255,238,190,0)');
+    paint.fillStyle = light; paint.fillRect(0, 0, 96, 96);
+  }
+  ctx.save(); ctx.globalAlpha *= alpha;
+  ctx.drawImage(standOutLight, x - height * .62, y - height * 1.12, height * 1.24, height * 1.3);
+  ctx.restore();
+}
 function drawEntity(ctx, entity, point, named, size = 20, marks = {}) {
   // One of the family who fell at the Alamo, which the student watched (docs/BATTLES.md §2b.1): drawn lying where he fell
   // while the fight is drawn, and not after it - he is not seen standing at his post again. The family is told nothing.
@@ -1287,6 +1305,10 @@ function drawEntity(ctx, entity, point, named, size = 20, marks = {}) {
     drawnAt.set(entity.id, { x, y: y - height * .45, size: height });
     if (marks.placed) townHeads.set(entity.id, { x, y: y - height, size: height });
     marks.point = point;
+    if (entity.kind === 'person' && entity.householdId === window.__snapshot?.world.householdId) {
+      const near = standOutsDrawn.filter(one => Math.abs(one.x - x) < height && Math.abs(one.y - y) < height).length;
+      if (near < 3) { standOut(ctx, x, y, height, figure / (1 + near * 1.5)); standOutsDrawn.push({ x, y, id: entity.id }); }
+    }
     drawFigure(ctx, entity, x, y, size, height, seat, figure, marks);
     // Clothes that want washing (owner, 2026-10-03; sim/housework.mjs `washShown`): flies about the head and a waft of stink.
     if (entity.dirty && entity.kind === 'person') drawFlies(ctx, entity.id, x, y - height, height);
@@ -4846,7 +4868,7 @@ function drawWorldNow(world) {
     if (world.role === 'host' || !['waiting', 'riding', 'fading'].includes(state)) { passGhosts.delete(id); continue; }
     if (!observed.some(one => one.id === id)) observed.push({ ...ghost, travel: null, facing: null, speaking: false, ghost: true });
   }
-  drawnAt.clear();
+  drawnAt.clear(); standOutsDrawn.length = 0;
   seatedDrawn.clear(); mulesDrawn.clear();
   // The family's people standing or walking on their own land this frame, for the trees drawn in front of them (`treesInFront`).
   const onLand = [];
@@ -5319,6 +5341,7 @@ function drawWorldNow(world) {
   window.__seatedDrawn = Object.fromEntries(seatedDrawn);
   window.__mulesDrawn = Object.fromEntries(mulesDrawn);
   keepRoadDrawn(world, camera);
+  window.__standOuts = standOutsDrawn.map(one => one.id);
   window.__drawnAt = Object.fromEntries([...drawnAt].map(([id, spot]) => [id, { x: spot.x, y: spot.y, size: spot.size }]));
   soundscape?.frame({ camera, canvas, world, battle: battleSeen, chase: chaseSeen, drawnAt });
   // Presentation evidence, same contract as __viewEntities: who was drawn because they
@@ -6617,7 +6640,7 @@ function renderFamilyPanel(world) {
  * - **The main person is scrolled into view** when they are chosen and whenever the room changes, and at no other time: a
  *   student scrolling down the list to find the youngest is not dragged back up every tick.
  */
-let columnFitQueued = false, barRoomWas = null, columnKey = null, roomKey = null, scrolledFor = null;
+let columnFitQueued = false, barRoomWas = null, barBoxWas = null, columnKey = null, roomKey = null, scrolledFor = null;
 /** The least a phone's column is given, in pixels: a portrait and a half, whatever the strip above it takes. */
 const PHONE_COLUMN_FLOOR = 76;
 function queueColumnFit() {
@@ -6639,7 +6662,7 @@ function fitColumn() {
   const phone = matchMedia('(max-width:760px)').matches;
   const barBox = $('.panel-row[data-focused=true] .panel-icons')?.getBoundingClientRect();
   let bar = barBox && barBox.width > 0 && barBox.height > 0 ? barBox : null;
-  if (bar) barRoomWas = stage.bottom - bar.top;
+  if (bar) { barRoomWas = stage.bottom - bar.top; barBoxWas = { up: barRoomWas, left: bar.left, right: bar.right, width: bar.width, height: bar.height }; }
   else if (barRoomWas !== null) bar = { top: stage.bottom - barRoomWas, left: stage.left, right: stage.right, width: stage.width, height: barRoomWas };
   // How far up from the foot of the screen the bar reaches, for the panels over the map that stop above it rather than run
   // down over its icons (`--bar-room`: the call's menu, the land choosers, packing the wagon; the overlap
@@ -6661,7 +6684,9 @@ function fitColumn() {
   // last 90 px, and the youngest of a large family could not be scrolled out from under it (the family-twenty proof,
   // 2026-09-30). Elsewhere the tip stands to the right of the column and `columnRoom` passes it by.
   const tip = phone && $('#tip') && !$('#tip').hidden ? $('#tip').getBoundingClientRect() : null;
-  const room = columnRoom({ height: stage.bottom, column: { left: box.left, right: box.right }, bar, others: [tools, tip].filter(Boolean) });
+  // While the bar steps aside it is remembered where it stood, not across the whole screen, so the column does not shorten for a meeting.
+  const columnBar = bar && barBoxWas ? { top: stage.bottom - barBoxWas.up, left: barBoxWas.left, right: barBoxWas.right, width: barBoxWas.width, height: barBoxWas.height } : bar;
+  const room = columnRoom({ height: stage.bottom, column: { left: box.left, right: box.right }, bar: columnBar, others: [tools, tip].filter(Boolean) });
   const roomText = `${room}px`;
   if (phone) {
     document.body.style.removeProperty('--column-room');
@@ -6681,7 +6706,11 @@ function fitColumn() {
     const kept = panel.scrollTop;
     setData(panel, 'tight', 'false');
     setData(panel, 'short', 'false');
+    setData(panel, 'faces', 'false');
     setData(panel, 'tight', String(panel.scrollHeight > panel.clientHeight + 1));
+    // Still too long: everybody but the person chosen is a face with a name, two to a line, so the whole family is in sight
+    // (2026-12-30; public/style.css `data-faces`). A phone keeps its own one line of faces.
+    if (!phone && panel.dataset.tight === 'true' && panel.scrollHeight > panel.clientHeight + 1) setData(panel, 'faces', 'true');
     // Shorter still: the story cards at the head of the column (the neighbours', the house's) taking half of it or more, they
     // fold to their icons and buttons (public/style.css `data-short`), so the rows keep room beneath them.
     const cardsTall = [...panel.querySelectorAll('#family-cards > .story-card:not([hidden])')].reduce((sum, card) => sum + card.getBoundingClientRect().height, 0);
@@ -6699,8 +6728,9 @@ function fitColumn() {
     const next = scrollToShow({ top, bottom: top + row.height }, { scrollTop: panel.scrollTop, clientHeight: panel.clientHeight });
     if (Math.abs(next - panel.scrollTop) >= 1) panel.scrollTop = next;
   }
+  if (document.body.dataset.placing === 'true') placeCards();
   placeMilitaryNotice();
-  window.__column = { room, tight: panel.dataset.tight === 'true', barTop: bar ? Math.round(bar.top) : null, bottom: Math.round(panel.getBoundingClientRect().bottom) };
+  window.__column = { room, tight: panel.dataset.tight === 'true', faces: panel.dataset.faces === 'true', barTop: bar ? Math.round(bar.top) : null, bottom: Math.round(panel.getBoundingClientRect().bottom) };
 }
 /**
  * The Host's live page (docs/HOST_PAGE.md, owner 2026-09-16): the class family by family in words, the Rumor Mill, and the
@@ -9396,6 +9426,11 @@ function renderEncounter(world) {
   })()] : []));
   clearTimeout(sayTimer);
   if (speakingNow) sayTimer = setTimeout(() => { if (window.__snapshot) renderEncounter(window.__snapshot.world); }, arrived ? Math.max(30, sayAt - now) : 200);
+  // What he came to say, kept in sight above the scene once the talk has gone on past it (2026-12-30: the news scrolled out of
+  // the strip while the student was asking about it). His own first words, nothing added.
+  const news = $('#encounter-news'), first = shown.find(line => line.speaker === 'rider');
+  news.hidden = !first || shown.indexOf(first) > shown.length - 3;
+  if (!news.hidden) { setText(news.firstElementChild, `${encounter.carrierName} said`); setText(news.lastElementChild, first.text); }
   // The latest words in view: the strip holds a few lines, and the newest is the one being said.
   said.scrollTop = said.scrollHeight;
   // Presentation evidence, same contract as `__viewEntities`: how much of the exchange is
@@ -10041,16 +10076,33 @@ function renderScreenMoments() {
   const placing = shown('#site-choose') || shown('#survey-choose');
   document.body.dataset.placing = String(placing);
   if (placing !== placingWas) { placingWas = placing; setPanelFolded(placing || filmingWas || panelFolded()); }
-  if (!placing) return;
+  if (placing) placeCards();
+}
+/** Where the house's and the field's cards stand: beside the family as it is drawn now, folded or not, and how far down. */
+function placeCards() {
   // The folded strip's corner, measured every draw because a row's height moves with the family. Measured from the Hide
   // names button and the faces rather than the column: the column is as wide as its widest status line, 248px at 1366,
   // and standing clear of that would push the panel halfway across the map for the sake of a date.
   const faces = ['#family-collapse', '#family-rows'].map(one => $(one)).filter(one => one && one.offsetParent).map(one => one.getBoundingClientRect()).filter(box => box.width > 1);
   const game = $('#game')?.getBoundingClientRect();
   if (!faces.length || !game) return;
-  document.body.style.setProperty('--place-left', `${Math.round(Math.max(...faces.map(box => box.right)) - game.left + 8)}px`);
-  const top = Math.min(...faces.map(box => box.top));
+  const left = Math.round(Math.max(...faces.map(box => box.right)) - game.left + 8);
+  // Beside the names, opened again on a narrow screen, there is no room for it before the middle of the map: it was 94 px wide at
+  // 1024x600. It stands down the right then, under the First days list (2026-12-30).
+  const right = innerWidth > 760 && game.width * .4 - left < 230;
+  setData(document.body, 'cardsRight', String(right));
+  document.body.style.setProperty('--place-left', `${left}px`);
+  const list = $('#first-days'), under = right && list && !list.hidden ? list.getBoundingClientRect().bottom + 8 : null;
+  const top = under > 0 ? under : Math.min(...faces.map(box => box.top));
   document.body.style.setProperty('--place-top', `${Math.round(top - game.top)}px`);
+  // Down past the bar where the card stands clear of it, and above it where it does not.
+  const cards = ['#site-choose', '#survey-choose'].map(selector => $(selector)).filter(one => one && !one.hidden).map(one => one.getBoundingClientRect());
+  const crosses = !barBoxWas || cards.some(card => card.right > barBoxWas.left - 6 && card.left < barBoxWas.right + 6);
+  // And above whatever of the row of buttons at the foot stands under it: at 1024x600 that row reaches left as far as the sound button.
+  const tools = [...document.querySelectorAll('#map-tools button')].map(one => one.getBoundingClientRect()).filter(box => box.width > 1 && cards.some(card => card.right > box.left - 4 && card.left < box.right + 4));
+  const stands = tools.length ? Math.round(game.bottom - Math.min(...tools.map(box => box.top)) + 8) : 12;
+  const foot = `${Math.max(stands, crosses ? Math.round(barRoomWas ?? 12) : 0)}px`;
+  if (document.body.style.getPropertyValue('--card-foot') !== foot) document.body.style.setProperty('--card-foot', foot);
 }
 // The dim is pressed to close, which is what a student tries first. The wagon is not closed this way: what it packs is
 // the family's whole outfit, and "Done packing" is the answer it is waiting for.

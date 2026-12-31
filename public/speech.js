@@ -172,6 +172,9 @@ export function speechLayout({ width, height, room = null, avoid = [], now = (ty
     avoid(box) { if (box && box.w > 0 && box.h > 0) fixed.push(box); },
     /** A place for a bubble `w` x `h` that would stand at `left`, `top` over the head at (x, y), or null if there is none near. */
     place({ id = null, x, y, w, h, left, top }) {
+      // Somebody off the edge of the picture is not heard: held to the edge, their words stood at the top of the screen with
+      // nobody under them (2026-12-30).
+      if (x < 0 || x > width || y < 0 || y > height) return null;
       // Clear of everything, and no further from the speaker than a tail still reads as theirs (`MAX_TAIL`): a bubble slid
       // across the screen to the only room clear of the panels was words over nobody (a tail of 718 px at 1024x600).
       const fits = (l, t) => {

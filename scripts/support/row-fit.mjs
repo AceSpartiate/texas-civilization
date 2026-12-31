@@ -7,6 +7,7 @@
 export const rowsFit = page => page.evaluate(() => {
   const panel = document.querySelector('#family-panel').getBoundingClientRect();
   const right = Math.min(panel.right, innerWidth);
+  const faces = document.querySelector('#family-panel').dataset.faces === 'true';
   const rows = [...document.querySelectorAll('#family-rows .panel-row')].filter(row => {
     const body = row.querySelector('.panel-body');
     return body && body.getClientRects().length && getComputedStyle(body).display !== 'none';
@@ -17,7 +18,8 @@ export const rowsFit = page => page.evaluate(() => {
     return {
       id: row.dataset.entityId, label: row.querySelector('.panel-label')?.textContent || '', name: input.value,
       right: Math.round(row.getBoundingClientRect().right), column: Math.round(right),
-      oneLine: tools.every(one => one.top <= middle && one.bottom >= middle),
+      // Two to a line in a long family's column (2026-12-30): the switch stands over the name there, and the name has the row's width.
+      oneLine: tools.every(one => (faces && row.dataset.focused !== 'true' ? one.bottom <= name.top + 3 : one.top <= middle && one.bottom >= middle)),
       box: input.clientWidth, needs: input.scrollWidth,
       // The width a name's letters have in this box: the box less its padding.
       room: Math.round(input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)),

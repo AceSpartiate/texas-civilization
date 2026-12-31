@@ -181,7 +181,7 @@ try {
     const shown = node => Boolean(node) && node.getClientRects().length > 0 && node.getBoundingClientRect().width > 0;
     const people = window.__snapshot.world.entities;
     const babies = [...document.querySelectorAll('#family-rows .panel-row')].filter(row => (people.find(one => one.id === row.dataset.entityId)?.age ?? 9) < 2);
-    return { tight: panel.dataset.tight === 'true', babies: babies.map(row => {
+    return { tight: panel.dataset.tight === 'true', faces: panel.dataset.faces === 'true', babies: babies.map(row => {
       const word = row.querySelector('.panel-life-word'), line = row.querySelector('.panel-life-line'), name = row.querySelector('.panel-name'), body = row.querySelector('.panel-body');
       const wordBox = word?.getBoundingClientRect(), nameBox = name.getBoundingClientRect(), bodyBox = body.getBoundingClientRect();
       const middle = wordBox ? (wordBox.top + wordBox.bottom) / 2 : null;
@@ -201,7 +201,8 @@ try {
         const input = row.querySelector('.panel-name'), name = input.getBoundingClientRect(), middle = (name.top + name.bottom) / 2;
         const tools = [...row.querySelectorAll('.panel-tools > *')].filter(one => one.getClientRects().length).map(one => one.getBoundingClientRect());
         return { id: row.dataset.entityId, label: row.querySelector('.panel-label')?.textContent, name: input.value, right: Math.round(row.getBoundingClientRect().right), column: Math.round(panel.right),
-          oneLine: tools.every(one => one.top <= middle && one.bottom >= middle), box: input.clientWidth, needs: input.scrollWidth };
+          // A face with a name, two to a line (2026-12-30), has its switch over the name; its whole box is still one row.
+          oneLine: tools.every(one => (document.querySelector('#family-panel').dataset.faces === 'true' && row.dataset.focused !== 'true' ? one.bottom <= name.top + 3 : one.top <= middle && one.bottom >= middle)), box: input.clientWidth, needs: input.scrollWidth };
       }).filter(row => row.right > row.column + 1 || !row.oneLine || row.needs > row.box + 1);
     });
     assert.deepEqual(rowsOut, [], `at ${size.width} by ${size.height} a row of twenty runs past the column, onto a second line, or cuts its name`);
@@ -218,7 +219,8 @@ try {
     for (const one of others) {
       assert.ok(one.wordShown && WORDS.includes(one.word), `at ${size.width} by ${size.height} a baby's row in the tight column shows no short word: ${JSON.stringify(one)}`);
       assert.ok(!one.lineShown, `at ${size.width} by ${size.height} a baby's sentence is on its row in the tight column as well as its word: ${JSON.stringify(one)}`);
-      assert.ok(one.onNameLine && one.insideRow, `at ${size.width} by ${size.height} a baby's word is not beside its name inside its row: ${JSON.stringify(one)}`);
+      // In the column of faces (2026-12-30) it stands over the name, where "daughter, 1" would be; otherwise beside it.
+      assert.ok((words.faces || one.onNameLine) && one.insideRow, `at ${size.width} by ${size.height} a baby's word is not beside its name inside its row: ${JSON.stringify(one)}`);
       assert.equal(one.title, one.sentence, `at ${size.width} by ${size.height} a baby's word does not carry its sentence`);
     }
     ok(`at ${size.width} by ${size.height}, the column tight, ${others.length} ${others.length === 1 ? 'baby’s row shows' : 'babies’ rows show'} one short word beside the name (${others.map(one => `"${one.word}"`).join(', ')}) and the sentence as its title`);
@@ -267,7 +269,8 @@ try {
     return [...document.querySelectorAll('#family-rows .panel-row[data-expanded=true]')].map(row => {
       const input = row.querySelector('.panel-name'), name = input.getBoundingClientRect(), middle = (name.top + name.bottom) / 2;
       const tools = [...row.querySelectorAll('.panel-tools > *')].filter(one => one.getClientRects().length).map(one => one.getBoundingClientRect());
-      return { id: row.dataset.entityId, name: input.value, inside: row.getBoundingClientRect().right <= Math.min(panel.right, innerWidth) + 1, oneLine: tools.every(one => one.top <= middle && one.bottom >= middle), whole: input.scrollWidth <= input.clientWidth + 1 };
+      return { id: row.dataset.entityId, name: input.value, inside: row.getBoundingClientRect().right <= Math.min(panel.right, innerWidth) + 1, // A face with a name, two to a line (2026-12-30), has its switch over the name; its whole box is still one row.
+          oneLine: tools.every(one => (document.querySelector('#family-panel').dataset.faces === 'true' && row.dataset.focused !== 'true' ? one.bottom <= name.top + 3 : one.top <= middle && one.bottom >= middle)), whole: input.scrollWidth <= input.clientWidth + 1 };
     });
   });
   measured.phoneOpenRow = openRow;

@@ -816,9 +816,10 @@ export function autoLine(entity) {
  * nothing here is a height written down for one screen, which is what the fixed `bottom:200px` was.
  *
  * - `height` is the bottom of the box the column is positioned in (the map), `column` the column's own left and right.
- * - `bar` is the ability bar. **The column always stops above it**, wherever it stands across the screen (owner, 2026-09-21:
- *   "the left column stops above the ability bar"), so a bar that grows wider when another person is chosen cannot slide
- *   under a column that was only clear of it by being narrow. No bar (none drawn, or not measured): nothing to stop above.
+ * - `bar` is the ability bar's own box as drawn. The column stops above it only where it stands across the column's own width
+ *   (2026-12-30, the owner's yes to more room on a small screen; before that, by the rule of 2026-09-21, it stopped above a bar
+ *   anywhere along the bottom, and a family of eight showed three faces over 200 px of empty map at 1366x633). A bar that grows
+ *   wider when another person is chosen is measured again in the same frame, so the column is never left under it.
  * - `others` are the rest of the furniture along the bottom - the Journal, Land and Follow buttons - which the column stops
  *   above only where one of them stands across the column's own width.
  *
@@ -829,8 +830,7 @@ export function columnRoom({ height, column, bar = null, others = [], gap = 8, e
   const drawn = box => Boolean(box) && box.width > 0 && box.height > 0;
   const across = box => box.right > column.left && box.left < column.right;
   let foot = height - edge;
-  if (drawn(bar)) foot = Math.min(foot, bar.top - gap);
-  for (const box of others) if (drawn(box) && across(box)) foot = Math.min(foot, box.top - gap);
+  for (const box of [bar, ...others]) if (drawn(box) && across(box)) foot = Math.min(foot, box.top - gap);
   return Math.max(edge, Math.ceil(height - foot));
 }
 

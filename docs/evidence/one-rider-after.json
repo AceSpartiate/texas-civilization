@@ -1,44 +1,44 @@
 {
   "record": "one-rider-browser-after",
-  "date": "2026-09-30",
+  "date": "2026-12-31",
   "verdict": "PASS",
-  "browser": "153.0.8010.53",
+  "browser": "159.0.8154.113",
   "environment": "Same computer: an in-process Play Solo classroom at 100 ms a tick, fifteen families on the real land (seed q2), headless Chrome at 1440x900. Not a Chromebook, not a LAN.",
   "checks": [
     "a solo game on the real land, fifteen families, the player's family at matagorda",
-    "the rider reins in (Silas Roe; 1 riders drawn in sight, never the one whose word will be taken into the visit), with one \"!\" on the family and the call waiting behind him (\"One more thing is waiting for your family after this.\")",
-    "the conversation ends with one clear control (\"Done — let Silas Roe ride on\"), and says \"2 more things are waiting for your family after this. Ask what you like, then press Done. Nothing said is lost when he rides on.\"",
-    "the same word, firmer, from Abner Teel mid-conversation is known at once (confirmed, \"Abner Teel, who rode from Gonzales\") and never becomes a second meeting; the call's clock has not started",
-    "Done closed the conversation and the call came up next, 762 ms later: \"The committee at Matagorda asks the volunteers of the town and the cou...\"",
+    "the rider reins in (Concepción Mora; 1 riders drawn in sight, never the one whose word will be taken into the visit), with one \"!\" on the family and the call waiting behind him (\"One more thing is waiting for your family after this.\")",
+    "the conversation ends with one clear control (\"Done — let Concepción Mora ride on\"), and says \"One more thing is waiting for your family after this. Ask what you like, then press Done. Nothing said is lost when he rides on.\"",
+    "the same word, firmer, from Perla Zamarripa mid-conversation is known at once (confirmed, \"Perla Zamarripa, who rode from Gonzales\") and never becomes a second meeting; the call's clock has not started",
+    "Done closed the conversation and the call came up next, 2438 ms later: \"The committee at Matagorda asks for volunteers from the town and the c...\"",
     "the call's five minutes began when it was shown, not while it waited",
     "the same news is never a second meeting",
-    "Escape ended the next conversation (Concepción Mora, the fight's outcome) and put it away",
-    "another family's rider rode past in view for 179 frames at no more than 1.20 of his heights a second (the server carried him at 1177.66), faded out once by, and was never drawn at the family's gate",
+    "Escape ended the next conversation (Silas Roe, the fight's outcome) and put it away",
+    "another family's rider rode past in view for 255 frames at no more than 1.20 of his heights a second (the server carried him at 1177.66), faded out once by, and was never drawn at the family's gate",
     "no page errors"
   ],
   "measured": {
     "mode": "after",
     "settlement": "matagorda",
     "firstRider": {
-      "name": "Silas Roe",
+      "name": "Concepción Mora",
       "status": "unconfirmed",
-      "openedMinute": 4920,
-      "callPutMinute": 4920
+      "openedMinute": 4860,
+      "callPutMinute": 4860
     },
     "secondRider": {
-      "id": "courier-19",
-      "name": "Abner Teel"
+      "id": "courier-20",
+      "name": "Perla Zamarripa"
     },
     "arrival": {
       "ridersDrawn": [
-        "Silas Roe"
+        "Concepción Mora"
       ],
       "riderIds": [
-        "courier-17"
+        "courier-18"
       ],
       "needs": [
         {
-          "name": "Andrés Proofwright",
+          "name": "Moses Proofwright",
           "needs": [
             "rider"
           ]
@@ -54,52 +54,52 @@
     },
     "conversation": {
       "end": [
-        "Done — let Silas Roe ride on"
+        "Done — let Concepción Mora ride on"
       ],
-      "note": "2 more things are waiting for your family after this. Ask what you like, then press Done. Nothing said is lost when he rides on.",
-      "close": "Done: let Silas Roe ride on"
+      "note": "One more thing is waiting for your family after this. Ask what you like, then press Done. Nothing said is lost when he rides on.",
+      "close": "Done: let Concepción Mora ride on"
     },
     "duplicate": {
       "knownStatus": "confirmed",
-      "knownSource": "Abner Teel, who rode from Gonzales",
-      "receivedMinute": 4920,
+      "knownSource": "Perla Zamarripa, who rode from Gonzales",
+      "receivedMinute": 4900,
       "firstStillOpen": true,
       "visits": 1,
       "secondStillCarrying": false,
       "joined": [
         {
-          "carrierId": "courier-19",
-          "name": "Abner Teel",
+          "carrierId": "courier-20",
+          "name": "Perla Zamarripa",
           "status": "confirmed",
-          "minute": 4920,
-          "eventId": "ev-2670"
+          "minute": 4900,
+          "eventId": "ev-3395"
         }
       ],
       "drawn": false
     },
     "next": {
-      "msAfterDone": 762,
+      "msAfterDone": 2438,
       "encounterHidden": true,
-      "text": "The committee at Matagorda asks the volunteers of the town and the country east of it to gather at James Kerr's on the Lavaca as speedily as they can. The town is badly armed and its men are few. Does somebody from your family go?"
+      "text": "The committee at Matagorda asks for volunteers from the town and the country east of it. They are to meet at James Kerr’s, on the Lavaca, as soon as they can. The town has few men and few guns. Does somebody from your family go?"
     },
     "visitsAfterWindow": [
       {
-        "carrier": "Silas Roe",
+        "carrier": "Concepción Mora",
         "topic": "cannon-request",
         "status": "unconfirmed",
-        "opened": 4920
+        "opened": 4860
       },
       {
-        "carrier": "Concepción Mora",
+        "carrier": "Silas Roe",
         "topic": "gonzales-outcome",
         "status": "unconfirmed",
-        "opened": 9860
+        "opened": 9440
       }
     ],
     "passer": {
-      "id": "courier-20",
-      "samples": 65,
-      "drawnInView": 179,
+      "id": "courier-21",
+      "samples": 73,
+      "drawnInView": 255,
       "fastestDrawnHeightsPerSecond": 1.2,
       "serverHeightsPerSecond": 1177.66,
       "gaitCeiling": 1.2,

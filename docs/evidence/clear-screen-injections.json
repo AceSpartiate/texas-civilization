@@ -1,0 +1,88 @@
+{
+ "record": "clear-screen-injections",
+ "date": "2026-12-31",
+ "files": [
+  "tests/clear-screen.test.mjs",
+  "tests/short-bar.test.mjs",
+  "tests/family-column.test.mjs"
+ ],
+ "caught": 8,
+ "of": 8,
+ "injections": [
+  {
+   "name": "words held to the edge for somebody off it",
+   "file": "public/speech.js",
+   "expected": "off the edge of the picture",
+   "caught": true,
+   "failed": [
+    "somebody off the edge of the picture is not heard, and somebody in it is"
+   ]
+  },
+  {
+   "name": "nobody is heard at all",
+   "file": "public/speech.js",
+   "expected": "off the edge of the picture",
+   "caught": true,
+   "failed": [
+    "somebody off the edge of the picture is not heard, and somebody in it is"
+   ]
+  },
+  {
+   "name": "the same words out of two mouths",
+   "file": "sim/childhood.mjs",
+   "expected": "never say the same words",
+   "caught": true,
+   "failed": [
+    "two children talking at once never say the same words, nor are given the same answer"
+   ]
+  },
+  {
+   "name": "eight works before More",
+   "file": "public/short-bar.js",
+   "expected": "six works at most",
+   "caught": true,
+   "failed": [
+    "the owner's works and the like wait behind \"More\"; the field's job now, the house, food, the town, the journeys and rest stay",
+    "six works at most stand on the bar, and never at the cost of one the person is at, that is named, or that glows"
+   ]
+  },
+  {
+   "name": "a named work is moved to make six",
+   "file": "public/short-bar.js",
+   "expected": "six works at most",
+   "caught": true,
+   "failed": [
+    "six works at most stand on the bar, and never at the cost of one the person is at, that is named, or that glows",
+    "a work a tip, a story card or a refusal names is never behind \"More\""
+   ]
+  },
+  {
+   "name": "the garden stays and the town goes",
+   "file": "public/short-bar.js",
+   "expected": "the owner's works and the like",
+   "caught": true,
+   "failed": [
+    "the owner's works and the like wait behind \"More\"; the field's job now, the house, food, the town, the journeys and rest stay"
+   ]
+  },
+  {
+   "name": "the family stops above a bar beside it",
+   "file": "public/family-panel.js",
+   "expected": "above the bottom buttons only",
+   "caught": true,
+   "failed": [
+    "the column stops above the bottom buttons only where they stand across it, and never runs off the screen"
+   ]
+  },
+  {
+   "name": "the family runs down under a bar across it",
+   "file": "public/family-panel.js",
+   "expected": "stands across it",
+   "caught": true,
+   "failed": [
+    "the column stops above an ability bar that stands across it and inside the screen, for no bar, one row and two, and families of 4, 12 and 20",
+    "the column stops above the bottom buttons only where they stand across it, and never runs off the screen"
+   ]
+  }
+ ]
+}

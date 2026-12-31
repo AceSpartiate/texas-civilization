@@ -14,9 +14,9 @@
     "the Tips button by keyboard: 7 tips put away, \"call\" first; clear of the bar, the column and the map's buttons; nothing sent, no tip shown again; closed by Escape, the keyboard back on the button",
     "the Host's page has no Tips button",
     "in the first hour, nothing says \"Not yet\": nursing the sick goes through, food is refused only for its own reason (\"Hunting small game is men's work, and Henry is at home.\"), enlisting only for its own reason (\"That is not a choice this winter.\"), the well only for its own reason (\"Digging the well is men's work, and Henry is at home.\")",
-    "the order to leave: its tip (\"Your family is told to leave: press the “!”, load the wagon and press “Leave for the east”, or stay. No answer in time, and it leaves in a rush and the house is lost.\"), put away with a tap, and the \"!\" on the main person with \"3 min\" left on it",
+    "the order to leave: its tip (\"Your family is told to leave: press the “!”, pack food, choose a place and press “Leave for the east”, or stay. No answer in time, and it leaves in a rush and the house is lost.\"), put away with a tap, and the \"!\" on the main person with \"3 min\" left on it",
     "on the road: the route's tip (\"On the road east, the road is quicker but soldiers see you from farther off, and across country is slower and harder to see. “Change where we go” changes it.\"), put away with a tap",
-    "¡Alto!: its tip (\"Soldiers shout “¡Alto!”, which means “Halt!”. Press the “!” and answer fast: halting loses the wagon and goods, running risks their shots, and no answer means you halt.\"), the \"!\" with \"25s\" on it, put away with a tap",
+    "¡Alto!: its tip (\"Soldiers shout “¡Alto!”, which means “Halt!”. Press the “!” and answer fast: halting loses the wagon and goods, running risks their shots, and no answer means you halt.\"), the \"!\" with \"27s\" on it, put away with a tap",
     "after a reload with the soldiers still waiting, none of the flight, the route or ¡Alto! is shown again (this page showed: enlist, flight, road, rest, route, order, house, alto)",
     "the Tips button by touch: 8 tips put away, \"alto\" first; clear of the bar, the column and the map's buttons; nothing sent, no tip shown again; closed by a tap on ×"
   ],
@@ -129,7 +129,7 @@
       "tip": {
         "id": "flight",
         "shown": true,
-        "text": "Your family is told to leave: press the “!”, load the wagon and press “Leave for the east”, or stay. No answer in time, and it leaves in a rush and the house is lost.",
+        "text": "Your family is told to leave: press the “!”, pack food, choose a place and press “Leave for the east”, or stay. No answer in time, and it leaves in a rush and the house is lost.",
         "box": {
           "left": 380,
           "top": 461,
@@ -187,7 +187,7 @@
         "overStrip": false,
         "closeReached": true
       },
-      "badge": "25s"
+      "badge": "27s"
     },
     "reload": {
       "stillAsked": true,
@@ -223,7 +223,7 @@
         "On the road east, the road is quicker but soldiers see you from farther off, and across country is slower and harder to see. “Change where we go” changes it.",
         "“Stop and rest a day”: the sick mend twice as fast, but the family makes no miles and the Mexican army keeps coming.",
         "The road is asking your family something. Press the “!” to answer: each answer says what it costs, and with no answer in time nothing is done.",
-        "Your family is told to leave: press the “!”, load the wagon and press “Leave for the east”, or stay. No answer in time, and it leaves in a rush and the house is lost.",
+        "Your family is told to leave: press the “!”, pack food, choose a place and press “Leave for the east”, or stay. No answer in time, and it leaves in a rush and the house is lost.",
         "A grown man can enlist, join a fight or go to vote from the jobs along the bottom. He is gone, with the family’s rifle, until you press “Send for them to come home”."
       ],
       "covers": [],

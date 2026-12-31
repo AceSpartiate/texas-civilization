@@ -11,12 +11,12 @@
     "Auto pressed for Amos Proofwright, who has no job: the page asks which (10 offered), and closed, auto is still off",
     "a hunt sent from the panel, and the icon glowing",
     "the word \"auto\" pressed on Amos Proofwright's row: the server holds it, the row shows pressed on the next snapshot, and the record says so",
-    "Amos Proofwright decided the shot alone with no \"!\" and went out again by themself: 2 hunts in 1.6 s",
+    "Amos Proofwright decided the shot alone with no \"!\" and went out again by themself: 2 hunts in 1.4 s",
     "pressed off: the hunt in hand finished and nobody went out again",
     "Amos Proofwright sent to plant the field from the panel, then put on auto: the row says \"Auto: plant the field\"",
     "Mary Proofwright asked for a job, build-house chosen, and on auto at it",
     "Mary Proofwright on auto and given the harvest before anything is ripe: it is her task, and she waits",
-    "the field planted, grown, brought in and planted again with nobody pressing anything: bare > planted > ripe > bare > planted in 19.3 s",
+    "the field planted, grown, brought in and planted again with nobody pressing anything: bare > planted > ripe > bare > planted in 18.9 s",
     "each row said what auto was doing and, while it waited, why, in the server's words",
     "on, at 1366x768 and 1024x768: both switches read \"Auto ✓\", are pressed, and glow green; the others read \"Auto\" and do not",
     "pressed off: the line goes, and the switch reads \"Auto\" again",
@@ -183,7 +183,7 @@
       "build-house"
     ],
     "childrenGivenAuto": [],
-    "secondsToTwoHunts": 1.6,
+    "secondsToTwoHunts": 1.4,
     "huntsFinished": 2,
     "snapshotsAsking": 0,
     "glowResumed": 0,
@@ -194,7 +194,7 @@
       4
     ],
     "season": {
-      "seconds": 19.3,
+      "seconds": 18.9,
       "fieldStates": [
         "bare",
         "planted",
@@ -219,7 +219,7 @@
         ]
       },
       "glowSeen": {
-        "at": 0.1,
+        "at": 0.2,
         "looks": [
           {
             "id": "hh-1-parent-1",
@@ -436,7 +436,7 @@
             "shadow": "rgb(111, 191, 74) 0px 0px 0px 2px, rgba(126, 217, 87, 0.8) 0px 0px 12px 4px",
             "background": "rgb(59, 122, 42)",
             "color": "rgb(255, 255, 255)",
-            "line": "Auto: finding themself things to do, for a while. Now galloping a stick horse up and down the yard.",
+            "line": "Auto: finding themself things to do, for a while. Now dawdling instead of starting.",
             "nameFits": true
           }
         ]

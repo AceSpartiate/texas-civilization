@@ -1,8 +1,8 @@
 {
   "record": "family-commands-browser",
-  "date": "2026-10-04",
+  "date": "2026-12-31",
   "verdict": "PASS",
-  "browser": "154.0.8037.93",
+  "browser": "159.0.8154.113",
   "task": "docs/FAMILY_PANEL.md §11: orders from the panel in a press each, idle shown, an \"!\" for every person something waits on that takes the camera there and opens it, a main person held by the server (set-main) whose row alone has the journeys, and one menu for a call with a tick per person who may answer.",
   "environment": "Same computer: a local classroom server and headless Chrome. Not a physical LAN, a classroom, a real phone or a weak computer.",
   "setUpInProcess": [
@@ -15,9 +15,9 @@
     "letting the rider ride on clears the \"!\"",
     "a call to the family marks the 8 people the server lets answer it; pressing hh-1-child-6's \"!\" opened the one menu for it (\"A neighbour is at the door. They are carrying food to the people gathering near Gonzales, and ask whether somebody from your family can help take it.\") with a row each, the keyboard on hh-1-parent-1's",
     "answering from the menu (nobody goes) clears the \"!\" from everybody who could have answered, and the menu goes",
-    "every row of twenty stands on one line in the column with its name whole at 1440x950, 1366x768, 1024x768 and 1024x600 (1440x950: 20 rows, the least room for a name 70 px; 1366x768: 20 rows, the least room for a name 70 px; 1024x768: 20 rows, the least room for a name 70 px; 1024x600: 20 rows, the least room for a name 70 px)",
+    "every row of twenty stands on one line in the column with its name whole at 1440x950, 1366x768, 1024x768 and 1024x600 (1440x950: 20 rows, the least room for a name 72 px; 1366x768: 20 rows, the least room for a name 72 px; 1024x768: 20 rows, the least room for a name 72 px; 1024x600: 20 rows, the least room for a name 72 px)",
     "11 presses (0 refused in the server's words and another tried) set 11 of 20 people to work without finding anybody on the map; each icon glowed when the server took it, and the 9 still at it are not idle (1: work, 1: buy-furniture, 2: plant-field, 3: plant-field, 4: make-furniture, 5: make-furniture, 6: make-furniture, 7: make-furniture, 8: buy-furniture, 9: hunt-timber, 10: buy-furniture)",
-    "of the 9 not given work, 6 are shown idle (something is open to them) and 3 are not (too young to be sent)",
+    "of the 9 not given work, 0 are shown idle (something is open to them) and 9 are not (too young to be sent)",
     "hh-1-child-4, at make-furniture, has no refused order drawn; a stale \"fence-yard\" put back on the bar and pressed is refused by the server, in its words: \"Calvin Proofwright is already deciding what to make.\", and the work goes on",
     "hh-1-child-2 is left standing about (their work finished), and the portrait carries the idle mark, the row no word",
     "hh-1-child-1's work stopped to ask (\"The carpenter has pieces made. Joseph Proofwright can pay in coin or in food.\"): the \"!\" took the camera to them and opened the question on their card, the keyboard on \"Buy a bedstead for coin\"",
@@ -29,11 +29,11 @@
     "after a reload the same person is starred, and with nobody chosen it is they who are chosen",
     "pressing the main person's star from Gonzales brings the camera back to them (0.000 mi); a double press on another's portrait makes hh-1-parent-1 the main person, as the star does",
     "over 11 ticks the panel added 0 nodes and changed 232 attributes across 20 rows: kept, not rebuilt",
-    "on a 400 by 800 phone the longest name of the twenty, Patience, opens on one line inside the column, whole (132 px for it)",
+    "on a 400 by 800 phone the longest name of the twenty, Patience, opens on one line inside the column, whole (122 px for it)",
     "at 400 px the page does not scroll sideways, the \"!\" is on screen and big enough to press, and pressing it opens the offer on the docked card",
-    "the settlement's call marks 3 people (hh-1-thomas, hh-1-elena, hh-1-mateo), and 2 of them may turn out",
+    "the settlement's call marks 2 people (hh-1-thomas, hh-1-mateo), and 2 of them may turn out",
     "at 400 px the call's menu opens from an \"!\" on screen with 3 rows and its confirm within reach, and closes",
-    "pressing hh-1-thomas's \"!\" opened the one menu (\"An express has brought word to San Felipe that the Mexican troops are at Gonzales. The committee asks the men to turn out, and the District of Washington is already turning out to march to Gonzales as fast as it can. Does somebody from your family go?\") with a tick per person; hh-1-thomas and hh-1-mateo ticked and confirmed were both sent (server: hh-1-thomas, hh-1-mateo on the road with a volunteer's promise), the camera went to hh-1-thomas, and the \"!\" went from everybody",
+    "pressing hh-1-thomas's \"!\" opened the one menu (\"A fast rider has brought word to San Felipe: Mexican soldiers are at Gonzales. The committee asks the men to go and help. The men around Washington are already on their way. Does somebody from your family go?\") with a tick per person; hh-1-thomas and hh-1-mateo ticked and confirmed were both sent (server: hh-1-thomas, hh-1-mateo on the road with a volunteer's promise), the camera went to hh-1-thomas, and the \"!\" went from everybody",
     "no page errors anywhere in the run"
   ],
   "measured": {
@@ -141,13 +141,7 @@
       "hh-1-child-7",
       "hh-1-child-8",
       "hh-1-child-9",
-      "hh-1-child-10",
-      "hh-1-child-11",
-      "hh-1-child-12",
-      "hh-1-child-13",
-      "hh-1-child-14",
-      "hh-1-child-15",
-      "hh-1-child-16"
+      "hh-1-child-10"
     ],
     "chooserAnswered": [
       {
@@ -181,7 +175,7 @@
         {
           "id": "hh-1-child-3",
           "key": "plant-field",
-          "glowed": false
+          "glowed": true
         },
         {
           "id": "hh-1-child-4",
@@ -339,42 +333,42 @@
           "id": "hh-1-child-11",
           "role": "daughter",
           "active": [],
-          "idle": true,
+          "idle": false,
           "need": null
         },
         {
           "id": "hh-1-child-12",
           "role": "daughter",
           "active": [],
-          "idle": true,
+          "idle": false,
           "need": null
         },
         {
           "id": "hh-1-child-13",
           "role": "daughter",
           "active": [],
-          "idle": true,
+          "idle": false,
           "need": null
         },
         {
           "id": "hh-1-child-14",
           "role": "son",
           "active": [],
-          "idle": true,
+          "idle": false,
           "need": null
         },
         {
           "id": "hh-1-child-15",
           "role": "son",
           "active": [],
-          "idle": true,
+          "idle": false,
           "need": null
         },
         {
           "id": "hh-1-child-16",
           "role": "son",
           "active": [],
-          "idle": true,
+          "idle": false,
           "need": null
         },
         {
@@ -397,25 +391,25 @@
       "1440x950": {
         "rows": 20,
         "out": [],
-        "leastRoom": 70,
+        "leastRoom": 72,
         "longest": "Patience"
       },
       "1366x768": {
         "rows": 20,
         "out": [],
-        "leastRoom": 70,
+        "leastRoom": 72,
         "longest": "Patience"
       },
       "1024x768": {
         "rows": 20,
         "out": [],
-        "leastRoom": 70,
+        "leastRoom": 72,
         "longest": "Patience"
       },
       "1024x600": {
         "rows": 20,
         "out": [],
-        "leastRoom": 70,
+        "leastRoom": 72,
         "longest": "Patience"
       },
       "phone": {
@@ -431,9 +425,9 @@
             "right": 373,
             "column": 388,
             "oneLine": true,
-            "box": 142,
-            "needs": 142,
-            "room": 132,
+            "box": 132,
+            "needs": 132,
+            "room": 122,
             "tools": 2
           }
         ],
@@ -527,7 +521,7 @@
         "hh-1-thomas",
         "hh-1-mateo"
       ],
-      "text": "An express has brought word to San Felipe that the Mexican troops are at Gonzales. The committee asks the men to turn out, and the District of Washington is already turning out to march to Gonzales as fast as it can. Does somebody from your family go?",
+      "text": "A fast rider has brought word to San Felipe: Mexican soldiers are at Gonzales. The committee asks the men to go and help. The men around Washington are already on their way. Does somebody from your family go?",
       "actorIds": [
         "hh-1-thomas",
         "hh-1-mateo"

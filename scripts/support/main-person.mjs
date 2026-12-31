@@ -9,11 +9,20 @@
 // The gate is the same one the chores use (`tooYoung` in sim/family.mjs), so anybody who can be given work can be made
 // main; a proof that fails here has found a person the server will not take, which is a fact worth failing on.
 
+/** In a long family's column of faces the star is on the chosen person's row only: press the face first, as a student does. */
+export async function starInSight(page, id, { timeout = 15000 } = {}) {
+  // In a long family's column of faces (docs/FAMILY_PANEL.md, "clear space" 2026-12-30) the star stands on the row of the person chosen: the face first.
+  if (await page.evaluate(one => document.querySelector('#family-panel')?.dataset.faces === 'true' && !document.querySelector(`.panel-focus[data-focus="${one}"]`)?.getClientRects().length, id)) {
+    await page.locator(`.panel-row[data-entity-id="${id}"] .panel-portrait`).click({ timeout });
+    await page.waitForFunction(one => document.querySelector(`.panel-focus[data-focus="${one}"]`)?.getClientRects().length > 0, id, { timeout });
+  }
+}
 /** Make this person the family's main one and wait for the page to say so. Returns at once if they already are. */
 export async function asMain(page, id, { timeout = 15000 } = {}) {
   // Main and on the bar both: since 2026-09-28 (design audit B11) a portrait chooses whose bar is shown without making them main.
   const already = await page.evaluate(one => document.querySelector('.panel-row[data-focused=true]')?.dataset.entityId === one && document.querySelector(`.panel-row[data-entity-id="${one}"]`)?.dataset.main === 'true', id);
   if (already) return;
+  await starInSight(page, id, { timeout });
   await page.locator(`.panel-focus[data-focus="${id}"]`).click({ timeout }).catch(async error => {
     // Said with where the star is and what hides it, so a failure here reads as the page's state and not a bare timeout.
     const why = await page.evaluate(one => {

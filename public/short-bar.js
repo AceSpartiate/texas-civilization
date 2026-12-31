@@ -74,6 +74,11 @@ export function litWorks(icons = [], { pointed = null, level = null, feeds = () 
   return lit;
 }
 
+/** The most works on a bar before "More" (2026-12-30: the best six, then More). */
+export const SHOWN_AT_MOST = 6;
+/** What gives way first when there are more: travelling to a town the person can go to trade in, then these, then the last on the bar. */
+export const GIVES_WAY = Object.freeze(['work-garden', 'take-small-game', 'child-mind', 'child-water']);
+
 /** The house's work: a goal greyed for want of a thing still stands on the bar, as the house's card names it. */
 const HOUSE_WORK = 'build-house';
 
@@ -110,8 +115,16 @@ export function shortBar(icons = [], { named = new Set(), glows = () => false, p
     return MORE_WORKS.has(icon.key);
   };
   const more = icons.filter(icon => !keep(icon) && waits(icon));
+  // Six at most, and what must stand (above) is never moved to make them so.
+  const spare = icon => !more.includes(icon) && !keep(icon) && icon.key !== 'rest' && icon.key !== field && icon.key !== HOUSE_WORK;
+  for (let over = icons.length - more.length - SHOWN_AT_MOST; over > 0; over--) {
+    const shop = icons.some(icon => icon.key === 'visit-shop');
+    const next = (shop && icons.find(icon => spare(icon) && /^travel-/.test(icon.key))) || GIVES_WAY.map(key => icons.find(icon => icon.key === key)).find(icon => icon && spare(icon)) || icons.filter(spare).at(-1);
+    if (!next) break;
+    more.push(next);
+  }
   if (more.length < 2) return { shown: [...icons], more: [] };
-  return { shown: icons.filter(icon => !more.includes(icon)), more };
+  return { shown: icons.filter(icon => !more.includes(icon)), more: icons.filter(icon => more.includes(icon)) };
 }
 
 /** The "More" control's words: what a press does, and how many works wait behind it. */

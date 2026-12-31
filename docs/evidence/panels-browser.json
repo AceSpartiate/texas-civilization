@@ -19,7 +19,7 @@
   "task": "The four panels scripts/screen-overlap-study.mjs could not reach honestly (docs/FAMILY_PANEL.md §12.11): #site-choose, #survey-choose, #encounter and #call-menu, reached in a real state with the server's own content in them and measured.",
   "environment": "Same computer: a local classroom server and headless Chrome. Not a physical LAN, a Chromebook, a classroom or a touch screen.",
   "checks": [
-    "1366x768: all four panels really drawn, with the server's own words in them (#encounter 1366x768, #call-menu 440x312, #site-choose 384x353, #survey-choose 384x346)",
+    "1366x768: all four panels really drawn, with the server's own words in them (#encounter 1366x768, #call-menu 440x312, #site-choose 384x366, #survey-choose 384x346)",
     "1366x768: all four fit the screen and none has anything drawn over its own controls",
     "1366x768: none of the four shares the screen with \"First days\"",
     "1366x768: no ability bar under the meeting, and the bar is back the moment the meeting shuts",
@@ -29,8 +29,8 @@
     "1024x768: none of the four shares the screen with \"First days\"",
     "1024x768: no ability bar under the meeting, and the bar is back the moment the meeting shuts",
     "1024x768: both placement panels stand clear of the folded faces, and the names open again when the stake is put away",
-    "1366x768, the full bar: a family of twenty, two on auto - the column ends at 529px above the bar's top at 537px (2 rows), 4 rows in view and none covered, the auto sentences off the other rows and in the tooltips; the youngest reached by scrolling; the main person scrolled into view (to 494px)",
-    "1024x768, the full bar: a family of twenty, two on auto - the column ends at 529px above the bar's top at 537px (2 rows), 4 rows in view and none covered, the auto sentences off the other rows and in the tooltips; the youngest reached by scrolling; the main person scrolled into view (to 494px)"
+    "1366x768, the full bar: a family of twenty, two on auto - the column ends at 756px above the bar's top at 537px (2 rows), 17 rows in view and none covered, the auto sentences off the other rows and in the tooltips; the youngest reached by scrolling; the main person scrolled into view (to 0px)",
+    "1024x768, the full bar: a family of twenty, two on auto - the column ends at 702px above the bar's top at 537px (2 rows), 15 rows in view and none covered, the auto sentences off the other rows and in the tooltips; the youngest reached by scrolling; the main person scrolled into view (to 0px)"
   ],
   "measured": {
     "1366x768": [
@@ -126,7 +126,7 @@
               "label": "!2 min",
               "box": {
                 "x": 44,
-                "y": 246,
+                "y": 249,
                 "w": 32,
                 "h": 32
               },
@@ -478,10 +478,10 @@
                 "x": 12,
                 "y": 12,
                 "w": 249,
-                "h": 517
+                "h": 744
               },
               "overlapWidth": 249,
-              "overlapHeight": 517,
+              "overlapHeight": 744,
               "shares": true
             },
             "faces": {
@@ -652,7 +652,7 @@
                 "x": 12,
                 "y": 12,
                 "w": 249,
-                "h": 517
+                "h": 744
               },
               "overlapWidth": -653,
               "overlapHeight": 312,
@@ -708,7 +708,7 @@
             "x": 129,
             "y": 176,
             "w": 384,
-            "h": 353
+            "h": 366
           },
           "panelFits": true,
           "ownControls": 4,
@@ -738,7 +738,7 @@
               "label": "!5 min",
               "box": {
                 "x": 44,
-                "y": 196,
+                "y": 193,
                 "w": 32,
                 "h": 32
               },
@@ -832,10 +832,10 @@
                 "x": 12,
                 "y": 12,
                 "w": 249,
-                "h": 517
+                "h": 744
               },
               "overlapWidth": 132,
-              "overlapHeight": 353,
+              "overlapHeight": 366,
               "shares": true
             },
             "faces": {
@@ -879,7 +879,7 @@
                 "h": 167
               },
               "overlapWidth": -10,
-              "overlapHeight": -8,
+              "overlapHeight": 5,
               "shares": false
             },
             "card": null
@@ -1067,7 +1067,7 @@
                 "x": 12,
                 "y": 12,
                 "w": 249,
-                "h": 510
+                "h": 744
               },
               "overlapWidth": 132,
               "overlapHeight": 346,
@@ -1226,7 +1226,7 @@
               "label": "!2 min",
               "box": {
                 "x": 44,
-                "y": 246,
+                "y": 249,
                 "w": 32,
                 "h": 32
               },
@@ -1584,10 +1584,10 @@
                 "x": 12,
                 "y": 12,
                 "w": 249,
-                "h": 517
+                "h": 744
               },
               "overlapWidth": 249,
-              "overlapHeight": 517,
+              "overlapHeight": 744,
               "shares": true
             },
             "faces": {
@@ -1758,7 +1758,7 @@
                 "x": 12,
                 "y": 12,
                 "w": 249,
-                "h": 517
+                "h": 744
               },
               "overlapWidth": -311,
               "overlapHeight": 312,
@@ -1844,7 +1844,7 @@
               "label": "!5 min",
               "box": {
                 "x": 44,
-                "y": 193,
+                "y": 196,
                 "w": 32,
                 "h": 32
               },
@@ -1938,7 +1938,7 @@
                 "x": 12,
                 "y": 12,
                 "w": 249,
-                "h": 517
+                "h": 744
               },
               "overlapWidth": 132,
               "overlapHeight": 353,
@@ -2069,7 +2069,7 @@
               "label": "!2 min",
               "box": {
                 "x": 44,
-                "y": 320,
+                "y": 319,
                 "w": 32,
                 "h": 32
               },
@@ -2269,10 +2269,10 @@
           "x": 12,
           "y": 12,
           "w": 249,
-          "h": 517
+          "h": 744
         },
         "overlapWidth": 249,
-        "overlapHeight": 517,
+        "overlapHeight": 744,
         "shares": true
       },
       "siteOverTheColumn": {
@@ -2280,10 +2280,10 @@
           "x": 12,
           "y": 12,
           "w": 249,
-          "h": 517
+          "h": 744
         },
         "overlapWidth": 132,
-        "overlapHeight": 353,
+        "overlapHeight": 366,
         "shares": true
       },
       "surveyOverTheColumn": {
@@ -2291,7 +2291,7 @@
           "x": 12,
           "y": 12,
           "w": 249,
-          "h": 510
+          "h": 744
         },
         "overlapWidth": 132,
         "overlapHeight": 346,
@@ -2308,10 +2308,10 @@
           "x": 12,
           "y": 12,
           "w": 249,
-          "h": 517
+          "h": 744
         },
         "overlapWidth": 249,
-        "overlapHeight": 517,
+        "overlapHeight": 744,
         "shares": true
       },
       "siteOverTheColumn": {
@@ -2319,7 +2319,7 @@
           "x": 12,
           "y": 12,
           "w": 249,
-          "h": 517
+          "h": 744
         },
         "overlapWidth": 132,
         "overlapHeight": 353,
@@ -2367,11 +2367,11 @@
             "left": 12,
             "right": 316,
             "top": 174,
-            "bottom": 529
+            "bottom": 756
           },
           "bar": {
-            "left": 483,
-            "right": 883,
+            "left": 523,
+            "right": 843,
             "top": 537,
             "bottom": 704,
             "rows": 2
@@ -2383,17 +2383,31 @@
             "bottom": 754
           },
           "toolsAcross": false,
-          "room": "239px",
+          "room": "12px",
           "scrolls": true,
           "scrollTop": 0,
-          "scrollHeight": 1353,
-          "clientHeight": 355,
+          "scrollHeight": 694,
+          "clientHeight": 582,
           "tight": true,
+          "twoToALine": true,
           "faces": [
             "hh-1-parent-1 286-334",
-            "hh-1-parent-2 339-465",
-            "hh-1-child-1 470-518",
-            "hh-1-child-2 523-571"
+            "hh-1-parent-2 339-387",
+            "hh-1-child-1 339-387",
+            "hh-1-child-2 392-440",
+            "hh-1-child-3 392-440",
+            "hh-1-child-4 445-493",
+            "hh-1-child-5 445-493",
+            "hh-1-child-6 498-546",
+            "hh-1-child-7 498-546",
+            "hh-1-child-8 551-599",
+            "hh-1-child-9 551-599",
+            "hh-1-child-10 604-652",
+            "hh-1-child-11 604-652",
+            "hh-1-child-12 657-705",
+            "hh-1-child-13 657-705",
+            "hh-1-child-14 710-758",
+            "hh-1-child-15 710-758"
           ],
           "switches": [
             {
@@ -2401,7 +2415,7 @@
               "word": "Auto ✓",
               "pressed": "true",
               "lineShown": false,
-              "line": "Auto: plant the field.",
+              "line": "Auto: plant the field, over and over.",
               "main": false
             },
             {
@@ -2409,7 +2423,7 @@
               "word": "Auto ✓",
               "pressed": "true",
               "lineShown": false,
-              "line": "Auto: plant the field, once the work in hand is done.",
+              "line": "Auto: plant the field, over and over.",
               "main": false
             }
           ],
@@ -2422,12 +2436,12 @@
           "inside": true,
           "onTop": true,
           "aboveBar": true,
-          "scrollTop": 998,
+          "scrollTop": 112,
           "by": null
         },
         "laterMain": {
           "id": "hh-1-child-10",
-          "scrollTop": 494,
+          "scrollTop": 0,
           "bar": {
             "left": 563,
             "right": 803,
@@ -2439,7 +2453,7 @@
             "left": 12,
             "right": 316,
             "top": 174,
-            "bottom": 502
+            "bottom": 756
           },
           "tight": true
         }
@@ -2454,11 +2468,11 @@
             "left": 12,
             "right": 316,
             "top": 174,
-            "bottom": 529
+            "bottom": 702
           },
           "bar": {
-            "left": 312,
-            "right": 712,
+            "left": 352,
+            "right": 672,
             "top": 537,
             "bottom": 704,
             "rows": 2
@@ -2470,17 +2484,29 @@
             "bottom": 754
           },
           "toolsAcross": true,
-          "room": "239px",
+          "room": "66px",
           "scrolls": true,
           "scrollTop": 0,
-          "scrollHeight": 1353,
-          "clientHeight": 355,
+          "scrollHeight": 694,
+          "clientHeight": 528,
           "tight": true,
+          "twoToALine": true,
           "faces": [
             "hh-1-parent-1 286-334",
-            "hh-1-parent-2 339-465",
-            "hh-1-child-1 470-518",
-            "hh-1-child-2 523-571"
+            "hh-1-parent-2 339-387",
+            "hh-1-child-1 339-387",
+            "hh-1-child-2 392-440",
+            "hh-1-child-3 392-440",
+            "hh-1-child-4 445-493",
+            "hh-1-child-5 445-493",
+            "hh-1-child-6 498-546",
+            "hh-1-child-7 498-546",
+            "hh-1-child-8 551-599",
+            "hh-1-child-9 551-599",
+            "hh-1-child-10 604-652",
+            "hh-1-child-11 604-652",
+            "hh-1-child-12 657-705",
+            "hh-1-child-13 657-705"
           ],
           "switches": [
             {
@@ -2488,7 +2514,7 @@
               "word": "Auto ✓",
               "pressed": "true",
               "lineShown": false,
-              "line": "Auto: plant the field.",
+              "line": "Auto: plant the field, over and over.",
               "main": false
             },
             {
@@ -2496,7 +2522,7 @@
               "word": "Auto ✓",
               "pressed": "true",
               "lineShown": false,
-              "line": "Auto: plant the field, once the work in hand is done.",
+              "line": "Auto: plant the field, over and over.",
               "main": false
             }
           ],
@@ -2509,12 +2535,12 @@
           "inside": true,
           "onTop": true,
           "aboveBar": true,
-          "scrollTop": 998,
+          "scrollTop": 166,
           "by": null
         },
         "laterMain": {
           "id": "hh-1-child-10",
-          "scrollTop": 494,
+          "scrollTop": 0,
           "bar": {
             "left": 392,
             "right": 632,
@@ -2526,7 +2552,7 @@
             "left": 12,
             "right": 316,
             "top": 174,
-            "bottom": 502
+            "bottom": 702
           },
           "tight": true
         }

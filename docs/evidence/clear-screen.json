@@ -1,0 +1,262 @@
+{
+ "record": "clear-screen",
+ "date": "2026-12-31",
+ "seed": "clear-3",
+ "pass": [
+  "all 8 of the family are in sight at 1366x633, 1366x768 and 1024x600, names shown or hidden, clear of the bar",
+  "the house's card stands clear of the family and the bar, and is wide enough to read, at every size",
+  "no bar has more than 6 works before \"More\", whoever is chosen, and nobody's face is lost by it",
+  "a pale light stands behind the family's own people on the map (8)"
+ ],
+ "observed": {
+  "sizes": {
+   "1366x633, names shown": {
+    "seen": 8,
+    "of": 8,
+    "faces": "true",
+    "list": {
+     "left": 12,
+     "right": 306,
+     "top": 204,
+     "bottom": 464
+    },
+    "bar": {
+     "left": 563,
+     "right": 803,
+     "top": 409,
+     "bottom": 569
+    },
+    "card": {
+     "left": 314,
+     "right": 546,
+     "top": 176,
+     "bottom": 613
+    },
+    "works": [
+     "pitch-tent",
+     "travel-gonzales",
+     "rest",
+     "stop-chore"
+    ]
+   },
+   "1366x768, names shown": {
+    "seen": 8,
+    "of": 8,
+    "faces": "false",
+    "list": {
+     "left": 12,
+     "right": 312,
+     "top": 204,
+     "bottom": 654
+    },
+    "bar": {
+     "left": 563,
+     "right": 803,
+     "top": 544,
+     "bottom": 704
+    },
+    "card": {
+     "left": 1050,
+     "right": 1354,
+     "top": 127,
+     "bottom": 503
+    },
+    "works": [
+     "pitch-tent",
+     "travel-gonzales",
+     "rest",
+     "stop-chore"
+    ]
+   },
+   "1024x600, names shown": {
+    "seen": 8,
+    "of": 8,
+    "faces": "true",
+    "list": {
+     "left": 12,
+     "right": 306,
+     "top": 204,
+     "bottom": 464
+    },
+    "bar": {
+     "left": 392,
+     "right": 632,
+     "top": 376,
+     "bottom": 536
+    },
+    "card": {
+     "left": 708,
+     "right": 1012,
+     "top": 127,
+     "bottom": 503
+    },
+    "works": [
+     "visit-shop",
+     "hunt-land",
+     "take-small-game",
+     "travel-gonzales",
+     "rest"
+    ]
+   },
+   "1366x633, names hidden": {
+    "seen": 8,
+    "of": 8,
+    "faces": "true",
+    "list": {
+     "left": 12,
+     "right": 124,
+     "top": 204,
+     "bottom": 411
+    },
+    "bar": {
+     "left": 563,
+     "right": 803,
+     "top": 409,
+     "bottom": 569
+    },
+    "card": {
+     "left": 132,
+     "right": 516,
+     "top": 176,
+     "bottom": 542
+    },
+    "works": [
+     "visit-shop",
+     "hunt-land",
+     "take-small-game",
+     "travel-gonzales",
+     "rest"
+    ]
+   },
+   "1366x768, names hidden": {
+    "seen": 8,
+    "of": 8,
+    "faces": "false",
+    "list": {
+     "left": 12,
+     "right": 60,
+     "top": 204,
+     "bottom": 623
+    },
+    "bar": {
+     "left": 563,
+     "right": 803,
+     "top": 544,
+     "bottom": 704
+    },
+    "card": {
+     "left": 129,
+     "right": 513,
+     "top": 176,
+     "bottom": 542
+    },
+    "works": [
+     "visit-shop",
+     "hunt-land",
+     "take-small-game",
+     "travel-gonzales",
+     "rest"
+    ]
+   },
+   "1024x600, names hidden": {
+    "seen": 8,
+    "of": 8,
+    "faces": "true",
+    "list": {
+     "left": 12,
+     "right": 124,
+     "top": 204,
+     "bottom": 411
+    },
+    "bar": {
+     "left": 392,
+     "right": 632,
+     "top": 376,
+     "bottom": 536
+    },
+    "card": {
+     "left": 132,
+     "right": 410,
+     "top": 176,
+     "bottom": 368
+    },
+    "works": [
+     "visit-shop",
+     "hunt-land",
+     "take-small-game",
+     "travel-gonzales",
+     "rest"
+    ]
+   }
+  },
+  "works": {
+   "hh-1-parent-1": [
+    "visit-shop",
+    "hunt-land",
+    "take-small-game",
+    "travel-gonzales",
+    "rest"
+   ],
+   "hh-1-parent-2": [
+    "visit-shop",
+    "fish-the-water",
+    "work-garden",
+    "travel-gonzales",
+    "work",
+    "rest"
+   ],
+   "hh-1-child-1": [
+    "visit-shop",
+    "fish-the-water",
+    "work-garden",
+    "travel-gonzales",
+    "work",
+    "rest"
+   ],
+   "hh-1-child-2": [
+    "visit-shop",
+    "fish-the-water",
+    "work-garden",
+    "travel-gonzales",
+    "rest"
+   ],
+   "hh-1-child-3": [
+    "visit-shop",
+    "fish-the-water",
+    "work-garden",
+    "travel-gonzales",
+    "rest"
+   ],
+   "hh-1-child-4": [
+    "visit-shop",
+    "hunt-land",
+    "take-small-game",
+    "travel-gonzales",
+    "rest"
+   ],
+   "hh-1-child-5": [
+    "child-play",
+    "child-kindling",
+    "child-eggs",
+    "child-water"
+   ],
+   "hh-1-child-6": [
+    "child-play",
+    "child-kindling",
+    "child-eggs",
+    "child-water"
+   ]
+  },
+  "lit": [
+   "hh-1-child-5",
+   "hh-1-child-6",
+   "hh-1-child-1",
+   "hh-1-child-2",
+   "hh-1-child-3",
+   "hh-1-child-4",
+   "hh-1-parent-2",
+   "hh-1-parent-1"
+  ]
+ },
+ "errors": []
+}

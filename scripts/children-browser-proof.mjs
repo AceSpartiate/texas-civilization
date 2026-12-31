@@ -117,8 +117,11 @@ try {
   await page.waitForFunction(ids => ids.every(id => { const one = window.__snapshot.world.entities.find(e => e.id === id); return one && !one.travel && one.location?.siteId === window.__snapshot.world.household.homeSiteId; }) && !window.__snapshot.world.household.arriving, family.map(one => one.id), { timeout: 90000 });
   await choose(page, kid.id);
 
+  // The talk that is waited for is one both are heard in. The page brings the family down the road a little behind the class, so the
+  // first may begin off the picture, where nobody is heard (docs/FAMILY_PANEL.md, 2026-12-30); until then this passed on words drawn
+  // at the screen's edge over nobody.
   // 1. The idle child walks to a parent; both are heard; the parent's row says why they stopped.
-  await page.waitForFunction(id => window.__snapshot.world.entities.find(one => one.id === id)?.talk?.phase === 'talking', kid.id, { timeout: 60000 });
+  await page.waitForFunction(id => { const talk = window.__snapshot.world.entities.find(one => one.id === id)?.talk, said = window.__familySaid || []; return talk?.phase === 'talking' && [id, talk.with].every(who => said.some(line => line.speakerId === who)); }, kid.id, { timeout: 120000 });
   const talker = await person(page, kid.id);
   const parentId = talker.talk.with;
   const parent = await person(page, parentId);

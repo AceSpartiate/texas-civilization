@@ -378,6 +378,10 @@ body[data-rider-scene=true] #hud-right{z-index:51}
 #encounter-strip #encounter-said li{padding:4px 0 5px}
 #encounter-strip .ask-option{padding:6px 10px}
 #encounter-said li[data-talk]{color:#5a4a30}
+/* The rider's own news, pinned over the sky while the talk goes on below (2026-12-30). */
+#encounter-news{position:absolute;top:14px;left:50%;transform:translateX(-50%);box-sizing:border-box;width:min(680px,calc(100% - 520px));min-width:min(320px,calc(100% - 24px));margin:0;padding:8px 14px 9px;font:15px/1.4 Georgia,serif;color:#3e3524;background:#f7eed5f2;border:1px solid #b09a6d;border-radius:8px;box-shadow:0 3px 12px #29251b55}
+#encounter-news[hidden]{display:none}
+#encounter-news .said-who{display:block}
 .ask-by{display:inline;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a5a2b;margin-right:6px}
 #encounter-continue{grid-area:asks;justify-self:end;margin-top:8px;font:700 15px/1 Georgia,serif;padding:10px 18px;border-radius:20px;border:1px solid #8a3b22;color:#fff8e6;background:linear-gradient(#d06a3a,#a2471e);min-height:0}
 #encounter-said li{font-size:14.5px;line-height:1.45;padding:7px 0 8px;border-bottom:1px solid #ddcda3;color:#3e3524}
@@ -959,6 +963,25 @@ body[data-leaving=true] :is(#tip,#first-days,#military-notice,#site-choose,#surv
 /* When the rows do not all fit, the auto sentence goes off every row but the main person's; it is still the switch's
    tooltip and accessible name, and the switch keeps "Auto ✓" and its glow (docs/FAMILY_PANEL.md §17). */
 #family-panel[data-tight=true] .panel-row:not([data-focused=true]) .panel-auto-line{display:none}
+/* And when they still do not fit, everybody but the person chosen is a face with a name, two to a line (2026-12-30): the ring round
+   the face still says auto, main person, sick and idle, and choosing somebody gives them their whole row back. */
+@media (min-width:761px){
+  #family-panel[data-faces=true] #family-rows{flex-direction:row;flex-wrap:wrap;width:18.4rem;max-width:100%}
+  #family-panel[data-faces=true][data-collapsed=true] #family-rows{width:7rem}
+  #family-panel[data-faces=true] .panel-row{flex:0 0 calc(50% - 3px);min-width:0}
+  #family-panel[data-faces=true]:not([data-collapsed=true]) .panel-row[data-focused=true]{flex-basis:100%}
+  #family-panel[data-faces=true] .panel-row:not([data-focused=true]) .panel-body{flex:1 1 0;grid-template-columns:minmax(0,1fr) auto;column-gap:2px;padding:2px 3px 3px 6px}
+  #family-panel[data-faces=true] .panel-row:not([data-focused=true]) .panel-body > :not(.panel-label):not(.panel-name):not(.panel-tools){display:none}
+  #family-panel[data-faces=true] .panel-row:not([data-focused=true]) .panel-label{grid-column:1;overflow:hidden;text-overflow:ellipsis}
+  #family-panel[data-faces=true] .panel-row:not([data-focused=true]) .panel-name{grid-row:2;grid-column:1 / -1;padding:1px 0;text-overflow:ellipsis}
+  /* The auto switch keeps its place, without its word; a baby's one word stands where its place in the family is said. */
+  #family-panel[data-faces=true] .panel-row:not([data-focused=true]) .panel-tools{grid-column:2;gap:2px}
+  #family-panel[data-faces=true] .panel-row:not([data-focused=true]) :is(.panel-focus,.panel-auto-word){display:none}
+  #family-panel[data-faces=true] .panel-row:not([data-focused=true]) .panel-auto{height:20px;padding:0 1px;border-radius:10px}
+  #family-panel[data-faces=true] .panel-row:not([data-focused=true]) .panel-auto canvas{width:16px;height:16px}
+  #family-panel[data-faces=true] .panel-row:not([data-focused=true]) .panel-body:has(.panel-life-word:not([hidden])) .panel-label{display:none}
+  #family-panel[data-faces=true] .panel-row:not([data-focused=true]) .panel-body:has(.panel-life-word:not([hidden])) .panel-tools{grid-column:1 / -1;justify-self:start}
+}
 /* `flex:none` on the Hide names button above: with `min-height:0` it was a flex item free to shrink, and in a column too
    short for its rows it shrank to a sliver under the father's row - found in the screenshots of a family of twenty, 2026-09-25. */
 #family-panel{pointer-events:none;min-height:0;max-width:min(19rem,calc(100vw - 24px));overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 4px 0;flex:0 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
@@ -1634,8 +1657,9 @@ body:has(#wagon-load:not([hidden])) #military-notice{display:none}
 body:has(#tips-list:not([hidden])) #selection,body:has(#encounter:not([hidden])) #selection,body:has(#call-menu:not([hidden])) #selection{display:none}
 /* The land choosers stop above the bar (at 1024x600 the site chooser ran 127px down over its icons), and short of the
    middle of the screen, where the camera keeps the person the student has chosen (at 1024 it stood on them). */
-body[data-placing=true] #site-choose,body[data-placing=true] #survey-choose{max-height:calc(100% - var(--place-top,64px) - var(--bar-room,12px) - 8px)}
+body[data-placing=true] #site-choose,body[data-placing=true] #survey-choose{max-height:calc(100% - var(--place-top,64px) - var(--card-foot,var(--bar-room,12px)) - 8px)}
 @media (min-width:761px){body[data-placing=true] #site-choose,body[data-placing=true] #survey-choose{width:min(24rem,calc(100% - var(--place-left,12px) - 12px),calc(40% - var(--place-left,12px)))}}
+@media (min-width:761px){body[data-placing=true][data-cards-right=true] #site-choose,body[data-placing=true][data-cards-right=true] #survey-choose{left:auto;right:12px;width:min(19rem,34%)}}
 /* The lines the page says, in the status column (public/index.html): as wide as the column at most, in its flow. */
 #hud-left #error,#hud-left #save-fault,#hud-left #lifecycle,#hud-left #host-paused,#hud-left #host-notice{position:static;left:auto;top:auto;transform:none;max-width:min(19rem,calc(100vw - 24px));padding:7px 12px;font-size:13px;text-align:left;box-sizing:border-box}
 /* Watching another family (owner, 2026-09-29; sim/watching.mjs): the line, in the status column's flow like the lines above, and

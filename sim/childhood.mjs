@@ -352,6 +352,10 @@ export function talkLines(world, household) {
   const lines = [];
   // Two children at most speak to one grown-up on a tick, in turn, so four at the mother's skirts are not eight bubbles at once.
   const turns = {};
+  // Nor the same words out of two mouths at once (2026-12-30: two boys side by side had each counted the chickens): another line is
+  // tried, and after four the child says it anyway.
+  const heard = new Set();
+  const fresh = (from, key, lines, words = line => line) => { let said; for (let k = 0; k < 4; k++) { said = words(pick(world, from, k ? `${key}:${k}` : key, lines)); if (!heard.has(said)) break; } heard.add(said); return said; };
   for (const id of household.members) { const child = world.entities[id]; if (child?.talk?.phase === 'talking') (turns[child.talk.withId] ??= []).push(child.id); }
   const speaking = new Set(Object.values(turns).flatMap(ids => (ids.length <= 2 ? ids : [0, 1].map(k => ids[(world.tick + k) % ids.length]))));
   for (const id of household.members) {
@@ -361,9 +365,9 @@ export function talkLines(world, household) {
     // Nobody gone says anything (interactions M1): a grown-up who died or was taken this tick has let the child go already.
     if (!grown || GONE.includes(grown.health?.condition) || GONE.includes(child.health?.condition)) continue;
     const n = world.tick - (child.talk.from ?? child.talk.since);
-    const said = pick(world, child.id, `say:${n}`, CHILD_SAYS).replace('{p}', calledBy(world, child, grown));
+    const said = fresh(child.id, `say:${n}`, CHILD_SAYS, line => line.replace('{p}', calledBy(world, child, grown)));
     lines.push({ id: `${child.id}:talk:${world.tick}`, sceneId: `talk:${child.id}`, speakerId: child.id, text: said, kind: 'reconstructed', claimId: 'FIC-GONZ-481' });
-    lines.push({ id: `${child.id}:reply:${world.tick}`, sceneId: `talk:${child.id}`, speakerId: grown.id, text: pick(world, grown.id, `reply:${child.id}:${n}`, GROWN_SAYS), kind: 'reconstructed', claimId: 'FIC-GONZ-481' });
+    lines.push({ id: `${child.id}:reply:${world.tick}`, sceneId: `talk:${child.id}`, speakerId: grown.id, text: fresh(grown.id, `reply:${child.id}:${n}`, GROWN_SAYS), kind: 'reconstructed', claimId: 'FIC-GONZ-481' });
   }
   return lines;
 }

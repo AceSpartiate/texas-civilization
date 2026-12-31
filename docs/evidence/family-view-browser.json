@@ -3,7 +3,7 @@
   "checks": [
     "the family was seen on the road (6 looks)",
     "people stand at least 40 px tall on the road (46, 46, 46, 46, 46, 46)",
-    "one of the family is in the middle half of the screen (0.04, 0.04, 0.04, 4.44, 0.04, 0.04 from the middle)",
+    "one of the family is in the middle half of the screen (0.04, 0.04, 0.04, 0.04, 0.04, 0.04 from the middle)",
     "a zoom stands farther off and still follows (2421 to 1627 pixels a mile)",
     "and keeps that distance as the class goes on",
     "a pan is the student's own view",

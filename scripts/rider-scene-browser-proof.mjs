@@ -150,6 +150,10 @@ try {
     assert.ok(details.some(one => one.ask === choice.ask), 'the family\'s record does not keep what was asked and answered');
     await page.waitForFunction(by => window.__riderScene?.speaker === by || document.querySelectorAll('#encounter-said li').length > 2, choice.by, { timeout: 10000 });
     await page.waitForTimeout(3500);
+    // What he came to say stays in sight while they ask about it (2026-12-30): his own first words, over the scene, off the strip and the people.
+    const pinned = await page.evaluate(() => { const news = document.querySelector('#encounter-news'), box = news.getBoundingClientRect(), strip = document.querySelector('#encounter-strip').getBoundingClientRect(); return { hidden: news.hidden, text: news.lastElementChild.textContent, bottom: box.bottom, top: box.top, strip: strip.top }; });
+    assert.ok(!pinned.hidden && pinned.top >= 0 && pinned.bottom < pinned.strip, `the rider's news is not in sight while it is asked about: ${JSON.stringify(pinned)}`);
+    assert.equal(pinned.text, after.said.find(line => line.speaker === 'rider').text, 'the news kept in sight is not what the rider said');
     await shot(page, 'home-asked');
     measured.home.asked = { ...choice, answer: after.said.at(-1).text };
     ok(`${choice.asker} asks "${choice.ask}", and the rider answers; the family's record keeps it`);

@@ -42,14 +42,16 @@ function rowsOf(size) {
   return { rows, content: at };
 }
 
-test('the column stops above the ability bar and inside the screen, for no bar, one row and two, and families of 4, 12 and 20', () => {
+test('the column stops above an ability bar that stands across it and inside the screen, for no bar, one row and two, and families of 4, 12 and 20', () => {
   for (const screen of SCREENS) for (const lift of Object.keys(LIFT)) for (const barRows of [0, 1, 2]) for (const icons of [4, 16, 26]) for (const size of [4, 12, 20]) {
     const at = `${screen.width}x${screen.height}, ${lift}, a bar of ${barRows} row(s) and ${icons} icons, a family of ${size}`;
     const bar = barBox(screen, barRows, LIFT[lift], icons), tools = toolsBox(screen);
     const room = columnRoom({ height: screen.height, column: COLUMN, bar, others: [tools] });
     const { content } = rowsOf(size);
     const bottom = Math.min(COLUMN.top + content, screen.height - room);
-    if (bar) assert.ok(bottom <= bar.top - 8, `${at}: the column ends at ${bottom}px, under the bar whose top is at ${bar.top}px`);
+    // Above the bar only where the bar stands across it (2026-12-30): beside a narrow one the family runs down to the foot.
+    const across = bar && bar.left < COLUMN.right && bar.right > COLUMN.left;
+    if (across) assert.ok(bottom <= bar.top - 8, `${at}: the column ends at ${bottom}px, under the bar whose top is at ${bar.top}px`);
     assert.ok(bottom <= screen.height - 12, `${at}: the column ends at ${bottom}px, off a ${screen.height}px screen`);
     // The Journal and Land buttons stand clear of the column's width at both sizes, so the column goes down past their top.
     assert.ok(tools.left > COLUMN.right, `${at}: the model's buttons stand across the column; the test no longer asks what it says`);
@@ -65,10 +67,13 @@ test('the column stops above the bottom buttons only where they stand across it,
   // Buttons that do reach across the column's width (a Host's list, a long Follow name): the column stops 8px above them.
   const wide = toolsBox(screen, 900);
   assert.equal(columnRoom({ height: 768, column: COLUMN, bar: null, others: [wide] }), 768 - (wide.top - 8));
-  // A bar drawn anywhere across the screen is stopped above, even where it is not over the column (owner, 2026-09-21).
+  // A bar clear of the column's width is passed by (2026-12-30; until then, by the rule of 2026-09-21, it was stopped above).
   const narrow = barBox({ width: 1366, height: 768 }, 1, 64);
   assert.ok(narrow.left > COLUMN.right);
-  assert.equal(columnRoom({ height: 768, column: COLUMN, bar: narrow }), Math.ceil(768 - (narrow.top - 8)));
+  assert.equal(columnRoom({ height: 768, column: COLUMN, bar: narrow }), 12);
+  // The same bar grown wide enough to stand under the column is stopped above.
+  const long = { ...narrow, left: COLUMN.right - 40, right: 1366 - COLUMN.right + 40 };
+  assert.equal(columnRoom({ height: 768, column: COLUMN, bar: long }), Math.ceil(768 - (long.top - 8)));
   // A hidden bar has no box (`display:none` measures 0x0), and is nothing to stop above.
   assert.equal(columnRoom({ height: 768, column: COLUMN, bar: { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 } }), 12);
   // A bar taller than the screen leaves the column at its edge, never a negative room.
