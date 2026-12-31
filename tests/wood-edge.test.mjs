@@ -1,7 +1,7 @@
 // The edge of a wood as it is drawn (public/wood-edge.js; docs/LIGHT.md §5): uneven, by the place alone, and never the simulation's timber.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EDGE_MILES, PATCH, bendPicture, edgeReach, sideHeight, youngGrowth } from '../public/wood-edge.js';
+import { BANK_LEAST, EDGE_MILES, PATCH, bankShare, bendPicture, edgeReach, sideHeight, youngGrowth } from '../public/wood-edge.js';
 import { landAround } from '../sim/ground.mjs';
 import { PATCH_MILES, treesIn, patchCover } from '../sim/woods.mjs';
 
@@ -61,4 +61,12 @@ test('the page draws each tree where it stands, with its young growth marked, an
   assert.ok(standing.length > own.length, 'no young growth at all');
   assert.deepEqual(new Set(own.map(t => `${t.x},${t.y}`)), new Set(real.map(t => `${t.x},${t.y}`))); assert.ok(own.every(t => t.stands >= .4 && t.stands <= 1));
   const again = new Set(woodsStanding(camera, canvas, catalogue)); assert.ok(standing.filter(t => again.has(t)).length > standing.length * .5, 'worked out afresh each time');
+});
+
+test('a tree on the near bank is only as tall as leaves the river behind it in sight', () => {
+  assert.equal(bankShare(() => false), 1, 'a tree with no river behind it is its own height');
+  const behind = bankShare(share => share >= .55 && share <= .9);
+  assert.ok(behind > .4 && behind < .55, `its crown reaches the river: ${behind}`);
+  assert.equal(bankShare(share => share >= .15 && share <= .5), 0, 'one so near that only a sprig is left is not drawn');
+  assert.ok(BANK_LEAST > .2);
 });

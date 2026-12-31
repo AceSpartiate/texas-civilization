@@ -135,3 +135,17 @@ test('the same seed still deals the same class, however the water was joined', (
   // And the class is dealt across the settlements, so this is a real deal rather than an empty list.
   assert.ok(new Set(shape(one).map(row => row.split(':')[1])).size > 2);
 });
+
+test('how near a place is to the water is measured to the curve that is drawn, only near the view', async () => {
+  const { curveNear } = await import('../public/curve.js'), { distanceToSegments } = await import('../public/map-base.js'), { curvePoints } = await import('../public/weather-art.js');
+  // A bend whose surveyed points stand far apart: the curve leaves the straight line between them.
+  const course = [{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 2, y: 0 }, { x: 3, y: 1 }, { x: 40, y: 1 }, { x: 80, y: 1 }], box = { minX: 0, minY: -1, maxX: 3, maxY: 2 };
+  const { points, near } = curveNear(course, box, .1), drawn = curvePoints(course, 40).filter(p => p.x < 3);
+  for (const p of drawn) assert.ok(distanceToSegments(p, points, near) < .01, `the drawn curve at ${p.x.toFixed(2)}, ${p.y.toFixed(2)} is not on the water measured`);
+  const chord = drawn.reduce((most, p) => Math.max(most, distanceToSegments(p, course, [1, 2, 3])), 0);
+  assert.ok(chord > .04, `and it does leave the straight line: ${chord}`);
+  assert.ok(near.length <= 45, `${near.length} pieces: what is far off is not worked out`);
+  // Two stretches in view with a gap between are not joined across it.
+  const loop = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 20, y: 50 }, { x: 40, y: 50 }, { x: 60, y: 50 }, { x: 1, y: 3 }, { x: 0, y: 3 }], far = curveNear(loop, { minX: 0, minY: 0, maxX: 1, maxY: 3 }, .1);
+  assert.ok(far.near.every(i => Math.hypot(far.points[i].x - far.points[i - 1].x, far.points[i].y - far.points[i - 1].y) < 14), 'a piece joins two stretches of river that are not beside each other');
+});

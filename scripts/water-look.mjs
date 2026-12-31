@@ -15,7 +15,7 @@ const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); r
 const root = pathToFileURL(`${resolve(arg('root', '.'))}/`).href, OUT = arg('out', 'water-look');
 const { createClassroom } = await import(new URL('server/app.mjs', root).href), { createGonzalesWorld } = await import(new URL('sim/gonzales.mjs', root).href);
 mkdirSync(OUT, { recursive: true });
-const app = createClassroom({ seed: 'water-look', playerCount: 5, solo: true, tickMs: 200, worldFactory: (seed, n) => createGonzalesWorld('water-look', n, { map: 'colonies', neighbours: true }) });
+const app = createClassroom({ seed: 'water-look', playerCount: 5, solo: true, tickMs: 200, worldFactory: (seed, n) => createGonzalesWorld('water-look', n, { map: 'colonies', neighbours: true, starts: true }) });
 const site = app.state?.world?.map?.sites?.lynchburg;
 const CHECK = process.argv.includes('--check'), failed = [];
 const PLACES = { field: { dx: -.6, dy: .4, scale: 420 }, near: { dx: -.6, dy: .4, scale: 900 }, bay: { dx: 0, dy: 0, scale: 160 }, county: { dx: 0, dy: 0, scale: 50 }, pond: { dx: -1.35, dy: 1.15, scale: 520 }, coast: { dx: 0, dy: 15, scale: 14 } };
@@ -67,6 +67,15 @@ try {
     const good = seen && seen.over < .1 && seen.before > .8 && seen.after > .8;
     console.log(`${good ? 'PASS' : 'FAIL'} Lynch's ferry: the road's dirt along its line ${seen ? `on the near bank ${seen.before.toFixed(2)}, over the water ${seen.over.toFixed(2)} (under 0.1 wanted), on the far bank ${seen.after.toFixed(2)}` : 'has no landings'}`);
     if (!good) failed.push('ferry');
+    // A river through thick timber, not in flood: the crowns on its near bank stood over it and it was gone (2026-12-31; public/wood-edge.js `bankShare`).
+    await holdWeather(page, stubWeather('fair', { water: 0 }), Number(arg('day', 40)) * 1440 + 720);
+    await page.evaluate(view => window.__stand(view), { cx: 32.445, cy: 49.45, scale: 1059 }); await page.waitForFunction(() => window.__bankTrees >= 0, null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(3000);
+    const river = await page.evaluate(() => { const c = document.querySelector('#world-map'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let wet = 0, of = 0;
+      for (let x = 640; x < 1340; x += 5) { of++; for (let y = 20, run = 0; y < c.height - 20; y++) { const i = (y * c.width + x) * 4; run = d[i + 2] > d[i] + 4 && d[i + 2] >= d[i + 1] - 6 ? run + 1 : 0; if (run >= 3) { wet++; break; } } }
+      return { share: wet / of, trees: window.__bankTrees }; });
+    await page.locator('#world-map').screenshot({ path: `${OUT}/river-in-timber.png` });
+    console.log(`${river.share > .8 ? 'PASS' : 'FAIL'} a river through timber is seen along ${(river.share * 100).toFixed(0)}% of its way (over 80 wanted)`);
+    if (!(river.share > .8)) failed.push('timber');
   }
 } finally { await browser.close(); await app.close(); }
 if (failed.length) process.exit(1);

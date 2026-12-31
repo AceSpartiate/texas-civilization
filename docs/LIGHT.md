@@ -72,6 +72,12 @@ rider, smoke or something lying down. The trees' are laid into the kept ground, 
 - **Air**: a few birds about once a minute, and the shadows of clouds, by day in fair weather. The clouds only where drawing is cheap.
 - **Rain** strikes the ground in small rings, close in only (`drawSplashes`, public/weather-art.js), and only under the rain.
 
+**A river through timber (2026-12-31).** Found by playing: a family's river was gone under the trees whenever it was not in flood (in flood the water is laid
+over the wood again). Two causes. The trees were kept off the straight lines between the survey's points and not off the curve the water is drawn along
+(`public/curve.js` `curveNear`), which part where the points lie far apart; and the crowns of the trees on the near bank stood over the water. A bank tree is
+now drawn only as tall as leaves the middle of the channel in sight (`public/wood-edge.js` `bankShare`), so low growth stands along the water and the timber
+behind it. Guarded by `tests/rivers.test.mjs`, `tests/wood-edge.test.mjs` and `npm run test:water-mouths`.
+
 ## 5. How often it is drawn
 
 `drawPacing` (public/map-camera.js): **thirty times a second where drawing has lately cost under nine milliseconds, twelve where it has not**, and

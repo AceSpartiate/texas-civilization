@@ -79,3 +79,15 @@ export function bendPicture({ width, height, data }, { upscale, column = 0, row 
   }
   return { width, height, data: out };
 }
+
+/** The least a bank tree is drawn at, as a share of itself: lower than this it is not drawn at all. */
+export const BANK_LEAST = .3;
+/**
+ * How much of its height a tree on the near bank is drawn at, 1 to 0, so its crown never hides the river behind it (2026-12-31: a family's
+ * river was gone under the trees whenever it was not in flood). `over(share)` says whether the place that share of the tree's height above its
+ * foot is the middle of a channel. Young growth and brush along the water, tall timber behind it.
+ */
+export function bankShare(over) {
+  for (let share = .1; share <= 1.001; share += .1) if (over(share)) return share - .1 < BANK_LEAST ? 0 : share - .1;
+  return 1;
+}

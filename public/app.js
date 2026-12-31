@@ -39,12 +39,13 @@ import { drawWaterBody, naturalShore } from '/water-body.js';
 import {drawTrodden,landings} from '/trodden.js';
 import {drawWater,drawCrossing,drawFerry,crossingAngle} from '/landscape-art.js';
 import {groundPattern,layPrairie,paveWay} from '/ground-texture.js';
-import {visibleSegments} from '/curve.js';
+import {curveNear, visibleSegments} from '/curve.js';
 import { WATER_HIGH, GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawRiverGlints, riverGlints, drawWeatherAir, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
 /** The weather with the day fully up, for everything drawn into the kept ground (public/weather-art.js `weatherMix`). */
 const STEADY = Object.freeze({ fade: false });
 import { drawHousePlot, houseCardLine, houseCardPicture, houseFootprint, plotCell, plotted, renderHousePlot } from '/house-plot.js';
 import { CABIN_PEOPLE, PERSON_MILES, YARD_PICTURES, houseOnGround, spacingRefusal, standingAt } from '/sim/house-footprint.mjs';
+import { bankShare } from '/wood-edge.js';
 import { drawWoodsCover, ensureWoods, stumpsVisible, timberAt, treesNear, woodsLayersFor, woodsShown, woodsStanding } from '/woods-view.js';
 import { clearLaid, figureBox, inFront, paintInFront, redrawn } from '/trees-front.js';
 import { CAMP_GOODS } from '/yard-art.js';
@@ -3391,8 +3392,9 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
     })
     .filter(course => course.maxX >= topLeft.x - reach && course.minX <= bottomRight.x + reach && course.maxY >= topLeft.y - reach && course.minY <= bottomRight.y + reach)
     // Only the stretch of each course near the view is measured (public/map-base.js `segmentsNear`): a scattered cell can lie
-    // a cell beyond the view's edge, so the view is grown by a cell. A river across the colonies is thousands of points.
-    .map(course => ({ ...course, near: segmentsNear(course.points, viewBox, course.half + reach) }))
+    // a cell beyond the view's edge, so the view is grown by a cell. A river across the colonies is thousands of points. Measured to the
+    // curve the water is drawn along (public/curve.js `curveNear`), not to the straight lines between the survey's points.
+    .map(course => ({ ...course, ...curveNear(course.points, viewBox, course.half + reach) }))
     .filter(course => course.near.length);
   // Nor in a bay or a lake: oaks and tufts stood in the water at San Jacinto (2026-12-29). By the shore as it is drawn.
   const bays = landHere ? openWaters(landHere, camera, ctx.canvas) : [], inBay = waterTest(bays);
@@ -3401,7 +3403,9 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
   // `off` keeps a thing that far clear of a channel's bank, in miles: the bank wanders a little either side of its line.
   const inWater = (x, y, off = 0) => (bays.length > 0 && onBay(x, y)) || channels.some(course =>
     x >= course.minX - off && x <= course.maxX + off && y >= course.minY - off && y <= course.maxY + off && distanceToSegments({ x, y }, course.points, course.near) < course.half + off);
-  groundWet = wet ? inWater : null;
+  // The middle of a channel, which is kept in sight: the crowns still lean over its edges.
+  const overChannel = (x, y) => channels.some(course => x >= course.minX && x <= course.maxX && y >= course.minY && y <= course.maxY && distanceToSegments({ x, y }, course.points, course.near) < course.half * .6);
+  groundWet = wet ? inWater : null; let hidRiver = 0;
   const timberWater = water.map(course => ({ points: course.points, near: segmentsNear(course.points, viewBox, INVENTED_TIMBER_MILES + reach) }));
   const inWoods = landWoods
     ? (x, y) => timberAt(x, y, woodsCatalogue.tiles.patches) === true
@@ -3419,7 +3423,7 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
   // rivers and roads are looked for a strip's length past the view, and kept clear of by a distance on the ground and not on the screen.
   const wide = { minX: viewBox.minX - STRIP.wide, minY: viewBox.minY - STRIP.high, maxX: viewBox.maxX + STRIP.wide, maxY: viewBox.maxY + STRIP.high };
   const ways = [...courses.map(({ points, miles }) => ({ points, off: miles / 2 + .02 })), ...Object.values(world.map?.routes || {}).map(({ points }) => ({ points: (points || []).filter(Boolean), off: .012 }))]
-    .map(way => ({ ...way, near: segmentsNear(way.points, wide, way.off) })).filter(way => way.near.length);
+    .map(way => ({ ...way, ...curveNear(way.points, wide, way.off) })).filter(way => way.near.length);
   const inStrip = drawTownFields(ctx, camera, viewBox, (x, y) => classOf(x, y) === 'fields' && !inTownArt(x, y) && !onLot(x, y) && !inCleared(x, y) && !ways.some(way => distanceToSegments({ x, y }, way.points, way.near) < way.off),
     { spring: inFlower(springMinute(world)) > 0, drawSprite, ready: hasSprite, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) });
   castShadows(shone); window.__townStrips = inStrip.laid;
@@ -3468,8 +3472,11 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
       if (lots.length && onLot(tree.x, tree.y)) continue;
       if (wet && inWater(tree.x, tree.y, tree.young ? .008 : 0)) continue;
       const point = camera.toScreen(tree), look = tree.look ||= treeLook(tree, 1);
+      // Nor does its crown stand over the river behind it (public/wood-edge.js `bankShare`).
+      const tall = look.height * figure * tree.stands, bank = wet && channels.length && inWater(tree.x, tree.y, tall / camera.scale) ? bankShare(share => overChannel(tree.x, tree.y - tall * share / camera.scale)) : 1;
+      if (!bank) { hidRiver++; continue; }
       const mix = windAt ? windAt(tree.x) : null;
-      const item = { tree: look.tree, standIn: look.standIn, height: look.height * figure * tree.stands, point, seed: Math.round(tree.x * 1e5), alpha: treesShown, lean: mix ? windLean(mix) : 0, gale: mix ? inGale(mix) : false };
+      const item = { tree: look.tree, standIn: look.standIn, height: tall * bank, point, seed: Math.round(tree.x * 1e5), alpha: treesShown, lean: mix ? windLean(mix) : 0, gale: mix ? inGale(mix) : false };
       scattered.push(item);
       // Kept for the trees drawn again in front of somebody (`treesInFront`): only a tree the ground drew, drawn as it drew it.
       if (!tree.young) kept?.set(`${tree.x},${tree.y}`, item);
@@ -3487,7 +3494,7 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
       scattered.push({ tree: stump.kind.ownStump || borrowed, standIn: stump.kind.ownStump ? borrowed : null, height: figure * SIZE.stump, point, seed: 0, alpha: treesShown });
       if (stump.left > 0) scattered.push({ tree: pine || soft ? 'log-fallen' : 'log-fallen-hardwood', height: figure * SIZE.stump * .8, point: { x: point.x + figure * .35, y: point.y + figure * .08 }, seed: 0, alpha: treesShown });
     }
-    window.__stumpsDrawn = stumps.length;
+    window.__stumpsDrawn = stumps.length; window.__bankTrees = hidRiver;
     for (const [id, fall] of treesFalling) {
       const since = animationTime - fall.at;
       if (since < 0 || since > TREE_FALL_MS) { treesFalling.delete(id); continue; }

@@ -72,3 +72,25 @@ function pull(from, to, dx, dy) {
   const span = Math.hypot(to.x - from.x, to.y - from.y), reach = Math.hypot(dx, dy), limit = span / 3;
   return reach > limit && reach > 0 ? { x: (dx * limit) / reach, y: (dy * limit) / reach } : { x: dx, y: dy };
 }
+
+/**
+ * The curve itself near a box, as short straight pieces, for measuring how far a place is from the water as it is drawn: `points`, and `near`, the
+ * pieces (each joins `points[i - 1]` to `points[i]`), as `distanceToSegments` takes them (public/map-base.js). Measured to the straight lines
+ * between the survey's points instead, trees stood in the river wherever those points lie far apart and the curve leaves the line (2026-12-31).
+ */
+export function curveNear(course, box, reach, per = 10) {
+  const points = [], near = []; let last = -2;
+  for (let i = 0; i < course.length - 1; i++) {
+    const a = course[i], b = course[i + 1], far = reach + (Math.abs(b.x - a.x) + Math.abs(b.y - a.y)) / 3;
+    if (Math.max(a.x, b.x) < box.minX - far || Math.min(a.x, b.x) > box.maxX + far || Math.max(a.y, b.y) < box.minY - far || Math.min(a.y, b.y) > box.maxY + far) continue;
+    if (last !== i - 1) points.push(a);
+    last = i;
+    if (course.length < 3) { near.push(points.push(b) - 1); continue; }
+    const p0 = course[i - 1] || a, p3 = course[i + 2] || b, out = pull(a, b, (b.x - p0.x) / 6, (b.y - p0.y) / 6), into = pull(a, b, (p3.x - a.x) / 6, (p3.y - a.y) / 6);
+    for (let n = 1; n <= per; n++) {
+      const t = n / per, u = 1 - t, k0 = u * u * u, k1 = 3 * u * u * t, k2 = 3 * u * t * t, k3 = t * t * t;
+      near.push(points.push({ x: k0 * a.x + k1 * (a.x + out.x) + k2 * (b.x - into.x) + k3 * b.x, y: k0 * a.y + k1 * (a.y + out.y) + k2 * (b.y - into.y) + k3 * b.y }) - 1);
+    }
+  }
+  return { points, near };
+}
