@@ -12,6 +12,7 @@ import { applyAction, projectWorld, rollFamily, stepWorld, validateWorld } from 
 import { beginSecondPeriod, beginThirdPeriod } from '../sim/periods.mjs';
 import { momentOf } from '../sim/directors.mjs';
 import { establishTruth, learn } from '../sim/knowledge.mjs';
+import { SPOTLIGHT_LOOK_MS, spotlightCamera } from '../public/live-page.js';
 import { SPOTLIGHT_MINUTES, spotlight, waitingOn, whereWords } from '../sim/host.mjs';
 
 const host = world => projectWorld(world, undefined, 'host', { includeMap: false });
@@ -145,4 +146,22 @@ test('across the war the spotlight lights the Alamo, Goliad and San Jacinto, and
   until(world, () => (watch(), world.director.complete));
   for (const key of ['gonzales', 'concepcion', 'alamo-fall', 'goliad-massacre', 'san-jacinto', `burned:${gonzales.id}`]) assert.ok(seen.has(key), `no spotlight for ${key}: ${[...seen].join(', ')}`);
   validateWorld(world);
+});
+
+test('the Host’s camera goes back by itself after a spotlight, and never when the teacher has moved it', () => {
+  const late = SPOTLIGHT_LOOK_MS + 1, own = { cx: 1 };
+  let camera = spotlightCamera(), view = camera.lit(0, own, { cx: 9 });
+  assert.equal(camera.home(view), own, 'the film of a fight would put the camera back at the spotlight');
+  assert.equal(camera.over(late, view, true), null, 'it left while the banner still stood');
+  assert.equal(camera.over(5000, view, false), null, 'it left before anybody could look');
+  assert.deepEqual(camera.over(late, view, false), { view: own });
+  assert.equal(camera.over(late, own, false), null);
+  // Panned away: the teacher's own view stays, and is what a film puts back.
+  view = camera.lit(0, null, { cx: 9 }); const panned = { cx: 9.1 };
+  assert.equal(camera.home(panned), panned);
+  assert.equal(camera.over(late, panned, false), null);
+  assert.equal(camera.over(late, view, false), null, 'a spotlight already left behind took the camera again');
+  // One spotlight after another goes back to where the first took it from: the whole class (null).
+  view = camera.lit(0, null, { cx: 9 }); view = camera.lit(9000, view, { cx: 12 });
+  assert.deepEqual(camera.over(9000 + late, view, false), { view: null });
 });

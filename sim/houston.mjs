@@ -20,6 +20,7 @@ import { awardGlory } from './glory.mjs';
 import { frailty, rollFates, WOUND_GRADES } from './army.mjs';
 import { share } from './scrape.mjs';
 import { findWay } from './ways.mjs';
+import { findPath, pointAlong } from './geography.mjs';
 import { FORCED_MARCH_HOURS, MODES, WALK_SPEED, milesADay } from './travel.mjs';
 import { dateOf } from './clock.mjs';
 import { takeWound } from './disease.mjs';
@@ -55,12 +56,12 @@ export const HOUSTON_CAMPS = Object.freeze([
   // Burnett's that afternoon, there the evening of the 16th (its marker) while the question is still open - the army took the
   // right-hand road whatever was said; and at noon on the 17th for Harrisburg, "arrived opposite" on the evening of the 18th
   // (Houston). Lynchburg: over Buffalo Bayou on the 19th and at Lynch's ferry the morning of the 20th (`HIST-TEX-067`).
-  { from: april(14, 15), siteId: 'donohos' },
-  { from: april(15, 6), siteId: 'mccarleys' },
-  { from: april(16, 6), siteId: 'roberts' },
-  { from: april(16, 14), siteId: 'burnetts' },
-  { from: april(17, 12), siteId: 'harrisburg' },
-  { from: april(19, 12), siteId: 'lynchburg' },
+  { from: april(14, 15), there: april(14, 20), siteId: 'donohos' },
+  { from: april(15, 6), there: april(15, 18), siteId: 'mccarleys' },
+  { from: april(16, 6), there: april(16, 12), siteId: 'roberts' },
+  { from: april(16, 14), there: april(16, 20), siteId: 'burnetts' },
+  { from: april(17, 12), there: april(18, 18), siteId: 'harrisburg' },
+  { from: april(19, 12), there: april(20, 7), siteId: 'lynchburg' },
 ]);
 /**
  * Camps that became places after classes were saved: Groce's (2026-09-17, `HIST-TEX-086`), Bernardo (2026-09-18,
@@ -78,6 +79,33 @@ export const MARCH_CAMPS = Object.freeze(['donohos', 'mccarleys', 'roberts', 'bu
  */
 export const houstonCamp = world => [...HOUSTON_CAMPS].reverse().find(camp => world.minute >= camp.from + campClock(world)
   && (!LATER_CAMPS.includes(camp.siteId) || world.map?.sites?.[camp.siteId]))?.siteId || 'gonzales';
+/**
+ * Where the army is on the map now: at its camp, or on the road to it from the one before, between the hour it set out and the hour the
+ * record has it there (`there`, `HIST-TEX-088`). Until 2026-12-31 it was drawn at the next camp the moment it marched, so from noon on April 17
+ * a class saw Houston at Harrisburg on top of Santa Anna, who left it on the 18th as Houston came up to the other bank. The men marching with it
+ * (`followCamp`) always walked that road. ceiling: one pace the whole way, the night's halt not drawn; the march to the Brazos has no `there`.
+ */
+const marchRoads = new WeakMap();   // the map's roads never change in a class, and every page asks this every tick
+function marchRoad(map, from, to) {
+  if (!marchRoads.has(map)) marchRoads.set(map, new Map());
+  const kept = marchRoads.get(map), key = `${from}>${to}`;
+  if (!kept.has(key)) kept.set(key, findPath(map, from, to));
+  return kept.get(key);
+}
+export function houstonOnMap(world) {
+  const minute = world.minute - campClock(world), sites = world.map?.sites || {};
+  const camps = HOUSTON_CAMPS.filter(camp => sites[camp.siteId] && minute >= camp.from), camp = camps.at(-1), last = camps.at(-2);
+  const site = sites[houstonCamp(world)];
+  if (!site) return null;
+  if (camp?.there && minute < camp.there && last && camp.siteId === houstonCamp(world)) {
+    const path = marchRoad(world.map, last.siteId, camp.siteId);
+    if (path) {
+      const spot = pointAlong(path.points, path.distance * (minute - camp.from) / (camp.there - camp.from));
+      return { x: spot.x, y: spot.y, place: `on the road to ${site.name}`, towardName: site.name, moving: true, right: site.x >= spot.x };
+    }
+  }
+  return { x: site.x, y: site.y, place: site.name };
+}
 /**
  * Groce's, on the Brazos about fifteen miles above San Felipe, from March 30 (`HIST-TEX-075`): the camp where the army drilled
  * for a fortnight, a place of its own on the map since 2026-09-17 (`HIST-TEX-086`); and from April 12 the camp over the river

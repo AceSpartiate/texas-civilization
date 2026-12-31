@@ -32497,6 +32497,81 @@
         ]
       }
     },
+    "burned-town": {
+      "image": "atlases/burned-town.png",
+      "width": 1024,
+      "height": 1536,
+      "bytes": 1193382,
+      "sha256": "8ec62ea4cd013da11de2635d564f3841848de7e69c27964593766ea7941ca134",
+      "alpha": {
+        "threshold": 24,
+        "transparentFraction": 0.643393,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "layout": {
+        "rows": 3,
+        "columns": 2,
+        "method": "Connected alpha components grouped in reading order; measured bounds with two-pixel padding and audited overlap splits.",
+        "measuredRows": [
+          {
+            "row": 1,
+            "yRange": [
+              34,
+              478
+            ],
+            "columns": [
+              [
+                34,
+                478
+              ],
+              [
+                568,
+                967
+              ]
+            ]
+          },
+          {
+            "row": 2,
+            "yRange": [
+              566,
+              969
+            ],
+            "columns": [
+              [
+                35,
+                478
+              ],
+              [
+                547,
+                990
+              ]
+            ]
+          },
+          {
+            "row": 3,
+            "yRange": [
+              1105,
+              1455
+            ],
+            "columns": [
+              [
+                34,
+                478
+              ],
+              [
+                546,
+                976
+              ]
+            ]
+          }
+        ]
+      }
+    },
     "scenes-local-cards": {
       "image": "atlases/scenes-local-cards.png",
       "width": 2240,
@@ -151826,6 +151901,150 @@
           362
         ],
         "visiblePixels": 200454,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      }
+    },
+    "burned-dog-run": {
+      "sheet": "burned-town",
+      "x": 34,
+      "y": 111,
+      "w": 444,
+      "h": 289,
+      "anchorX": 0.4989,
+      "anchorY": 0.9343,
+      "label": "burned dog run",
+      "kind": "burned-town",
+      "row": 1,
+      "column": 1,
+      "audit": {
+        "sourceBounds": [
+          36,
+          113,
+          440,
+          285
+        ],
+        "visiblePixels": 92869,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      }
+    },
+    "burned-cabin": {
+      "sheet": "burned-town",
+      "x": 568,
+      "y": 34,
+      "w": 399,
+      "h": 444,
+      "anchorX": 0.5238,
+      "anchorY": 0.9302,
+      "label": "burned cabin",
+      "kind": "burned-town",
+      "row": 1,
+      "column": 2,
+      "audit": {
+        "sourceBounds": [
+          570,
+          36,
+          395,
+          440
+        ],
+        "visiblePixels": 117576,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      }
+    },
+    "burned-log-house": {
+      "sheet": "burned-town",
+      "x": 35,
+      "y": 566,
+      "w": 443,
+      "h": 403,
+      "anchorX": 0.5135,
+      "anchorY": 0.928,
+      "label": "burned log house",
+      "kind": "burned-town",
+      "row": 2,
+      "column": 1,
+      "audit": {
+        "sourceBounds": [
+          37,
+          568,
+          439,
+          399
+        ],
+        "visiblePixels": 112863,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      }
+    },
+    "burned-jacal": {
+      "sheet": "burned-town",
+      "x": 547,
+      "y": 643,
+      "w": 443,
+      "h": 251,
+      "anchorX": 0.5553,
+      "anchorY": 0.9363,
+      "label": "burned jacal",
+      "kind": "burned-town",
+      "row": 2,
+      "column": 2,
+      "audit": {
+        "sourceBounds": [
+          549,
+          645,
+          439,
+          247
+        ],
+        "visiblePixels": 77305,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      }
+    },
+    "burned-stone-house": {
+      "sheet": "burned-town",
+      "x": 34,
+      "y": 1113,
+      "w": 444,
+      "h": 334,
+      "anchorX": 0.4662,
+      "anchorY": 0.9281,
+      "label": "burned stone house",
+      "kind": "burned-town",
+      "row": 3,
+      "column": 1,
+      "audit": {
+        "sourceBounds": [
+          36,
+          1115,
+          440,
+          330
+        ],
+        "visiblePixels": 103253,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      }
+    },
+    "burned-frame": {
+      "sheet": "burned-town",
+      "x": 546,
+      "y": 1105,
+      "w": 430,
+      "h": 350,
+      "anchorX": 0.4779,
+      "anchorY": 0.9286,
+      "label": "burned frame",
+      "kind": "burned-town",
+      "row": 3,
+      "column": 2,
+      "audit": {
+        "sourceBounds": [
+          548,
+          1107,
+          426,
+          346
+        ],
+        "visiblePixels": 46043,
         "trimmedPixels": 0,
         "retainedFraction": 1
       }

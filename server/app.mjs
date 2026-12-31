@@ -84,6 +84,7 @@ const files = new Map([
   ['/named-refinement-art.js', ['../public/named-refinement-art.js', 'text/javascript']],
   // The towns' layouts are the server's own data (sim/town-layouts.mjs): the page draws exactly the buildings the keepers stand in.
   ['/town-layouts.js', ['../sim/town-layouts.mjs', 'text/javascript']],
+  ['/burned-town.js', ['../public/burned-town.js', 'text/javascript']],
   ['/town-art.js', ['../public/town-art.js', 'text/javascript']],
   ['/wading-art.js', ['../public/wading-art.js', 'text/javascript']],
   ['/place-art.js', ['../public/place-art.js', 'text/javascript']],

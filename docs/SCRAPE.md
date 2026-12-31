@@ -132,6 +132,25 @@ cattle and hogs taken, floors torn up, houses stripped for lumber - and the burn
 route" (Caro); it does not show the columns burning every farm as a policy. That the zone's farms burn is the owner's rule
 (`FIC-GONZ-465`). **Decision (b)**.
 
+### 4a. The towns after they burned (2026-12-31)
+
+Until this date a burned town smoked for eighteen hours and then stood whole, its shops open and its keepers at their doors, to the end of the
+class: on the Host's screen San Felipe stood untouched a day after the Rumor Mill said it was ashes.
+
+- **Drawn burned** (`public/burned-town.js`, sheet `burned-town`, [delivery](ART_DELIVERY_2026-12-31-BURNED-TOWN.md)): each house by what it was -
+  charred log walls under fallen rafters, a frame house down to its posts and chimney, a scorched jacal, a stone shell without its roof. Churches,
+  the presidio, trees and guns stand. **Harrisburg keeps one house** (`HIST-TEX-595`), and **Bastrop is broken, not charred** (`HIST-TEX-598`).
+  Ruins only: nothing is drawn burning (VISION.md §16). From far off the town's mark is burned too.
+- **Who may see it** (`burnedTownsFor` in `sim/advance.mjs`, `burnedTowns` in the projection): the Host at once; a family once the word of that
+  burning has reached it (`burned:` topics, §5), by the smoke or by people on the road.
+- **Nobody is there** (`FIC-GONZ-1258`): the keepers and residents go when the town burns (`advanceTown`), its shops are shut, and the errand's list
+  says so (`emptyTownWords`). The class ends at dawn on April 25, before anybody could be back.
+- **Houston's army on its road** (`houstonOnMap` in `sim/houston.mjs`): found in the same pictures. The army was drawn at its next camp the moment
+  it marched, so from noon on April 17 it stood at Harrisburg on top of Santa Anna. It is now drawn on the road between the two hours the record
+  gives (`HIST-TEX-088`), on the march east from Bernardo to Lynch's.
+
+Tests: `tests/burned-town.test.mjs`, each shown to fail without its rule.
+
 ## 5. What a family learns, and how (`FIC-GONZ-463`)
 
 Never by a roll. By its own people: smoke seen within ten miles while it stands (`SMOKE_SIGHT_MILES`; eighteen hours over a town,

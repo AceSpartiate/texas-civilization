@@ -1043,9 +1043,9 @@ body[data-leaving=true] :is(#tip,#first-days,#military-notice,#site-choose,#surv
 .host-people{margin:3px 0 0;padding:0;list-style:none;font:12px/1.4 system-ui;color:#f2e9d2}
 .host-people li span:first-child{color:#d8c9a2}
 /* The Rumor Mill as one running story (2026-09-18): prose a teacher can read aloud, the latest word set apart under it. */
-#rumor-story{max-height:38vh;overflow-y:auto;padding:2px 4px 4px}
+#rumor-story{max-height:38vh;overflow-y:auto;padding:0 4px 4px}
 .rumor-paragraph{margin:0 0 8px;font:13px/1.55 Georgia,serif}
-.rumor-latest{margin:8px 0 2px;padding:6px 8px;border-left:3px solid #e0b25c;background:#00000022;border-radius:0 6px 6px 0;font:italic 12.5px/1.45 Georgia,serif}
+.rumor-latest{position:sticky;top:0;z-index:1;margin:0 0 8px;padding:6px 8px;border-left:3px solid #e0b25c;background:#33271b;box-shadow:0 4px 6px #0005;border-radius:0 6px 6px 0;font:italic 12.5px/1.45 Georgia,serif}
 #host-spotlight{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:min(46rem,calc(100vw - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:9px 14px;border-radius:10px;background:#3b2417f0;color:#fff3dc;border:1px solid #c2582c;box-shadow:0 3px 10px #00000066;font:14px/1.4 Georgia,serif;z-index:5}
 #host-spotlight-date{font:700 11px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#f0b43a}
 #host-spotlight-back{min-height:0;padding:4px 10px;font-size:12px;background:#f3ead2;color:#3b3427;border:1px solid #b09a6d;border-radius:6px}

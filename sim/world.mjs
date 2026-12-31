@@ -3,7 +3,7 @@ import { part } from './parts.mjs';
 import { buildColoniesRegion } from './colonies-region.mjs';
 import { armiesSeen } from './armies.mjs';
 import { famousSeen } from './famous.mjs';
-import { firesSeen } from './advance.mjs';
+import { burnedTownsFor, firesSeen } from './advance.mjs';
 import { mapForPage } from './province.mjs';
 import { advanceNeighbours } from './neighbours.mjs';
 import { record } from './events.mjs';
@@ -1619,6 +1619,7 @@ export function projectWorld(world, householdId, role, { includeMap = true, copy
     // Smoke over a burning town or farm, where this page could see it (sim/advance.mjs `firesSeen`): the Host all of it, a
     // family what its own people are near enough to see. Absent when there is none, which is also every class before.
     ...(() => { const fires = firesSeen(world, householdId, role); return fires.length ? { fires } : {}; })(),
+    ...(() => { const burnedTowns = burnedTownsFor(world, householdId, role); return burnedTowns.length ? { burnedTowns } : {}; })(),
     // The family's flight east, once it has been told to go (sim/scrape.mjs).
     // With, while the order to leave stands unanswered, the real milliseconds left before the family is packed off by silence
     // (its three real minutes, owner 2026-09-29; sim/auto.mjs `flightLeftMs`), for the countdown on the "!"

@@ -110,3 +110,26 @@ export function emptyPauseWords(emptyPaused, clock = at => new Date(at).toLocale
   const ms = emptyPaused.ms, span = ms >= 60000 ? `${Math.round(ms / 60000)} minute${Math.round(ms / 60000) === 1 ? '' : 's'}` : `${Math.round(ms / 1000)} seconds`;
   return `The class paused itself at ${clock(emptyPaused.at)}: no student had the game open for ${span}, so nothing went on without them. Press Resume when the class is back.`;
 }
+
+/** The least time a spotlight's place is kept in view after the camera went there, in real milliseconds: the banner itself is gone in a few ticks. */
+export const SPOTLIGHT_LOOK_MS = 20000;
+/**
+ * Where the Host's camera was before a spotlight took it, and when to put it back (2026-12-31: a class's screen stood at Goliad for ten days of the
+ * war after the spotlight there had passed, with nobody at the computer to press *Whole class*). Put back once the banner is gone and the place has
+ * been looked at, and only if the view is still the one the spotlight set: anything the teacher does with the camera wins, as it always did.
+ * `home` is what the film of a fight puts back when it took the camera from a spotlight.
+ */
+export function spotlightCamera() {
+  let kept = null;
+  return {
+    lit(now, before, put) { kept = { before: kept && before === kept.put ? kept.before : before, put, now }; return put; },
+    home: view => (kept && view === kept.put ? kept.before : view),
+    /** `{ view }` to put back now, or null. */
+    over(now, view, shown) {
+      if (!kept) return null;
+      if (view !== kept.put) { kept = null; return null; }
+      if (shown || now - kept.now < SPOTLIGHT_LOOK_MS) return null;
+      const back = { view: kept.before }; kept = null; return back;
+    },
+  };
+}

@@ -1,6 +1,6 @@
 # Complete art manifest
 
-Generated from the shipped library: **7152 usable sprites, 524 PNG atlases, 2102 clips** (1693 pose cycles; 4 layered rigs).
+Generated from the shipped library: **7158 usable sprites, 525 PNG atlases, 2102 clips** (1693 pose cycles; 4 layered rigs).
 
 Read [ASSETS.md](ASSETS.md) for integration. The complete machine-readable inventory is [manifest.json](../public/assets/frontier-v1/manifest.json); every frame, clip, duration, anchor, direction, rig part, checksum, location kit and exclusion is indexed there. Rebuild with `npm run build:art`.
 
@@ -367,6 +367,7 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | infant-wagon-passenger | 6 | 1024 × 1536 | 2003734 |
 | lesson-marks | 4 | 1254 × 1254 | 782966 |
 | live-oak-mott | 4 | 1774 × 887 | 2439144 |
+| burned-town | 6 | 1024 × 1536 | 1193382 |
 | scenes-local-cards | 2 | 2240 × 700 | 2378635 |
 | scenes-local-country | 1 | 2240 × 700 | 1276789 |
 | icons-family-local-3 | 16 | 1536 × 1536 | 1431546 |
@@ -4177,6 +4178,12 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | live-oak-mott-dense-2 | live-oak-mott | live-oak-mott-dense-wind |
 | live-oak-mott-open-1 | live-oak-mott | live-oak-mott-open-wind |
 | live-oak-mott-open-2 | live-oak-mott | live-oak-mott-open-wind |
+| burned-dog-run | burned-town | State artwork; no motion required |
+| burned-cabin | burned-town | State artwork; no motion required |
+| burned-log-house | burned-town | State artwork; no motion required |
+| burned-jacal | burned-town | State artwork; no motion required |
+| burned-stone-house | burned-town | State artwork; no motion required |
+| burned-frame | burned-town | State artwork; no motion required |
 | scene-cotton-field | scenes-local-cards | State artwork; no motion required |
 | scene-fort-anahuac | scenes-local-cards | State artwork; no motion required |
 | scene-open-country | scenes-local-country | State artwork; no motion required |

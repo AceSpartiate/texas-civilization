@@ -4,6 +4,7 @@
 // squares go on the ground first; buildings are returned as drawables so they sort with the people standing among them.
 import { drawClip, drawSprite, hasSprite, spriteFrame } from '/art.js';
 import { drawTrodden } from '/trodden.js';
+import { burnedPicture } from '/burned-town.js';
 import { FEET_PER_MILE, townDrawnHeight, townPoint, townSpread } from '/town-layouts.js';
 import { PERSON_MILES } from '/sim/house-footprint.mjs';
 
@@ -78,16 +79,17 @@ export function drawTownLabels(ctx) {
   ctx.restore();
   townLabelsQueued.length = 0;
 }
-export function townDrawables(ctx, layout, project, scale, labels = {}) {
+/** `burned`: the page knows the town burned (public/burned-town.js `burnedTown`): its houses are drawn so, and no shop is named. */
+export function townDrawables(ctx, layout, project, scale, labels = {}, burned = null, townId = '') {
   const corner = project(townPoint(layout, { x: 0, y: 0 })), across = project(townPoint(layout, { x: 100, y: 0 }));
-  const key = [scale, corner.x, corner.y, across.x, across.y, JSON.stringify(labels)].join('|');
+  const key = [scale, corner.x, corner.y, across.x, across.y, JSON.stringify(labels), burned ? `burned${burned.wrecked || ''}` : ''].join('|');
   const kept = keptDrawables.get(layout);
   if (kept?.ctx === ctx && kept.key === key) return kept.drawables;
-  const drawables = makeTownDrawables(ctx, layout, project, scale, labels);
+  const drawables = makeTownDrawables(ctx, layout, project, scale, labels, burned, townId);
   keptDrawables.set(layout, { ctx, key, drawables });
   return drawables;
 }
-function makeTownDrawables(ctx, layout, project, scale, labels) {
+function makeTownDrawables(ctx, layout, project, scale, labels, burned, townId) {
   // Pixels a foot of the town as drawn: its survey `townSpread` times over, its buildings `townDrawnHeight` times their height.
   const pixelsPerFoot = scale / FEET_PER_MILE, spread = townSpread(layout), tall = townDrawnHeight(layout);
   // A wall is its pieces laid along its line, every `spacing` feet, with a breach piece where the research has it broken.
@@ -109,6 +111,8 @@ function makeTownDrawables(ctx, layout, project, scale, labels) {
     const p = project(townPoint(layout, building)), shop = labels[building.id];
     const label = typeof shop === 'string' ? shop : shop?.label || building.label;
     const sprite = typeof shop === 'object' && shop?.sprite ? shop.sprite : building.sprite;
+    const gone = burned && burnedPicture(building.sprite, townId, burned.wrecked);
+    if (gone) return { y: p.y + (building.sortOffsetFeet || 0) * spread * pixelsPerFoot, draw: () => drawSprite(ctx, gone.sprite, p.x, p.y, building.height * gone.tall * tall * pixelsPerFoot) };
     return { y: p.y + (building.sortOffsetFeet || 0) * spread * pixelsPerFoot, draw: () => {
       // stand-in: docs/ART_REQUESTS.md, "Claude-drawn stand-ins" - a building's own drawing (`art`, sim/town-layouts.mjs) once
       // its sheet is in, and the library pieces that stood for it (`standInFor`) then left out; a keeper's trade sprite wins.

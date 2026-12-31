@@ -13,7 +13,7 @@
 // the battle's to draw (sim/battle-stage.mjs `peopleOnFields`), never the map's too. Nothing about a fate is sent here.
 import { PEOPLE } from './people.mjs';
 import { momentOf } from './directors.mjs';
-import { houstonCamp, campClock } from './houston.mjs';
+import { houstonOnMap, campClock } from './houston.mjs';
 import { columnHead, columns } from './road.mjs';
 import { peopleOnFields } from './battle-stage.mjs';
 
@@ -50,7 +50,7 @@ function placeOnLeg(world, leg, from, until) {
     if (!ref || !s) return null;
     return { x: s.x + (leg.point.lon - ref.lon) * ref.east, y: s.y - (leg.point.lat - ref.lat) * ref.north, place: leg.place };
   }
-  if (leg.with === 'houston') { const s = sites[houstonCamp(world)]; return s ? { x: s.x, y: s.y, place: s.name } : null; }
+  if (leg.with === 'houston') { const s = houstonOnMap(world); return s && { x: s.x, y: s.y, place: s.place, moving: Boolean(s.moving), right: s.right ?? true }; }
   if (leg.with?.startsWith('column:')) {
     const column = columns().find(one => one.id === leg.with.slice(7));
     const head = column && columnHead(world, column, world.minute);

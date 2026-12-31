@@ -533,6 +533,25 @@ export function townBurnings(world, t = timelineOf(world)) {
 }
 
 /**
+ * The towns lying burned that this page may know of (docs/SCRAPE.md §4a): the Host's, all of them; a family's, those the word has
+ * reached it of (`burned:` topics, sim/advance-word.mjs, which its people near enough to see the smoke learn by it). Bastrop was
+ * plundered and wrecked, not fired. Drawn by public/burned-town.js.
+ */
+export function burnedTownsFor(world, householdId, role) {
+  const known = role === 'host' ? null : householdId && world.knowledge?.households?.[householdId];
+  if (role !== 'host' && !known) return [];
+  return townBurnings(world).filter(one => one.siteId && world.map.sites[one.siteId]?.kind === 'town' && (!known || known[`burned:${one.id}`]))
+    .map(one => ({ siteId: one.siteId, ...(one.id === 'bastrop' && { wrecked: true }) }));
+}
+/** Why nobody keeps shop in this town, in a student's words, or null: the errand's popup says it instead of showing an empty list. */
+export const emptyTownWords = (world, siteId) => emptyTowns(world).has(siteId) ? `${world.map.sites[siteId]?.name || 'The town'} was burned. Its shopkeepers have gone east, and nobody keeps shop there now.` : null;
+/**
+ * The sites of the burned towns: their people went east with everybody else, and nobody keeps shop there (`FIC-GONZ-1258`). The class ends at
+ * dawn on April 25 with the families on the road home, so nobody is back in one before it does.
+ */
+export const emptyTowns = (world, t = timelineOf(world)) => new Set(townBurnings(world, t).map(one => one.siteId));
+
+/**
  * Smoke standing over the country now: a town burning within `SMOKE_HOURS.town` of its date, a family's farm within
  * `SMOKE_HOURS.farm` of when it was fired. What the page draws (`fires` in the projection); a family is sent only those its
  * people are within `SMOKE_SIGHT_MILES` of.

@@ -21,6 +21,7 @@ import { householdName, sexOf, bandOf } from './family.mjs';
 import { diedQuietly } from './hunger.mjs';
 import { facingOf, goneFromSight, passingOf, ridersInSight } from './encounters.mjs';
 import { heldByBattle } from './battle-stage.mjs';
+import { emptyTowns } from './advance.mjs';
 import { advanceTownScenes, residentSpot } from './town-scenes.mjs';
 
 /**
@@ -194,6 +195,11 @@ export function createTownspeople(world) {
  * moving between places. Nobody here is simulated beyond where they are standing.
  */
 export function advanceTown(world) {
+  // A burned town's people have gone east with everybody else (docs/SCRAPE.md §4a).
+  const empty = emptyTowns(world);
+  for (const entity of Object.values(world.entities)) {
+    if (entity.resident && empty.has(entity.townSiteId || 'gonzales')) entity.gone ||= 'burned';
+  }
   advanceShopkeepers(world);
   // The storekeepers of the other settlements keep to their own counters.
   for (const [settlementId, keeper] of Object.entries(STOREKEEPERS)) {
@@ -231,7 +237,7 @@ export function traderAt(world, siteId, trade) {
   // correct reading of that is the one trade they were known for - so no save moved.
   return Object.values(world.entities).find(entity =>
     (entity.deals ? entity.deals.includes(trade) : entity.resident === trade)
-    && entity.location?.siteId === siteId && entity.health?.condition === 'well') || null;
+    && entity.location?.siteId === siteId && !entity.gone && entity.health?.condition === 'well') || null;
 }
 
 export function recordTrade(world, householdId, entity, trader, what) {

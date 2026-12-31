@@ -50,6 +50,7 @@
  * ceiling: what is bought is the family's at the counter, as every errand has always paid out (the house is one ledger); the
  * goods are not carried as a separate load that could be lost on the road home. A load held on the road is the way out.
  */
+import { emptyTownWords } from './advance.mjs';
 import { noteTrade } from './first-days.mjs';
 import { record } from './events.mjs';
 import { MILL_RETURN, OUTSIDE_PURSE, TRADES, counterRefusal, tradesAt } from './shops.mjs';
@@ -126,7 +127,7 @@ const inTurn = list => list.map((line, at) => ({ line, at, turn: turnOf(parse(li
   .sort((a, b) => a.turn - b.turn || a.at - b.at).map(({ line }) => line);
 /** Whoever keeps this shop in this town now, or null: the keeper who deals in it, standing there and well (sim/shops.mjs `tradesAt`). */
 const keeperAt = (world, siteId, trade) => Object.values(world.entities).find(entity => entity.deals?.includes(trade)
-  && entity.location?.siteId === siteId && entity.health?.condition === 'well') || null;
+  && entity.location?.siteId === siteId && !entity.gone && entity.health?.condition === 'well') || null;
 
 /**
  * What the family's own town deals in today, as the popup lists it: every offer of every shop standing there, its price and
@@ -158,8 +159,8 @@ export function errandOffers(world, household, entity, town = null) {
       });
     }
   }
-  const dearer = dearerWhy(world, entity);
-  return { town: { id: siteId, name: site?.name || 'town' }, lines, ...(dearer && { dearer }), stock: stockOf(household), tools: toolWords(household), animals: animalsOf(world, household), carry: Object.fromEntries(Object.values(MODES).map(mode => [mode.id, mode.carry])) };
+  const dearer = dearerWhy(world, entity), closed = emptyTownWords(world, siteId);
+  return { town: { id: siteId, name: site?.name || 'town' }, lines, ...(closed && { closed }), ...(dearer && { dearer }), stock: stockOf(household), tools: toolWords(household), animals: animalsOf(world, household), carry: Object.fromEntries(Object.values(MODES).map(mode => [mode.id, mode.carry])) };
 }
 const stockOf = household => Object.fromEntries(STOCK.map(good => [good, round(household.resources?.[good] ?? 0)]));
 /** The family's animals as the popup's stock line says them (sim/beasts.mjs): "2 horses", "an ox", and the herd on the range. */
@@ -173,7 +174,9 @@ function reckon(world, household, entity, list, town = null) {
   if (!Array.isArray(list) || !list.length) return { why: 'Choose something to buy or sell first.' };
   if (list.length > ERRAND_LINES) return { why: `One person can be sent with at most ${ERRAND_LINES} things on the list.` };
   if (town !== null && (typeof town !== 'string' || !world.map.sites[town] || !tradesAt(world, town).length)) return { why: 'Nobody keeps shop there.' };
-  const siteId = town || townOf(household), open = new Set(tradesAt(world, siteId)), seen = new Set();
+  const siteId = town || townOf(household), burned = emptyTownWords(world, siteId);
+  if (burned) return { why: burned };
+  const open = new Set(tradesAt(world, siteId)), seen = new Set();
   const have = stockOf(household);
   const lines = [];
   // What is carried: `out` is everything taken from the house to town; `pack` is what is in hand in town, which is what comes

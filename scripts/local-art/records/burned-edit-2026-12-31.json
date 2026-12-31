@@ -1,0 +1,142 @@
+{
+ "batch": "burned-edit",
+ "date": "2026-12-31",
+ "model": "FLUX.2 klein 4B fp8 (Apache-2.0)",
+ "rows": [
+  {
+   "name": "burned-frame",
+   "stage": "frame",
+   "prompt": "Image 1 shows the art style and the viewing angle to match exactly: a burned house seen square from the front, with thin dark ink outlines and soft painted shading. Paint a different burned house in the same style, from the same front view: a wooden frame house that has burned almost to the ground. No walls, no logs, no door and no roof are left: only four charred black square corner posts of different broken heights, one black beam leaning between them, a low heap of charred planks and pale grey ash along the ground, and one tall red brick chimney with a black open fireplace at its foot, standing at the right end. The background is a plain flat pale grey, with no ground and no cast shadow. No flames, no glow, no smoke, no people. No text.",
+   "references": [
+    "output/local-2026-12-31/burned-edit/raw/burned-log-house/burned-log-house-s2_00001_.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "chosen": 1
+  },
+  {
+   "name": "burned-dog-run",
+   "stage": "main",
+   "prompt": "Edit image 1. Keep the same building in the same place at the same size, seen from exactly the same angle, front-on as it is, with the same thin dark ink outline and soft painted shading. Change only this: it has burned down and the fire is out and cold. The roof is completely gone. The log walls are burned down to low, broken, uneven courses of charred black and dark brown logs, open to the sky, with fallen charred black beams and pale grey ash where the rooms were. The stone chimneys still stand at full height, stained with soot. No flames, no glow, no smoke, no people, no belongings. The background stays the same plain flat pale grey, with no ground and no cast shadow. No text.",
+   "references": [
+    "output/local-2026-12-31/burned-edit/refs/from-burned-dog-run.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "chosen": 2
+  },
+  {
+   "name": "burned-cabin",
+   "stage": "main",
+   "prompt": "Edit image 1. Keep the same building in the same place at the same size, seen from exactly the same angle, front-on as it is, with the same thin dark ink outline and soft painted shading. Change only this: it has burned down and the fire is out and cold. The roof is completely gone. The log walls are burned down to low, broken, uneven courses of charred black and dark brown logs, open to the sky, with fallen charred black beams and pale grey ash where the rooms were. The stone chimney still stands at full height, stained with soot. No flames, no glow, no smoke, no people, no belongings. The background stays the same plain flat pale grey, with no ground and no cast shadow. No text.",
+   "references": [
+    "output/local-2026-12-31/burned-edit/refs/from-burned-cabin.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "chosen": 6
+  },
+  {
+   "name": "burned-log-house",
+   "stage": "main",
+   "prompt": "Edit image 1. Keep the same building in the same place at the same size, seen from exactly the same angle, front-on as it is, with the same thin dark ink outline and soft painted shading. Change only this: it has burned down and the fire is out and cold. The roof is completely gone. The log walls are burned down to low, broken, uneven courses of charred black and dark brown logs, open to the sky, with fallen charred black beams and pale grey ash where the rooms were. The stone chimney still stands at full height, stained with soot. No flames, no glow, no smoke, no people, no belongings. The background stays the same plain flat pale grey, with no ground and no cast shadow. No text.",
+   "references": [
+    "output/local-2026-12-31/burned-edit/refs/from-burned-log-house.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "chosen": 6
+  },
+  {
+   "name": "burned-jacal",
+   "stage": "main",
+   "prompt": "Edit image 1. Keep the same building in the same place at the same size, seen from exactly the same angle, front-on as it is, with the same thin dark ink outline and soft painted shading. Change only this: it has burned down and the fire is out and cold. The thatched roof is completely gone. The walls are burned down to a low broken row of short charred black upright posts with cracked blackened clay between them, round a floor of pale grey ash and black burned thatch. No flames, no glow, no smoke, no people, no belongings. The background stays the same plain flat pale grey, with no ground and no cast shadow. No text.",
+   "references": [
+    "output/local-2026-12-31/burned-edit/refs/from-burned-jacal.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "chosen": 4
+  },
+  {
+   "name": "burned-stone-house",
+   "stage": "main",
+   "prompt": "Edit image 1. Keep the same building in the same place at the same size, seen from exactly the same angle, front-on as it is, with the same thin dark ink outline and soft painted shading. Change only this: it has burned down and the fire is out and cold. The tiled roof is completely gone, open to the sky. The pale stone walls still stand, stained black with soot above the empty doorway and the empty window holes, with a few charred black roof beams fallen inside. No flames, no glow, no smoke, no people, no belongings. The background stays the same plain flat pale grey, with no ground and no cast shadow. No text.",
+   "references": [
+    "output/local-2026-12-31/burned-edit/refs/from-burned-stone-house.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "chosen": 6
+  }
+ ],
+ "flags": {},
+ "jobs": 44,
+ "failedJobs": 0,
+ "gpuSeconds": 200.5,
+ "cards": [
+  "4080"
+ ]
+}

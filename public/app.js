@@ -5,7 +5,7 @@ import { castShadows, drawSprite, drawClip, clipHere, clipInfo, clipKnown, clipR
 import { drawArmy } from '/army-view.js';
 import { drawFamous, famousArt } from '/famous-view.js';
 import { ProjectionMotion, GaitClock, clipGait, STRIDE, entityClip, drawnClipName, travelHeading, travelDirection, figureScale, carryingInfantClip, mountedInfantClip, carriedWithRider, mountOf, seatOf, teamDrivenBy, wagonTeams, seatedClip, seatLayout, wagonRigClip, openCoverClip, OPEN_WAGON, rigReach, DrawnHeading, passengersOf, bedLayout, passengerClip, SEAT, walksBeside, drawnAlone, mounted, MOUNTED_HEIGHT, figureOf, alongRoute, drawnHeightsPerSecond, drawnMilesASecond, fadeToward, FADE_STALE_MS, GAIT_CEILING, landRuns, paceMilesASecond, travelMilesATick, travelSight, passBegin, passRide, passStep, sameRoad, PASS_BEFORE_MILES, routeIndexAfter, sameJourney, gaitMilesASecond, trailHolds, walkToward, roundCorners } from '/motion.js';
-import { emptyPauseWords, familyRows, HUNGER_LABELS, hungerView, PRESENCE_LABELS, sicknessView, steadyView, storyView, spotlightBanner } from '/live-page.js';
+import { emptyPauseWords, familyRows, HUNGER_LABELS, hungerView, PRESENCE_LABELS, sicknessView, steadyView, storyView, spotlightBanner, spotlightCamera } from '/live-page.js';
 import { portraitSetsMain, herdMarkOf, actingOf, iconPress, takenInWords, autoLabel, autoLine, callMenu, callPlan, columnRoom, drawIcon, drawMark, drawPortrait, focusFor, isIdle, leftWords, lifeLine, goneWord, lifeWord, meetingFor, nameToSave, needsOf, storyLines, panelActions, panelOrder, rankNeeds, requestFor, rowReason, scrollToShow, sickLine, standing, travellingLine, awayLine, armyAwayWords, RENAME_PAUSE_MS, barPerson, larderLevel, larderFill, larderLabel, larderWorse, hungerOf, HUNGER_WORDS, feedsNow, barIcons, nextSteps, goalRoom, WANT_NAMES, plotStage, plotJobFor, plotWorkFor, plotHand, plotHands, keepList, pressHold } from '/family-panel.js';
 import { createLeaving } from './leaving.js';
 import { firstDaysCard, showMe } from '/first-days.js';
@@ -30,6 +30,7 @@ import {gonzalesTrod,gonzalesDrawables,GONZALES_ART_BOUNDS} from '/gonzales-art.
 import { TOWN_WALK, TownWalker, drawTownSpeech, renderSceneCard, townSceneAt, townSceneDrawables } from '/town-scenes.js';
 import { drawSpeech, speechLayout } from '/speech.js';
 import { ambientGround, campMan, crowdDrawables, drawAmbientSpeech, propItem } from '/ambient.js';
+import { burnedPicture, burnedTown } from '/burned-town.js';
 import { beginTownLabels, queueTownLabel, drawTownLabels, townDrawables, townTrod, townLabelsDrawn, townLots } from '/town-art.js';
 import { placeSprite } from '/place-art.js';
 import { renderInterior, clearInteriorChoice } from '/interior.js';
@@ -868,12 +869,13 @@ function logCabin(ctx, x, y, size, wide = false) {
 // A homestead is one cabin. Which cabin is fixed by the site's own id, so a family
 // always comes home to the same house.
 const HOMESTEAD_CABINS = ['cabin-small', 'cabin-wide', 'storehouse', 'cabin-weathered'];
-function miniBuilding(ctx, x, y, size, settlement = false, id = '', ruined = false) {
+function miniBuilding(ctx, x, y, size, settlement = false, id = '', ruined = false, burned = null) {
   if (!settlement) {
     // Nothing in the Gonzales afternoon burns a homestead, and this project invents no
     // such event. The state exists because the chapter it belongs to is documented, and
     // a family coming back to this ought to see it rather than read about it.
-    if (ruined && drawSprite(ctx, 'cabin-ruin', x, y, size)) return;
+    // A farm is only ever ruined by being burned (sim/scrape.mjs), so it is drawn burned (`burned-town`, 2026-12-31); Astra's broken cabin while that loads.
+    if (ruined && (drawSprite(ctx, 'burned-log-house', x, y, size) || drawSprite(ctx, 'cabin-ruin', x, y, size))) return;
     if (drawSprite(ctx, pickSprite(HOMESTEAD_CABINS, id), x, y, size)) return;
     return logCabin(ctx, x, y, size * .62);
   }
@@ -888,6 +890,8 @@ function miniBuilding(ctx, x, y, size, settlement = false, id = '', ruined = fal
   ];
   for (const [dx, dy, weight, sprite] of spots) {
     const bx = x + dx * size, by = y + dy * size, scale = size * weight;
+    const gone = burned && burnedPicture(sprite, id, burned.wrecked);
+    if (gone) { drawSprite(ctx, gone.sprite, bx, by, scale * gone.tall); continue; }
     if (!drawSprite(ctx, sprite, bx, by, scale)) logCabin(ctx, bx, by, scale * .62);
   }
 }
@@ -4235,7 +4239,7 @@ function cinemaInput(world, canvas) {
     firing: Boolean(fight && [...fight.sides, ...(fight.groups || [])].some(body => body.fire && body.fire !== 'none' && body.action !== 'gone')),
     running: world.status === 'running', ended: world.status === 'ended' || Boolean(world.endSequence), reduced: reducedMotion.matches,
     current: drawnCamera ? { cx: drawnCamera.cx, cy: drawnCamera.cy, scale: drawnCamera.scale } : null,
-    home: manualView ? { cx: manualView.cx, cy: manualView.cy, scale: manualView.scale } : null,
+    home: spotCamera.home(manualView) ? { ...spotCamera.home(manualView) } : null,
   };
 }
 /**
@@ -4791,7 +4795,7 @@ function drawWorldNow(world) {
       const view = settlement ? null : theirs ? theirs.view : ownLand && world.land ? ownLandView(world.land) : (world.household?.seenLand?.[site.id] || (world.arrivalClass ? { shelter: 'camp' } : { shelter: 'house' }));
       if (theirs) hostLandsDrawn[site.id] = { householdId: theirs.householdId, ...view };
       if(site.id==='gonzales'&&camera.scale>=200){
-        const project=p=>camera.toScreen({x:site.x+p.x,y:site.y+p.y});standing.push(...gonzalesDrawables(ctx,project,camera.scale,Object.fromEntries((world.map?.shops?.gonzales||[]).filter(shop=>shop.building).map(shop=>[shop.building,shop.label]))));
+        const project=p=>camera.toScreen({x:site.x+p.x,y:site.y+p.y});standing.push(...gonzalesDrawables(ctx,project,camera.scale,Object.fromEntries((world.map?.shops?.gonzales||[]).filter(shop=>shop.building).map(shop=>[shop.building,shop.label])),burnedTown(world,site.id)));
         window.__shopsDrawn={gonzales:(world.map?.shops?.gonzales||[]).length};
         // Gonzales before the fight: the town's people at what the days had them doing (sim/town-scenes.mjs), sent only to a
         // page with somebody standing here, and to the Host.
@@ -4799,7 +4803,7 @@ function drawWorldNow(world) {
       }else if(TOWN_LAYOUTS[site.id]&&camera.scale>=200){
         // A town of the colonies from its research sketch (sim/town-layouts.mjs, docs/TOWNS.md §5b), its keepers' buildings named.
         const layout=TOWN_LAYOUTS[site.id],project=p=>camera.toScreen({x:site.x+p.x,y:site.y+p.y});
-        standing.push(...townDrawables(ctx,layout,project,camera.scale,Object.fromEntries((world.map?.shops?.[site.id]||[]).filter(shop=>shop.building).map(shop=>[shop.building,{ label: shop.label, sprite: shop.sprite }]))));
+        standing.push(...townDrawables(ctx,layout,project,camera.scale,Object.fromEntries((world.map?.shops?.[site.id]||[]).filter(shop=>shop.building).map(shop=>[shop.building,{ label: shop.label, sprite: shop.sprite }])),burnedTown(world,site.id),site.id));
         window.__townsDrawn={...(window.__townsDrawn||{}),[site.id]:layout.buildings.length};
       }else if(site.id==='bexar'&&camera.scale>=200){
         // Scenic local feet around the existing, server-projected town. No new entities or travel shortcuts. Laid by the
@@ -4826,7 +4830,7 @@ function drawWorldNow(world) {
         const laidOut = Boolean(theirs ? theirs.campAt || theirs.arriving : ownLand && (world.land?.campAt || world.land?.arriving));
         const drawn = c => homesteadHouse(c, q.x, q.y, view.shelter === 'camp' ? yard : size, site.id, view, laidOut);
         familyHouses.push({ own: ownLand, siteId: site.id, box: () => drawnBox(drawn), item: { y: q.y, lit, draw: () => drawn(ctx) } });
-      }else standing.push({ y: q.y, draw: () => view ? homesteadHouse(ctx, q.x, q.y, view.shelter === 'camp' ? yard : size, site.id, view) : miniBuilding(ctx, q.x, q.y, size, true, site.id) });
+      }else standing.push({ y: q.y, draw: () => view ? homesteadHouse(ctx, q.x, q.y, view.shelter === 'camp' ? yard : size, site.id, view) : miniBuilding(ctx, q.x, q.y, size, true, site.id, false, burnedTown(world, site.id)) });
       // The family's tent until its house has a roof (sim/shelter.mjs, owner 2026-10-02), where the server put it beside the camp:
       // the family's own, and every family's on the Host's map: the wagon sheet over its ridge pole (`homestead-tent`, painted with
       // the local pipeline 2026-10-26); the library's canvas tent while its sheet loads (`drawTent`).
@@ -4861,7 +4865,8 @@ function drawWorldNow(world) {
           const p = camera.toScreen({ x: site.x + shop.x, y: site.y + shop.y });
           // Béxar's are its own drawn houses (public/bexar-art.js), which name nobody: only the keeper's trade is written.
           if (shop.building) { if (camera.scale > 1000) standing.push({ y: p.y, draw: () => queueTownLabel(shop.label, p.x, p.y, camera.scale, true) }); continue; }
-          const height = 0.024 * camera.scale;
+          const height = 0.024 * camera.scale, gone = burnedTown(world, site.id);
+          if (gone) { const left = burnedPicture(shop.sprite, site.id, gone.wrecked); standing.push({ y: p.y, draw: () => left && drawSprite(ctx, left.sprite, p.x, p.y, height * left.tall) }); continue; }
           standing.push({ y: p.y, draw: () => {
             drawSprite(ctx, shop.sprite, p.x, p.y, height);
             if (camera.scale > 1000) { ctx.save(); ctx.font = '12px Georgia'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#f2e6c9'; ctx.strokeText(shop.label, p.x, p.y + 16); ctx.fillStyle = '#4c422e'; ctx.fillText(shop.label, p.x, p.y + 16); const w = ctx.measureText(shop.label).width + 6; shopNames.push({ x: p.x - w / 2, y: p.y + 4, w, h: 16, name: shop.label }); ctx.restore(); }
@@ -6870,6 +6875,7 @@ function fitColumn() {
  * spotlight. Rewritten only when what it says changes, as the family panel is, because the Host page redraws every tick.
  * The spotlight moves the camera once, the tick it is lit; the teacher can pan away or press Whole class and it stays away.
  */
+const spotCamera = spotlightCamera();
 let hostLiveKeys = { families: null, rumours: null, spotlight: null };
 /** The families whose people the teacher has opened on the class panel. */
 const hostOpen = new Set();
@@ -6928,7 +6934,11 @@ function renderHostLive(snapshot, host) {
   const story = storyView(live.story);
   if (hostLiveKeys.rumours !== story.key) {
     hostLiveKeys.rumours = story.key;
-    $('#rumor-story').replaceChildren(...story.paragraphs.map(text => element('p', text, 'rumor-paragraph')), ...(story.latest ? [element('p', story.latest, 'rumor-latest')] : []));
+    // The latest stands at the head, whatever is scrolled, and the story opens at its newest month: by the spring the box showed the September
+    // before, and what had just come was below its edge (2026-12-31).
+    const box = $('#rumor-story');
+    box.replaceChildren(...(story.latest ? [element('p', story.latest, 'rumor-latest')] : []), ...story.paragraphs.map(text => element('p', text, 'rumor-paragraph')));
+    box.scrollTop = box.scrollHeight;
   }
   const shown = spotlightBanner(live.spotlight);
   if (banner) {
@@ -6944,13 +6954,17 @@ function renderHostLive(snapshot, host) {
       // move, which one fixed point at one zoom could not do across a charge and a withdrawal.
       // Since 2026-09-30 the film of the fight takes the camera there (public/battle-cinema.js) and puts the teacher's own view
       // back after, so the view is left as it is; a spotlight lit while the film has the camera is said by the banner alone.
-      if (!(snapshot.world.host?.focus === 'battle' && snapshot.world.battle) && !hostCinema.driving) manualView = { cx: shown.x, cy: shown.y, scale: clampTo(Math.max(view.scale, view.limits.max * .45), view.limits) };
+      if (!(snapshot.world.host?.focus === 'battle' && snapshot.world.battle) && !hostCinema.driving) manualView = spotCamera.lit(performance.now(), manualView, { cx: shown.x, cy: shown.y, scale: clampTo(Math.max(view.scale, view.limits.max * .45), view.limits) });
       window.__spotlightSeen = (window.__spotlightSeen || []).concat(shown.key);
     }
     if (!shown) hostLiveKeys.spotlight = null;
+    const back = hostCinema.driving ? null : spotCamera.over(performance.now(), manualView, Boolean(shown));
+    if (back) manualView = back.view;
   }
   window.__hostLive = { families: rows, story: { paragraphs: story.paragraphs.length, topics: live.story?.topics || [], latest: story.latest }, spotlight: shown?.key || null, sickness: classSick };
 }
+// Folded, as the film of a fight folds it, the box has no height to scroll: it opens at its newest month too.
+$('#rumor-mill')?.addEventListener('toggle', event => { if (event.currentTarget.open) $('#rumor-story').scrollTop = 1e6; });
 $('#host-spotlight-back')?.addEventListener('click', () => applyMapView('follow'));
 /** A data- attribute written only when it changes: the panel is redrawn every tick on a slow computer. */
 function setData(element, key, value) {

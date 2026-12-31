@@ -35,7 +35,7 @@ away grace, a locked phone), **playing itself** (absent, §2.4), **gone** (close
 ### 2.2 The Rumor Mill - one running story (2026-09-18)
 
 Under the class panel, *The Rumor Mill*: **one running story of what the families have heard**, a paragraph a month in the
-order the news first reached the colonies, and under it **the latest word** as it was heard, with its day and how firm it
+order the news first reached the colonies, and over it (since 2026-12-31; until then under it, below the box's edge by the spring) **the latest word** as it was heard, with its day and how firm it
 was - *"The latest, April 23 (confirmed): On the afternoon of April 21 General Houston attacked Santa Anna's camp..."*.
 The owner chose, by multiple choice, that the story **replaces** the list of reports, that word which changed **keeps its
 turn**, and that the story draws on **everything any family has heard**:
@@ -64,7 +64,8 @@ stay in view.
 
 When something happens that most of the class would miss, the Host's camera goes there, zoomed in as a family's land is
 framed, and a banner over the map says the day and what happened; *Whole class* brings the camera back, and anything the
-teacher does with the camera after wins. Lit (`spotlight` in `sim/host.mjs`, `world.spotlight`, kept `SPOTLIGHT_MINUTES` -
+teacher does with the camera after wins. Left alone, the camera goes back by itself once the banner has passed and the place has been in
+view for twenty seconds (`spotlightCamera`, 2026-12-31: a class's screen stood at Goliad for ten days of the war). Lit (`spotlight` in `sim/host.mjs`, `world.spotlight`, kept `SPOTLIGHT_MINUTES` -
 half a day - or until the next): the fight at Gonzales, Concepción, the Grass Fight, the storming of Béxar, **the bell at Béxar on
 February 23** (the army nobody expected, weeks early; `docs/battle-research/surprise-at-bexar.md`), **the fall of the Alamo**, Coleto, **the Goliad massacre**, San Jacinto, Santa Anna taken, and for a played family **its house and field
 burned** by the Texas army and **somebody of it taken prisoner at home** by the Mexican army. Each is written down as a

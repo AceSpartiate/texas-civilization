@@ -660,7 +660,7 @@ export function advanceShopkeepers(world) {
 
 /** The trades with a keeper standing in this town now. */
 export const tradesAt = (world, siteId) => Object.keys(TRADES).filter(trade => Object.values(world.entities).some(entity =>
-  entity.deals?.includes(trade) && entity.location?.siteId === siteId && entity.health?.condition === 'well'));
+  entity.deals?.includes(trade) && entity.location?.siteId === siteId && !entity.gone && entity.health?.condition === 'well'));
 
 /** Every counter option for a trade: an offer paid in coin and in food, or a sale for coin or food, or a service. */
 export function counterOptions(trade) {

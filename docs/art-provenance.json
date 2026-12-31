@@ -7571,6 +7571,16 @@
       "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-shawl-field.png",
       "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
       "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "burned-town",
+      "promptId": "frontier-v1/burned-town",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits of Astra's own frames (style, palette, line) or of a chosen painting of the same batch",
+      "generatedSourcePath": "docs/art-sources/burned-town-2026-12-31/raw/",
+      "runtimeFile": "public/assets/frontier-v1/atlases/burned-town.png",
+      "postProcessing": "Five edited at 1024x1024 from the library's own houses on a flat pale grey ground, the frame house painted new from the burned log house; keyed out on the CPU, also between the fallen beams; cut to the sprite and fitted to 440 px in a clear 512 cell.",
+      "review": "Six candidates of each (eight of the frame house) on one keyed contact sheet (contact.jpg); picked for the same front view as the houses they replace, no roof left and no glow of fire. A first round painted corner-on and a frame house that kept its white boards were refused."
     }
   ],
   "rejectedAttempts": [

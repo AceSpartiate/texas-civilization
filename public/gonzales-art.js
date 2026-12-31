@@ -1,6 +1,7 @@
 import {drawSprite} from '/art.js';
 import {drawTrodden} from '/trodden.js';
 import {queueTownLabel} from '/town-art.js';
+import {burnedPicture} from '/burned-town.js';
 // Reconstructed scenery, in miles relative to the existing town. These are not
 // new buildings in the simulation or assertions of an attested street survey.
 const homes=[[-.265,-.21],[-.21,-.24],[-.10,-.23],[.02,-.25],[.13,-.22],[.25,-.19],[.32,-.10],
@@ -35,7 +36,11 @@ export function drawGonzalesGround(ctx,project,scale){return drawTrodden(ctx,{..
 // `labels` names the buildings the town's shopkeepers keep, by building id, from the map's own shops (sim/shops.mjs):
 // a shop is one of these drawn buildings, never a new one set down on top of the town. Its names are written over the town
 // with the other towns' (public/town-art.js `queueTownLabel`), a keeper's trade west of the door the keeper stands at.
-export function gonzalesDrawables(ctx,project,scale,labels={}){
+// `burned`: the page knows the town was fired on the night of March 13 (public/burned-town.js): only its burned houses and its trees stand.
+export function gonzalesDrawables(ctx,project,scale,labels={},burned=null){
+  if(burned)return [
+    ...GONZALES_BUILDINGS.map(b=>{const p=project(b),gone=burnedPicture(b.sprite,'gonzales');return {y:p.y,draw:()=>drawSprite(ctx,gone.sprite,p.x,p.y,b.height*gone.tall*GONZALES_TALL*scale)};}),
+    ...GONZALES_PROPS.filter(([,,sprite])=>/oak|pecan/.test(sprite)).map(([x,y,sprite,height])=>{const p=project({x,y});return {y:p.y,draw:()=>drawSprite(ctx,sprite,p.x,p.y,height*scale)};})];
   const items=GONZALES_BUILDINGS.map(b=>{const p=project(b),label=labels[b.id]||b.label;return {y:p.y,draw:()=>{drawSprite(ctx,b.sprite,p.x,p.y,b.height*GONZALES_TALL*scale);if(label&&scale>1000)queueTownLabel(label,p.x,p.y,scale,Boolean(labels[b.id]));}};});
   for(const [x,y,sprite,height] of GONZALES_PROPS){const p=project({x,y});items.push({y:p.y,draw:()=>drawSprite(ctx,sprite,p.x,p.y,height*scale)});}
   return items;

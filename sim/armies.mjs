@@ -10,7 +10,7 @@
 // class's own volunteers - and never a figure for the whole force, which the game does not model. A Mexican column's, since
 // 2026-09-26, is the record's for the stretch of its march it is on (docs/battle-research/mexican-advance.md §6), or none where
 // the record gives none; the men drawn are a sample of it.
-import { houstonCamp, campName, yellowStone } from './houston.mjs';
+import { campName, houstonOnMap, yellowStone } from './houston.mjs';
 import { COLUMN_SIGHT_MILES, columnsNow, foragersOf } from './advance.mjs';
 import { battleState } from './battle-stage.mjs';
 
@@ -57,12 +57,13 @@ export function armiesNow(world, householdId = null) {
   for (const service of services) {
     const men = serving(world, service.kind);
     if (!men.length || (service.kind === 'houston' && fieldHasThem)) continue;
-    // Houston's army is wherever its camp is today (sim/houston.mjs); the rest stand where their men stand.
-    const camp = service.kind === 'houston' ? at(world, houstonCamp(world)) : null;
+    // Houston's army is wherever its camp is today, or on the road to it (sim/houston.mjs `houstonOnMap`); the rest stand where their men stand.
+    const camp = service.kind === 'houston' ? houstonOnMap(world) : null;
     const where = camp || at(world, men[0].service.siteId) || (men[0].location && { x: men[0].location.x, y: men[0].location.y, place: world.map?.sites?.[men[0].location.siteId]?.name || 'the field' });
     if (!where) continue;
     const existing = found.find(army => army.id === service.id);
-    const entry = existing || { id: service.id, name: service.kind === 'houston' ? `Houston's army at ${campName(world)}` : service.name, side: 'texian', ...where, strength: 0, ours: 0 };
+    const { towardName, ...spot } = where;
+    const entry = existing || { id: service.id, name: service.kind === 'houston' ? towardName ? `Houston's army, marching for ${towardName}` : `Houston's army at ${campName(world)}` : service.name, side: 'texian', ...spot, strength: 0, ours: 0 };
     // The steamboat Yellow Stone at the Brazos crossing while the army is at Groce's (sim/houston.mjs `yellowStone`,
     // `HIST-TEX-089`). She travels with the army because she is only ever drawn where the army is: a page that may not see
     // this army is told nothing about her either.

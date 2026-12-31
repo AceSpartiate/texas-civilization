@@ -274,8 +274,11 @@ export function mountErrand({ $, element, api, say, send: sendCommand, onSent = 
     }
     for (const section of host.querySelectorAll('.errand-shop')) put(section, 'hidden', [...section.querySelectorAll('.errand-line')].every(row => row.hidden));
     let empty = host.querySelector('.commerce-empty');
-    if (state.facts && lines.length && !visible) {
-      if (!empty) host.append(empty = element('p', 'No available offers match. Try All or another shop.', 'commerce-empty'));
+    if (state.facts && (lines.length ? !visible : state.facts.closed)) {
+      // A town nobody keeps shop in says why (sim/advance.mjs `emptyTownWords`), rather than showing nothing.
+      const words = lines.length ? 'No available offers match. Try All or another shop.' : state.facts.closed;
+      if (!empty) host.append(empty = element('p', words, 'commerce-empty'));
+      else put(empty, 'textContent', words);
     } else empty?.remove();
     drawBasket(lines, chosen);
   }
