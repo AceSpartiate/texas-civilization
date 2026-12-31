@@ -6155,8 +6155,22 @@ function renderFlight(world, chosen, running) {
     const foodWords = foodDays === null ? '' : `${foodDays <= 0 ? 'There is no food left.' : foodDays < 1 ? 'Food for less than a day.' : `Food for about ${Math.floor(foodDays)} ${Math.floor(foodDays) === 1 ? 'day' : 'days'}.`} Auto is off: send somebody to find or buy more.`;
     const said = JSON.stringify([where, foodWords, road, routeWords, seenWords, chaseWords, canTimber, flight.ask?.openedMinute ?? null, (flight.ask?.options || []).map(option => [option.id, option.can]), running, Boolean(routeDraft), stepped]);
     if (wrap.dataset.said !== said) {
-      // The road as a picture first (public/road-scene.js), then the words.
-      wrap.replaceChildren(roadScene.canvas, element('p', where, 'ask-text'));
+      // What the road asks comes first, with its answers: under the picture and the words they were off the bottom of a Chromebook's card, with
+      // the seconds running (found by playing, 2026-12-31). Then the road as a picture (public/road-scene.js), then the words.
+      wrap.replaceChildren();
+      if (flight.ask) {
+        wrap.append(element('p', flight.ask.text, 'ask-text'));
+        for (const option of flight.ask.options) {
+          const button = element('button', '', 'work-option ask-option-work');
+          button.dataset.action = 'road-answer'; button.dataset.option = option.id; button.dataset.entityId = chosen.id;
+          const open = option.can !== false;
+          button.disabled = !running || !open;
+          if (!open) button.title = option.why;
+          button.append(element('span', option.label, 'work-name'), element('span', open ? option.note : option.why, 'work-note'));
+          wrap.append(button);
+        }
+      }
+      wrap.append(roadScene.canvas, element('p', where, 'ask-text'));
       if (foodWords) { const line = element('p', foodWords, 'work-note flight-food'); line.dataset.level = foodDays <= 3 ? 'bad' : foodDays <= 7 ? 'close' : 'good'; wrap.append(line); }
       if (stepped) wrap.append(element('p', stepped, 'work-note flight-stepped-up'));
       if (road) wrap.append(element('p', road, 'work-note'));
@@ -6172,18 +6186,6 @@ function renderFlight(world, chosen, running) {
       if (['fled', 'refuged'].includes(flight.status) && !routeDraft && !(chase && ['caught'].includes(chase.phase)) && flight.ask?.id !== 'alto') {
         const change = element('button', 'Change where we go', 'work-option'); change.type = 'button'; change.id = 'flight-route-open'; change.disabled = !running;
         wrap.append(change);
-      }
-      if (flight.ask) {
-        wrap.append(element('p', flight.ask.text, 'ask-text'));
-        for (const option of flight.ask.options) {
-          const button = element('button', '', 'work-option ask-option-work');
-          button.dataset.action = 'road-answer'; button.dataset.option = option.id; button.dataset.entityId = chosen.id;
-          const open = option.can !== false;
-          button.disabled = !running || !open;
-          if (!open) button.title = option.why;
-          button.append(element('span', option.label, 'work-name'), element('span', open ? option.note : option.why, 'work-note'));
-          wrap.append(button);
-        }
       }
       wrap.dataset.said = said;
     }

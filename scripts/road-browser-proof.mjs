@@ -154,6 +154,15 @@ try {
   observed.hostBogged = (await hostRow(host))?.people?.map(p => p.where);
   assert.ok(observed.hostBogged?.some(where => /bogged in the mud on the road east to San Felipe/.test(where)), `the Host's row does not say bogged: ${observed.hostBogged}`);
   await shot(student, 'bogged');
+  // On a Chromebook every answer is on the card as it opens, with nothing scrolled: they stood below its bottom edge, under the picture and the
+  // words, while the seconds ran (found by playing, 2026-12-31).
+  await student.setViewportSize({ width: 1366, height: 633 });
+  await student.waitForTimeout(600);
+  observed.answersSeen = await student.evaluate(() => { const card = document.querySelector('#selection'); card.scrollTop = 0; const box = card.getBoundingClientRect();
+    return [...card.querySelectorAll('[data-action="road-answer"]')].map(one => { const at = one.getBoundingClientRect(); return at.top >= box.top && at.bottom <= Math.min(box.bottom, innerHeight); }); });
+  await shot(student, 'bogged-chromebook');
+  assert.deepEqual(observed.answersSeen, [true, true, true], 'an answer to the road is off the card on a Chromebook');
+  await student.setViewportSize({ width: 1440, height: 950 });
   await student.locator('#selection-flight [data-action="road-answer"][data-option="dig"]').click();
   await student.waitForFunction(() => window.__snapshot?.world.flight?.bogged?.freeing === true, null, { timeout: 15000 });
   assert.ok(household().flight.bog?.freeing, 'digging was not begun');

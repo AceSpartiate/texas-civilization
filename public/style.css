@@ -706,6 +706,8 @@ body[data-panel=true] #house-plan,body[data-panel=true] #house-plot{z-index:13}
 #errand{overflow-y:auto;overscroll-behavior:contain}
 /* On a Chromebook the window takes the height of the screen: at 481 px one good showed at a time, and the ways of going were under the fold. */
 @media(max-height:760px){#errand{top:8px;max-height:calc(100% - 16px);z-index:31}}
+/* The foot of the screen's buttons wait while it is open there, and are not half under it. */
+@media(max-height:760px){body[data-errand=true] :is(#journal-toggle,#neighbours-toggle,#tips-toggle,#sound-toggle,#map-nav,#ending-open){visibility:hidden}}
 #errand-answer{position:sticky;bottom:-14px;z-index:2;margin-bottom:-14px;padding:8px 0 14px;background:#eee0bd}
 #errand-basket{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:5px 9px;max-height:64px}
 #errand-basket ul{display:flex;flex-wrap:wrap;gap:2px 12px;margin:0}
