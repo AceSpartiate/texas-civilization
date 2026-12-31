@@ -126,6 +126,18 @@ try {
     assert.deepEqual(talking.scene.drawn.map(one => one.id).sort(), castIds, 'the people drawn are not the people the server put in the scene');
     assert.ok(talking.scene.drawn.every(one => one.drawn), `somebody of the scene was not drawn: ${JSON.stringify(talking.scene.drawn)}`);
     assert.ok(talking.scene.pieces.some(name => /^house-|^tent$|^cabin-ruin$/.test(name)), `the family's house or camp is not in its yard: ${talking.scene.pieces}`);
+    // On a Chromebook (633 px of page) every question and Done can be pressed: the second row lay under the strip's edge until 2026-12-31.
+    await page.setViewportSize({ width: 1366, height: 633 });
+    await page.waitForFunction(() => document.querySelector('#encounter-asks .ask-leave')?.offsetHeight > 0, null, { timeout: 30000 });
+    await page.waitForTimeout(400);
+    measured.chromebook = await page.evaluate(() => [...document.querySelectorAll('#encounter-asks button')].map(one => {
+      const box = one.getBoundingClientRect(), at = document.elementFromPoint(box.left + box.width / 2, box.bottom - 4);
+      return { says: one.textContent, bottom: Math.round(box.bottom), pressed: at === one || one.contains(at) };
+    }));
+    await shot(page, 'home-chromebook');
+    assert.ok(measured.chromebook.length >= 4 && measured.chromebook.every(one => one.pressed), `not to be pressed on a Chromebook: ${JSON.stringify(measured.chromebook.filter(one => !one.pressed))}`);
+    ok(`at 1366x633 all ${measured.chromebook.length} questions and Done can be pressed`);
+    await page.setViewportSize({ width: 1366, height: 768 });
     assert.match(talking.scene.rider.sprite || '', /^courier-onfoot-|^courier-dismount-|-rig-idle-w$/, `the rider is not standing by his horse: ${talking.scene.rider.sprite}`);
     // Everybody of the family standing near is in it, and nobody who is not.
     const world = app.state.world;

@@ -374,3 +374,12 @@ test("each place away from home is its painted backdrop, and with it drawn only 
   }
   assert.ok(piecesOf({ kind: 'home', light: 'night', house: { shelter: 'house', layout: 'dog-run' } }, { painted: true }).some(piece => piece.name === 'house-dog-run'));
 });
+
+test('a rider with word of the Declaration can be asked who is left out of it', () => {
+  const lines = expressScript('declaration').lines, account = { departedAgo: 'an hour', observedAgo: '3 days', word: { status: 'confirmed', text: 'x', source: 'Word from Washington' } };
+  assert.equal(new Set(lines.map(line => line.id)).size, lines.length, 'two questions under one id: asking one would take both away');
+  const said = Object.fromEntries(lines.map(line => [line.id, line.answer(account)]));
+  assert.match(said.enslaved, /^No\..*held in slavery/, 'the enslaved are not said to be free');
+  assert.match(said.cherokee, /Houston signed a treaty.*keep their land.*yet to agree/, 'what was promised, and that it was not yet agreed');
+  assert.equal(expressScript('winter-grass').lines.length, lines.length - 2, 'other words have the questions they had');
+});

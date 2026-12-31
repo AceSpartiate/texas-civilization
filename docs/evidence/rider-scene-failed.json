@@ -1,0 +1,176 @@
+{
+  "error": "not to be pressed on a Chromebook: [{\"says\":\"MosesWhat does the town want from us?\",\"bottom\":650,\"pressed\":false},{\"says\":\"Done — let Concepción Mora ride on\",\"bottom\":650,\"pressed\":false}]",
+  "pass": [
+    "the rider rides into the family's own yard (riding-in, mother-braid-rig-saddle-e); the ground is the map's at the family's land"
+  ],
+  "measured": {
+    "home": {
+      "setting": {
+        "kind": "home",
+        "siteId": "home-1",
+        "name": "At home",
+        "house": {
+          "shelter": "camp"
+        },
+        "field": {
+          "crop": null,
+          "state": "bare"
+        },
+        "water": "creek",
+        "woods": false
+      },
+      "cast": [
+        {
+          "id": "hh-1-child-1",
+          "role": "listener"
+        },
+        {
+          "id": "hh-1-parent-1",
+          "role": "family"
+        },
+        {
+          "id": "hh-1-parent-2",
+          "role": "family"
+        },
+        {
+          "id": "hh-1-child-2",
+          "role": "family"
+        },
+        {
+          "id": "hh-1-child-3",
+          "role": "family"
+        },
+        {
+          "id": "hh-1-child-4",
+          "role": "family"
+        },
+        {
+          "id": "hh-1-child-5",
+          "role": "family"
+        },
+        {
+          "id": "hh-1-child-6",
+          "role": "family"
+        }
+      ],
+      "drawn": [
+        {
+          "id": "hh-1-child-1",
+          "role": "listener",
+          "clip": "ochre-idle-e",
+          "x": 702,
+          "y": 430,
+          "h": 184,
+          "drawn": true
+        },
+        {
+          "id": "hh-1-parent-1",
+          "role": "family",
+          "clip": "father-straw-rig-idle-e",
+          "x": 613,
+          "y": 430,
+          "h": 184,
+          "drawn": true
+        },
+        {
+          "id": "hh-1-parent-2",
+          "role": "family",
+          "clip": "rust-woman-rig-idle-e",
+          "x": 525,
+          "y": 430,
+          "h": 184,
+          "drawn": true
+        },
+        {
+          "id": "hh-1-child-2",
+          "role": "family",
+          "clip": "teal-idle-e",
+          "x": 437,
+          "y": 430,
+          "h": 184,
+          "drawn": true
+        },
+        {
+          "id": "hh-1-child-3",
+          "role": "family",
+          "clip": "ochre-idle-e",
+          "x": 348,
+          "y": 430,
+          "h": 184,
+          "drawn": true
+        },
+        {
+          "id": "hh-1-child-4",
+          "role": "family",
+          "clip": "youth-boy-idle-e",
+          "x": 260,
+          "y": 430,
+          "h": 166,
+          "drawn": true
+        },
+        {
+          "id": "hh-1-child-5",
+          "role": "family",
+          "clip": "youth-boy-idle-e",
+          "x": 171,
+          "y": 430,
+          "h": 166,
+          "drawn": true
+        },
+        {
+          "id": "hh-1-child-6",
+          "role": "family",
+          "clip": "youth-girl-idle-e",
+          "x": 83,
+          "y": 430,
+          "h": 166,
+          "drawn": true
+        }
+      ],
+      "pieces": [
+        "tent",
+        "campfire"
+      ],
+      "rider": {
+        "state": "speaking",
+        "sprite": "mother-braid-rig-idle-w",
+        "x": 849,
+        "y": 430
+      },
+      "place": "At home · Afternoon"
+    },
+    "chromebook": [
+      {
+        "says": "MosesHow many of them are there?",
+        "bottom": 607,
+        "pressed": true
+      },
+      {
+        "says": "MarthaWhen did you leave?",
+        "bottom": 607,
+        "pressed": true
+      },
+      {
+        "says": "JonasDid you see them yourself?",
+        "bottom": 607,
+        "pressed": true
+      },
+      {
+        "says": "MarthaAre they crossing?",
+        "bottom": 607,
+        "pressed": true
+      },
+      {
+        "says": "MosesWhat does the town want from us?",
+        "bottom": 650,
+        "pressed": false
+      },
+      {
+        "says": "Done — let Concepción Mora ride on",
+        "bottom": 650,
+        "pressed": false
+      }
+    ]
+  },
+  "errors": []
+}

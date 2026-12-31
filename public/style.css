@@ -398,6 +398,18 @@ body[data-rider-scene=true] #hud-right{z-index:51}
 .ask-leave:hover:enabled{background:#5a5039}
 #encounter-note{grid-area:note;margin:7px 0 0;font-size:12px;color:#706348}
 @media(max-width:760px){#encounter-strip{max-height:52vh}#encounter-said{max-height:20vh}}
+/* On a Chromebook the second row of questions, and Done with it, lay under the strip's edge (2026-12-31). The name and the place go on one line, the
+   talk scrolls in what is left, and the questions stay at the foot whatever is over them. */
+@media(max-height:760px){
+  #encounter-strip{max-height:42vh}
+  #encounter-head{align-items:center;padding-bottom:3px}
+  #encounter-head>div{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:12px;min-width:0}
+  #encounter-head h2{font-size:18px;margin:0}
+  #encounter-origin{margin:3px 0 2px}
+  #encounter-said{max-height:12vh}
+  #encounter-strip #encounter-asks:not(:empty){position:sticky;bottom:-2px;margin-top:4px;padding:4px 0;background:#f5ebcf}
+  #encounter-strip #encounter-asks:not(:empty)~#encounter-note{display:none}
+}
 #family [data-task=meeting] button{border-left:4px solid #41556b}
 /* Gonzales before the fight: a scene's card (public/town-scenes.js). On the right, clear of the family's column on the left
    and the bar along the bottom; it never dims the map. */

@@ -63,6 +63,8 @@ calendar. No question tells what has not reached the families: Goliad's waits fo
 ## 7. People named
 
 Word of the Declaration names George Childress, Lorenzo de Zavala, José Antonio Navarro and José Francisco Ruiz (`HIST-TEX-1195`). The
+rider who brings it can be asked whether everybody is to be free now, and what of the Cherokees: that the paper frees nobody held in slavery
+(`HIST-TEX-1200`), and that Houston promised the Cherokees their land a week before. The
 Comanche, Karankawa and Cherokee are named on the first card. Children no longer play "Indians and rangers"; they play at wolf and sheep.
 
 ## 8. Not proved

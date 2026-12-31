@@ -48,7 +48,7 @@ const SURE = Object.freeze({
 
 /**
  * One more question a word raises, written for it: asked by somebody of the scene (`by`), answered from the word itself and
- * nothing beyond it. Each answer restates the journal's own text or says what the rider does not know.
+ * nothing beyond it. Each answer restates the journal's own text or says what the rider does not know. `also`: further questions of the same kind.
  */
 const EXTRA = Object.freeze({
   'goliad-taken': { ask: 'Was there much fighting?', by: ['father', 'town', 'grown'], answer: () => 'The letter does not say what it cost, and I will not guess. The volunteers hold the presidio now, and its stores.' },
@@ -66,7 +66,12 @@ const EXTRA = Object.freeze({
   'fannin-back': { ask: 'Why did he turn back?', by: ['father', 'grown', 'town'], answer: () => 'His wagons broke down and his oxen strayed, the letter says. More than that I could not tell you.' },
   'san-patricio': { ask: 'Who were they?', by: ['grown', 'town', 'child'], answer: () => 'Men who went south with Johnson for Matamoros. I have no names, and I will not guess at any.' },
   'agua-dulce': { ask: 'Who were they?', by: ['grown', 'town', 'child'], answer: () => 'Men who went south with Grant for Matamoros. I have no names, and I will not guess at any.' },
-  declaration: { ask: 'What does that mean, independent?', by: ['child', 'grown', 'town'], answer: () => 'That Texas is to be a country of its own, and no longer a part of Mexico. That is what the convention says it has done.' },
+  declaration: { ask: 'What does that mean, independent?', by: ['child', 'grown', 'town'], answer: () => 'That Texas is to be a country of its own, and no longer a part of Mexico. That is what the convention says it has done.',
+    // Who is left out of it (2026-12-31; HIST-TEX-1195, HIST-TEX-1200): what the paper does not say, and what was promised in the east the week before.
+    also: [
+      { id: 'enslaved', ask: 'Is everybody to be free, then?', by: ['child', 'mother', 'grown'], answer: () => 'No. The paper has nothing in it for the people held in slavery. They are held as they were.' },
+      { id: 'cherokee', ask: 'What of the Cherokees, in the east?', by: ['town', 'father', 'grown'], answer: () => 'General Houston signed a treaty with them last month. They keep the peace, and they keep their land. The new government has yet to agree to it.' },
+    ] },
   'alamo-fall': { ask: 'Was anybody spared?', by: ['mother', 'grown', 'town'], answer: () => 'Mrs. Dickinson and her child, and Joe, who fought beside Travis. They have come in to Gonzales. Of anybody else, I could not tell you.' },
   'houston-colorado': { ask: 'Why does the army keep falling back?', by: ['father', 'town', 'grown'], answer: () => 'I could not tell you what the General means to do. Nobody on this road knows it.' },
   'houston-san-felipe': { ask: 'Why does the army keep falling back?', by: ['father', 'town', 'grown'], answer: () => 'I could not tell you what the General means to do. Nobody on this road knows it.' },
@@ -89,7 +94,7 @@ export function expressScript(topicId) {
       { id: 'when-left', ask: 'When did this happen?', by: ['grown', 'town', 'mother'], answer: ({ departedAgo, observedAgo, stop }) => `I set out from ${stop} with it ${departedAgo === 'less than an hour' ? 'less than an hour' : departedAgo} ago, and what it tells of was already ${observedAgo} old by then. Reckon on it being older still.` },
       { id: 'who-says', ask: 'Who says so?', by: ['town', 'father', 'grown'], answer: ({ word, stop }) => `It came in as ${sourcePhrase(word.source)}, and was read out at ${stop}. I saw none of it myself.` },
       { id: 'sure', ask: 'Is it certain?', by: ['mother', 'child', 'grown'], answer: ({ word }) => SURE[word.status] || SURE.unconfirmed, react: ({ word }) => word.status === 'rumor' ? { by: ['grown', 'town'], text: 'Then it may not be so at all.' } : word.status === 'confirmed' ? { by: ['grown', 'town'], text: 'Then it is so.' } : null },
-      ...(extra ? [{ id: 'extra', ask: extra.ask, by: extra.by, answer: account => extra.answer({ ...account, status: account.word.status }) }] : []),
+      ...(extra ? [{ id: 'extra', ask: extra.ask, by: extra.by, answer: account => extra.answer({ ...account, status: account.word.status }) }, ...(extra.also || [])] : []),
     ],
   };
 }
