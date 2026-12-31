@@ -617,6 +617,93 @@
       "checked": "2026-12-30",
       "attribution": "Voices: Kokoro-82M by hexgrad (Apache-2.0). Read by a computer voice.",
       "file": "assets/films/how-we-got-here-student.webm"
+    },
+    {
+      "id": "film-ending-home-student",
+      "kind": "film",
+      "what": "A student's copy of an ending film (the family is home and standing): the narrator alone",
+      "made": "scripts/films/narrate.mjs (Kokoro-82M, Apache-2.0, voice af_heart), joined by scripts/films/cut.py",
+      "licence": "project-owned",
+      "author": "Made for Texas Civilization with Kokoro-82M (Apache-2.0), 2026-12-31",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "checked": "2026-12-31",
+      "attribution": "Voices: Kokoro-82M by hexgrad (Apache-2.0). Read by a computer voice.",
+      "file": "assets/films/ending-home-student.webm"
+    },
+    {
+      "id": "film-ending-burned-student",
+      "kind": "film",
+      "what": "A student's copy of an ending film (the farm was burned): the narrator alone",
+      "made": "scripts/films/narrate.mjs (Kokoro-82M, Apache-2.0, voice af_heart), joined by scripts/films/cut.py",
+      "licence": "project-owned",
+      "author": "Made for Texas Civilization with Kokoro-82M (Apache-2.0), 2026-12-31",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "checked": "2026-12-31",
+      "attribution": "Voices: Kokoro-82M by hexgrad (Apache-2.0). Read by a computer voice.",
+      "file": "assets/films/ending-burned-student.webm"
+    },
+    {
+      "id": "film-ending-lost-student",
+      "kind": "film",
+      "what": "A student's copy of an ending film (some of the family died): the narrator alone",
+      "made": "scripts/films/narrate.mjs (Kokoro-82M, Apache-2.0, voice af_heart), joined by scripts/films/cut.py",
+      "licence": "project-owned",
+      "author": "Made for Texas Civilization with Kokoro-82M (Apache-2.0), 2026-12-31",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "checked": "2026-12-31",
+      "attribution": "Voices: Kokoro-82M by hexgrad (Apache-2.0). Read by a computer voice.",
+      "file": "assets/films/ending-lost-student.webm"
+    },
+    {
+      "id": "film-ending-land-student",
+      "kind": "film",
+      "what": "A student's copy of an ending film (land was promised): the narrator alone",
+      "made": "scripts/films/narrate.mjs (Kokoro-82M, Apache-2.0, voice af_heart), joined by scripts/films/cut.py",
+      "licence": "project-owned",
+      "author": "Made for Texas Civilization with Kokoro-82M (Apache-2.0), 2026-12-31",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "checked": "2026-12-31",
+      "attribution": "Voices: Kokoro-82M by hexgrad (Apache-2.0). Read by a computer voice.",
+      "file": "assets/films/ending-land-student.webm"
+    },
+    {
+      "id": "film-ending-nobody-student",
+      "kind": "film",
+      "what": "A student's copy of an ending film (nobody is left): the narrator alone",
+      "made": "scripts/films/narrate.mjs (Kokoro-82M, Apache-2.0, voice af_heart), joined by scripts/films/cut.py",
+      "licence": "project-owned",
+      "author": "Made for Texas Civilization with Kokoro-82M (Apache-2.0), 2026-12-31",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "checked": "2026-12-31",
+      "attribution": "Voices: Kokoro-82M by hexgrad (Apache-2.0). Read by a computer voice.",
+      "file": "assets/films/ending-nobody-student.webm"
+    },
+    {
+      "id": "film-ending-next-student",
+      "kind": "film",
+      "what": "A student's copy of an ending film (what came next in Texas): the narrator alone",
+      "made": "scripts/films/narrate.mjs (Kokoro-82M, Apache-2.0, voice af_heart), joined by scripts/films/cut.py",
+      "licence": "project-owned",
+      "author": "Made for Texas Civilization with Kokoro-82M (Apache-2.0), 2026-12-31",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "checked": "2026-12-31",
+      "attribution": "Voices: Kokoro-82M by hexgrad (Apache-2.0). Read by a computer voice.",
+      "file": "assets/films/ending-next-student.webm"
+    },
+    {
+      "id": "film-ending-next-host",
+      "kind": "film",
+      "what": "The Host's copy of the film of what came next in Texas: the narrator over an orchestra",
+      "made": "the narrator is scripts/films/narrate.mjs (Kokoro-82M, Apache-2.0, voice af_heart); the music is ACE-Step 1.5 XL SFT on the owner's own computer from the brief in scripts/films/ending-music.json; joined by scripts/films/cut.py",
+      "composition": "Written by the model from the brief; no existing tune was named or given to it",
+      "compositionStatus": "project-owned",
+      "compositionEvidence": "The model's own page (huggingface.co/ACE-Step/acestep-v15-xl-sft, read 2026-12-28): MIT licence; \"Generated music can be used for commercial purposes.\"",
+      "licence": "project-owned",
+      "author": "Made for Texas Civilization with Kokoro-82M (Apache-2.0) and ACE-Step 1.5 XL (MIT), 2026-12-31",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "checked": "2026-12-31",
+      "attribution": "Voices: Kokoro-82M by hexgrad (Apache-2.0). Read by a computer voice.",
+      "file": "assets/films/ending-next-host.webm"
     }
   ],
   "speechModel": {
