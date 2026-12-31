@@ -101,14 +101,17 @@ export function drawFieldSurface(ctx, bounds, { identity, growing = null, figure
     }
     if (growing && growing.state !== 'bare' && !clearing) {
       const ripe = growing.state === 'ripe', cotton = growing.crop === 'cotton';
-      const crop = `${growing.crop}-${ripe ? 'mature' : 'young'}`;
+      // A town's strips in winter (public/town-fields.js): corn left standing dry, and what is left where it was cut.
+      const old = growing.state === 'dry' || growing.state === 'stubble', cut = growing.state === 'stubble';
+      const crop = cut ? 'crop-stubble' : `${growing.crop}-${old ? 'dry' : ripe ? 'mature' : 'young'}`;
+      if (old) { ctx.fillStyle = cut ? 'rgba(214,184,112,.3)' : 'rgba(186,146,74,.3)'; ctx.fillRect(left, top, w, h); }
       // A ripe plot catches the eye among green ones (owner, 2026-09-30, each plot its own crop): a wash of its colour, corn gold and
       // cotton white, under the plants, so a field of both reads plot by plot at any zoom.
       if (ripe) { ctx.fillStyle = cotton ? 'rgba(246,240,222,.22)' : 'rgba(221,178,64,.32)'; ctx.fillRect(left, top, w, h); }
-      const height = Math.min(figure * (ripe ? .8 : .55), detail * (ripe ? .078 : .055));
+      const height = Math.min(figure * (cut ? .3 : ripe || old ? .8 : .55), detail * (cut ? .045 : ripe || old ? .078 : .055));
       if (detail < 70) {
         // At settlement scale, resolve rows instead of hundreds of subpixel leaves.
-        ctx.strokeStyle = ripe ? (cotton ? '#dcd9ab' : '#829049') : '#637b3e';
+        ctx.strokeStyle = old ? (cut ? '#cdb06c' : '#a98748') : ripe ? (cotton ? '#dcd9ab' : '#829049') : '#637b3e';
         ctx.lineWidth = Math.max(.6, h * .022);
         for (const row of layout.rows) {
           ctx.beginPath(); for (let i = 0; i <= 6; i++) { const x = row.start + (row.end - row.start) * i / 6; ctx[i ? 'lineTo' : 'moveTo'](left + x * w, top + row.at(x) * h); } ctx.stroke();
@@ -120,6 +123,7 @@ export function drawFieldSurface(ctx, bounds, { identity, growing = null, figure
         if (roads.length && inRoad(x, y, roads)) continue;
         ctx.fillStyle = '#3b39234d'; ctx.beginPath(); ctx.ellipse(x + size * .1, y, size * .28, size * .10, 0, 0, Math.PI * 2); ctx.fill();
         if (size > 7 && drawSprite(ctx, crop, x, y, size, { flip: p.flip })) continue;
+        if (old) { ctx.strokeStyle = cut ? '#cfae66' : '#a3803f'; ctx.lineWidth = Math.max(.7, size * .16); ctx.beginPath(); ctx.moveTo(x - size * .2, y); ctx.lineTo(x - size * .16, y - size * .7); ctx.moveTo(x + size * .15, y); ctx.lineTo(x + size * .24, y - size * .85); ctx.stroke(); continue; }
         ctx.strokeStyle = ripe && !cotton ? '#798441' : '#3f6334'; ctx.lineWidth = Math.max(.7, size * .12);
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - size * .8); ctx.stroke();
         ctx.fillStyle = ripe && !cotton ? '#9da457' : '#779747';

@@ -67,7 +67,7 @@ export const GROUND_CLASSES = Object.freeze({
   // Astra's `biome-ground-bexar` sheet landed 2026-09-21 and these countries now wear their own plants: tall grass, cane,
   // palmetto, the thorn thicket in two forms, Spanish dagger, marsh cordgrass, dune grass and cypress knees.
   // stand-in: docs/ART_REQUESTS.md, request 2026-09-19 - the country of 1836. Still standing in: the palm grove's palms are
-  // the `sapling` drawn tall, and a town's fields are `crop-stubble` and fallow tufts, until their own art lands.
+  // the `sapling` drawn tall, until its own art lands.
   'tallgrass-prairie': { colour: [212, 190, 118], alpha: .5, marks: [
     { upTo: .04, sprite: 'rocks', size: .5, fallback: 'rock' },
     { upTo: .07, sprite: 'scrub', size: 1.0, fallback: 'bush' },
@@ -151,12 +151,11 @@ export const GROUND_CLASSES = Object.freeze({
     { upTo: .4, sprite: 'mesquite-pole', size: 1.2, fallback: 'bush' },
     { upTo: 1, sprite: 'grass-tuft', size: .6, fallback: 'tuft' },
   ] },
-  // A town's fields (docs/BIOMES.md §5, FIC-GONZ-062): irrigated crops, stubble and fallow; families' plots still draw above.
-  fields: { colour: [196, 158, 100], alpha: .55, marks: [
-    { upTo: .22, sprite: 'field-irrigated-young', size: .8, fallback: 'tuft' },
-    { upTo: .42, sprite: 'field-irrigated-mature', size: .85, fallback: 'tuft' },
-    { upTo: .68, sprite: 'field-fallow', size: .85, fallback: 'tuft' },
-    { upTo: .86, sprite: 'crop-stubble', size: .7, fallback: 'tuft' },
+  // A town's fields (docs/BIOMES.md §5, FIC-GONZ-062): the strips themselves are laid by public/town-fields.js, and this is what grows on
+  // the fallow and along their edges.
+  fields: { colour: [196, 158, 100], alpha: .4, marks: [
+    { upTo: .06, sprite: 'scrub', size: .7, fallback: 'bush' },
+    { upTo: .16, sprite: 'grass-tall', size: .6, fallback: 'tuft' },
     { upTo: 1, sprite: 'grass-tuft', size: .5, fallback: 'tuft' },
   ] },
   // Outside the playable land, if the data ever carries it.

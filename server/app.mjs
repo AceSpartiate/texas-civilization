@@ -155,6 +155,7 @@ const files = new Map([
   ['/look-vocabulary.js', ['../sim/look-vocabulary.mjs', 'text/javascript']],
   ['/field-art.js', ['../public/field-art.js', 'text/javascript']],
   ['/field-surface.js', ['../public/field-surface.js', 'text/javascript']],
+  ['/town-fields.js', ['../public/town-fields.js', 'text/javascript']],
   ['/gonzales-art.js', ['../public/gonzales-art.js', 'text/javascript']],
   // Gonzales before the fight (sim/town-scenes.mjs) and the one speech bubble every scene that talks uses.
   ['/town-scenes.js', ['../public/town-scenes.js', 'text/javascript']],

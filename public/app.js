@@ -25,6 +25,7 @@ import {bexarTrod,bexarDrawables} from '/bexar-art.js';
 import {alamoOnMap,bexarToSite} from '/bexar-layout.js';
 import {plotArt} from '/field-art.js';
 import { drawFieldSurface, roadsThrough } from '/field-surface.js';
+import { STRIP, drawTownFields } from '/town-fields.js';
 import {gonzalesTrod,gonzalesDrawables,GONZALES_ART_BOUNDS} from '/gonzales-art.js';
 import { TOWN_WALK, TownWalker, drawTownSpeech, renderSceneCard, townSceneAt, townSceneDrawables } from '/town-scenes.js';
 import { drawSpeech, speechLayout } from '/speech.js';
@@ -3385,6 +3386,18 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
   const hasWoods = landWoods || water.length > 0 || woods.length > 0;
   const landGrid = (landHere?.outside ? landHere.outside.boxGrids[0] : landHere?.land?.[0]) || null;
   const outsideGrid = landHere?.outside?.grids[0] || null;
+  // A town's farmland, in strips (public/town-fields.js), under whatever grows round them.
+  const classOf = (x, y) => { const own = groundClassAt(landGrid, x, y); return outsideGrid && own === DEFAULT_GROUND ? groundClassAt(outsideGrid, x, y) : own; };
+  const inTownArt = (x, y) => { const bx = bexarSite ? (x - bexarSite.x) * 5280 + 1200 : -1, by = bexarSite ? (y - bexarSite.y) * 5280 + 2050 : -1; return bx >= 0 && bx <= 4000 && by >= 0 && by <= 3400; };
+  const shone = castShadows(null);
+  // Which strips there are must be the same from every view of the place, or a field would come and go as the map is dragged: so the
+  // rivers and roads are looked for a strip's length past the view, and kept clear of by a distance on the ground and not on the screen.
+  const wide = { minX: viewBox.minX - STRIP.wide, minY: viewBox.minY - STRIP.high, maxX: viewBox.maxX + STRIP.wide, maxY: viewBox.maxY + STRIP.high };
+  const ways = [...courses.map(({ points, miles }) => ({ points, off: miles / 2 + .02 })), ...Object.values(world.map?.routes || {}).map(({ points }) => ({ points: (points || []).filter(Boolean), off: .012 }))]
+    .map(way => ({ ...way, near: segmentsNear(way.points, wide, way.off) })).filter(way => way.near.length);
+  const inStrip = drawTownFields(ctx, camera, viewBox, (x, y) => classOf(x, y) === 'fields' && !inTownArt(x, y) && !onLot(x, y) && !inCleared(x, y) && !ways.some(way => distanceToSegments({ x, y }, way.points, way.near) < way.off),
+    { spring: inFlower(springMinute(world)) > 0, drawSprite, ready: hasSprite, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) });
+  castShadows(shone); window.__townStrips = inStrip.laid;
   for (const { level, cell, alpha } of levels) {
     // And what stands past the edge and reaches in: a tree whose foot was just below the view came and went by which cell it fell in.
     const past = margin / camera.scale;
@@ -3402,6 +3415,7 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
         if (sx < -margin || sy < -margin || sx > canvas.width + margin || sy > canvas.height + margin * 2) continue;
         if (cleared.length && inCleared(wx, wy)) continue;
         if (wet && inWater(wx, wy)) continue;
+        if (inStrip.laid && inStrip(wx, wy)) continue;
         if(bexarSite&&camera.scale>=200){const x=(wx-bexarSite.x)*5280+1200,y=(wy-bexarSite.y)*5280+2050;if(x>=0&&x<=4000&&y>=0&&y<=3400)continue;}
         if(gonzalesSite&&camera.scale>=200){const x=wx-gonzalesSite.x,y=wy-gonzalesSite.y,b=GONZALES_ART_BOUNDS;if(x>b.left&&x<b.right&&y>b.top&&y<b.bottom)continue;}
         const point = camera.toScreen({ x: wx, y: wy });

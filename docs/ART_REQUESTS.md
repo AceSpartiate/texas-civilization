@@ -2158,6 +2158,9 @@ natural biomes of Texas (docs/BIOMES.md, built the same day).
 
 ## Request 2026-09-19 — Béxar's fields and acequias
 
+**2026-12-31:** the farmland is no longer scattered with the three crop patches (`field-irrigated-young`, `field-irrigated-mature`, `field-fallow`): each was smaller than a tent, so the camp outside
+Béxar stood among doormats. `public/town-fields.js` draws strips of field in their place, planted with the crop frames. The patches stay in the library, free for a scene.
+
 **Status: art delivered 2026-09-22.** `biome-ground-bexar.png` supplies compatible straight, bend and plank-crossing acequia pieces plus the period brush fence. `biome-trees-fields.png` supplies irrigated young/mature crop rows and the fallow-field fill. The researched acequia layout remains implementation work. The owner decided
 (2026-09-19, by multiple choice) that the Alamo stood among irrigated fields, not woods; the map now has no woods round it.
 

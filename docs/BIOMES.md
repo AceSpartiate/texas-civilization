@@ -464,6 +464,10 @@ already look: corn rows in spring and summer, `crop-stubble` in autumn and winte
 envelope, the land's own biome: `tallgrass-prairie` to the north and east, `mesquite-savanna` south and west, the river's
 `bottomland` again beyond Espada and above the springs.
 
+**As drawn since 2026-12-31** (`public/town-fields.js`): strips of field side by side, about 350 yards by 175, and small gardens in the corners where no
+strip fits, only on ground that is wholly the town's farmland and clear of every road, river and lot. In the winter of 1835 about a third are stubble, a seventh corn left
+standing dry, a sixth broken ground and the rest fallow; from the first bluebonnets half are in young corn. Which strip is which is invented (`FIC-GONZ-062`).
+
 ### 5.2 The other towns
 
 | Town | What is documented about its fields | Recommendation |
