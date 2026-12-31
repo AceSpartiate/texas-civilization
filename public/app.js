@@ -5869,6 +5869,8 @@ function renderHousehold(world) {
   keepList($('#event-log'), storyLines(memory), { key: event => event.id, make: () => element('li', ''), update: (li, event) => { setText(li, `${event.text || event.type} (${timeLabel(event.minute ?? 0)} into the story${event.times > 1 ? `, ${event.times} times lately` : ''})`); setData(li, 'eventId', String(event.id)); } });
   renderFamilyPanel(world);
   renderCallMenu(world);
+  // A list or a way of going still open when the story is told is put away with the rest (2026-12-31).
+  if (storyOver(world)) { errandPopup.close(); goingPopup.close(); }
   errandPopup.render(world);
   goingPopup.render(world); autoAsk.render(world);
   renderSelection(world);
@@ -6671,7 +6673,7 @@ function renderFamilyPanel(world) {
     // Why this person can do nothing at all, in the server's own words (docs/FAMILY_PANEL.md §14, owner 2026-09-21).
     // `offered` and `entity` are read for the row `panelActions` empties outright - somebody dead or captured - which has
     // no icon left to carry a reason.
-    const reason = storyOver(world) ? '' : rowReason(icons, { offered, entity });
+    const reason = storyOver(world) && !goneWord(entity) ? '' : rowReason(icons, { offered, entity });
     // On a journey the row says Travelling (owner, 2026-09-22: "their icon should say 'Travelling' next to it"). It goes
     // where a reason goes, by §14.1's rule, and it outranks the server's "... is on the road." because it is the same fact
     // in the owner's own word. Somebody carried away out of sight keeps the server's fuller sentence (`awayLine`), in the same place
@@ -7032,7 +7034,8 @@ function autoFlightWarning(world, id) {
  * the main one - unless they are already - and go to them. One handler, so the two never drift apart.
  */
 function pressStar(id) {
-  if (id !== focusedId) chooseFocus(id);
+  // Once the story is told a face still shows its person, and asks the server for nothing it would refuse.
+  if (id !== focusedId && !storyOver(window.__snapshot?.world)) chooseFocus(id);
   goToPerson(id);
 }
 /**
