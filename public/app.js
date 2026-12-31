@@ -328,11 +328,12 @@ const teaching = mountTeaching({ $, element, host: hostPage, api, say, readAloud
 mountGlossary({ element });
 // One question at a time (2026-12-31): these five ask who goes, how, or with what, in the same place on the screen, and a second one opened from
 // the family's faces lay over the first, three deep. A new one puts the others away by their own × - which sends nobody and changes nothing.
+// Not a call whose answer is being sent: it is the one asking how each of them goes (`confirmCallMenu`).
 const ASKING = ['#errand', '#leaving', '#auto-ask', '#going', '#call-menu'];
 if (!hostPage) {
   const oneAtATime = new MutationObserver(changes => {
     const opened = changes.map(change => change.target).filter(one => !one.hidden).at(-1);
-    if (opened) for (const other of ASKING.map($)) if (other && other !== opened && !other.hidden) other.querySelector(`#${other.id}-close`)?.click();
+    if (opened) for (const other of ASKING.map($)) if (other && other !== opened && !other.hidden && !(other.id === 'call-menu' && callMenuFor?.busy)) other.querySelector(`#${other.id}-close`)?.click();
   });
   for (const one of ASKING.map($)) if (one) oneAtATime.observe(one, { attributes: true, attributeFilter: ['hidden'] });
 }
@@ -7188,7 +7189,8 @@ async function confirmCallMenu(stayOnly = false) {
   }
   const plan = callPlan(menu, ticked, callMenuFor.id);
   if (!plan.length) { say('Tick who goes, or choose to keep everybody home.'); return; }
-  callMenuFor.busy = true; callMenuFor.said = ''; callMenuFor.sent = callMenuFor.sent || new Set();
+  const asked = callMenuFor; // kept: its × may be pressed while the answers are on their way
+  asked.busy = true; asked.said = ''; asked.sent = asked.sent || new Set();
   renderCallMenu(world);
   goToPerson(plan[0].entityId);
   const refused = [];
@@ -7198,22 +7200,23 @@ async function confirmCallMenu(stayOnly = false) {
     // and the chooser sends it. Cancelled, nobody further is sent; those already sent stay sent.
     if (asksTheWay(input, choreCache)) {
       const { sent, error } = await goingPopup.open(input);
-      if (sent) { callMenuFor?.sent.add(step.entityId); callMenuFor?.checked.delete(step.entityId); continue; }
+      if (sent) { asked.sent.add(step.entityId); asked.checked.delete(step.entityId); continue; }
       if (error) { refused.push(`${menu.rows.find(row => row.id === step.entityId)?.name || step.entityId}: ${error}`); continue; }
       break;
     }
     try {
       await api('/api/command', input);
-      callMenuFor.sent.add(step.entityId); callMenuFor.checked.delete(step.entityId);
+      asked.sent.add(step.entityId); asked.checked.delete(step.entityId);
     } catch (error) {
       const name = menu.rows.find(row => row.id === step.entityId)?.name || step.entityId;
       refused.push(`${name}: ${error.message}`);
     }
   }
-  callMenuFor.busy = false;
-  callMenuFor.said = refused.join(' ');
+  asked.busy = false;
+  asked.said = refused.join(' ');
+  if (callMenuFor !== asked) { if (refused.length) say(asked.said); return; }
   if (!refused.length) { callMenuFor = null; $('#call-menu').hidden = true; return; }
-  say(callMenuFor.said);
+  say(asked.said);
   renderCallMenu(window.__snapshot?.world || world);
 }
 $('#call-menu')?.addEventListener('change', event => {
