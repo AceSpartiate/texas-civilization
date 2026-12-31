@@ -6,7 +6,7 @@ import { drawArmy } from '/army-view.js';
 import { drawFamous, famousArt } from '/famous-view.js';
 import { ProjectionMotion, GaitClock, clipGait, STRIDE, entityClip, drawnClipName, travelHeading, travelDirection, figureScale, carryingInfantClip, mountedInfantClip, carriedWithRider, mountOf, seatOf, teamDrivenBy, wagonTeams, seatedClip, seatLayout, wagonRigClip, openCoverClip, OPEN_WAGON, rigReach, DrawnHeading, passengersOf, bedLayout, passengerClip, SEAT, walksBeside, drawnAlone, mounted, MOUNTED_HEIGHT, figureOf, alongRoute, drawnHeightsPerSecond, drawnMilesASecond, fadeToward, FADE_STALE_MS, GAIT_CEILING, landRuns, paceMilesASecond, travelMilesATick, travelSight, passBegin, passRide, passStep, sameRoad, PASS_BEFORE_MILES, routeIndexAfter, sameJourney, gaitMilesASecond, trailHolds, walkToward, roundCorners } from '/motion.js';
 import { emptyPauseWords, familyRows, HUNGER_LABELS, hungerView, PRESENCE_LABELS, sicknessView, steadyView, storyView, spotlightBanner, spotlightCamera } from '/live-page.js';
-import { portraitSetsMain, herdMarkOf, actingOf, iconPress, takenInWords, autoLabel, autoLine, callMenu, callPlan, columnRoom, drawIcon, drawMark, drawPortrait, focusFor, isIdle, leftWords, lifeLine, goneWord, lifeWord, meetingFor, nameToSave, needsOf, storyLines, panelActions, panelOrder, rankNeeds, requestFor, rowReason, scrollToShow, sickLine, standing, travellingLine, awayLine, armyAwayWords, RENAME_PAUSE_MS, barPerson, larderLevel, larderFill, larderLabel, larderWorse, hungerOf, HUNGER_WORDS, feedsNow, barIcons, nextSteps, goalRoom, WANT_NAMES, plotStage, plotJobFor, plotWorkFor, plotHand, plotHands, keepList, pressHold } from '/family-panel.js';
+import { stoppedBy, portraitSetsMain, herdMarkOf, actingOf, iconPress, takenInWords, autoLabel, autoLine, callMenu, callPlan, columnRoom, drawIcon, drawMark, drawPortrait, focusFor, isIdle, leftWords, lifeLine, goneWord, lifeWord, meetingFor, nameToSave, needsOf, storyLines, panelActions, panelOrder, rankNeeds, requestFor, rowReason, scrollToShow, sickLine, standing, travellingLine, awayLine, armyAwayWords, RENAME_PAUSE_MS, barPerson, larderLevel, larderFill, larderLabel, larderWorse, hungerOf, HUNGER_WORDS, feedsNow, barIcons, nextSteps, goalRoom, WANT_NAMES, plotStage, plotJobFor, plotWorkFor, plotHand, plotHands, keepList, pressHold } from '/family-panel.js';
 import { createLeaving } from './leaving.js';
 import { firstDaysCard, showMe } from '/first-days.js';
 import { TIPS, TIP_GAP_MS, tipToShow, tipsToReread } from '/tips.js';
@@ -6656,7 +6656,7 @@ function renderFamilyPanel(world) {
     // good trip gives, and the chooser what each way brings home of it.
     const carry = null;
     const offered = world.work?.[id] || [];
-    const icons = panelActions({ entity, offered, catalogue: choreCache || new Map(), main: focused, homeId, homesteads,
+    const icons = panelActions({ entity, offered, stopper: stoppedBy(entity, entitiesOf(world)), catalogue: choreCache || new Map(), main: focused, homeId, homesteads,
       atHome: entity.location?.siteId === homeId, settable, carry, wants: world.watching ? null : household.wants,
       nameOf: other => { const one = (world.entities || []).find(candidate => candidate.id === other); return one ? one.given || one.name : null; } });
     // The one icon "Show me" on the First days list points at (public/first-days.js), until it is pressed or a short while has gone.
@@ -7463,6 +7463,7 @@ function panelIcon(entityId, icon) {
   // What pressing it sends, in the same attributes the card's buttons carried, so the one dispatcher sends it.
   if (icon.kind === 'chore') { button.dataset.action = icon.onMap ? 'survey-start' : 'chore'; button.dataset.chore = icon.key; }
   else if (icon.visit) button.dataset.visit = 'true';
+  else if (icon.childId) button.dataset.child = icon.childId;
   else if (icon.destination) { button.dataset.action = 'travel'; button.dataset.destination = icon.destination; }
   else if (icon.house) button.dataset.house = entityId;
   else button.dataset.action = icon.key;
@@ -7502,6 +7503,8 @@ function describeIcon(button, icon, pointed = false, lit = false) {
   if (icon.active) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current');
   // A goal refused only for what the family has not got (docs/FAMILY_PANEL.md §23): greyed like any refusal, and a strip along its
   // foot of what it wants - lit for what the family has, ember for what it has not - with the counts in its popup and its name.
+  // The next child to stop them may be another (`stoppedBy`).
+  if (icon.childId) setData(button, 'child', icon.childId);
   setData(button, 'goal', icon.goal ? 'true' : '');
   const needs = icon.needs || null;
   const needsKey = needs ? JSON.stringify(needs) : '';
@@ -10596,7 +10599,7 @@ document.addEventListener('click', async event => {
     const step = iconPress({
       touch: touchPress(event), refused: panelButton.getAttribute('aria-disabled') === 'true',
       armed: Boolean(panelTipFor?.armed && panelTipFor.entityId === panelButton.dataset.entityId && panelTipFor.key === panelButton.dataset.key),
-      opensChooser: panelButton.dataset.chore === 'visit-shop' || Boolean(panelButton.dataset.visit) || panelButton.dataset.key === 'winter-recall' || panelButton.dataset.action === 'survey-start',
+      opensChooser: panelButton.dataset.chore === 'visit-shop' || Boolean(panelButton.dataset.visit || panelButton.dataset.child) || panelButton.dataset.key === 'winter-recall' || panelButton.dataset.action === 'survey-start',
     });
     // A refused goal's popup is pinned with its way on (docs/FAMILY_PANEL.md §23); from the keyboard, the way on takes the focus.
     if (step === 'explain') { showPanelTip(panelButton, { pinned: true }); if (event.detail === 0 && panelTipFor?.go) $('#panel-tip-ways .panel-tip-go')?.focus(); return; }
@@ -10608,6 +10611,8 @@ document.addEventListener('click', async event => {
     // A neighbour's homestead is chosen from the Neighbours list, whose *Send … there* is the journey (owner, 2026-09-29: the
     // card that held a list of homesteads and *Go there* is gone).
     if (panelButton.dataset.visit) { hidePanelTip(); openNeighbours(); return; }
+    // The child who has stopped somebody at their work (public/family-panel.js `stoppedBy`): chosen, with their own bar, or left to find things to do.
+    if (panelButton.dataset.child) { hidePanelTip(); if (panelButton.dataset.key === 'child-job') goToPerson(panelButton.dataset.child); else setAutoFor(panelButton.dataset.child, true); return; }
     if (panelButton.dataset.key === 'winter-recall') {
       selectedId = panelButton.dataset.entityId; selectionDismissed = false;
       const world = window.__snapshot?.world;

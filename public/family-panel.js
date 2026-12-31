@@ -194,6 +194,8 @@ export const PANEL_ICONS = Object.freeze(Object.fromEntries([
   // loads, the cow on a rope (`icon-flee-cow`, or its stroked glyph).
   ['milk-cow', { sprite: 'icon-flee-cow', glyph: 'flee-cow' }], ['milk-road', { sprite: 'icon-milk-cow', glyph: 'flee-cow' }],
   // What the family's children do (sim/children.mjs, docs/FAMILY_CREATION.md §3's amendment of 2026-09-21).
+  // The two that end a child's talk (`stoppedBy`): a child's chore, and a child at play.
+  ['child-job', { sprite: 'icon-child-kindling' }], ['child-auto', { sprite: 'icon-child-play' }],
   ['child-play', { sprite: 'icon-child-play' }], ['child-kindling', { sprite: 'icon-child-kindling' }],
   ['child-birds', { sprite: 'icon-child-birds' }], ['child-eggs', { sprite: 'icon-child-eggs' }],
   ['child-water', { sprite: 'icon-child-water' }], ['child-mind', { sprite: 'icon-child-mind' }],
@@ -305,7 +307,7 @@ const REST_WORK = Object.freeze(['rest-road']);
 /** The sickness line on a row (sim/disease.mjs `sicknessShown`): the server's words, or nothing. */
 export const sickLine = entity => (entity?.sickness?.line ? String(entity.sickness.line) : '');
 export function panelActions({ entity, offered = [], catalogue = new Map(), main = false, homeId = null, homesteads = [], atHome = false,
-  settable = true, carry = null, wants = null, nameOf = () => null } = {}) {
+  settable = true, carry = null, wants = null, nameOf = () => null, stopper = null } = {}) {
   if (!entity || ['dead', 'captured'].includes(entity.health?.condition)) return [];
   // Somebody with the men in a fight (sim/battle-stage.mjs `heldByBattle`) is given no order until it is over and they come
   // back with the men; the server refuses any, and the reason is theirs (`held`).
@@ -395,7 +397,12 @@ export function panelActions({ entity, offered = [], catalogue = new Map(), main
     icons.unshift({ key: active, kind: 'chore', name: spec.name || active, summary: PANEL_SUMMARIES[active] || firstSentence(spec.describe),
       note: '', can: false, why: '', onMap: ON_MAP.includes(active), active: true });
   }
-  if (main) {
+  if (stopper) {
+    const press = (key, name, summary) => ({ key, kind: 'order', name, summary, note: '', why: '', can: settable, active: false, childId: stopper.id });
+    icons.unshift(press('child-job', `Choose a job for ${stopper.name}`, `${stopper.name} has nothing to do, and has stopped ${entity.given || entity.name || 'them'} to talk. Pick something for ${stopper.name}.`),
+      press('child-auto', `Let ${stopper.name} find things to do`, `${stopper.name} finds jobs and games alone for the rest of the day.`));
+    if (main) icons.push({ key: 'rest', kind: 'order', name: ORDER_NAMES.rest, summary: PANEL_SUMMARIES.rest, note: '', why: '', can: settable && !entity.travel && !entity.chore, active: active === 'rest' });
+  } else if (main) {
     // The same rule the card's buttons had: not while on the road, and not to where they already are.
     const still = settable && !entity.travel;
     const at = entity.location?.siteId;
@@ -886,6 +893,16 @@ export function callPlan(menu, checked = [], clickedId = null) {
   if (going.length) return going;
   const keeper = menu.rows.find(row => row.id === clickedId && row.stay?.can) || menu.rows.find(row => row.stay?.can) || menu.rows.find(row => row.stay);
   return keeper ? [{ entityId: keeper.id, action: keeper.stay.id }] : [];
+}
+
+/**
+ * The child with nothing to do who has stopped this person at their work (docs/CHILDREN.md §3), or null. The server refuses the grown-up's own work
+ * and journeys until the child has something, so all their jobs left the bar and what stayed only said no: `panelActions` puts the two presses that
+ * end it there instead (found by pressing at random, 2026-12-31).
+ */
+export function stoppedBy(entity, entities = []) {
+  const child = entity?.aside?.kind === 'talk' ? entities.find(one => one.talk?.with === entity.id) : null;
+  return child ? { id: child.id, name: child.given || child.name } : null;
 }
 
 /**

@@ -107,6 +107,10 @@ While a grown-up is stopped they are refused **new work and journeys of their ow
 game's own questions - a call, the army, the road, the flight - are not refused: they are not the grown-up's task, and a journey
 lets them go. Several children may come to one grown-up; two of them speak on a tick, in turn.
 
+**Their bar while they are stopped** (2026-12-31). All their jobs left it, because the server refuses them, and the journeys and the work about the
+place that stayed only said no. In their place stand the two presses that end it: *Choose a job for Tom*, which brings up Tom's own bar, and *Let Tom find
+things to do*, which is his Auto switch (`stoppedBy`, `public/family-panel.js`; `tests/family-panel.test.mjs`, `npm run test:children`). *Rest* stays: it is not refused.
+
 ---
 
 ## 4. Obedience: a hidden d20 (`FIC-GONZ-478`, `-479`)

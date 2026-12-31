@@ -16,8 +16,7 @@ import { applyAction, projectFamily, projectWorld, rollFamily, stepWorld } from 
 import { CHORES, choreCatalogue } from '../sim/chores.mjs';
 import {
   DRILLED_ROW, ORDER_NAMES, PANEL_ICONS, PANEL_SUMMARIES, TRAVELLING_WORD, activeKey, isIdle, nameToSave, panelActions,
-  panelOrder, rowReason, standing, travellingLine, awayLine, armyAwayWords,
-} from '../public/family-panel.js';
+  panelOrder, rowReason, standing, travellingLine, awayLine, armyAwayWords, stoppedBy } from '../public/family-panel.js';
 import { DRILL_TO_STEADY } from '../sim/houston.mjs';
 import { PRACTICE_COST } from '../sim/chores.mjs';
 
@@ -281,4 +280,15 @@ test('somebody at a job is offered neither Rest nor Work about the place, which 
   const can = (icons, key) => icons.find(icon => icon.key === key)?.can;
   assert.deepEqual([can(ask(false), 'rest'), can(ask(false), 'work')], [true, true]);
   assert.deepEqual([can(ask(true), 'rest'), can(ask(true), 'work'), can(ask(true), 'stop-chore')], [false, false, true]);
+});
+
+test('somebody a child has stopped is offered the two presses that end it, in place of journeys and work the server refuses', () => {
+  const mary = { id: 'm', given: 'Mary', location: { siteId: 'home' }, aside: { kind: 'talk' } }, tom = { id: 't', given: 'Tom', talk: { with: 'm', phase: 'talking' } };
+  assert.deepEqual(stoppedBy(mary, [mary, tom]), { id: 't', name: 'Tom' });
+  assert.equal(stoppedBy({ ...mary, aside: { kind: 'shelter' } }, [mary, tom]), null, 'sitting with the children refuses nothing');
+  assert.equal(stoppedBy({ ...mary, aside: null }, [mary, tom]), null);
+  const icons = panelActions({ entity: mary, offered: [], catalogue, main: true, homesteads: [{ id: 'x' }], stopper: { id: 't', name: 'Tom' } });
+  assert.deepEqual(icons.map(icon => [icon.key, icon.name, icon.can]), [['child-job', 'Choose a job for Tom', true], ['child-auto', 'Let Tom find things to do', true], ['rest', 'Rest', true]]);
+  assert.ok(icons.slice(0, 2).every(icon => icon.childId === 't'));
+  assert.ok(panelActions({ entity: { ...mary, aside: null }, offered: [], catalogue, main: true }).some(icon => icon.key === 'travel-gonzales'));
 });

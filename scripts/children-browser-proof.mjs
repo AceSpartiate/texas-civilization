@@ -136,6 +136,16 @@ try {
   await shot(page, 'talk-1366');
   ok(`${kid.name.split(' ')[0]}, with nothing to do, walked to ${parent.name.split(' ')[0]} and both are heard ("${observed.talk.map(line => line.text).join('" / "')}"); the row says "${stopped}"`);
 
+  // The stopped parent's bar holds the two presses that end it, and no journey or work the server would refuse (2026-12-31).
+  await asMain(page, parentId);
+  await page.waitForFunction(() => document.querySelector('.panel-row[data-focused=true] .panel-icon[data-key="child-job"]'), null, { timeout: 60000 });
+  observed.stoppedBar = await page.evaluate(() => [...document.querySelectorAll('.panel-row[data-focused=true] .panel-icon')].map(one => [one.dataset.key, one.dataset.name]));
+  await shot(page, 'talk-ways-1366');
+  assert.deepEqual(observed.stoppedBar.filter(([key]) => /^(travel|visit|work)/.test(key)), [], 'a stopped parent is offered what the server refuses');
+  await page.locator('.panel-row[data-focused=true] .panel-icon[data-key="child-job"]').click();
+  await page.waitForFunction(id => document.querySelector('.panel-row[data-focused=true]')?.dataset.entityId === id, kid.id, { timeout: 10000 });
+  ok(`the stopped parent's bar offers "${observed.stoppedBar.slice(0, 2).map(one => one[1]).join('" and "')}", and the first brings up the child's own bar`);
+
   // 2. The child's own bar, a kind of play pressed on it: the parent is let go, the icon glows, and the child is seen at it.
   const bar = await barOf(page);
   assert.equal(bar.id, kid.id, 'choosing the child did not bring up the child\'s bar');
