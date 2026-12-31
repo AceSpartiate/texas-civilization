@@ -1,5 +1,13 @@
 # Claude handoff — Astra foundation
 
+## Released as v2026.12.31.5 — 2026-12-31
+
+1a0a4224: burned towns and farms drawn burned with their shops shut, Houston's army on its road, the Host's camera that comes back, boxes that give way to what asks, readable buttons,
+rooms that show their shelf, and Auto that no longer stops for the whole class when a child on Auto dies (`childAuto`). Most of it was found by a program that presses at random
+(docs/FAMILY_PANEL.md, amendment 2026-12-31), now `npm run test:random-child`. Unit suite 2,732 pass, 0 fail. Browser proofs, 131 on 86cabffc: nine failed; two were out of date
+(`family-panel` pressed a star that is gone, `winter` read the bar before it unfolded) and are mended, the other seven pass with the PC quiet. The sixteen proofs of what changed
+after that pass on the released code. The packaged game was started from its zip. Same computer only: no Chromebook, projector or classroom network.
+
 ## Released as v2026.12.31.4 — 2026-12-31
 
 fd22c892: field strips round the towns, Spanish help (**no Spanish speaker has read it**), windows that fit a Chromebook, one question at a time, people drawn as themselves in scenes,
