@@ -24,6 +24,7 @@ import { createClassroom } from '../server/app.mjs';
 import { readWebmFacts } from '../server/webm.mjs';
 import { endedClass } from '../tests/support/ended-class.mjs';
 import { meetFamily } from './support/meet-family.mjs';
+import { skipEndingFilm } from './support/ending-film.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -174,6 +175,8 @@ try {
   });
   assert.deepEqual(idle, { hidden: true, src: '', playing: false, open: false, videos: 0, playAll: false }, `the Host's screen showed a video by itself: ${JSON.stringify(idle)}`);
   ok('with every video made, the Host\'s screen shows and plays none, and has no "play the whole class"; the look-up list is closed');
+  // "What came next" stands over the Host's last screen until it is over or put away (docs/FILMS.md).
+  await skipEndingFilm(host);
   await host.locator('#flashback-host summary').click();
   // The class's own video is the list's first row (§11); the third family's is the fourth.
   await host.locator('#flashback-families button', { hasText: 'Watch' }).nth(3).click();

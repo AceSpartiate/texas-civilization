@@ -312,9 +312,10 @@ try {
     const student = await screen.newPage();
     student.on('pageerror', error => errors.push(error.message));
     let lost = 0;
+    // The pop-up's pictures are put together from the painted heads since 2026-12-31, so it is the heads' second sheet that is lost.
     // Either name: the page asks for the sheet's WebP (triage D14, public/art.js), which the server answers with the PNG
     // where none is made; either way its first request is the one lost.
-    await student.route(/people-cast2-idle\.(png|webp)/, route => (lost++ ? route.continue() : route.abort('connectionreset')));
+    await student.route(/rig-heads-cast2\.(png|webp)/, route => (lost++ ? route.continue() : route.abort('connectionreset')));
     await student.goto(url);
     await student.locator('[name=name]').fill('Lost sheet');
     await student.locator('[name=code]').fill(app.state.sessionCode);

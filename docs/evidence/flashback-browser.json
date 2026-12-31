@@ -1,12 +1,12 @@
 {
- "at": "2026-10-27T05:40:58.589Z",
+ "at": "2026-12-31T10:33:24.613Z",
  "pass": [
-  "a class of five families was played headless to its end in 27.4 s (1252 ticks)",
+  "a class of five families was played headless to its end in 52.9 s (1252 ticks)",
   "a student cannot read another family's flashback, nor send one in a class",
-  "the Host's page made the class's video and all five families' in 25 s (webcodecs): class.webm 83.5 s 6129 KB, hh-1.webm 80 s 5797 KB, hh-2.webm 79 s 5768 KB, hh-3.webm 80 s 5586 KB, hh-4.webm 79 s 5779 KB, hh-5.webm 79 s 5734 KB",
-  "the videos are on the Host's disk in the class's own folder: C:\\Users\\zachw\\AppData\\Local\\Temp\\flashback-proof-qzRuij\\flashbacks\\e140f7b2a06f",
-  "the student's page has its own family's video ready at the reveal, and plays it with Replay: 80 s, 854×480, 2.5 s played in 2.5 s",
-  "the captions are below the video as words, 18 lines: \"September 28, 1835. Jesse and Rebecca came to new land near San Felipe de Austin with thei…\"",
+  "the Host's page made the class's video and all five families' in 44 s (webcodecs): class.webm 83.5 s 6091 KB, hh-1.webm 88 s 6146 KB, hh-2.webm 79 s 5687 KB, hh-3.webm 80 s 5524 KB, hh-4.webm 79 s 5749 KB, hh-5.webm 79 s 5694 KB",
+  "the videos are on the Host's disk in the class's own folder: C:\\Users\\zachw\\AppData\\Local\\Temp\\flashback-proof-uUrQy7\\flashbacks\\2291974a933c",
+  "the student's page has its own family's video ready at the reveal, and plays it with Replay: 88 s, 854×480, 2.5 s played in 2.5 s",
+  "the captions are below the video as words, 19 lines: \"September 28, 1835. the father and Rebecca came to new land near San Felipe de Austin with…\"",
   "Replay plays it again from the start",
   "frames of the student's video photographed: docs/evidence/flashback-frame-02s.png, docs/evidence/flashback-frame-09s.png, docs/evidence/flashback-frame-21s.png, docs/evidence/flashback-frame-33s.png, docs/evidence/flashback-frame-45s.png, docs/evidence/flashback-frame-57s.png",
   "with every video made, the Host's screen shows and plays none, and has no \"play the whole class\"; the look-up list is closed",
@@ -17,160 +17,160 @@
  "runs": [
   {
    "families": 5,
-   "seconds": 24.622,
+   "seconds": 44.189,
    "made": {
     "done": [
      {
       "householdId": "class",
-      "at": 1793079593260,
-      "madeMs": 6019,
-      "bytes": 6276071,
+      "at": 1798713097966,
+      "madeMs": 11958,
+      "bytes": 6237364,
       "durationMs": 83500,
       "frames": 1670,
       "how": "webcodecs",
       "warm": {
        "rounds": 2,
-       "waitedMs": 1864.1000000014901,
+       "waitedMs": 3721.599999964237,
        "unsettled": 0,
-       "ms": 2241
+       "ms": 4356
       },
       "paintMs": {
-       "title": 28,
-       "encodeWait": 2314,
-       "homes": 110,
-       "battle": 262,
-       "routes": 42,
-       "home": 25,
-       "closing": 34,
-       "flush": 16
+       "title": 62,
+       "encodeWait": 5380,
+       "homes": 289,
+       "battle": 539,
+       "routes": 93,
+       "home": 58,
+       "closing": 82,
+       "flush": 40
       }
      },
      {
       "householdId": "hh-2",
-      "at": 1793079599643,
-      "madeMs": 5578,
-      "bytes": 5906415,
+      "at": 1798713109690,
+      "madeMs": 10857,
+      "bytes": 5823852,
       "durationMs": 79000,
       "frames": 1580,
       "how": "webcodecs",
       "warm": {
        "rounds": 2,
-       "waitedMs": 121.5,
+       "waitedMs": 307.89999997615814,
        "unsettled": 0,
-       "ms": 535
+       "ms": 851
       },
       "paintMs": {
-       "title": 21,
-       "encodeWait": 3411,
-       "home": 118,
-       "map": 40,
-       "battle": 117,
-       "road": 175,
-       "yard": 96,
-       "closing": 32,
-       "flush": 17
+       "title": 41,
+       "encodeWait": 7386,
+       "home": 274,
+       "map": 89,
+       "battle": 232,
+       "road": 280,
+       "yard": 212,
+       "closing": 73,
+       "flush": 24
       }
      },
      {
       "householdId": "hh-1",
-      "at": 1793079600388,
-      "madeMs": 6337,
-      "bytes": 5936071,
-      "durationMs": 80000,
-      "frames": 1600,
+      "at": 1798713111808,
+      "madeMs": 13294,
+      "bytes": 6293901,
+      "durationMs": 88000,
+      "frames": 1760,
       "how": "webcodecs",
       "warm": {
        "rounds": 2,
-       "waitedMs": 679.1000000014901,
+       "waitedMs": 894.7000000476837,
        "unsettled": 0,
-       "ms": 1405
+       "ms": 1589
       },
       "paintMs": {
-       "title": 26,
-       "encodeWait": 3738,
-       "home": 125,
-       "map": 55,
-       "road": 257,
-       "yard": 123,
-       "closing": 34,
-       "flush": 21
-      }
-     },
-     {
-      "householdId": "hh-4",
-      "at": 1793079606401,
-      "madeMs": 5537,
-      "bytes": 5917376,
-      "durationMs": 79000,
-      "frames": 1580,
-      "how": "webcodecs",
-      "warm": {
-       "rounds": 2,
-       "waitedMs": 65.89999999850988,
-       "unsettled": 0,
-       "ms": 390
-      },
-      "paintMs": {
-       "title": 19,
-       "encodeWait": 3859,
-       "home": 119,
-       "map": 46,
-       "road": 238,
-       "yard": 85,
-       "closing": 29,
-       "flush": 18
+       "title": 51,
+       "encodeWait": 9171,
+       "home": 265,
+       "map": 139,
+       "road": 433,
+       "yard": 316,
+       "closing": 76,
+       "flush": 27
       }
      },
      {
       "householdId": "hh-3",
-      "at": 1793079607396,
-      "madeMs": 6460,
-      "bytes": 5720173,
+      "at": 1798713121818,
+      "madeMs": 11584,
+      "bytes": 5656719,
       "durationMs": 80000,
       "frames": 1600,
       "how": "webcodecs",
       "warm": {
        "rounds": 2,
-       "waitedMs": 666.8999999985099,
+       "waitedMs": 586.5,
        "unsettled": 0,
-       "ms": 1275
+       "ms": 1312
       },
       "paintMs": {
-       "title": 18,
-       "encodeWait": 3758,
-       "home": 108,
-       "battle": 586,
-       "map": 36,
-       "road": 118,
-       "yard": 104,
-       "closing": 27,
-       "flush": 16
+       "title": 34,
+       "encodeWait": 7316,
+       "home": 249,
+       "battle": 966,
+       "map": 76,
+       "road": 217,
+       "yard": 178,
+       "closing": 58,
+       "flush": 27
       }
      },
      {
-      "householdId": "hh-5",
-      "at": 1793079611442,
-      "madeMs": 4407,
-      "bytes": 5871967,
+      "householdId": "hh-4",
+      "at": 1798713123806,
+      "madeMs": 11408,
+      "bytes": 5886649,
       "durationMs": 79000,
       "frames": 1580,
       "how": "webcodecs",
       "warm": {
        "rounds": 2,
-       "waitedMs": 0,
+       "waitedMs": 121.10000002384186,
        "unsettled": 0,
-       "ms": 414
+       "ms": 597
       },
       "paintMs": {
-       "title": 19,
-       "encodeWait": 2668,
-       "home": 114,
-       "battle": 367,
-       "road": 145,
-       "map": 16,
-       "yard": 84,
-       "closing": 22,
-       "flush": 21
+       "title": 35,
+       "encodeWait": 8606,
+       "home": 270,
+       "map": 86,
+       "road": 374,
+       "yard": 180,
+       "closing": 73,
+       "flush": 43
+      }
+     },
+     {
+      "householdId": "hh-5",
+      "at": 1798713130326,
+      "madeMs": 7970,
+      "bytes": 5830162,
+      "durationMs": 79000,
+      "frames": 1580,
+      "how": "webcodecs",
+      "warm": {
+       "rounds": 2,
+       "waitedMs": 120.30000001192093,
+       "unsettled": 0,
+       "ms": 819
+      },
+      "paintMs": {
+       "title": 42,
+       "encodeWait": 4436,
+       "home": 263,
+       "battle": 542,
+       "road": 268,
+       "map": 38,
+       "yard": 202,
+       "closing": 58,
+       "flush": 19
       }
      }
     ],
@@ -181,7 +181,7 @@
    "disk": [
     {
      "file": "class.webm",
-     "bytes": 6276071,
+     "bytes": 6237364,
      "durationMs": 83500,
      "codec": "V_VP8",
      "width": 854,
@@ -192,18 +192,18 @@
     },
     {
      "file": "hh-1.webm",
-     "bytes": 5936071,
-     "durationMs": 80000,
+     "bytes": 6293901,
+     "durationMs": 88000,
      "codec": "V_VP8",
      "width": 854,
      "height": 480,
-     "frames": 1600,
-     "keyframes": 40,
-     "lastFrameMs": 79950
+     "frames": 1760,
+     "keyframes": 44,
+     "lastFrameMs": 87950
     },
     {
      "file": "hh-2.webm",
-     "bytes": 5906415,
+     "bytes": 5823852,
      "durationMs": 79000,
      "codec": "V_VP8",
      "width": 854,
@@ -214,7 +214,7 @@
     },
     {
      "file": "hh-3.webm",
-     "bytes": 5720173,
+     "bytes": 5656719,
      "durationMs": 80000,
      "codec": "V_VP8",
      "width": 854,
@@ -225,7 +225,7 @@
     },
     {
      "file": "hh-4.webm",
-     "bytes": 5917376,
+     "bytes": 5886649,
      "durationMs": 79000,
      "codec": "V_VP8",
      "width": 854,
@@ -236,7 +236,7 @@
     },
     {
      "file": "hh-5.webm",
-     "bytes": 5871967,
+     "bytes": 5830162,
      "durationMs": 79000,
      "codec": "V_VP8",
      "width": 854,
@@ -250,9 +250,9 @@
  ],
  "class": {
   "families": 5,
-  "seconds": 27.4,
+  "seconds": 52.9,
   "ticks": 1252,
-  "events": 11114,
+  "events": 11105,
   "flights": {
    "hh-1": "returning",
    "hh-2": "returning",
