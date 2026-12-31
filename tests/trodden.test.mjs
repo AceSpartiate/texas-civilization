@@ -126,5 +126,5 @@ test('grass stands in a wide square, never in a way, at a door or over its edge,
   // Dragged, the grass goes with the ground.
   const moved = grassIn(ring.map(p => ({ x: p.x + 40, y: p.y + 10 })), { scale, origin: { x: 40, y: 10 }, clear: p => Math.abs(p.x - 240) - 20, doors: [{ ...door, x: 490, y: 310 }] });
   assert.deepEqual(moved.map(p => [Math.round(p.x - 40), Math.round(p.y - 10)]), at.map(p => [Math.round(p.x), Math.round(p.y)]));
-  assert.deepEqual(grassIn(ring, { scale: 500, origin: { x: 0, y: 0 } }), [], 'too far out to see it');
+  assert.deepEqual(grassIn(ring, { scale: 300, origin: { x: 0, y: 0 } }), [], 'too far out to see it');
 });
