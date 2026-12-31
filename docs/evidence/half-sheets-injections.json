@@ -1,8 +1,8 @@
 {
   "record": "half-sheets-injections",
   "date": "2026-12-31",
-  "caught": 12,
-  "of": 12,
+  "caught": 13,
+  "of": 13,
   "injections": [
     {
       "name": "the older cast is halved",
@@ -69,6 +69,15 @@
     },
     {
       "name": "the whole sheet is never asked for once the half is here",
+      "file": "public/art.js",
+      "expected": "the page takes the half",
+      "caught": true,
+      "failed": [
+        "the page takes the half for what it draws small, the whole for what it draws large, and draws both in the same place"
+      ]
+    },
+    {
+      "name": "the map does not know its ground was drawn from the half",
       "file": "public/art.js",
       "expected": "the page takes the half",
       "caught": true,

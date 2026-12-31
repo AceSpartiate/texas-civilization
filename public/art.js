@@ -523,7 +523,8 @@ export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, a
     if (frame && !image && !offCanvas(ctx, x, y, height)) { missing?.add(frame.sheet); requestSheet(frame.sheet, false, large); }
     return 0;
   }
-  if (large && image.k < 1) requestSheet(frame.sheet, false, true);
+  // Drawn from the half meanwhile, and noted: a kept ground drawn from it is drawn again when the whole is here (2026-12-31).
+  if (large && image.k < 1) { missing?.add(frame.sheet); requestSheet(frame.sheet, false, true); }
   // A frame of Astra's family rig (2026-10-13) is a body with its head on the painted neck socket (`rig`), or one person carrying
   // another (`compound`): drawn only when every part's sheet is here, each asked for. Uncoloured, it wears its identity's own.
   const head = frame.rig && art.frames[frame.rig.head];

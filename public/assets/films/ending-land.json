@@ -1,0 +1,11 @@
+{
+ "length": 11.33,
+ "shots": {
+  "land-survey": 0,
+  "land-camp": 5.78
+ },
+ "said": {
+  "land-survey": "The new government has promised land to those who served. Some of it is owed to your family.",
+  "land-camp": "But much of Texas is not empty land. Native families already live there."
+ }
+}

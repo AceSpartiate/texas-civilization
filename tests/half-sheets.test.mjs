@@ -78,7 +78,7 @@ test('the page takes the half for what it draws small, the whole for what it dra
   };
   globalThis.createImageBitmap = async ({ url }) => { const half = url.includes('/half/') && !url.includes('none'); return { width: half ? 100 : 200, height: half ? 50 : 100, half, close() { this.closed = true; } }; };
   try {
-    const { drawSprite, loadArt, onArtReady, spriteImage } = await import(`../public/art.js?half-test=${Date.now()}`);
+    const { drawSprite, loadArt, onArtReady, spriteImage, watchMissing } = await import(`../public/art.js?half-test=${Date.now()}`);
     const drawn = []; let came = 0; onArtReady(() => { came++; });
     const ctx = { canvas: { width: 500, height: 500 }, globalAlpha: 1, getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }), translate() {}, scale() {}, transform() {}, rotate() {}, drawImage(image, ...at) { assert.ok(!image.closed, 'drawn from a sheet let go of'); drawn.push({ image, at }); } };
     const settle = () => new Promise(done => setTimeout(done, 10)), last = () => drawn.at(-1);
@@ -93,8 +93,10 @@ test('the page takes the half for what it draws small, the whole for what it dra
     drawSprite(ctx, 'none-1', 100, 100, 70); await settle(); drawSprite(ctx, 'none-1', 100, 100, 70);
     assert.equal(asked.length, 3, 'a whole sheet was asked for twice');
     // The camera comes close: drawn from the half until the whole is here, then from that, and asked for once.
-    const before = came;
-    drawSprite(ctx, 'far-1', 100, 100, 70); assert.ok(last().image.half); drawSprite(ctx, 'far-1', 100, 100, 70); await settle();
+    const before = came, stop = watchMissing();
+    drawSprite(ctx, 'none-1', 100, 100, 70); drawSprite(ctx, 'far-1', 100, 100, 70); assert.ok(last().image.half);
+    assert.deepEqual([...stop()], ['far'], 'the map does not know its ground was drawn from the half, and stays soft');
+    drawSprite(ctx, 'far-1', 100, 100, 70); await settle();
     assert.deepEqual(asked.slice(3), ['far']); assert.ok(came > before, 'nothing draws the picture again');
     drawSprite(ctx, 'far-1', 100, 100, 70); assert.ok(!last().image.half); assert.ok(small.image.closed, 'the half is still held');
     drawSprite(ctx, 'far-1', 100, 100, 20); await settle(); assert.equal(asked.length, 4, 'the half was fetched again');

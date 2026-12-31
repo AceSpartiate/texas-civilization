@@ -1,0 +1,164 @@
+{
+  "record": "ending-film-injections",
+  "date": "2026-12-31",
+  "caught": 17,
+  "of": 17,
+  "injections": [
+    {
+      "name": "a class ended early is told its spring",
+      "file": "sim/what-came-next.mjs",
+      "expected": "each kind of ending",
+      "caught": true,
+      "failed": [
+        "each kind of ending has its own part, and what came next is told to everybody last",
+        "the server picks a family's film from its own ending, and the room is shown only what came next"
+      ]
+    },
+    {
+      "name": "a family with nobody left is told of its farm",
+      "file": "sim/what-came-next.mjs",
+      "expected": "each kind of ending",
+      "caught": true,
+      "failed": [
+        "each kind of ending has its own part, and what came next is told to everybody last",
+        "the server picks a family's film from its own ending, and the room is shown only what came next"
+      ]
+    },
+    {
+      "name": "a burned farm is told as standing",
+      "file": "sim/ending.mjs",
+      "expected": "the server picks",
+      "caught": true,
+      "failed": [
+        "the server picks a family's film from its own ending, and the room is shown only what came next"
+      ]
+    },
+    {
+      "name": "the dead are not told of",
+      "file": "sim/ending.mjs",
+      "expected": "the server picks",
+      "caught": true,
+      "failed": [
+        "the server picks a family's film from its own ending, and the room is shown only what came next"
+      ]
+    },
+    {
+      "name": "the film says the war is over before it is",
+      "file": "sim/ending.mjs",
+      "expected": "the server picks",
+      "caught": true,
+      "failed": [
+        "the server picks a family's film from its own ending, and the room is shown only what came next"
+      ]
+    },
+    {
+      "name": "the room is shown a family's own ending",
+      "file": "sim/ending.mjs",
+      "expected": "the server picks",
+      "caught": true,
+      "failed": [
+        "the server picks a family's film from its own ending, and the room is shown only what came next"
+      ]
+    },
+    {
+      "name": "slavery is left out",
+      "file": "sim/what-came-next.mjs",
+      "expected": "what came next tells",
+      "caught": true,
+      "failed": [
+        "what came next tells who lost as well as who won, in short sentences with their claims",
+        "every part has its film in both copies the page may ask for, the same words in the voice as on the page, and all of it short"
+      ]
+    },
+    {
+      "name": "a shot names a claim HISTORY.md does not have",
+      "file": "sim/what-came-next.mjs",
+      "expected": "what came next tells",
+      "caught": true,
+      "failed": [
+        "what came next tells who lost as well as who won, in short sentences with their claims"
+      ]
+    },
+    {
+      "name": "the page writes other words than the voice says",
+      "file": "sim/what-came-next.mjs",
+      "expected": "every part has its film",
+      "caught": true,
+      "failed": [
+        "every part has its film in both copies the page may ask for, the same words in the voice as on the page, and all of it short"
+      ]
+    },
+    {
+      "name": "the sum stands before the history",
+      "file": "public/ending.js",
+      "expected": "the last screen reads",
+      "caught": true,
+      "failed": [
+        "the last screen reads the history before the sum"
+      ]
+    },
+    {
+      "name": "the history is not read aloud",
+      "file": "public/ending.js",
+      "expected": "the last screen reads",
+      "caught": true,
+      "failed": [
+        "the last screen reads the history before the sum"
+      ]
+    },
+    {
+      "name": "another family's work is counted",
+      "file": "sim/recap.mjs",
+      "expected": "what its own people did",
+      "caught": true,
+      "failed": [
+        "a family opening the class again reads what its own people did, added up in one line, and none of its errands one at a time"
+      ]
+    },
+    {
+      "name": "every errand is told again on its own",
+      "file": "sim/recap.mjs",
+      "expected": "what its own people did",
+      "caught": true,
+      "failed": [
+        "a family opening the class again reads what its own people did, added up in one line, and none of its errands one at a time"
+      ]
+    },
+    {
+      "name": "a student may open the sheet with the answers",
+      "file": "server/app.mjs",
+      "expected": "a day ends with",
+      "caught": true,
+      "failed": [
+        "a day ends with a question only the teacher can ask, answers only the report shows, and the next opens with \"Previously\""
+      ]
+    },
+    {
+      "name": "the sheet has other days than the guide",
+      "file": "server/teacher-sheet.mjs",
+      "expected": "the teacher's sheet",
+      "caught": true,
+      "failed": [
+        "the teacher's sheet says the days as the teacher's guide does, and claims nothing HISTORY.md does not"
+      ]
+    },
+    {
+      "name": "a dead family is told where it stands so far",
+      "file": "sim/ending.mjs",
+      "expected": "a family with nobody left is told so",
+      "caught": true,
+      "failed": [
+        "between periods, a family with nobody left is told so, not where it \"stands so far\""
+      ]
+    },
+    {
+      "name": "a harvest is offered over a bare field",
+      "file": "sim/auto.mjs",
+      "expected": "over a bare field",
+      "caught": true,
+      "failed": [
+        "over a bare field, somebody on auto is offered the planting to wait for and not a harvest there is none of"
+      ]
+    }
+  ]
+}
