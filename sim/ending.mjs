@@ -500,7 +500,7 @@ export function endingProjection(world, householdId, role) {
   }
   if (!householdId || !world.households[householdId]) return {};
   const family = familyEnding(world, householdId);
-  return { ending: { family: { ...(interim ? interimFamily(family) : family), interim, ...(reveal && { reveal }) } } };
+  return { ending: { family: { ...(interim ? { ...interimFamily(family), ...(nobodyLeft(world, world.households[householdId]) && { gone: true }) } : family), interim, ...(reveal && { reveal }) } } };
 }
 
 /**

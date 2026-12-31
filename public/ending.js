@@ -64,6 +64,10 @@ const coinSaid = amount => `${amount > 0 ? 'came in' : 'went out'}: ${reales(Mat
 /** A sum as a voice says it: "4 reales × (1 + 3 glory) = 16" is "4 reales times 1 plus 3 glory, equals 16". */
 const mathSaid = text => String(text ?? '').replace(/\s*×\s*/g, ' times ').replace(/\s*=\s*/g, ', equals ').replace(/\s*\+\s*/g, ' plus ')
   .replace(/\s*[−-]\s*(?=\d)/g, ' minus ').replace(/[()]/g, '').replace(/\s+/g, ' ').trim();
+/** Between periods: where the family stands, or, with every one of them dead or a prisoner, that nobody is left (`gone`, the server's). */
+const soFar = family => (family.gone
+  ? 'Nobody in your family is left on the farm. The war is not over: next class you go on watching your neighbours.'
+  : 'This is where your family stands so far. The war is not over: the next class goes on from here.');
 /**
  * What each part of a family's breakdown reads, in the server's words and in the order it is shown: its heading, then every
  * line under it. A sign (+ / −) is said in words ("came in", "went out"); nothing is read that is not on the screen. One line a
@@ -72,7 +76,7 @@ const mathSaid = text => String(text ?? '').replace(/\s*×\s*/g, ' times ').repl
 export function endingReading(family) {
   if (!family) return {};
   if (family.interim) {
-    return { numbers: [said(family.name), 'This is where your family stands so far. The war is not over: the next class goes on from here.',
+    return { numbers: [said(family.name), soFar(family),
       said(`Coin in the house: ${reales(family.money)}`), said(`Land promised: ${family.land ? `${family.acres} acres` : 'none'}`)],
       // The snow march, at the winter's close (owner, 2026-09-30, "Reveal at winter's end"; sim/ending.mjs `endingProjection`).
       ...(family.reveal && { reveal: [said(family.reveal.title), ...family.reveal.paragraphs.map(said), said(family.reveal.ask)].filter(Boolean) }) };
@@ -112,7 +116,7 @@ function familyView(family) {
     numbers.append(pair);
   }
   // With the one story the owner lets the winter's close tell (2026-09-30, "Reveal at winter's end"): the snow march.
-  if (family.interim) return [...parts, make('p', 'This is where your family stands so far. The war is not over: the next class goes on from here.', 'ending-sum'), numbers, ...(family.reveal ? [revealView(family.reveal, reading.reveal)] : [])];
+  if (family.interim) return [...parts, make('p', soFar(family), 'ending-sum'), numbers, ...(family.reveal ? [revealView(family.reveal, reading.reveal)] : [])];
   // The history first and the sum after it (owner, 2026-12-30, the study's seventh: "the last screen should open on history, not the formula").
   const story = make('section');
   story.append(heading('h3', 'Our story', null, reading.story));

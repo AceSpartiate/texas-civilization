@@ -6,8 +6,8 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
-const FILM = 'tests/ending-film.test.mjs', TEACH = 'tests/teaching.test.mjs';
-const T = { kinds: 'each kind of ending', picks: 'the server picks', history: 'what came next tells', files: 'every part has its film', order: 'the last screen reads', work: 'what its own people did', sheet: 'the teacher\'s sheet', secret: 'a day ends with' };
+const FILM = 'tests/ending-film.test.mjs', AUTO = 'tests/auto-repeat.test.mjs', TEACH = 'tests/teaching.test.mjs';
+const T = { kinds: 'each kind of ending', picks: 'the server picks', history: 'what came next tells', files: 'every part has its film', order: 'the last screen reads', work: 'what its own people did', sheet: 'the teacher\'s sheet', secret: 'a day ends with', gone: 'a family with nobody left is told so', bare: 'over a bare field' };
 const INJECTIONS = [
   { name: 'a class ended early is told its spring', file: 'sim/what-came-next.mjs', from: "  if (!over) return ['next'];\n", to: '', expect: T.kinds },
   { name: 'a family with nobody left is told of its farm', file: 'sim/what-came-next.mjs', from: "  if (!left) return ['nobody', 'next'];\n", to: '', expect: T.kinds },
@@ -24,11 +24,13 @@ const INJECTIONS = [
   { name: 'every errand is told again on its own', file: 'sim/recap.mjs', from: '|sold [\\d.]+ \\w+ at the store', to: '', expect: T.work },
   { name: 'a student may open the sheet with the answers', file: 'server/app.mjs', from: "url.pathname === '/api/teacher-sheet') {\n        if (identity.role !== 'host')", to: "url.pathname === '/api/teacher-sheet') {\n        if (!identity.role)", expect: T.secret, tests: TEACH },
   { name: 'the sheet has other days than the guide', file: 'server/teacher-sheet.mjs', from: "['Winter 1836', '1½', '1', '½'", to: "['Winter 1836', '2', '1', '½'", expect: T.sheet, tests: TEACH },
+  { name: 'a dead family is told where it stands so far', file: 'sim/ending.mjs', from: '&& { gone: true }', to: '&& { gone: false }', expect: T.gone },
+  { name: 'a harvest is offered over a bare field', file: 'sim/auto.mjs', from: "|| (bare && entry.id === 'harvest-field')", to: '', expect: T.bare, tests: AUTO },
 ];
 const failing = output => [...new Set([...output.matchAll(/^not ok \d+ - (.+)$/gm)].map(match => match[1].trim()))];
 const run = files => { const result = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...files], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 240000 }); return failing(`${result.stdout}${result.stderr}`); };
 for (const injection of INJECTIONS) if (!readFileSync(injection.file, 'utf8').replace(/\r\n/g, '\n').includes(injection.from)) throw new Error(`Injection pattern not found in ${injection.file}: ${injection.name}`);
-const clean = run([FILM, TEACH]);
+const clean = run([FILM, TEACH, AUTO]);
 if (clean.length) throw new Error(`The tests fail before anything is injected: ${clean.join('; ')}`);
 const record = [];
 for (const injection of INJECTIONS) {

@@ -75,3 +75,13 @@ test('the last screen reads the history before the sum', () => {
   const page = readFileSync('public/ending.js', 'utf8').replace(/\r\n/g, '\n'), view = page.slice(page.indexOf('function familyView'));
   assert.ok(view.indexOf('parts.push(story)') < view.indexOf('nextView(') && view.indexOf('nextView(') < view.indexOf('parts.push(count)'), 'the sum stands before the history');
 });
+
+test('between periods, a family with nobody left is told so, not where it "stands so far"', () => {
+  const world = fresh(), id = 'hh-1', card = () => endingReading(endingProjection(world, id, 'student').ending.family).numbers.join(' ');
+  for (const one of world.households[id].members) if (world.entities[one].health) world.entities[one].health.condition = 'healthy';
+  world.period = 1; world.director.milestones['bexar-end'] = true;
+  assert.match(card(), /where your family stands so far/);
+  kill(world, world.households[id].members.filter(one => world.entities[one].health));
+  assert.match(card(), /Nobody in your family is left on the farm\. .*watching your neighbours/);
+  assert.doesNotMatch(card(), /stands so far/);
+});
