@@ -21,6 +21,29 @@ About a minute and three quarters, sixteen shots (`sim/how-we-got-here.mjs`: the
 - What the cards told and the film leaves out (Fredonia, Turtle Bayou, Mier y Terán's report, the work contracts) belongs in the teacher's
   printout, not in a film of this length. The claims stay in HISTORY.md.
 
+## The endings' films
+
+Built 2026-12-31 (`sim/what-came-next.mjs`: the words, what each picture shows and its claims). When a student's own class video is over and the score comes, a film
+comes first: what became of **this** family, in one to three short parts, and then **what came next in Texas**, the same for everybody. The last thing the
+game tells is the history, and the sum stands behind it.
+
+| Part | Told when |
+|---|---|
+| `home` | somebody is left, and no army burned the farm |
+| `burned` | the farm was burned: ashes, then new walls |
+| `lost` | somebody in the family died and somebody is left |
+| `land` | the family is owed land for service: and Native families already live on much of it |
+| `nobody` | nobody is left |
+| `next` | always: San Jacinto, the Republic, slavery protected by its laws, Tejanos pushed off their land, the Cherokee driven out, the United States |
+
+- The server picks the parts (`endingFilm`, in the family's own breakdown); the page only plays them, one after another, as one film.
+- **A part says only what is true of every family it is put to.** Nobody near enough to know is painted in a family's own part: these are not its faces.
+- The room sees only `next`, on the Host's page, with music. A class ended before the spring is over is told only `next`.
+- Under it: *Who gained from this war? Who lost by it?* and *Did anybody gain and lose at the same time?*
+- Skip, Pause, the sound button, reduced motion and "no video" behave as they do for the opening film.
+- A scene where nothing may walk in (an empty table, a grave, a burned house) is the hard one: told "nobody comes", the model brings somebody. Those shots use the
+  part of the clip before anybody does, played to and fro (`to`, `sway` in picks.json); a log taken down off the wall is played `back`.
+
 ## How a film is made
 
 All of it on the owner's computer, with tools whose licences allow the game to be sold (docs/ART_TOOLS.md, docs/AUDIO_LICENSES.md).

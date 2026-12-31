@@ -103,6 +103,12 @@ copy these three; the page's own tunes are not affected.
 copyright included, is true of it too. Every word stands 12 dB or more over the music (measured by `scripts/films/cut.py`; nobody has yet said
 how it sounds in a classroom).
 
+## The ending films' sound (2026-12-31)
+
+`public/assets/films/ending-*-student.webm` have the narrator alone (**Kokoro-82M**, Apache-2.0, `af_heart`). `ending-next-host.webm` has the narrator over a piece made on
+the owner's own computer with **ACE-Step 1.5 XL SFT** (**MIT**), from the brief in `scripts/films/ending-music.json`; no tune, performer or recording was named or given
+to it. The same is true of it as of the opening film's.
+
 ## Adding a recorded sound later (owner question AU3)
 
 1. Take it only from a source whose licence is stated on the item and is CC0 (Kenney.nl's audio packs are published as
