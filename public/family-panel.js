@@ -403,8 +403,9 @@ export function panelActions({ entity, offered = [], catalogue = new Map(), main
     order('travel-gonzales', { destination: 'gonzales' }, still && at !== 'gonzales');
     order('travel-home', { destination: 'home' }, still && Boolean(homeId) && !atHome);
     if (homesteads.length) order('visit', { visit: true }, still);
-    order('work', {}, still);
-    order('rest', {}, still);
+    // Not while they are at a job: the server says "Call off the work first.", and that button stands beside these (found by playing, 2026-12-31).
+    order('work', {}, still && !entity.chore);
+    order('rest', {}, still && !entity.chore);
   }
   if (entity.chore) icons.push({ key: 'stop-chore', kind: 'order', name: ORDER_NAMES['stop-chore'], summary: PANEL_SUMMARIES['stop-chore'], note: '', why: '', can: settable, active: false });
   return icons;

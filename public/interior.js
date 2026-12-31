@@ -45,17 +45,21 @@ export function renderInterior(root, interior, { title, readOnly = false, send, 
   stage.append(canvas);
   const ctx = canvas.getContext('2d');
   const box = { left: (width - pictureWidth) / 2, top: (height - pictureHeight) / 2, width: pictureWidth, height: pictureHeight };
-  drawSprite(ctx, sprite, box.left + frame.anchorX * pictureWidth, box.top + frame.anchorY * pictureHeight, pictureHeight);
+  // The room and its things are pictures that may still be coming: what is missing is said, and the page draws it again (`missing`). Until
+  // 2026-12-31 nothing did, and a room opened for the first time stayed an empty page.
+  let missing = 0;
+  const draw = (...what) => { if (!drawSprite(ctx, ...what)) missing++; };
+  draw(sprite, box.left + frame.anchorX * pictureWidth, box.top + frame.anchorY * pictureHeight, pictureHeight);
   const spotAt = ([, , fx, fy]) => ({ x: box.left + fx * box.width, y: box.top + fy * box.height });
   const itemScale = wide ? pictureHeight * 1.5 : pictureHeight;
-  if (!spriteFrame(sprite)) ctx.fillText('The rooms are still loading.', 12, 20);
+  if (missing) { ctx.font = '16px Georgia, serif'; ctx.fillStyle = '#4b3e28'; ctx.textAlign = 'center'; ctx.fillText('The rooms are still loading.', width / 2, height / 2); }
   const drawn = [];
   // Back of the room first, so a thing by the door stands in front of a thing against the back wall.
   for (const spot of [...room.spots].sort((a, b) => a[3] - b[3])) {
     const item = placed[spot[0]];
     if (!item || !INTERIOR_ART[item]) continue;
     const at = spotAt(spot);
-    drawSprite(ctx, INTERIOR_ART[item][0], at.x, at.y, INTERIOR_ART[item][1] * itemScale);
+    draw(INTERIOR_ART[item][0], at.x, at.y, INTERIOR_ART[item][1] * itemScale);
     drawn.push({ spot: spot[0], item });
   }
   // The spots, as buttons over the picture: a free spot takes the chosen thing; a filled one chooses what stands there.
@@ -79,7 +83,7 @@ export function renderInterior(root, interior, { title, readOnly = false, send, 
 
   if (readOnly) {
     body.append(el('p', drawn.length ? `${drawn.length} thing${drawn.length === 1 ? '' : 's'} set out.` : 'Nothing is set out yet.', 'interior-note'));
-    return { open: true, kind: interior.kind, drawn };
+    return { open: true, kind: interior.kind, drawn, missing };
   }
   const tray = el('div', null, 'interior-tray');
   tray.append(el('p', chosenItem
@@ -100,7 +104,7 @@ export function renderInterior(root, interior, { title, readOnly = false, send, 
     tray.append(away);
   }
   body.append(tray);
-  return { open: true, kind: interior.kind, drawn, chosen: chosenItem };
+  return { open: true, kind: interior.kind, drawn, missing, chosen: chosenItem };
 }
 
 export const clearInteriorChoice = () => { chosenItem = null; };

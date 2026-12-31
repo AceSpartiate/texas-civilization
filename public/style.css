@@ -3,7 +3,6 @@
 body{margin:0;overflow:hidden;height:100vh}
 h1,h2{font-family:Georgia,serif;font-weight:500;margin:0 0 10px}
 button{font:inherit;padding:9px 12px;border:1px solid #85988a;border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;min-height:42px}
-button:hover:enabled{background:#376959}
 button:focus-visible,input:focus-visible{outline:3px solid #e0a83f;outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
 
@@ -187,7 +186,9 @@ button:disabled{opacity:.4;cursor:default}
 #errand-ways{margin:6px 0 0}
 .going-ways-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .going-way{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:0;padding:6px 8px;text-align:left;font-size:12px;line-height:1.3;background:#f3ead2;color:#3f3524;border:1px solid #b09a6d;border-radius:7px;cursor:pointer}
-.going-way:hover:enabled{background:#eadfbf}
+.going-way:hover:enabled:not([aria-pressed=true]){background:#eadfbf}
+/* The way just chosen, with the pointer still on it: it went pale under its white words (found by playing, 2026-12-31). */
+.going-way[aria-pressed=true]:hover:enabled{background:#2d5a4e}
 .going-way[aria-pressed=true]{background:#244c42;border-color:#1b3a33;color:#fff;box-shadow:inset 0 0 0 2px #e0b25b}
 .going-way:disabled{opacity:1;cursor:not-allowed;background:#ebe6d7;border-style:dashed;color:#7b806f}
 .going-way-name{font-weight:650;font-size:13px}
@@ -304,7 +305,9 @@ body:has(#errand:not([hidden])) #military-notice{display:none}
 :root{--ink:#4b5133;--paper:#f7eed5;--line:#c9b78e;--shade:rgba(57,49,33,.91);color:#3e3928;background:#666f3f}
 [hidden]{display:none!important}
 button{border-color:#7d7350;border-radius:5px;box-shadow:inset 0 1px rgba(255,255,255,.15);min-height:44px}
-button:hover:enabled{background:#60673e}
+/* Lighter under the pointer, whatever its own colour. It was one dark green for every button without a hover of its own, and a pale button's dark
+   words - the journal's ×, the store's + and Coin, "Make … the main person" - went out under the pointer (found by playing, 2026-12-31). */
+button:hover:enabled{filter:brightness(1.1)}
 #join{border:double 5px #b8a078;box-shadow:0 15px 70px #302c2759}
 #join h1{font-size:32px;line-height:1.14;color:#49432e}
 #session,#world,#food,#supplies,#connection{border-radius:4px;border:1px solid #8f825b;font-variant-numeric:tabular-nums}
@@ -784,6 +787,11 @@ body[data-panel=true] #house-plan,body[data-panel=true] #house-plot{z-index:13}
 #house-plot h2{font-size:19px;margin:2px 0 0;color:#4b3e28}
 #house-placement{position:absolute;right:12px;top:160px;z-index:18;width:280px;padding:12px;background:#f6efd9;border:1px solid #9c8259;border-radius:8px}
 #house-placement button{margin:3px;min-height:36px}
+/* What asks with the clock running stands alone: the boxes for a house and a plot come back when it is answered or put away. "Place your house"
+   lay across the names of who goes, the order to leave and a deer with eleven seconds on it (found by playing, 2026-12-31). */
+body:has(:is(#call-menu,#encounter,#leaving,#going):not([hidden])) :is(#house-placement,#house-plan,#house-plot,#survey-choose),
+body:has(#leaving:not([hidden])) #interior,
+body:has(#military-notice[data-urgent=true]:not([hidden]) #military-toggle[aria-expanded=true]) #house-placement{visibility:hidden}
 @media (min-width:761px){
   #house-plot{left:auto;right:12px;top:160px;width:340px;max-height:calc(100% - 280px)}
   #site-choose,#survey-choose{left:auto;right:12px;top:160px;width:300px;max-height:calc(100% - 290px);overflow:auto}
@@ -949,7 +957,7 @@ body[data-leaving=true] :is(#tip,#first-days,#military-notice,#site-choose,#surv
 .interior-spot.filled:hover,.interior-spot.chosen{border-color:#b8862f;background:#f5d58a55}
 .interior-note{margin:8px 0 4px;color:#5a4a2e}
 .interior-items{display:flex;flex-wrap:wrap;gap:6px}
-.interior-item.chosen,.interior-away{border-color:#b8862f;background:#f5d58a}
+.interior-item.chosen,.interior-away{border-color:#b8862f;background:#f5d58a;color:#3a2611}
 /* How the family looks (public/appearance.js). */
 #family-looks-title{font-size:13px;margin:12px 0 4px;color:#5a4a2e}
 #family-looks{list-style:none;padding:0;margin:0}
@@ -2134,7 +2142,7 @@ body:has(#talk-chip:not([hidden])) #host-spotlight{left:12px;transform:none;max-
    The size and place of every button is unchanged. What is chosen is brass, and what is pressed goes down. */
 #map-nav button,#solo-controls button{background:#2a201c url('assets/ui/boards.webp') -60px -100px/900px auto;color:#fff3dc;border:1px solid #6d4a34;box-shadow:inset 0 1px 0 #ffe9c02e,0 2px 5px #1a120e8c}
 #map-nav button:nth-child(even){background-position:-420px -200px}
-#map-nav button:hover:not(:disabled),#solo-controls button:hover:not(:disabled){border-color:#c79a4b;color:#fff}
+#map-nav button:hover:not(:disabled):not([data-active=true]),#solo-controls button:hover:not(:disabled){border-color:#c79a4b;color:#fff}
 #map-nav button[data-active=true]{background:linear-gradient(#d9ae5c,#b1803a);color:#23180f;border-color:#6d4a34;box-shadow:inset 0 1px 0 #ffefc48c,0 2px 5px #1a120e8c}
 #map-nav button:active:not(:disabled),#solo-controls button:active:not(:disabled),#journal-toggle:active,#sound-toggle:active{transform:translateY(1px);box-shadow:inset 0 2px 4px #0009}
 #map-nav [data-view=cinema][data-active=true]{background:#8d3d1c;color:#fff3dc;border-color:#c2582c}

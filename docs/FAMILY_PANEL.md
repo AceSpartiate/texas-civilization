@@ -2388,3 +2388,21 @@ At 1366x633, a Chromebook's page, a family of eight showed three faces with 200 
 
 Checks: `npm run test:clear-screen` (three sizes, names shown and hidden), `tests/clear-screen.test.mjs`, `tests/family-column.test.mjs`, `tests/short-bar.test.mjs`,
 `npm run test:clear-screen-injections`. On this computer only; a real Chromebook has not been tried.
+
+## Amendment, 2026-12-31 — what a child pressing at random found
+
+`scratch` robots pressed every button on a student's page at random through the autumn, the winter and the Scrape, with the contrast of every word
+measured under the pointer. No page error in about 5,000 presses. What they did find, all fixed:
+
+- **One question, once.** What the road or the order to leave asks was on the person's card with its answers *and* in the message beside it. The
+  message folds while that card is open (`askedOnCard`, `public/military-attention.js`).
+- **Boxes give way.** "Place your house" lay over the call to arms, the order to leave and a deer with eleven seconds on it, and stayed up while the
+  family was a hundred miles off. The house and plot boxes hide while something asks with a clock, close when the family has left its land, and open
+  one at a time (`putAwayPlacing`). The journal and the tips read again no longer lie on each other.
+- **Folded messages can always be pressed** beside an open "First days" list, where they were a sliver on the map's foot.
+- **No button's words go out under the pointer.** One dark hover colour served every button; the pale ones (the journal's ×, the store's + and Coin,
+  the way just chosen) lost their words. A button is now only lighter under the pointer.
+- **Nothing is offered that is always refused:** no star on a child under ten, no Rest or Work about the place beside "Call off the work".
+- **A room opened for the first time** stayed an empty page until something else was pressed; it draws itself when its pictures come.
+- **Auto for a whole class** stopped when a child on Auto died: one flag was left behind (`childAuto`) and the server left Auto out of every tick
+  after. `tests/childhood.test.mjs`.

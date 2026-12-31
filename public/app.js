@@ -2095,7 +2095,11 @@ function renderInteriorPanel(world) {
       catch (error) { say(error.message); panel.dataset.dirty = '1'; if (window.__snapshot) renderInteriorPanel(window.__snapshot.world); }
     },
   });
+  // Its pictures still on the way: looked at again shortly, for as long as they could be coming (`missing`).
+  if (!window.__interiorShown.missing) interiorTries = 0;
+  else if (interiorTries++ < 60) setTimeout(() => { if (!panel.hidden && window.__snapshot) { panel.dataset.dirty = '1'; renderInteriorPanel(window.__snapshot.world); } }, 300);
 }
+let interiorTries = 0;
 $('#interior-close')?.addEventListener('click', () => { interiorSiteId = null; clearInteriorChoice(); if (window.__snapshot) renderInteriorPanel(window.__snapshot.world); });
 // The nearest figure within a fingertip (`nearestSpot`: reach neither grows with a zoomed-in ox nor shrinks below a finger),
 // where the camera now puts it.
@@ -6569,6 +6573,9 @@ function renderFamilyPanel(world) {
     const about = [entity.name, `${role}${age}`, HUNGER_WORDS[hunger], ...(entity.marks || []), entity.hadMeasles && 'has had the measles'].filter(Boolean).join(' · ');
     if (row.portrait.title !== about) row.portrait.title = about;
     row.portrait.setAttribute('aria-pressed', String(bar));
+    // No star on a child under ten: they cannot be the main person (`tooYoung`), and theirs did nothing but say so (found by playing, 2026-12-31).
+    const starless = !focused && Number.isFinite(entity.age) && entity.age < 10;
+    if (row.focus.hidden !== starless) row.focus.hidden = starless;
     const focusLabel = focused ? `Go back to ${entity.name}, your main person` : `Make ${entity.name} your main person`;
     if (row.focus.getAttribute('aria-label') !== focusLabel) { row.focus.setAttribute('aria-label', focusLabel); row.focus.title = focusLabel; setText(row.focus.querySelector('.panel-mark-text'), focused ? '★' : '☆'); row.focus.setAttribute('aria-pressed', String(focused)); }
     // The auto switch, read from the server's `auto` on the person every tick (docs/FAMILY_PANEL.md §11.7).
@@ -8417,9 +8424,18 @@ function houseCard({ shown, quiet = false, title = 'Choose your house', note = '
     icon.dataset.drawn = String(Boolean(drawSprite(ctx, 'icon-build-house', canvas.width / 2, canvas.height * 0.92, canvas.height * 0.86)));
   }
 }
+/** Whether the family is off its land on the road east: nothing there can be chosen, and a box left open for it only stood in the way. */
+const goneFromLand = world => ['fled', 'refuged', 'returning'].includes(world?.flight?.status);
+/** One thing on the land is chosen at a time: the house's place and plan put away, and with `plot` the plot's chooser too. */
+function putAwayPlacing({ plot = false } = {}) {
+  housePlacement = null; housePlanOpen = false;
+  const box = $('#house-placement'); if (box) box.hidden = true;
+  if (plot) { surveyFor = null; plotPick = null; plotFromMap = false; }
+}
 function renderHousePlan(world) {
   const panel = $('#house-plan');
   if (!panel) return;
+  if (goneFromLand(world) && (housePlacement || housePlanOpen || surveyFor)) putAwayPlacing({ plot: true });
   // A family that plans its house piece by piece has the house plot instead (public/house-plot.js), open while it builds.
   if (plotted(world, plotCatalogue)) {
     panel.hidden = true;
@@ -8517,6 +8533,7 @@ function openPlotChooser(world, plot, { focus = false } = {}) {
   if (!job) return false;
   const who = plotHand({ job: plotWorkFor(plot) || job, work: world.work || {}, barId: panelBarId, mainId: focusedId, order: panelOrderIds });
   if (!who) return false;
+  putAwayPlacing();
   surveyFor = who; plotJob = job; plotFromMap = true; plotPick = null; plotFocus = focus;
   selectedId = null; selectionDismissed = true; hidePanelTip();
   lookAtPlot({ x: plot.x, y: plot.y });
@@ -8816,7 +8833,7 @@ $('#site-build')?.addEventListener('click', async () => {
   } catch (error) { $('#site-note').textContent = error.message; }
   finally { siteSetPending = false; if (window.__snapshot) render(window.__snapshot); }
 });
-$('#house-open')?.addEventListener('click', () => { housePlanOpen = true; houseShown = ''; if (window.__snapshot) render(window.__snapshot); $('#house-close')?.focus(); });
+$('#house-open')?.addEventListener('click', () => { putAwayPlacing({ plot: true }); housePlanOpen = true; houseShown = ''; if (window.__snapshot) render(window.__snapshot); $('#house-close')?.focus(); });
 // The card's icon is the same button, for a column folded to its faces, where the icon is all of the card there is.
 $('#house-card-icon')?.addEventListener('click', () => { if (!$('#house-open').disabled) $('#house-open').click(); });
 $('#plot-close')?.addEventListener('click', () => { housePlanOpen = false; if (window.__snapshot) render(window.__snapshot); $('#house-open')?.focus(); });
@@ -9007,7 +9024,14 @@ function placeMilitaryNotice() {
   // the messages on the right down onto the bar (the overlap proof, 1024x600, 2026-09-28). A phone's notice is as wide as
   // the screen, so there everything counts.
   const reach = innerWidth < 760 ? 0 : innerWidth - 12 - panel.offsetWidth;
-  const top = Math.max(44, ...above.map(one => one.getBoundingClientRect()).filter(box => box.right > reach).map(box => box.bottom + 8));
+  let top = Math.max(44, ...above.map(one => one.getBoundingClientRect()).filter(box => box.right > reach).map(box => box.bottom + 8));
+  // Folded to its button with the whole of "First days" open over it there was no room left under the list, and the button was a sliver on the
+  // map's foot that nobody could press (found by playing, 2026-12-31): it stands beside the list then.
+  const list = $('#first-days'), listed = innerWidth >= 760 && $('#military-message').hidden && list && !list.hidden ? list.getBoundingClientRect() : null;
+  const beside = listed?.height > 1 && innerHeight - top - (parseFloat(document.body.style.getPropertyValue('--right-foot')) || 74) < 64;
+  if (beside) top = Math.round(listed.top);
+  const right = beside ? `${Math.round(innerWidth - listed.left + 8)}px` : '';
+  if (panel.style.right !== right) panel.style.right = right;
   // And never down over the ability bar where it reaches under the right-hand side (1024x600): it scrolls instead.
   const foot = `calc(100% - ${Math.round(top)}px - var(--right-foot, 74px))`;
   if (panel.style.maxHeight !== foot) { panel.style.maxHeight = foot; panel.style.overflowY = 'auto'; }
@@ -9379,6 +9403,7 @@ function openTipsList() {
   // One panel over the map's buttons at a time: the sound's sliders fold away.
   const sound = $('#sound-panel');
   if (sound && !sound.hidden) { sound.hidden = true; $('#sound-toggle')?.setAttribute('aria-expanded', 'false'); }
+  if ($('#family-journal')?.dataset.open === 'true') showJournal(false);
   list.hidden = false;
   placeTipsList();
   $('#tips-toggle')?.setAttribute('aria-expanded', 'true');
@@ -10589,14 +10614,14 @@ document.addEventListener('click', async event => {
   if (event.target.closest('#flight-open')) { hidePanelTip(); leaving.show(); return; }
   if (event.target.closest('#selection-close')) {
     selectedId = null; selectionDismissed = true;
-    if (window.__snapshot) { drawWorld(window.__snapshot.world); renderSelection(window.__snapshot.world); }
+    if (window.__snapshot) { drawWorld(window.__snapshot.world); renderSelection(window.__snapshot.world); positionSelection(window.__snapshot.world); }
     return;
   }
   const button = event.target.closest('[data-action]'); if (!button || button.disabled) return;
   say('');
   const action = button.dataset.action;
   // The person's panel is put away so the land is there to tap; the survey panel names who is going.
-  if (action === 'survey-start') { surveyFor = button.dataset.entityId; plotJob = button.dataset.chore; plotPick = null; plotFromMap = false; selectedId = null; selectionDismissed = true; suggestedFocus = true; if (window.__snapshot) render(window.__snapshot); return; }
+  if (action === 'survey-start') { putAwayPlacing(); surveyFor = button.dataset.entityId; plotJob = button.dataset.chore; plotPick = null; plotFromMap = false; selectedId = null; selectionDismissed = true; suggestedFocus = true; if (window.__snapshot) render(window.__snapshot); return; }
   if (action !== 'start') startAnyway = false;
   if (confirmLabel[confirmKeyOf(button)] && button.dataset.confirming !== 'true') {
     resetConfirm(confirming);
@@ -10745,6 +10770,8 @@ function showJournal(open) {
   const journal = $('#family-journal');
   if (!journal) return;
   journal.dataset.open = String(open);
+  // The tips read again lay over the journal's own words: one at a time (found by playing, 2026-12-31).
+  if (open && !$('#tips-list')?.hidden) closeTipsList();
   $('#journal-toggle').setAttribute('aria-expanded', String(open));
   $('#journal-close').hidden = !open; $('#journal-backdrop').hidden = !open;
   if (open) $('#journal-close').focus(); else $('#journal-toggle').focus();
@@ -10818,8 +10845,8 @@ try {
 
 
 function beginHousePlacement(command) {
+  putAwayPlacing({ plot: true });
   housePlacement = { command, point: null, rotation: 0, locked: false };
-  housePlanOpen = false;
   document.querySelector('#house-placement').hidden = false;
   document.querySelector('#house-placement-note').textContent = PLACING_NOTE;
   if (window.__snapshot) render(window.__snapshot);

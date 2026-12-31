@@ -150,3 +150,16 @@ test('the journal\'s roster reads in plain sentences, not the server\'s words st
   assert.equal(rosterLine({ name: 'Wiley Hill', health: { condition: 'dead' } }, at), 'Wiley Hill has died.');
   assert.match(source('../public/app.js'), /setText\(button, rosterLine\(entity, \{ place: id => placeName\(world, id\), home: homeOf\(world\)/);
 });
+
+// ------------------------------------------------------------------------------------------- found by playing at random, 2026-12-31
+test('no button goes dark or pale under its own words when the pointer is on it', () => {
+  const css = source('../public/style.css');
+  assert.doesNotMatch(css, /(^|\n)button:hover[^{\n]*\{[^}]*background/, 'one hover colour for every button again: the pale ones lose their dark words');
+  assert.match(css, /\.going-way:hover:enabled:not\(\[aria-pressed=true\]\)/, 'the way just chosen goes pale under its white words');
+});
+test('a box for the house or a plot gives way to what asks with the clock running, and goes when the family has left its land', () => {
+  const css = source('../public/style.css'), page = source('../public/app.js');
+  assert.match(css, /body:has\(:is\(#call-menu,#encounter,#leaving,#going\):not\(\[hidden\]\)\) :is\(#house-placement,#house-plan,#house-plot,#survey-choose\)/);
+  assert.match(css, /#military-notice\[data-urgent=true\]:not\(\[hidden\]\) #military-toggle\[aria-expanded=true\]\) #house-placement\{visibility:hidden\}/);
+  assert.match(page, /if \(goneFromLand\(world\) && \(housePlacement \|\| housePlanOpen \|\| surveyFor\)\) putAwayPlacing\(\{ plot: true \}\);/);
+});

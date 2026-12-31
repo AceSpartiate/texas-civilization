@@ -355,6 +355,18 @@ try {
         const why = await page.evaluate(() => ({ view: document.querySelector('#first-days').dataset.view, notice: !document.querySelector('#military-notice').hidden }));
         assert.ok(await page.locator('#first-days-list').isVisible(), `the whole list did not open: ${JSON.stringify(why)}`);
         await walk(page, 'first-days-list', { sizes: STUDENT_SIZES, furniture: STUDENT_FURNITURE, expect: 'first days' });
+        // And the folded messages can still be pressed, on the short window a Chromebook with its browser's bars leaves: under the whole list their
+        // button was a sliver on the map's foot (found by playing, 2026-12-31).
+        for (const size of [...STUDENT_SIZES, { width: 1366, height: 633 }]) {
+          await page.setViewportSize(size); await page.waitForTimeout(500);
+          const press = await page.evaluate(() => {
+            const notice = document.querySelector('#military-notice'), box = document.querySelector('#military-toggle').getBoundingClientRect();
+            const at = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+            return { up: !notice.hidden, height: Math.round(notice.getBoundingClientRect().height), hit: Boolean(at?.closest('#military-toggle')) };
+          });
+          if (press.up) assert.ok(press.hit && press.height >= 40, `${size.width}x${size.height}: with the whole first-days list open the messages' button cannot be pressed: ${JSON.stringify(press)}`);
+        }
+        await page.setViewportSize(STUDENT_SIZES[0]);
         await page.locator('#first-days-toggle').click();
       } else notReached.push('student first-days-list: the list is not on the screen');
       errors.push(...pageErrors);

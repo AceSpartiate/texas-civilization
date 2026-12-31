@@ -14,6 +14,7 @@ import { IDLE_TICKS, NOTICE_TICKS, talkTarget } from '../sim/childhood.mjs';
 import { DAY_FLOOR_TICKS, DAY_MINUTES, dayOf } from '../sim/child-day.mjs';
 import { PLAYS, PLAY_KINDS } from '../sim/children.mjs';
 import { CHORES } from '../sim/chores.mjs';
+import { advanceAuto } from '../sim/auto.mjs';
 import { needsOf } from '../public/family-panel.js';
 import { OBEDIENCE_RATES, autoOffChance, dawdleChance, wanderChance, wandersOff, tiresOfAuto } from '../sim/obedience.mjs';
 import { stirredShare } from '../sim/shares.mjs';
@@ -423,4 +424,16 @@ test('the rule: a child saved before there was a roll is given one from the clas
   assert.equal(faces.size, OBEDIENCE_DIE);
   assert.ok(Math.max(...faces.values()) < 2.2 * Math.min(...faces.values()), `the die is loaded: ${JSON.stringify([...faces])}`);
   assert.ok(stirredShare({ seed: 's' }, 'a', 'x:1') !== stirredShare({ seed: 's' }, 'a', 'x:2'));
+});
+
+test('a child who dies while on auto leaves nothing half switched off, so nobody else in the class loses theirs', () => {
+  const { world, household, kid, father } = family('childhood-dead-auto');
+  applyAction(world, household.id, { action: 'set-auto', entityId: kid.id, auto: true });
+  assert.ok(kid.auto && kid.childAuto);
+  // Between the children's part of the tick and auto's own, as hunger and sickness take them.
+  kid.health = { ...kid.health, condition: 'dead' };
+  advanceAuto(world, { beginTravel: () => {}, modeAvailability: () => ({ can: true }) });
+  assert.equal(kid.auto, undefined);
+  assert.doesNotThrow(() => validateWorld(world), 'the class was refused, and auto left out of every tick after');
+  assert.ok(father);
 });

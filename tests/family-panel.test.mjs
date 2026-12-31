@@ -275,3 +275,10 @@ test('a volunteer greyed while the army halts in the middle of its march says wh
   assert.equal(armyAwayWords(view, household.members.find(id => id !== volunteer)), null);
   assert.equal(armyAwayWords({}, 'a'), null);
 });
+
+test('somebody at a job is offered neither Rest nor Work about the place, which the server refuses, but Call off the work', () => {
+  const ask = chore => panelActions({ entity: { id: 'p', location: { siteId: 'home' }, ...(chore && { chore: { id: 'hunt-timber' } }) }, offered: [{ id: 'hunt-timber', can: true }], catalogue, main: true });
+  const can = (icons, key) => icons.find(icon => icon.key === key)?.can;
+  assert.deepEqual([can(ask(false), 'rest'), can(ask(false), 'work')], [true, true]);
+  assert.deepEqual([can(ask(true), 'rest'), can(ask(true), 'work'), can(ask(true), 'stop-chore')], [false, false, true]);
+});

@@ -129,8 +129,6 @@ try {
   ];
   observed.cards = {};
   for (const one of cases) {
-    // What the road or the order to leave asks folds to its button while their card, with the answers, is open (`askedOnCard`, 2026-12-31): put away first.
-    if (['alto', 'road', 'flight'].includes(one.kind)) await page.evaluate(() => { const card = document.querySelector('#selection'); if (card && !card.hidden) document.querySelector('#selection-close').click(); });
     const shown = await page.evaluate(({ set, P }) => {
       window.__cleanSnapshot ??= structuredClone(window.__snapshot);
       const base = structuredClone(window.__cleanSnapshot);
@@ -143,6 +141,15 @@ try {
     }, { set: one.set, P: moments.id });
     assert.ok(shown);
     await page.waitForTimeout(700);
+    // What the road or the order to leave asks is on their card, which opens for it, with its answers: the message beside it is folded, once on
+    // the screen (`askedOnCard`, 2026-12-31). Put the card away and the message stands open to say it.
+    if (['alto', 'road', 'flight'].includes(one.kind)) {
+      const twice = await page.evaluate(() => ({ card: !document.querySelector('#selection').hidden, folded: document.querySelector('#military-message').hidden }));
+      if (one.kind === 'alto') assert.ok(twice.card, 'the card does not open for soldiers on the road');
+      assert.ok(!twice.card || twice.folded, `${one.kind}: the question is on the screen twice`);
+      if (twice.card) await page.evaluate(() => document.querySelector('#selection-close').click());
+      await page.waitForTimeout(400);
+    }
     const seen = await page.evaluate(() => {
       const card = document.querySelector('#military-notice'), style = getComputedStyle(card);
       return { hidden: card.hidden, accent: card.dataset.accent, glow: style.animationName, edge: style.borderTopColor, eyebrow: document.querySelector('#military-eyebrow').textContent,

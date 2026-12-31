@@ -365,7 +365,7 @@ function takeUp(world, household, id, { beginTravel, modeAvailability }) {
   const person = world.entities[id];
   if (!person?.auto) return;
   // Dead or taken: nobody can press the switch for them any more, so it is off and the task forgotten.
-  if (GONE.includes(person.health?.condition)) { delete person.auto; delete person.order; return; }
+  if (GONE.includes(person.health?.condition)) { delete person.auto; delete person.order; delete person.childAuto; return; }
   // With the men in a fight (sim/battle-stage.mjs `heldByBattle`): auto takes up nothing until they are back with them. No work
   // is offered off the family's land today, so this is a guard for the day some is, not a rule any test can yet catch.
   if (heldByBattle(world, person)) return;
