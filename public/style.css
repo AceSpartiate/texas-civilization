@@ -1647,6 +1647,8 @@ body[data-creating=true] #away>button{min-height:50px;background:#355243;border-
   /* The Host's spotlight stood in the top middle across the class panel on a 1024 screen and during a fight at every
      projector size. The Host has no ability bar, so the banner takes the bottom middle, over the map's buttons. */
   #host-spotlight{top:auto;bottom:72px}
+  /* In the lobby the teacher's controls reach the bottom of the screen (the class days since 2026-12-30): between them and no wider. */
+  body:has(#host-controls [data-action=start]:not([hidden])) #host-spotlight{max-width:min(46rem,calc(100vw - 732px))}
   /* The teacher's column down the right ran off the foot of the screen and over the map's buttons with Classes open
      (1366x768, 1280x720): it scrolls inside itself above the spotlight's banner instead. */
   #hud-right:has(#host-controls:not([hidden])){max-height:calc(100% - 212px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
