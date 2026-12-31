@@ -205,9 +205,10 @@ export function homeAskFor(world, householdId) {
 /**
  * Whether a greater question stands before the family: a call to arms, the march, the muster, the army's request, a rumour, a settlement
  * short of food. A question at home waits behind it with its minutes, whichever came first, and comes back when it is answered: while
- * it stood in front, the call's own five minutes ran out behind it unseen (2026-12-28).
+ * it stood in front, the call's own five minutes ran out behind it unseen (2026-12-28). So it waits behind the road's own question,
+ * the wagon bogged or the column close behind, which a family in camp is asked first (2026-12-31).
  */
-export const homeAskWaits = (world, householdId) => Boolean(supplyAskFor(world, householdId) || musterAskFor(world, householdId))
+export const homeAskWaits = (world, householdId) => Boolean(supplyAskFor(world, householdId) || musterAskFor(world, householdId) || world.households[householdId]?.flight?.ask)
   || [world.marches, world.calls, world.requests, world.rumors].some(table => table?.[householdId]?.status === 'open');
 /** Whether something else is being asked of this family, so that this waits its turn. */
 const asked = (world, householdId, askId) => Boolean(homeAskFor(world, householdId) && !(askId === 'vote' && homeAskFor(world, householdId).askId === 'land-offer')) || homeAskWaits(world, householdId);
