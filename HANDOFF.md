@@ -1,5 +1,13 @@
 # Claude handoff — Astra foundation
 
+## Released as v2026.12.31.1 — 2026-12-31
+
+Groups 2 to 5 of the second study (397619cc): "First days" in place of the locked tutorial, battles easier to see, the journey east made clear and Auto off on it, room on a
+Chromebook's screen, and clothes and heads that fit. Unit suite 2,663 pass, 0 fail (e6f35c64). Browser proofs: every one exits 0, five of them on a second run after their
+checks were mended (first-days, family-commands, auto, mexican-advance, volunteer-life). `navigation` failed while other projects used both graphics cards, as it did that hour on
+an older version that had passed, and passed alone when they were quiet. The packaged game was started from its zip before it was published. Same computer only.
+In work, one release each: the opening film with the class days; the ending films and the last screen that opens on history; then "a class cannot be lost".
+
 ## Released as v2026.12.30.3 — 2026-12-30
 
 Group 1 of the second study (20cac4e2; the owner: "I like all eight of your suggestions."): the confirmed faults, and years and dates read the right way. Unit suite: two
