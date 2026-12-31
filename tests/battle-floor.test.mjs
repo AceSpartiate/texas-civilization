@@ -122,6 +122,6 @@ test('the real server floors its fights; the pace buttons read the pace, not the
   assert.match(entry, /battleFloors: process\.env\.BATTLE_FLOORS !== '0'/, 'server/main.mjs does not floor a class\'s fights');
   const page = readFileSync(fileURLToPath(new URL('../public/app.js', import.meta.url)), 'utf8');
   assert.match(page, /paces\[button\.dataset\.pace\] === \(snapshot\.paceMs \?\? snapshot\.tickMs\)/, 'the pace buttons go dark while a fight holds a tick');
-  const panel = readFileSync(fileURLToPath(new URL('../public/class-panel.js', import.meta.url)), 'utf8');
-  assert.match(panel, /tickMs: snapshot\.paceMs \?\? snapshot\.tickMs/, 'the class days are counted from the fight\'s tick, not the pace');
+  // The class days are the server's to count since 2026-12-30 (server/class-days.mjs): from the pace, never from the fight's longer tick.
+  assert.match(readFileSync(fileURLToPath(new URL('../server/app.mjs', import.meta.url)), 'utf8'), /schedule: classSchedule\(state\.world, pace\)/, 'the class days are counted from the fight\'s tick, not the pace');
 });
