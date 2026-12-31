@@ -594,6 +594,14 @@ Proof: `npm run test:safe-class`, `tests/safe-class.test.mjs`, `npm run test:saf
 - §2.10: `npm run test:overlap` (the Host's page at five sizes in five states, nothing sharing pixels that is not meant to)
   and `npm run test:overlap-injections`.
 
+### Found by pressing the Host's page at random (2026-12-31)
+
+- The questions of *Talk about it* had the first column of the dated lists, a strip down the left of a projector: each has the whole width.
+- With no spotlight up, the column down the right goes to the map's buttons, so the picture a late student scans is whole. **Recover a student** and
+  **How students join** are open one at a time.
+- `npm run test:random-child` presses the Host's page too (`PART=host`), never what ends the class. The whole-picture and whole-width rules are held by
+  `test:join-card` and `test:teaching`, each seen failing with its rule taken away.
+
 ## 4. Ceilings
 
 - `ceiling:` the spotlight moves the camera and shows a banner; there is no drawn scene of the Alamo's fall or the

@@ -74,7 +74,10 @@ try {
   await host.locator('#host-cards').click(); await host.waitForFunction(() => document.querySelector('#film-video').currentTime > 1, null, { timeout: 20000 });
   assert.match(await host.evaluate(() => document.querySelector('#film-video').currentSrc), /-host\.webm$/); await shot(host, 'host-film');
   if (await host.evaluate(() => window.__audio?.context)) await host.waitForFunction(() => window.__audio.hushed === true, null, { timeout: 5000 }); // the page's own music gives way to the film's
-  await host.locator('#film').getByRole('button', { name: 'Skip', exact: true }).click(); await sheetIs(host, 'ask'); await fits(host, 'the Host\'s questions', true); await shot(host, 'host-ask'); await press(host, 'Close');
+  await host.locator('#film').getByRole('button', { name: 'Skip', exact: true }).click(); await sheetIs(host, 'ask'); await fits(host, 'the Host\'s questions', true);
+  // Each question has the whole width: they stood in the dated lists' first column, a strip down the left, until 2026-12-31.
+  assert.ok(await host.evaluate(() => { const list = document.querySelector('#sheet .sheet-asks'); return [...list.children].every(one => { const words = document.createRange(); words.selectNodeContents(one); return one.getBoundingClientRect().height < 80 && words.getBoundingClientRect().right > list.getBoundingClientRect().left + 200; }); }), 'the questions to talk about are a strip down the left');
+  await shot(host, 'host-ask'); await press(host, 'Close');
   await page.locator('#journal-toggle').click(); await page.locator('#journal-learn [data-sheet=cards]').click(); await page.locator('#film').waitFor({ state: 'visible' });
   await host.locator('#host-controls [data-action=start]').click(); await host.waitForTimeout(600);
   if (app.state.world.status === 'lobby') await host.locator('#host-controls [data-action=start]').click();

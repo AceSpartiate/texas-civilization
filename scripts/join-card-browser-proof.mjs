@@ -86,6 +86,15 @@ try {
   await page.keyboard.press('Enter');
   await page.locator('#join-card').waitFor({ state: 'visible', timeout: 5000 });
   assert.equal(await page.locator('#join-card-toggle').getAttribute('aria-expanded'), 'true');
+  // Opened for a late student, the whole picture is on the screen, and Recover a student and it give way to each other (2026-12-31).
+  const whole = () => { const box = document.querySelector('#join-card svg')?.getBoundingClientRect(), column = document.querySelector('#hud-right').getBoundingClientRect(); return Boolean(box?.height) && box.top >= column.top && box.bottom <= Math.min(column.bottom, innerHeight) + 1; };
+  await page.setViewportSize({ width: 1366, height: 680 });
+  await page.waitForFunction(whole, null, { timeout: 10000 });
+  await page.locator('#recover-toggle').click();
+  assert.equal(await page.locator('#join-card-toggle').getAttribute('aria-expanded'), 'false', 'Recover a student opened over the join card');
+  await page.locator('#join-card-toggle').click();
+  assert.equal(await page.locator('#recover-panel').isHidden(), true, 'the join card opened under Recover a student');
+  await page.waitForFunction(whole, null, { timeout: 10000 });
   await page.waitForTimeout(1500);
   assert.ok(await page.locator('#join-card').isVisible(), 'it stays open across ticks');
   ok('the teacher opens it again with the keyboard for a latecomer, and it stays open across ticks');

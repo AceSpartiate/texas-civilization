@@ -1,13 +1,14 @@
 // A child who presses whatever is on the screen (2026-12-31). No written test found what this did in one night: a dead child's switch that
 // stopped Auto for the whole class, words that went out under the pointer, a "Send" that could only be refused, a box over an urgent question.
-// It goes through the autumn and the Scrape on a Chromebook's usable screen, and holds the class to four things:
+// It goes through the autumn and the Scrape on a Chromebook's usable screen, then does the same to the Host's page with a class of six, and holds
+// the class to four things:
 //   - no error on the page;
 //   - no fault the server has to leave out of a tick to go on (server/app.mjs `inParts`);
 //   - no button whose words cannot be read, with the pointer on it or off it;
 //   - the class still running, and time still passing, at the end.
 // What the server refused is printed and not judged: some refusals are the game's own answer.
 //
-//   npm run test:random-child                     both parts, 70 seconds each
+//   npm run test:random-child                     all three parts, 70 seconds each
 //   SEED=x PART=autumn FOR=600000 SHOTS=<folder> npm run test:random-child
 //
 // ceiling: the presses are drawn from the seed, but what is on the screen when each lands is the clock's, so a run is not the same twice. A fault is
@@ -23,7 +24,7 @@ import { meetFamily } from './support/meet-family.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const SEED = process.env.SEED || 'random-child', FOR = Number(process.env.FOR || 70000), SHOTS = process.env.SHOTS || null;
-const PARTS = process.env.PART ? [process.env.PART] : ['autumn', 'spring'];
+const PARTS = process.env.PART ? [process.env.PART] : ['autumn', 'spring', 'host'];
 /** Words under this contrast against what they stand on cannot be read at all; the marks that are a picture (★) are not words. */
 const UNREADABLE = 2;
 
@@ -39,6 +40,9 @@ const WORLDS = {
     return world;
   },
 };
+WORLDS.host = WORLDS.autumn;
+/** Never pressed: what leaves the class, ends it, or makes a noise. A teacher means those. */
+const NOT_PRESSED = /leave the class|sign out|listen|sound|full screen|end game|end the|stop for today|remove|new class|^close the class/i;
 /** A number from 0 to 1, the same ones for the same seed. */
 function dice(seed) {
   let r = [...seed].reduce((sum, letter) => Math.imul(sum ^ letter.charCodeAt(0), 16777619) >>> 0, 2166136261);
@@ -79,9 +83,9 @@ function unreadable(least) {
       if (style.backgroundImage !== 'none') {
         const first = style.backgroundImage.includes('url(') ? null : style.backgroundImage.match(/rgba?\([^)]*\)/);
         const own = first ? numbers(first[0]) : null;
-        if (!own) { behind = 'picture'; } else if (own.length === 3 || own[3] > 0.9) behind = own;
+        if (!own) { behind = 'picture'; } else if (own.length === 3 || own[3] >= 0.85) behind = own;
       }
-      if (!behind && (colour.length === 3 || colour[3] > 0.9)) behind = colour;
+      if (!behind && (colour.length === 3 || colour[3] >= 0.85)) behind = colour;
     }
     if (!behind || behind === 'picture') continue;
     const a = light(numbers(getComputedStyle(node).color)), b = light(behind), contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
@@ -115,17 +119,24 @@ try {
     const key = await fetch(`${url}/api/host`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: app.state.hostKey }) });
     const Cookie = key.headers.getSetCookie().map(one => one.split(';')[0]).join('; ');
     const order = action => fetch(`${url}/api/command`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie }, body: JSON.stringify({ id: `host-${action}-${Date.now()}`, action, ...(action === 'start' && { anyway: true }) }) });
-    await page.locator('[name=name]').fill('Presser');
-    await page.locator('[name=code]').fill(app.state.sessionCode);
-    await page.getByRole('button', { name: 'Join', exact: true }).click();
-    await page.waitForFunction(() => window.__snapshot?.world.householdId);
-    await meetFamily(page);
+    if (part === 'host') {
+      for (const name of ['Ada', 'Ben', 'Cal', 'Dee', 'Eli', 'Fay']) await fetch(`${url}/api/join`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, code: app.state.sessionCode }) });
+      await page.setViewportSize({ width: 1366, height: 768 });
+      await page.goto(`${url}/host#${app.state.hostKey}`);
+      await page.waitForFunction(() => window.__snapshot?.world.role === 'host');
+    } else {
+      await page.locator('[name=name]').fill('Presser');
+      await page.locator('[name=code]').fill(app.state.sessionCode);
+      await page.getByRole('button', { name: 'Join', exact: true }).click();
+      await page.waitForFunction(() => window.__snapshot?.world.householdId);
+      await meetFamily(page);
+    }
     await order('start');
     const from = app.state.world.tick, begun = Date.now(), look = async () => { for (const words of await page.evaluate(unreadable, UNREADABLE).catch(() => [])) faint.add(words); };
     let presses = 0, shot = 0;
     while (Date.now() - begun < FOR && app.state.world.status !== 'ended') {
       if (app.state.world.status === 'paused') await order('resume');
-      const open = (await page.evaluate(pressable).catch(() => [])).filter(one => !/leave the class|sign out|listen|sound|full screen/i.test(one.words + one.id));
+      const open = (await page.evaluate(pressable).catch(() => [])).filter(one => !NOT_PRESSED.test(one.words + one.id));
       let at = roll() * open.reduce((sum, one) => sum + weight(one), 0);
       const pick = open.find(one => (at -= weight(one)) <= 0);
       if (pick) {
@@ -154,7 +165,8 @@ try {
     assert.deepEqual(leftOut, [], `${part}: the server left something out of a tick to go on`);
     assert.deepEqual([...faint], [], `${part}: words on a button that cannot be read`);
     assert.ok(presses > 25, `${part}: only ${presses} presses`);
-    assert.ok(world.status === 'ended' || world.tick - from > FOR / 1100 / 2, `${part}: the class stood still (${world.status}, ${world.tick - from} ticks)`);
+    // A teacher's own presses pause the class for a question, so there it is only asked that time went on at all.
+    assert.ok(world.status === 'ended' || (part === 'host' && world.tick - from > 3) || world.tick - from > FOR / 1100 / 2, `${part}: the class stood still (${world.status}, ${world.tick - from} ticks)`);
     console.log(`PASS ${part}: ${presses} presses at random over ${world.tick - from} ticks; no error on the page, nothing left out by the server, every button's words can be read`);
     await page.context().close();
     await app.close();

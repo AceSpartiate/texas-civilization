@@ -9873,6 +9873,7 @@ $('#recover-toggle')?.addEventListener('click', async () => {
   $('#recover-toggle').setAttribute('aria-expanded', String(open));
   clearRevealedKey();
   if (!open) return;
+  if (joinCardOpen) $('#join-card-toggle').click();
   try {
     const { families } = await api('/api/families');
     $('#recover-family').replaceChildren(...families.map(family => {
@@ -9993,6 +9994,8 @@ function renderJoinLinks(snapshot) {
 }
 $('#join-card-toggle')?.addEventListener('click', () => {
   joinCardOpen = $('#join-card-toggle').getAttribute('aria-expanded') !== 'true';
+  // One of the two at a time: with both down the column the picture to scan was cut at the foot of a 768 screen (found by playing, 2026-12-31).
+  if (joinCardOpen && !$('#recover-panel').hidden) $('#recover-toggle').click();
   if (window.__snapshot) renderJoinLinks(window.__snapshot);
 });
 /**

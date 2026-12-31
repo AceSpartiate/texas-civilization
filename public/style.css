@@ -1691,8 +1691,8 @@ body[data-creating=true] #away>button{min-height:50px;background:#355243;border-
   /* The teacher's column down the right ran off the foot of the screen and over the map's buttons with Classes open
      (1366x768, 1280x720): it scrolls inside itself above the spotlight's banner instead. */
   #hud-right:has(#host-controls:not([hidden])){max-height:calc(100% - 212px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
-  /* Before Start there is no spotlight to keep clear of: down to the map's buttons, so the join card is whole at 1366x768. */
-  #hud-right:has(#host-controls [data-action=start]:not([hidden])){max-height:calc(100% - 88px)}
+  /* With no spotlight up, before Start or after, it goes down to the map's buttons: the join card's picture was cut in half for a late student. */
+  #hud-right:has(#host-controls [data-action=start]:not([hidden])),body:has(#host-spotlight[hidden]) #hud-right:has(#host-controls:not([hidden])){max-height:calc(100% - 88px)}
 }
 /* Packing the wagon and the messages share the right-hand side. Packing is before the class begins, when no message can
    have come in a class as it is played; one that has (a class handed over in the lobby, as the proofs do) waits until the
@@ -2066,7 +2066,8 @@ body[data-film=student] .panel-row[data-focused=true] .panel-icons{display:none}
 #film button{min-height:44px;min-width:96px;padding:8px 18px;font:600 16px/1.2 system-ui;background:#3b4a2a;color:#fff;border:1px solid #6d7f52;border-radius:6px;cursor:pointer}
 #film button.quiet{background:rgba(20,17,12,.72);border-color:rgba(247,236,210,.5)}#film button:hover{background:#54683b}#film button:focus-visible{outline:3px solid #d9a441;outline-offset:2px}
 #film button.film-done{min-width:190px;font-size:19px}
-#sheet .sheet-asks li{display:block;font:600 1.1em/1.3 Georgia,serif}#sheet .sheet-asks{gap:0}#sheet .sheet-asks li+li{margin-top:4px}
+/* Said twice to stand over the dated lists' two columns below: the questions to talk about were a strip down the left of the Host's screen. */
+#sheet .sheet-asks.sheet-asks li{display:block;font:600 1.1em/1.3 Georgia,serif}#sheet .sheet-asks{gap:0}#sheet .sheet-asks li+li{margin-top:4px}
 #sheet{position:fixed;z-index:52;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;box-sizing:border-box;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:18px 22px 14px;background:linear-gradient(115deg,#fffaf0,#f3e7ca);border:1px solid #8a7a58;border-radius:8px;box-shadow:0 0 0 100vmax #14180fb8,0 18px 60px #000a;color:#2f2a1f;font:17px/1.5 Georgia,serif}
 #sheet header{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px}
 #sheet .eyebrow{flex-basis:100%;font:700 12px/1.3 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#6b5a33}
