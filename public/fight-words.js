@@ -9,11 +9,8 @@
 const FURNITURE = '#family-panel, #host-live, #hud-left > *, #hud-right > *, #military-notice, #map-tools > *, #map-framing, #host-spotlight, #talk-chip, #tip, #selection, .panel-row[data-focused=true] .panel-icons';
 const GAP = 10, NARROWEST = 260, WIDEST = 720, BESIDE = 560, CORNER = 24;
 
-/**
- * Where the line goes: the widest clear stretch along the bottom, over whatever stands at the foot of the screen there. `boxes` and
- * `frame` are page rectangles; `height` is the line's own. Returns `{ left, width, bottom }` in the frame's pixels.
- */
-export function roomForWords(frame, boxes, height) {
+/** The clear stretch along the bottom band, between the columns down the sides. */
+function stretch(frame, boxes) {
   const band = frame.bottom - Math.max(160, frame.height * .3);
   let left = frame.left + GAP, right = frame.right - GAP;
   // The columns down the sides: what reaches from above the band down into it.
@@ -21,6 +18,24 @@ export function roomForWords(frame, boxes, height) {
     if (box.bottom <= band || box.top >= band) continue;
     if ((box.left + box.right) / 2 < frame.left + frame.width / 2) left = Math.max(left, box.right + GAP); else right = Math.min(right, box.left - GAP);
   }
+  return { band, left, right };
+}
+/**
+ * Whether what the student has open (`opened`: a person's card, a tip) leaves no room for the line that there would be without it. The line
+ * then waits until they put it away: it lay across the card and the tip and hid the words of both (seen 2026-12-31).
+ */
+export function crowdedOut(frame, boxes, opened) {
+  const wide = list => { const { left, right } = stretch(frame, list); return right - left >= NARROWEST; };
+  return opened.length > 0 && !wide([...boxes, ...opened]) && wide(boxes);
+}
+
+/**
+ * Where the line goes: the widest clear stretch along the bottom, over whatever stands at the foot of the screen there. `boxes` and
+ * `frame` are page rectangles; `height` is the line's own. Returns `{ left, width, bottom }` in the frame's pixels.
+ */
+export function roomForWords(frame, boxes, height) {
+  const { band, ...clear } = stretch(frame, boxes);
+  let { left, right } = clear;
   if (right - left < NARROWEST) { left = frame.left + GAP; right = frame.right - GAP; }
   // Past whatever stands at the foot of the screen, from the bottom up: beside what stands in a corner, while there is room for a
   // whole line there, or over it.
@@ -66,7 +81,9 @@ export function mountFightWords({ $, host = false }) {
       if (now - placedAt < 250) return;
       placedAt = now || 1;
       const frame = canvas.getBoundingClientRect();
-      const boxes = [...document.querySelectorAll(FURNITURE)].filter(one => !one.hidden && !root.contains(one)).map(one => one.getBoundingClientRect()).filter(box => box.width && box.height);
+      const stands = [...document.querySelectorAll(FURNITURE)].filter(one => !one.hidden && !root.contains(one)).map(one => ({ opened: one.id === 'selection' || one.id === 'tip', box: one.getBoundingClientRect() })).filter(({ box }) => box.width && box.height);
+      const boxes = stands.map(one => one.box);
+      root.style.visibility = card.hidden && crowdedOut(frame, stands.filter(one => !one.opened).map(one => one.box), stands.filter(one => one.opened).map(one => one.box)) ? 'hidden' : '';
       const room = roomForWords(frame, boxes, root.offsetHeight || 60);
       root.style.left = `${room.left}px`; root.style.width = `${room.width}px`; root.style.bottom = `${room.bottom}px`;
       const at = root.getBoundingClientRect(), k = canvas.height / (frame.height || 1);

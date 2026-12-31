@@ -405,6 +405,8 @@ test('the gauge: the days the store lasts at the family\'s eating, and its level
   assert.ok(!larderLabel({ days: 16, stage: 'hungry' }, 35).includes('none left'));
   assert.equal(larderLevel({ days: .4, stage: 'starving' }, 1), 'starving', 'a mouthful in the house put the warning out');
   assert.equal(larderFill({ days: 7 }), 0.5);
+  // A family with nobody left to eat: no full green bar over "Food 0.0" (2026-12-31).
+  assert.deepEqual([larderLevel({ days: null, stage: 'fed' }, 0), larderFill({ days: null }, 0), larderFill({ days: null }, 4)], [null, 0, 1]);
   assert.ok(larderWorse('low', 'short') && !larderWorse('short', 'low') && !larderWorse(null, 'short'));
   assert.ok(larderLabel({ days: 0, stage: 'starving' }, 0).length <= 40, 'the gauge\'s label is a sentence');
   // The projection carries it for the family's own page.

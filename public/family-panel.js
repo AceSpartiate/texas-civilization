@@ -1433,11 +1433,13 @@ export function larderLevel(larder, food = 0) {
   if (food > 0 && (!Number.isFinite(larder.days) || larder.days >= 1)) return daysLevel(larder.days);
   if (larder.stage === 'starving' || larder.stage === 'weak') return larder.stage;
   if (larder.stage === 'hungry' || (!(food > 0) && larder.days !== null && larder.days !== undefined)) return 'empty';
+  // Nobody left to eat from it, and nothing in it: no word and no colour, not a full green bar over "Food 0.0" (2026-12-31).
+  if (!(food > 0)) return null;
   return daysLevel(larder.days);
 }
 const daysLevel = days => (days === null || days === undefined ? 'plenty' : days < 3 ? 'short' : days < 7 ? 'low' : days < LARDER_FULL_DAYS ? 'fair' : 'plenty');
 /** How full the gauge is drawn, 0 to 1: the days the store lasts against a fortnight, full while nothing runs it down. */
-export const larderFill = larder => (!larder || larder.days === null || larder.days === undefined ? 1 : Math.max(0, Math.min(1, larder.days / LARDER_FULL_DAYS)));
+export const larderFill = (larder, food = 1) => (!larder || larder.days === null || larder.days === undefined ? (food > 0 ? 1 : 0) : Math.max(0, Math.min(1, larder.days / LARDER_FULL_DAYS)));
 /** The gauge's hover and screen-reader label: a few words, never an explanation. */
 export function larderLabel(larder, food = 0, level = larderLevel(larder, food)) {
   const amount = `Food ${Number(food || 0).toFixed(1)}`;

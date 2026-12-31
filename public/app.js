@@ -259,6 +259,8 @@ const knownLands = world => hostView(world)
   : world.land ? [{ householdId: world.householdId, homeSiteId: world.household?.homeSiteId, plots: world.land.plots, field: world.household?.field || null }] : [];
 const homeOf = world => sitesOf(world).find(site => site.id === world.household?.homeSiteId)?.id || `home-${String(world.householdId || '').split('-').at(-1)}`;
 const placeName = (world, id) => world.map?.sites?.[id]?.name || id || 'On the road';
+/** "at Gonzales", or "on the road" for who or what stands at no place. */
+const whereAt = (world, siteId) => (siteId ? `at ${placeName(world, siteId)}` : 'on the road');
 const longDate = date => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const timeLabel = minutes => minutes < 60 ? `${Math.floor(minutes)} min` : minutes < 1440 ? `${(minutes / 60).toFixed(1)} hours` : `${(minutes / 1440).toFixed(1)} days`;
 function element(tag, content, className) { const el = document.createElement(tag); el.textContent = content; if (className) el.className = className; return el; }
@@ -5725,11 +5727,11 @@ function paintLarder(household, watching = false) {
   const larder = household.larder || null;
   const level = larderLevel(larder, food) || '';
   setData(box, 'level', level);
-  const share = String(Math.round(larderFill(larder) * 100) / 100);
+  const share = String(Math.round(larderFill(larder, food) * 100) / 100);
   if (fill.style.getPropertyValue('--fill') !== share) fill.style.setProperty('--fill', share);
   const label = larderLabel(larder, food, level);
   if (box.getAttribute('aria-valuetext') !== label) { box.setAttribute('aria-valuetext', label); box.setAttribute('aria-label', 'Food'); box.title = label; }
-  const now = String(Math.min(14, Math.max(0, Number.isFinite(larder?.days) ? Math.round(larder.days) : 14)));
+  const now = String(Math.min(14, Math.max(0, Number.isFinite(larder?.days) ? Math.round(larder.days) : food > 0 ? 14 : 0)));
   if (box.getAttribute('aria-valuenow') !== now) box.setAttribute('aria-valuenow', now);
   if (larderWorse(larderWas, level)) {
     setData(box, 'flash', 'true');
@@ -5831,7 +5833,7 @@ function renderHousehold(world) {
     setData(li, 'entityId', entity.id);
     const who = entity.resident ? `of ${placeName(world, entity.location?.siteId)}${entity.about ? `, who ${entity.about}` : ''}` : entity.household ? `of ${entity.household}` : 'passing through';
     const button = li.firstElementChild;
-    setText(button, `${entity.name}, ${who}: ${entity.task || 'here'} at ${placeName(world, entity.location?.siteId)}, ${entity.condition || 'well'}`);
+    setText(button, `${entity.name}, ${who}: ${entity.task || 'here'} ${whereAt(world, entity.location?.siteId)}, ${entity.condition || 'well'}`);
     setData(button, 'select', entity.id);
   } })) panelPress.wait();
   $('#others-empty').hidden = others.length > 0;
@@ -5879,7 +5881,7 @@ function renderHousehold(world) {
   const pieces = Object.entries(household.furniture || {});
   const furnished = pieces.length ? [{ key: 'furniture', data: { furniture: 'true' }, text: `Furniture: ${pieces.map(([piece, how]) => `${piece} (${how})`).join(', ')}.` }] : [];
   // Line by line in place, as the roster above: rebuilt each snapshot, these were most of the elements the page made in a minute.
-  const lines = [...ground, ...cargo, ...furnished, ...property.map(entity => ({ key: `entity:${entity.id}`, data: { entityId: entity.id }, text: `${entity.name}: ${entity.kind} at ${placeName(world, entity.location?.siteId)}` }))];
+  const lines = [...ground, ...cargo, ...furnished, ...property.map(entity => ({ key: `entity:${entity.id}`, data: { entityId: entity.id }, text: `${entity.name}: ${entity.kind} ${whereAt(world, entity.location?.siteId)}` }))];
   keepList($('#property'), lines, { key: line => line.key, make: () => element('li', ''), update: (li, line) => { setText(li, line.text); for (const [name, value] of Object.entries(line.data)) setData(li, name, value); } });
   const memory = world.events || [];
   keepList($('#event-log'), storyLines(memory), { key: event => event.id, make: () => element('li', ''), update: (li, event) => { setText(li, `${event.text || event.type} (${timeLabel(event.minute ?? 0)} into the story${event.times > 1 ? `, ${event.times} times lately` : ''})`); setData(li, 'eventId', String(event.id)); } });

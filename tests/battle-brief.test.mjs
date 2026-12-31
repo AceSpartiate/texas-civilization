@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ENGAGEMENTS } from '../sim/battle-stage.mjs';
 import { BRIEF_KEYS, FIGHT_SOURCES, briefOf } from '../sim/battle-brief.mjs';
-import { roomForWords } from '../public/fight-words.js';
+import { crowdedOut, roomForWords } from '../public/fight-words.js';
 import { createCinema, CINEMA } from '../public/battle-cinema.js';
 
 const phases = Object.values(ENGAGEMENTS).flatMap(fight => fight.phases.map(phase => ({ fight, phase, key: `${fight.id}/${phase.id}` })));
@@ -44,6 +44,14 @@ test('the strip stands clear of the page: between the side columns, beside a box
     assert.ok(at.right - at.left >= 300, 'no room was left to read in');
   }
   assert.ok(place([corner]).top > 600, 'the strip rose over a corner box it had room beside');
+});
+
+test('the strip waits while an open card and a tip leave it no room, and stands where only the page itself is narrow', () => {
+  const frame = { left: 0, top: 0, right: 1024, bottom: 768, width: 1024, height: 768 };
+  const faces = { left: 10, right: 305, top: 200, bottom: 660 }, card = { left: 380, right: 650, top: 420, bottom: 640 }, tip = { left: 658, right: 1010, top: 510, bottom: 632 };
+  assert.equal(crowdedOut(frame, [faces], [card, tip]), true);
+  assert.equal(crowdedOut(frame, [faces], []), false);
+  assert.equal(crowdedOut(frame, [faces, { left: 420, right: 1010, top: 60, bottom: 700 }], [card]), false, 'a page too narrow by itself lost its line for good');
 });
 
 test('the Alamo\'s film opens on the fort with a quarter of the smoke, which comes up as the shot ends; another fight keeps its field', () => {

@@ -1030,7 +1030,8 @@ body[data-leaving=true] :is(#tip,#first-days,#military-notice,#site-choose,#surv
 #family-collapse{pointer-events:auto;flex:none;min-height:0;height:20px;padding:0 8px;border-radius:10px;border:1px solid #8f825b;background:var(--shade);color:#d8c9a2;font:600 12px/1 system-ui;letter-spacing:.09em;text-transform:uppercase;box-shadow:none}
 #family-collapse:hover:enabled{background:#4b4331;color:#f7eed5}
 #family-panel[data-collapsed=true] .panel-body{display:none}
-#family-panel[data-collapsed=true] .panel-attention{left:32px}
+/* Over the face, whole: beside it, it was cut off at the strip's edge and its time lay on the next face (2026-12-31). The time is on the messages. */
+#family-panel[data-collapsed=true] .panel-attention,#family-panel[data-collapsed=true] .panel-attention[data-drawn=true]{left:16px;top:-4px}#family-panel[data-collapsed=true] .panel-attention-badge{display:none}
 #family-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 /* The Host's live page (docs/HOST_PAGE.md): the class in words and the Rumor Mill, two folding lists down the left that
    scroll inside themselves, and a banner over the map while a spotlight stands. */
