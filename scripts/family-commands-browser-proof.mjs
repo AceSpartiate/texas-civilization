@@ -486,7 +486,7 @@ try {
     await fetch(url + '/api/command', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: asideCookie }, body: JSON.stringify({ id: `proof-play-${crypto.randomUUID()}`, action: 'chore', entityId: child, chore: 'child-play' }) }).catch(() => {});
   }
   // Nor by the next, from here on: the rest of this is about journeys and the main person.
-  amuseTheLittleOnes(world);
+  amuseTheLittleOnes(app);
   if (world().entities[principalId].aside) measured.asideLeft = world().entities[principalId].aside;
   await asMain(page, principalId);
   await openMore(page, principalId);

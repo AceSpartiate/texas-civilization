@@ -80,7 +80,7 @@ try {
   await page.waitForFunction(() => window.__snapshot.world.entities.filter(e => e.kind === 'person').every(e => !e.travel), null, { timeout: 30000 });
   const studentCookie = (await context.cookies()).map(cookie => `${cookie.name}=${cookie.value}`).join('; ');
   // Rest and Work are what is pressed here, and a father stopped by a child has neither (scripts/support/little-ones.mjs).
-  amuseTheLittleOnes(world);
+  amuseTheLittleOnes(app);
   await page.waitForFunction(() => { const world = window.__snapshot.world; return !world.entities.find(one => one.id === world.household.principalId)?.aside; }, null, { timeout: 15000 });
 
   // ---------------------------------------------------------------------------------- a quiet stretch, nothing pressed

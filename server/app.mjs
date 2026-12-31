@@ -2199,6 +2199,8 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
   return {
     server,
     get state() { return structuredClone(state); },
+    /** The world itself, not a copy: for a proof that must keep something from happening in a class under way (scripts/support/little-ones.mjs). No route reads it. */
+    get liveWorld() { return state.world; },
     get savePath() { return savePath; },
     recoveredLock,
     voice,
