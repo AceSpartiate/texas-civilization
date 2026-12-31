@@ -1,5 +1,13 @@
 # Claude handoff — Astra foundation
 
+## Released as v2026.12.31.2 — 2026-12-31
+
+The opening film and the class days (0b05a261), with four more family questions. Unit suite on 9f9c5f2c: two tests failed and are mended (the fight's floor read the class days in
+the old place; a camp question stood before the army close behind). Browser proofs there: every one exits 0 but `frames` (it waited for the old opening cards) and `overlap` (the
+Host's banner over the taller lobby panels; the house chooser 3 px over the map's line at 1024x600): both mended and passing. `army`, `battle-coleto` and `lone-parent` failed with
+the PC busy and pass alone. The packaged game was started from its zip before it was published. Same computer only: no Chromebook, projector or classroom network.
+In work: the ending films with the last screen that opens on history, together with "a class cannot be lost", the halved first download and fixes found by playing.
+
 ## Released as v2026.12.31.1 — 2026-12-31
 
 Groups 2 to 5 of the second study (397619cc): "First days" in place of the locked tutorial, battles easier to see, the journey east made clear and Auto off on it, room on a
