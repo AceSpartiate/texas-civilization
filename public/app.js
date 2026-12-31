@@ -1,7 +1,7 @@
 // Renderers consume the server's permitted projection. They never advance simulation state.
 import { DAYLIGHT, SHADOW, clump, dayMinute, drawBirds, drawCloudShadows, drawGroundTone, drawHearths, drawLight, lightClock, springMinute, windowsLit } from '/light.js';
 import { SWARD, drawSward, inFlower, thickness } from '/sward.js';
-import { castShadows, drawSprite, drawClip, clipHere, clipInfo, clipKnown, clipReady, hasSprite, loadArt, onArtReady, pickSprite, sheetsFirstDrawn, spriteFrame, spriteReady, watchMissing } from '/art.js';
+import { castShadows, drawSprite, drawClip, clipHere, clipInfo, clipKnown, clipReady, hasSprite, loadArt, onArtReady, paintOnly, paintsAt, pickSprite, sheetsFirstDrawn, spriteFrame, spriteReady, watchMissing } from '/art.js';
 import { drawArmy } from '/army-view.js';
 import { drawFamous, famousArt } from '/famous-view.js';
 import { ProjectionMotion, GaitClock, clipGait, STRIDE, entityClip, drawnClipName, travelHeading, travelDirection, figureScale, carryingInfantClip, mountedInfantClip, carriedWithRider, mountOf, seatOf, teamDrivenBy, wagonTeams, seatedClip, seatLayout, wagonRigClip, openCoverClip, OPEN_WAGON, rigReach, DrawnHeading, passengersOf, bedLayout, passengerClip, SEAT, walksBeside, drawnAlone, mounted, MOUNTED_HEIGHT, figureOf, alongRoute, drawnHeightsPerSecond, drawnMilesASecond, fadeToward, FADE_STALE_MS, GAIT_CEILING, landRuns, paceMilesASecond, travelMilesATick, travelSight, passBegin, passRide, passStep, sameRoad, PASS_BEFORE_MILES, routeIndexAfter, sameJourney, gaitMilesASecond, trailHolds, walkToward, roundCorners } from '/motion.js';
@@ -359,11 +359,16 @@ let arrivalRedraw = null;
 // A woods tile or a picture of the land names no sheet, and always does.
 const redrawForArrival = sheet => {
   if (!sheet || !mapBase.missing || mapBase.missing.has(sheet)) invalidateMapBase();
+  drawForArrival();
+};
+const drawForArrival = () => {
   if (arrivalRedraw) return;
   // Not while a hand is on the map, whose pans are what fetch the tiles: then the map is drawn with them when the hand stops.
-  arrivalRedraw = setTimeout(() => { arrivalRedraw = null; if (!window.__snapshot) return; if (performance.now() < handOnMapUntil) requestMapDraw(); else drawWorld(window.__snapshot.world); }, ARRIVAL_REDRAW_MS);
+  arrivalRedraw = setTimeout(() => { arrivalRedraw = null; mapBase.fresh.push(...woodsLanded.splice(0)); if (!window.__snapshot) return; if (performance.now() < handOnMapUntil) requestMapDraw(); else drawWorld(window.__snapshot.world); }, ARRIVAL_REDRAW_MS);
 };
-const redrawForWoods = () => redrawForArrival();
+// The woods say where they have changed, and only there is the ground painted again (`groundReuse`); all that land in a fifth of a second at once.
+const woodsLanded = [];
+const redrawForWoods = boxes => { if (!boxes) { redrawForArrival(); return; } if (boxes.length) { woodsLanded.push(...boxes); drawForArrival(); } };
 function ensureChores(snapshot) {
   if (!snapshot.mapId || (choreCache && choreCacheId === snapshot.mapId) || chorePending === snapshot.mapId) return;
   chorePending = snapshot.mapId;
@@ -3617,6 +3622,8 @@ const PLOT_SIDE = Math.sqrt(10 / 640);
 function fieldPatch(ctx, camera, { left, top, right, bottom }, growing, fence, identity = 'field', roads = []) {
   const figure = camera.figure;
   const points = [{ x: left, y: top }, { x: right, y: top }, { x: right, y: bottom }, { x: left, y: bottom }];
+  // Off the screen, or in the part of the ground that is kept, there is nothing to paint: only where it is.
+  if (!paintsAt(ctx, left - figure * 2, top - figure * 3, right + figure * 2, bottom + figure * 2)) return points;
   drawFieldSurface(ctx, { left, top, right, bottom }, { identity, growing, figure, drawSprite, roads: growing ? roadsThrough(roads, { left, top, right, bottom }) : [] });
   // A family starts without a fence, splits rails to raise one round a plot, and until they do the stock are in its crop.
   if (camera.scale > 40 && fence && fence !== 'none') railFence(ctx, points, figure, fence === 'ruined');
@@ -4024,7 +4031,7 @@ function drawHolding(ctx, world, camera) {
  * tile, the map fetched). Twelve frames a second of people walking no longer repaint the country under them.
  */
 // `missing`: the sheets the kept ground was last drawn without (public/art.js `watchMissing`); null when that is not known.
-const mapBase = { canvas: null, key: null, state: null, time: 0, audited: null, missing: null };
+const mapBase = { canvas: null, key: null, state: null, time: 0, audited: null, missing: null, fresh: [] };
 /**
  * What a proof reads of the ground says where it lies on the screen now. The ground may be drawn with a margin round it and slid while
  * the camera moves (public/map-base.js `layGround`), and a proof that tapped a plot by where it was drawn tapped beside it for the
@@ -4496,16 +4503,27 @@ function drawWorldNow(world) {
   const plan = groundPlan(mapBase, drawnFrom, camera, canvas, frameNow);
   // `ground` is the context the ground is drawn into this frame, or null when the kept ground is still right.
   let ground = null, audit = null;
+  // Only what has come into view is painted, beside what the kept ground already shows (`groundReuse`). A drawing that was broken off part
+  // way (`mapBase.parted`) left its canvas clipped: the canvas is made new, and drawn whole.
+  const reuse = plan.draw && !mapBase.parted && !window.__groundWhole ? plan.reuse : null;
   if (plan.draw) {
+    const old = mapBase.canvas, width = canvas.width + plan.margin.x * 2, height = canvas.height + plan.margin.y * 2;
+    if (reuse) { mapBase.canvas = mapBase.spare || document.createElement('canvas'); mapBase.spare = old; }
     mapBase.canvas ??= document.createElement('canvas');
-    const width = canvas.width + plan.margin.x * 2, height = canvas.height + plan.margin.y * 2;
-    if (mapBase.canvas.width !== width || mapBase.canvas.height !== height) { mapBase.canvas.width = width; mapBase.canvas.height = height; }
+    if (mapBase.parted || mapBase.canvas.width !== width || mapBase.canvas.height !== height) { mapBase.canvas.width = width; mapBase.canvas.height = height; }
+    mapBase.parted = false;
     ground = mapBase.canvas.getContext('2d');
+    if (reuse) {
+      if (mapBase.state) applyDrawState(ground, mapBase.state);
+      ground.globalAlpha = 1; ground.globalCompositeOperation = 'copy'; ground.drawImage(old, reuse.x, reuse.y); ground.globalCompositeOperation = 'source-over';
+      window.__groundParts = (window.__groundParts || 0) + 1;
+    }
     const baseKey = [...drawnFrom, plan.margin.x, camera.cx, camera.cy, camera.scale];
     // Presentation evidence, like `__groundDrawn`: what made the ground be drawn again, by the first part of the key that moved.
     const why = mapBase.key ? GROUND_KEY_PARTS[baseKey.findIndex((part, i) => !Object.is(part, mapBase.key[i]))] || 'first' : 'first';
     (window.__groundWhy ||= {})[why] = (window.__groundWhy[why] || 0) + 1;
-    mapBase.key = baseKey; mapBase.from = drawnFrom; mapBase.at = { cx: camera.cx, cy: camera.cy, scale: camera.scale, margin: plan.margin };
+    mapBase.fresh = [];
+    mapBase.key = baseKey; mapBase.from = drawnFrom; mapBase.at = reuse ? reuse.at : { cx: camera.cx, cy: camera.cy, scale: camera.scale, margin: plan.margin };
     mapBase.time = animationTime; mapBase.audited = world; mapBase.startState = readDrawState(ground);
     // Presentation evidence, read by scripts/perf-render-measure.mjs and by nothing in the application: how often the ground is drawn.
     window.__groundDrawn = (window.__groundDrawn || 0) + 1;
@@ -4520,7 +4538,8 @@ function drawWorldNow(world) {
     if (mapBase.startState) applyDrawState(ground, mapBase.startState);
   }
   // The ground's own camera and the size of what it is drawn into: the page's, unless this ground has a margin round it.
-  const over = ground && !audit ? plan.margin : { x: 0, y: 0 }, groundView = over.x ? mapBase.canvas : canvas, groundCamera = over.x ? withMargin(camera, over) : camera;
+  const over = ground && !audit ? plan.margin : { x: 0, y: 0 }, groundView = over.x ? mapBase.canvas : canvas, nudged = audit ? { x: (camera.cx - mapBase.at.cx) * camera.scale, y: (camera.cy - mapBase.at.cy) * camera.scale } : reuse?.nudge;
+  const groundCamera = nudged ? withMargin(camera, over, nudged, mapBase.at) : over.x ? withMargin(camera, over) : camera;
   // The woods are asked for what the view needs whenever the ground is drawn, and whenever their revision moves - a tree
   // felled somewhere - which no longer draws the ground by itself: the tiles that come back do (`redrawForWoods`).
   const woodsRevision = window.__snapshot?.woodsRevision || 0;
@@ -4532,7 +4551,12 @@ function drawWorldNow(world) {
   // span draws straight onto the page's canvas is noted too, and the arrival of one of those draws the ground again as well.
   // ceiling: a few needless ground redraws while the shops', cows' and wood piles' sheets arrive; noting only the ground's own
   // draws would take a second drawing context through every drawing function here.
-  const groundMissing = ground && !audit ? watchMissing() : null;
+  const groundMissing = ground && !audit ? watchMissing(Boolean(reuse)) : null;
+  if (reuse) {
+    mapBase.parted = true;
+    ground.save(); ground.beginPath(); for (const r of reuse.rects) ground.rect(r.x, r.y, r.w, r.h); ground.clip();
+    paintOnly(ground, reuse.rects);
+  }
   if (ground) {
     const frameTime = animationTime;
     if (audit) animationTime = mapBase.time;
@@ -4559,7 +4583,7 @@ function drawWorldNow(world) {
     // ceiling: the trees in the kept ground stand still between redraws of it; a few swaying trees drawn on each frame over
     // the kept ground is the way out, if the stillness is missed.
     animationTime = frameTime;
-    if (!audit) mapBase.clips = new Set(window.__animationClips);
+    if (!audit) mapBase.clips = new Set([...(reuse && mapBase.clips || []), ...window.__animationClips]);
   } else for (const clip of mapBase.clips || []) window.__animationClips.add(clip);
   // What is drawn from here on goes on the page's own canvas; the ground's own draws in the loops below go to `ground`.
   const ctx = main;
@@ -4688,6 +4712,10 @@ function drawWorldNow(world) {
     // neighbour's cabin is scenery, and their people are reached by standing with them.
     const ownLand = site.id === homeId;
     if (site.kind === 'homestead' && !ownLand && camera.scale < HOMESTEAD_LEGIBLE) continue;
+    // Nor is a town, or another family's house, that is miles off the screen laid out there on every frame, building by building
+    // (2026-12-31): Béxar's walls were a tenth of the drawing on a farm at Gonzales. The Host's map keeps every family's land it knows.
+    const outBy = Math.max(-q.x, -q.y, q.x - canvas.width, q.y - canvas.height);
+    if (settlement ? camera.scale >= 200 && outBy > 3 * camera.scale : site.kind === 'homestead' && !ownLand && !host && outBy > Math.max(camera.scale, camera.figure * 20)) continue;
     if (settlement || site.kind === 'homestead' || !site.kind) {
       const size = cabinSize(camera, settlement);
       // What stands round a family's house - its camp, its log pile, its stock - is set out and drawn with the people,
@@ -5134,7 +5162,9 @@ function drawWorldNow(world) {
   if (ground && !audit) glints = floodCurrents.length ? [] : riverGlints(weatherCourses(world, groundCamera, groundView), groundView).filter(mark => !waterTest(openWaters(levelsOf(world), groundCamera, groundView))(mark.x, mark.y));
   // The ground goes down whole, and the drawing state it ended in is carried over, as when it was drawn on this canvas.
   if (ground && !audit) mapBase.state = readDrawState(ground);
-  if (groundMissing) mapBase.missing = groundMissing();
+  if (reuse) { paintOnly(null); ground.restore(); mapBase.parted = false; }
+  // The part that was kept still lacks what it was drawn without.
+  if (groundMissing) { const lacked = reuse ? mapBase.missing : null; mapBase.missing = groundMissing(); if (reuse) mapBase.missing = lacked && mapBase.missing ? new Set([...lacked, ...mapBase.missing]) : null; }
   if (audit) auditGround(audit, mapBase.canvas, world);
   main.setTransform(1, 0, 0, 1, 0, 0); main.globalAlpha = 1; main.globalCompositeOperation = 'source-over';
   // Where the kept ground lies under this frame's camera: at the corner, or slid (and by a little, stretched) while the camera moves.

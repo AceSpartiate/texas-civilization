@@ -60,13 +60,14 @@ function notifyReady(sheet) {
  * answer is null: anything that arrives may be wanted.
  */
 let missing = null, manifestsRead = false, groundNoting = null;
-export function watchMissing() {
+/** `added`: the drawing is painted beside a kept one (`paintOnly`), whose sheets are still in use. */
+export function watchMissing(added = false) {
   const noted = manifestsRead ? new Set() : null;
   const used = groundNoting = new Set();
   missing = noted;
   return () => {
     if (missing === noted) missing = null;
-    if (groundNoting === used) { groundNoting = null; groundSheets = used; }
+    if (groundNoting === used) { groundNoting = null; groundSheets = added && groundSheets ? new Set([...groundSheets, ...used]) : used; }
     return noted;
   };
 }
@@ -449,6 +450,24 @@ function plainlyOff(ctx, x, y, height) {
   return Boolean(canvas) && (x < -reach || y < -reach || x > canvas.width + reach || y > canvas.height + reach) && offCanvas(ctx, x, y, height);
 }
 /**
+ * The parts of a canvas being painted, when the rest of it is kept (2026-12-31; public/map-base.js `groundReuse`): a picture that reaches into
+ * none of them is not drawn. The canvas is clipped to them as well, so this saves only the work. Null: all of it.
+ */
+let parts = null;
+export function paintOnly(ctx, rects) { parts = ctx ? { ctx, rects } : null; }
+/** Whether anything drawn in this box of an unturned canvas would be seen: on the canvas, and in a part of it being painted. */
+export function paintsAt(ctx, left, top, right, bottom) {
+  const on = r => right > r.x && bottom > r.y && left < r.x + r.w && top < r.y + r.h;
+  return parts?.ctx === ctx ? parts.rects.some(on) : on({ x: 0, y: 0, w: ctx.canvas.width, h: ctx.canvas.height });
+}
+function outsideParts(ctx, frame, x, y, height, widthScale = 1) {
+  if (!parts || parts.ctx !== ctx) return false;
+  const m = ctx.getTransform(), px = m.a * x + m.c * y + m.e, py = m.b * x + m.d * y + m.f;
+  // Its larger side and half as much again, every way: wherever it is anchored, with its shadow and the wind's bend.
+  const reach = drawnPixels(ctx, Math.max(height, frame.w * height / (frame.logicalHeight || frame.h) * widthScale)) * 1.6 + 8;
+  return !parts.rects.some(r => px > r.x - reach && px < r.x + r.w + reach && py > r.y - reach && py < r.y + r.h + reach);
+}
+/**
  * The shadow everything standing throws on the ground (public/light.js `SHADOW`; owner, 2026-12-29). `castShadows` turns it on for the
  * draws that follow, off with null, and returns what it was: `{ reach, flat, alpha, foot, least, seen, flame }`. `foot` is the screen y of
  * the thing being drawn: only a picture that stands there or a little below it (a figure's feet are under its point) throws one - not
@@ -516,7 +535,7 @@ export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, a
   let frame = art.frames[name];
   // Somebody with an outfit wears it in every pose it is painted in, and their old clothes until its sheet is here (`dressedFrame`).
   if (frame?.rig && appearance?.outfit) { const dress = dressedFrame(frame, appearance.outfit); if (dress) { name = dress.name; frame = dress.frame; } }
-  if (frame && art.images[frame.sheet] && height > 0 && plainlyOff(ctx, x, y, height)) return frame.w * height / (frame.logicalHeight || frame.h) * widthScale;
+  if (frame && art.images[frame.sheet] && height > 0 && (plainlyOff(ctx, x, y, height) || outsideParts(ctx, frame, x, y, height, widthScale))) return frame.w * height / (frame.logicalHeight || frame.h) * widthScale;
   const image = frame && sheetFor(frame.sheet);
   const large = frame && drawnPixels(ctx, height) * 2 > (frame.logicalHeight || frame.h);
   if (!image || !(height > 0)) {
@@ -730,7 +749,7 @@ export function drawClip(ctx, name, x, y, height, {
   if (!sample) return 0;
   // Off the screen, the clip is not moved, turned and drawn there: its width, as if it were (`plainlyOff`).
   const still = art.frames[sample.sprite];
-  if (still && art.images[still.sheet] && plainlyOff(ctx, x, y, height)) return still.w * height / (still.logicalHeight || still.h);
+  if (still && art.images[still.sheet] && (plainlyOff(ctx, x, y, height) || outsideParts(ctx, still, x, y, height * 1.5))) return still.w * height / (still.logicalHeight || still.h);
   const motion = sample.motion, shone = sun;
   // Its shadow from here, before the clip is moved and turned: thrown inside a flipped clip it would fall toward the sun.
   if (sun) {

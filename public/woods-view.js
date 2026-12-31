@@ -83,14 +83,14 @@ function fetchTiles(level, size, box, onLoad) {
         if (asked !== classId) return;
         // A tile asked for again because a tree was felled somewhere in the class mostly comes back as it was: only a tile that
         // is new or different draws the ground again (2026-09-18, docs/PERFORMANCE_RENDER.md "Redrawn only when it changed").
-        let changed = false;
-        group.forEach(({ key }, index) => {
+        const changed = [];
+        group.forEach(({ key, tx, ty }, index) => {
           const fresh = result?.tiles?.[index] || { empty: true }, kept = tiles.get(key);
-          if (!kept || JSON.stringify(kept) !== JSON.stringify(fresh)) changed = true;
+          if (!kept || JSON.stringify(kept) !== JSON.stringify(fresh)) changed.push(roundTile(tx, ty, size));
           pending.delete(key); stale.delete(key); tiles.set(key, fresh);
         });
         arrivals[level] = (arrivals[level] || 0) + group.length;
-        if (changed) onLoad();
+        if (changed.length) onLoad(changed);
       })
       .catch(() => { inFlight--; if (asked === classId) for (const { key } of group) pending.delete(key); });
   }
@@ -104,7 +104,13 @@ function viewOf(camera, canvas, margin = 0) {
   return { minX: a.x - pad, minY: a.y - pad, maxX: b.x + pad, maxY: b.y + pad, wide: Math.max(wide, tall), area: wide * tall };
 }
 
-/** Ask for whatever tiles the view needs now. `catalogue` is `/api/chores`' `woods`; `onLoad` redraws. */
+/** How far round a tile what it holds can change the woods, in miles: the young growth reaching out of it, and a cell of smoothing. */
+const ROUND_MILES = .13;
+const roundTile = (tx, ty, size) => ({ minX: tx * size - ROUND_MILES, minY: ty * size - ROUND_MILES, maxX: (tx + 1) * size + ROUND_MILES, maxY: (ty + 1) * size + ROUND_MILES });
+/**
+ * Ask for whatever tiles the view needs now. `catalogue` is `/api/chores`' `woods`; `onLoad(boxes)` redraws, told where the woods are now
+ * other than they were, in miles, so that the rest of the ground can be kept (public/map-base.js `groundReuse`).
+ */
 export function ensureWoods(world, camera, canvas, mapId, catalogue, onLoad, woodsRevision = 0) {
   if (!woodsShown(world) || !catalogue || !mapId) return;
   coverLanded = onLoad;
@@ -247,20 +253,24 @@ function coverRaster(level, size, box, acrossOf, colourOf, name = level, crisp =
     if (kept?.making === key) return kept.cover;
     const columns = (tx1 - tx0 + 1) * across, rows = (ty1 - ty0 + 1) * across;
     const upscale = columns * rows * 16 <= 1e6 ? 4 : 2;
-    const colours = new Float32Array(columns * rows * 4);
+    const colours = new Float32Array(columns * rows * 4), made = new Map();
+    for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) made.set(`${tx}:${ty}`, { tx, ty, tile: tiles.get(`${level}:${tx}:${ty}`) });
     for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
       const tile = tiles.get(`${level}:${tx0 + Math.floor(column / across)}:${ty0 + Math.floor(row / across)}`);
       const colour = tile?.cells && acrossOf(tile) === across ? colourOf(tile, across, column % across, row % across) : null;
       if (colour) colours.set(colour, (row * columns + column) * 4);
     }
-    rasters.set(name, { key: kept?.key, cover: kept?.cover || null, making: key });
+    rasters.set(name, { key: kept?.key, cover: kept?.cover || null, made: kept?.made, making: key });
     const asked = classId;
     smoothOffThread({ kind: 'cover', columns, rows, colours, upscale, bend }, [colours.buffer]).then(async ({ picture }) => {
       const bitmap = await toBitmap(picture);
       if (asked !== classId || rasters.get(name)?.making !== key) { bitmap?.close?.(); return; }
-      rasters.get(name)?.cover?.canvas?.close?.();
-      rasters.set(name, { key, cover: { canvas: bitmap, tx: tx0, ty: ty0, across: across * upscale } });
-      coverLanded?.();
+      const last = rasters.get(name);
+      last?.cover?.canvas?.close?.();
+      rasters.set(name, { key, made, cover: { canvas: bitmap, tx: tx0, ty: ty0, across: across * upscale } });
+      // Where it shows other than the picture before it did; drawn at another fineness, everywhere.
+      const alike = last?.made && last.cover?.across === across * upscale;
+      coverLanded?.(alike ? [...made].filter(([at, one]) => !last.made.has(at) || last.made.get(at).tile !== one.tile).map(([, one]) => roundTile(one.tx, one.ty, size)) : undefined);
     });
     return kept?.cover || null;
   }

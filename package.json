@@ -192,6 +192,7 @@
     "test:half-sheets-injections": "node scripts/half-sheets-injections.mjs",
     "test:safe-class": "node scripts/safe-class-browser-proof.mjs",
     "test:safe-class-injections": "node scripts/safe-class-injections.mjs",
+    "test:ground-parts-injections": "node scripts/ground-parts-injections.mjs",
     "test:ending-film-injections": "node scripts/ending-film-injections.mjs",
     "test:teaching-injections": "node scripts/teaching-injections.mjs",
     "test:real-time-limits-injections": "node scripts/real-time-limits-injections.mjs",

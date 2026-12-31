@@ -559,3 +559,22 @@ the middle draw from 172 ms to 32 ms; the Host's page draws 13.5 a second at 27 
 
 Proof: tests/map-base.test.mjs (three tests, each seen failing with its rule taken out). Compared pixel by pixel at four zooms, a slid ground and one
 drawn in place differ in one to two pixels in a hundred: the edges of roads by part of a pixel, and the lean of single trees in the wind.
+
+## Only what has come into view (2026-12-31)
+
+Letting go of a dragged map drew the whole country again, and each lot of woods that came after it drew it again: the longest freezes left, about
+half a second each on a computer slowed six times. A camera that has moved and not zoomed still has most of its new ground in the old one, so:
+
+- `groundReuse` (public/map-base.js) copies the part it has, on whole pixels, and the ground is clipped to the rest. The camera the ground is drawn for is
+  nudged by less than half a pixel so that old and new always meet; it never adds up, because each is reckoned from the ground before it.
+- The woods say **where** they changed (`ensureWoods`' `onLoad(boxes)`), and only there is the ground painted again.
+- Pictures that reach into no part being painted are not drawn (`paintOnly`, public/art.js). The roads, the water and the grass are drawn whole, clipped.
+- A drawing broken off part way leaves its canvas marked (`mapBase.parted`), and the next is drawn whole.
+- `window.__groundParts` counts these; `window.__groundWhole = true` turns them off, to compare.
+
+With it, three things that every frame did for nothing: every town laid out building by building while it was miles off the screen, neighbours' houses likewise,
+and every river in Texas measured point by point for its sound.
+
+**Measured** here at six times slowed, six drags on a wooded farm: 1,784 to 2,025 ms of ground drawing before (best of three quiet runs), 1,285 to 1,300 after. In Gonzales little changed
+(1,337 to 1,226): a town's ground is mostly its streets. The other work of a frame in Gonzales fell by about a fifth. The pieced ground was compared with one drawn whole at twenty-five
+views (`__groundAudit`): it differs by no more than two whole drawings do. Same computer only; no Chromebook has been timed.

@@ -52,14 +52,47 @@ export function groundPlan(kept, from, camera, view, now) {
   kept.seen = { cx: camera.cx, cy: camera.cy, scale: camera.scale, run, movedAt };
   const none = { x: 0, y: 0 }, margin = run >= (camera.film || camera.following ? 1 : 2) ? { x: Math.round(view.width * MARGIN), y: Math.round(view.height * MARGIN) } : none;
   if (!kept.at || !sameLayerKey(kept.from, from)) return { draw: true, margin };
-  const lay = layGround(kept.at, camera, view), exact = !kept.at.margin.x && kept.at.cx === camera.cx && kept.at.cy === camera.cy && kept.at.scale === camera.scale;
-  if (exact) return { draw: false, margin: none, lay };
+  // Within half a pixel is where it stands: a ground painted beside a kept one is drawn for a camera nudged to whole pixels (`groundReuse`).
+  const lay = layGround(kept.at, camera, view), exact = !kept.at.margin.x && kept.at.scale === camera.scale && lay.x === 0 && lay.y === 0;
+  // Nowhere on it has changed (`groundReuse`'s `fresh`); a change off the edge of it is no change.
+  const changed = kept.fresh?.length > 0;
+  if (exact && !changed) return { draw: false, margin: none, lay };
   // Moving, or only just come to rest: the one kept, while it reaches. A ground with no margin reaches nowhere.
-  if (kept.at.margin.x && now - movedAt < settleMs(lay) && covers(lay, kept.at, view, camera.film ? FILM_STRETCH : STRETCH)) return { draw: false, margin: kept.at.margin, lay };
-  return { draw: true, margin };
+  if (!changed && kept.at.margin.x && now - movedAt < settleMs(lay) && covers(lay, kept.at, view, camera.film ? FILM_STRETCH : STRETCH)) return { draw: false, margin: kept.at.margin, lay };
+  return { draw: true, margin, reuse: groundReuse(kept, camera, view, margin) };
+}
+/**
+ * **Only what has come into view** (2026-12-31, docs/PERFORMANCE_RENDER.md "Only what has come into view"). A camera that has moved and not
+ * zoomed still has most of its new ground in the old one: letting go of a dragged map drew the whole country again, a freeze of half a second
+ * on a slowed computer. Where at least `REUSE_LEAST` of the new ground is in the kept one, that part is copied and the rest is painted beside
+ * it. The copy goes down on whole pixels, so the new ground is drawn for a camera nudged by less than half a pixel (`at`), which keeps old
+ * and new meeting exactly however many times it is done. Returns `{ x, y, at, nudge, rects }`: where the old ground goes in the new one, the
+ * camera it is drawn for, how far that is from the one asked for, and the rectangles still to paint; null to draw the whole of it.
+ *
+ * `kept.fresh` is where the woods have changed on the land since the kept ground was drawn, as boxes in miles (public/woods-view.js): the tiles
+ * that come after a map is dragged used to draw the whole country again as well, two and three times for one drag.
+ */
+export const REUSE_LEAST = 0.35;
+export function groundReuse(kept, camera, view, margin) {
+  if (!kept.at || kept.at.scale !== camera.scale) return null;
+  const old = kept.at, lay = layGround(old, camera, view), x = lay.x + margin.x, y = lay.y + margin.y;
+  const w = view.width + margin.x * 2, h = view.height + margin.y * 2;
+  const left = Math.max(0, x), top = Math.max(0, y), right = Math.min(w, x + view.width + old.margin.x * 2), bottom = Math.min(h, y + view.height + old.margin.y * 2);
+  if (right <= left || bottom <= top || (right - left) * (bottom - top) < w * h * REUSE_LEAST) return null;
+  const at = { cx: old.cx - (x + old.margin.x - margin.x) / camera.scale, cy: old.cy - (y + old.margin.y - margin.y) / camera.scale, scale: camera.scale, margin };
+  const rects = [{ x: 0, y: 0, w, h: top }, { x: 0, y: bottom, w, h: h - bottom }, { x: 0, y: top, w: left, h: bottom - top }, { x: right, y: top, w: w - right, h: bottom - top }].filter(r => r.w > 0 && r.h > 0);
+  // What stands at the foot of a changed place reaches up out of it, and its shadow to the side.
+  const pad = (camera.figure || 0) * 5 + 4, across = mile => view.width / 2 + margin.x + (mile - at.cx) * at.scale, down = mile => view.height / 2 + margin.y + (mile - at.cy) * at.scale;
+  for (const box of kept.fresh || []) {
+    const x0 = Math.max(0, Math.floor(across(box.minX) - pad)), y0 = Math.max(0, Math.floor(down(box.minY) - pad)), x1 = Math.min(w, Math.ceil(across(box.maxX) + pad)), y1 = Math.min(h, Math.ceil(down(box.maxY) + pad));
+    if (x1 > x0 && y1 > y0 && !rects.some(r => x0 >= r.x && y0 >= r.y && x1 <= r.x + r.w && y1 <= r.y + r.h)) rects.push({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+  }
+  if (rects.reduce((sum, r) => sum + r.w * r.h, 0) > w * h * (1 - REUSE_LEAST)) return null;
+  return { x, y, at, nudge: { x: (camera.cx - at.cx) * camera.scale, y: (camera.cy - at.cy) * camera.scale }, rects };
 }
 /** The camera of a ground with a margin: the same country at the same size, its corner that much further out. */
-export function withMargin(camera, margin) {
+export function withMargin(camera, margin, nudge = null, at = camera) {
+  if (nudge) return withMargin({ ...camera, cx: at.cx, cy: at.cy, toScreen: p => { const q = camera.toScreen(p); return { x: q.x + nudge.x, y: q.y + nudge.y }; }, toWorld: s => camera.toWorld({ x: s.x - nudge.x, y: s.y - nudge.y }) }, margin);
   return { ...camera, margin, toScreen: p => { const at = camera.toScreen(p); return { x: at.x + margin.x, y: at.y + margin.y }; }, toWorld: s => camera.toWorld({ x: s.x - margin.x, y: s.y - margin.y }) };
 }
 

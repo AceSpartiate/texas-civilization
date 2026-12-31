@@ -159,3 +159,22 @@ test('every sound and bed builds from its recipe, starts its sources and says ho
     bed.set(0.5); assert.equal(bed.level, 0.5); bed.stop();
   }
 });
+
+test('a river is as loud as its nearest reach, however far the rest of it runs, and one out of earshot is silent', () => {
+  const at = (cx, cy, scale) => ({ cx, cy, scale, figure: 24, toScreen: p => ({ x: screen.width / 2 + (p.x - cx) * scale, y: screen.height / 2 + (p.y - cy) * scale }) });
+  const line = { kind: 'river', points: Array.from({ length: 60 }, (_, i) => ({ x: i * 2, y: 10 + 6 * Math.sin(i / 4) })) }, map = { terrain: [line] };
+  const reach = Math.hypot(screen.width / 2, screen.height / 2) * 0.6;
+  let heard = 0;
+  for (let i = 0; i < 200; i++) {
+    const camera = at((i * 37 % 1200) / 10, (i * 53 % 260) / 10, 60 + i * 5);
+    let best = Infinity;
+    for (let k = 1; k < line.points.length; k++) for (let t = 0; t <= 200; t++) { // walked along, not the rule under test
+      const a = camera.toScreen(line.points[k - 1]), b = camera.toScreen(line.points[k]);
+      best = Math.min(best, Math.hypot(a.x + (b.x - a.x) * t / 200 - screen.width / 2, a.y + (b.y - a.y) * t / 200 - screen.height / 2));
+    }
+    const want = Math.max(0, 1 - best / reach), got = riverLevel({ map }, camera, screen);
+    if (want > 0) heard++;
+    assert.ok(Math.abs(got - want) < 0.02, `at view ${i} the river is ${got.toFixed(3)} loud, not ${want.toFixed(3)}`);
+  }
+  assert.ok(heard > 10, `only ${heard} of the views were in earshot of it`);
+});

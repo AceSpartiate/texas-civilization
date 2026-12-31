@@ -216,6 +216,17 @@ export function homeOf(world) {
   const id = world?.household?.homeSiteId;
   return id ? pointOf(sitesOf(world).find(site => site.id === id)) : null;
 }
+const lineBoxes = new WeakMap();
+/** A line's box in miles, worked out once: every river in Texas, point by point, was a twentieth of a student's drawing (2026-12-31). */
+function boxOfLine(line) {
+  let box = lineBoxes.get(line);
+  if (!box) {
+    box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+    for (const p of line.points) { const [x, y] = Array.isArray(p) ? p : [p.x, p.y]; box.minX = Math.min(box.minX, x); box.maxX = Math.max(box.maxX, x); box.minY = Math.min(box.minY, y); box.maxY = Math.max(box.maxY, y); }
+    lineBoxes.set(line, box);
+  }
+  return box;
+}
 /**
  * How loud the water is: the nearest river or creek line, or a ford, ferry or bridge, to the middle of the screen.
  * ceiling: the map's own water lines and crossings only - on the fine land the rivers the page draws come from the land's
@@ -227,6 +238,9 @@ export function riverLevel(world, camera, size) {
   let best = Infinity;
   for (const line of world?.map?.terrain || []) {
     if (!['river', 'creek'].includes(line.kind) || !Array.isArray(line.points)) continue;
+    // Out of hearing altogether, by its box: a line further off than `reach` is silence.
+    const box = boxOfLine(line), a = camera.toScreen({ x: box.minX, y: box.minY }), b = camera.toScreen({ x: box.maxX, y: box.maxY });
+    if (Math.hypot(Math.max(0, Math.min(a.x, b.x) - cx, cx - Math.max(a.x, b.x)), Math.max(0, Math.min(a.y, b.y) - cy, cy - Math.max(a.y, b.y))) > reach) continue;
     const pts = line.points.map(p => camera.toScreen(Array.isArray(p) ? { x: p[0], y: p[1] } : p));
     for (let i = 1; i < pts.length; i++) best = Math.min(best, segmentDistance({ x: cx, y: cy }, pts[i - 1], pts[i]) * (line.kind === 'creek' ? 1.6 : 1));
   }

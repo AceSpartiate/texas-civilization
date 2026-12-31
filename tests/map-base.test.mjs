@@ -7,7 +7,7 @@
 // how a class of ground looks - is here, pure, and held.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MARGIN, REST_MS, SETTLE_MS, groundPlan, layGround, withMargin, CANVAS_PIXEL_BUDGET, canvasRatio, groundInputs, distanceToSegments, ramp, sameLayerKey, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, creekOpacity } from '../public/map-base.js';
+import { MARGIN, REST_MS, SETTLE_MS, groundPlan, groundReuse, layGround, withMargin, CANVAS_PIXEL_BUDGET, canvasRatio, groundInputs, distanceToSegments, ramp, sameLayerKey, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, creekOpacity } from '../public/map-base.js';
 import { curveThrough, visibleSegments } from '../public/curve.js';
 import { WOODS_BANDS, woodsLayers } from '../public/woods-view.js';
 import { DEFAULT_GROUND, GROUND_CLASSES, groundClassAt, markFor } from '../public/ground-classes.js';
@@ -455,4 +455,52 @@ test('a still view has the ground drawn for exactly where it stands, and what ch
   assert.equal(play([still, cameraAt(5, 5, 900), cameraAt(5, 5, 900)]).kept.at.margin.x, 0);
   // A plot cleared while the camera moves is drawn, however far the kept ground would have reached.
   assert.equal(groundPlan(moving.kept, ['another land'], cameraAt(1.06, 1, 900), VIEW, 480).draw, true, 'the land changed and the ground was not drawn');
+});
+
+/** Play a ground pieced as public/app.js pieces it: a small world painted a cell at a time, `ink` being what stands at each place in miles. */
+function pieced(cameras, { fresh = [] } = {}) {
+  const view = { width: 60, height: 40 }, kept = {}, shows = [];
+  const cam = (cx, cy, scale) => ({ cx, cy, scale, toScreen: p => ({ x: view.width / 2 + (p.x - cx) * scale, y: view.height / 2 + (p.y - cy) * scale }), toWorld: s => ({ x: cx + (s.x - view.width / 2) / scale, y: cy + (s.y - view.height / 2) / scale }) });
+  let version = 0; const ink = (at, box) => ({ x: at.x, y: at.y, v: box && at.x >= box.minX && at.x < box.maxX && at.y >= box.minY && at.y < box.maxY ? version : 0 });
+  const same = (a, b) => a && a.v === b.v && Math.abs(a.x - b.x) < .001 && Math.abs(a.y - b.y) < .001; // a hundredth of a pixel
+  let painted = 0, whole = 0;
+  cameras.forEach(([cx, cy, scale, lands], i) => {
+    const camera = cam(cx, cy, scale); if (lands) { version++; kept.fresh = [lands]; }
+    const box = fresh[0] || lands || shows.box; if (lands) shows.box = lands;
+    const plan = groundPlan(kept, ['land'], camera, view, i * 5000); // a drag and a rest: each a still view of its own
+    if (plan.draw) {
+      const w = view.width + plan.margin.x * 2, h = view.height + plan.margin.y * 2, next = new Map(), reuse = plan.reuse;
+      const drawn = reuse ? withMargin(camera, plan.margin, reuse.nudge, reuse.at) : withMargin(camera, plan.margin);
+      if (reuse) for (const [key, one] of kept.cells) { const [x, y] = key.split(',').map(Number); if (x + reuse.x >= 0 && y + reuse.y >= 0 && x + reuse.x < w && y + reuse.y < h) next.set(`${x + reuse.x},${y + reuse.y}`, one); }
+      for (const r of reuse?.rects || [{ x: 0, y: 0, w, h }]) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) { next.set(`${x},${y}`, ink(drawn.toWorld({ x, y }), box)); painted++; }
+      if (!reuse) whole++;
+      kept.cells = next; kept.from = ['land']; kept.fresh = []; kept.at = reuse ? reuse.at : { cx, cy, scale, margin: plan.margin };
+      const wrong = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!same(next.get(`${x},${y}`), ink(drawn.toWorld({ x, y }), box))) wrong.push(`${x},${y}`);
+      shows.push({ wrong, at: kept.at, camera });
+    }
+  });
+  return { shows, painted, whole, area: view.width * view.height };
+}
+
+test('a map dragged is painted only where it has come into view, and every part of it is right', () => {
+  // Ten pixels to a tenth of a mile, so that a cell of the little world is a pixel; dragged by whole pixels and by parts of one.
+  const drags = [[0, 0, 10], [1.2, .7, 10], [2.9, -.4, 10], [.5, -1.13, 10], [-.27, .31, 10], [-.24, .33, 10]], { shows, painted, whole, area } = pieced(drags);
+  assert.equal(whole, 1, `the whole of it was painted ${whole} times`);
+  for (const [i, one] of shows.entries()) {
+    assert.deepEqual(one.wrong.slice(0, 5), [], `drag ${i} left ${one.wrong.length} places wrong`);
+    assert.ok(Math.abs(one.at.cx - one.camera.cx) * 10 <= .5 + 1e-9 && Math.abs(one.at.cy - one.camera.cy) * 10 <= .5 + 1e-9, `after drag ${i} the ground is more than half a pixel from where it stands`);
+  }
+  assert.ok(painted < area * 4.2, `${(painted / area).toFixed(1)} screens were painted for ${drags.length} views`);
+  // A jump to a place, or in by a step, has nothing to keep; nor has one that shows a third of what it did.
+  assert.equal(pieced([[0, 0, 10], [50, 50, 10]]).whole, 2); assert.equal(pieced([[0, 0, 10], [0, 0, 11]]).whole, 2); assert.equal(pieced([[0, 0, 10], [4.4, 0, 10]]).whole, 2);
+});
+
+test('woods that arrive are painted where they stand, and the rest of the ground is kept', () => {
+  const tile = { minX: .5, minY: .2, maxX: 1.5, maxY: 1.2 }, { shows, painted, whole, area } = pieced([[0, 0, 10], [0, 0, 10, tile], [.3, .1, 10]]);
+  assert.equal(whole, 1); assert.equal(shows.length, 3, 'a tile that landed was not painted');
+  for (const [i, one] of shows.entries()) assert.deepEqual(one.wrong.slice(0, 5), [], `view ${i} has ${one.wrong.length} places wrong`);
+  assert.ok(painted < area * 1.4, `${(painted / area).toFixed(2)} screens were painted for one tile`);
+  // The same view with nothing landed is not painted at all, and a country of tiles is painted whole.
+  assert.equal(pieced([[0, 0, 10], [0, 0, 10]]).shows.length, 1);
+  assert.equal(pieced([[0, 0, 10], [0, 0, 10, { minX: -9, minY: -9, maxX: 9, maxY: 9 }]]).whole, 2);
 });

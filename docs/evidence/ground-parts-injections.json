@@ -1,0 +1,82 @@
+{
+  "record": "ground-parts-injections",
+  "date": "2026-12-31",
+  "caught": 8,
+  "of": 8,
+  "injections": [
+    {
+      "name": "the whole country is painted again at every drag",
+      "file": "public/map-base.js",
+      "expected": "a map dragged is painted only",
+      "caught": true,
+      "failed": [
+        "a map dragged is painted only where it has come into view, and every part of it is right",
+        "woods that arrive are painted where they stand, and the rest of the ground is kept"
+      ]
+    },
+    {
+      "name": "the kept part goes down a pixel out",
+      "file": "public/map-base.js",
+      "expected": "a map dragged is painted only",
+      "caught": true,
+      "failed": [
+        "a map dragged is painted only where it has come into view, and every part of it is right"
+      ]
+    },
+    {
+      "name": "the new part is drawn for the camera asked for, not the one the kept part stands at",
+      "file": "public/map-base.js",
+      "expected": "a map dragged is painted only",
+      "caught": true,
+      "failed": [
+        "a map dragged is painted only where it has come into view, and every part of it is right"
+      ]
+    },
+    {
+      "name": "the strip down one side is left bare",
+      "file": "public/map-base.js",
+      "expected": "a map dragged is painted only",
+      "caught": true,
+      "failed": [
+        "a map dragged is painted only where it has come into view, and every part of it is right",
+        "woods that arrive are painted where they stand, and the rest of the ground is kept"
+      ]
+    },
+    {
+      "name": "half a pixel after half a pixel is let add up",
+      "file": "public/map-base.js",
+      "expected": "a map dragged is painted only",
+      "caught": true,
+      "failed": [
+        "a map dragged is painted only where it has come into view, and every part of it is right"
+      ]
+    },
+    {
+      "name": "woods that land are not painted",
+      "file": "public/map-base.js",
+      "expected": "woods that arrive are painted",
+      "caught": true,
+      "failed": [
+        "woods that arrive are painted where they stand, and the rest of the ground is kept"
+      ]
+    },
+    {
+      "name": "woods that land are painted beside where they stand",
+      "file": "public/map-base.js",
+      "expected": "woods that arrive are painted",
+      "caught": true,
+      "failed": [
+        "woods that arrive are painted where they stand, and the rest of the ground is kept"
+      ]
+    },
+    {
+      "name": "a river is silent though a reach of it is near",
+      "file": "public/audio-cues.js",
+      "expected": "a river is as loud",
+      "caught": true,
+      "failed": [
+        "a river is as loud as its nearest reach, however far the rest of it runs, and one out of earshot is silent"
+      ]
+    }
+  ]
+}
