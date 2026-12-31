@@ -161,7 +161,9 @@ try {
     assert.equal(seen.open, true, `${one.kind}: the card came up folded`);
     assert.equal(seen.accent, one.kind, `${one.kind}: the card is in the ${seen.accent} accent`);
     assert.equal(seen.glow, one.kind === 'account' ? 'none' : 'card-glow', `${one.kind}: the card's glow is ${seen.glow}`);
-    assert.equal(seen.eyebrow, one.eyebrow ?? EYEBROWS[one.kind], `${one.kind}: the card's eyebrow says "${seen.eyebrow}"`);
+    // The kind is said once: over the title, or by the title itself (`cardShown`, 2026-12-31).
+    const eyebrow = one.eyebrow ?? EYEBROWS[one.kind];
+    assert.equal(seen.eyebrow, seen.title.toLowerCase().includes(eyebrow.toLowerCase()) ? '' : eyebrow, `${one.kind}: the card's eyebrow says "${seen.eyebrow}" over "${seen.title}"`);
     if (one.title) assert.equal(seen.title, one.title, `${one.name}: the card is headed "${seen.title}"`);
     if (one.button) assert.equal(seen.button, one.button, `${one.name}: the card's button says "${seen.button}"`);
     assert.ok(seen.icon.endsWith(':1'), `${one.kind}: no icon drawn`);
