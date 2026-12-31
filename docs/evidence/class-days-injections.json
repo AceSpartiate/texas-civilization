@@ -1,0 +1,118 @@
+{
+  "record": "class-days-injections",
+  "date": "2026-12-31",
+  "files": [
+    "tests/class-days.test.mjs",
+    "tests/pace.test.mjs",
+    "tests/reconnect.test.mjs"
+  ],
+  "caught": 11,
+  "of": 11,
+  "injections": [
+    {
+      "name": "the time is worked out from the tick alone",
+      "file": "server/class-days.mjs",
+      "expected": "a whole game is about eight",
+      "caught": true,
+      "failed": [
+        "a whole game is about eight class days at Study and is read off what was measured, a fight and a question at their own length",
+        "where the class is: halfway through the autumn leaves half the first period and both others, and the days are asked again from there"
+      ]
+    },
+    {
+      "name": "the first day's joining is forgotten",
+      "file": "server/class-days.mjs",
+      "expected": "a whole game is about eight",
+      "caught": true,
+      "failed": [
+        "a whole game is about eight class days at Study and is read off what was measured, a fight and a question at their own length",
+        "the teacher says how many class days there are, and the pace is the one that comes to it",
+        "the teacher's guide ships, and its class days are the Host page's (design audit S3)"
+      ]
+    },
+    {
+      "name": "the days asked for are met one short",
+      "file": "server/class-days.mjs",
+      "expected": "the teacher says how many",
+      "caught": true,
+      "failed": [
+        "the teacher says how many class days there are, and the pace is the one that comes to it",
+        "the teacher's guide ships, and its class days are the Host page's (design audit S3)",
+        "the class days a teacher has set the pace, are kept with the class, and are refused when they cannot be met or a student asks"
+      ]
+    },
+    {
+      "name": "any number of days is taken",
+      "file": "server/class-days.mjs",
+      "expected": "the teacher says how many",
+      "caught": true,
+      "failed": [
+        "the teacher says how many class days there are, and the pace is the one that comes to it",
+        "the class days a teacher has set the pace, are kept with the class, and are refused when they cannot be met or a student asks"
+      ]
+    },
+    {
+      "name": "nobody is told the speed is too fast to read",
+      "file": "server/class-days.mjs",
+      "expected": "the teacher says how many",
+      "caught": true,
+      "failed": [
+        "the teacher says how many class days there are, and the pace is the one that comes to it"
+      ]
+    },
+    {
+      "name": "what is already played is counted again",
+      "file": "server/class-days.mjs",
+      "expected": "where the class is",
+      "caught": true,
+      "failed": [
+        "where the class is: halfway through the autumn leaves half the first period and both others, and the days are asked again from there"
+      ]
+    },
+    {
+      "name": "the guide's table is out of date",
+      "file": "TEACHER.md",
+      "expected": "the teacher's guide ships",
+      "caught": true,
+      "failed": [
+        "the teacher's guide ships, and its class days are the Host page's (design audit S3)"
+      ]
+    },
+    {
+      "name": "the pace is not kept with the class",
+      "file": "server/app.mjs",
+      "expected": "the class days a teacher has set",
+      "caught": true,
+      "failed": [
+        "the class days a teacher has set the pace, are kept with the class, and are refused when they cannot be met or a student asks"
+      ]
+    },
+    {
+      "name": "the days change nothing",
+      "file": "server/app.mjs",
+      "expected": "the class days a teacher has set",
+      "caught": true,
+      "failed": [
+        "the class days a teacher has set the pace, are kept with the class, and are refused when they cannot be met or a student asks"
+      ]
+    },
+    {
+      "name": "a class kept at its days opens at Study",
+      "file": "server/app.mjs",
+      "expected": "the class days a teacher has set",
+      "caught": true,
+      "failed": [
+        "the class days a teacher has set the pace, are kept with the class, and are refused when they cannot be met or a student asks"
+      ]
+    },
+    {
+      "name": "the page asks nothing",
+      "file": "public/class-panel.js",
+      "expected": "the Host is asked how many",
+      "caught": true,
+      "failed": [
+        "the Host is asked how many class days there are, told where the class is, and who a late student could be given"
+      ]
+    }
+  ]
+}

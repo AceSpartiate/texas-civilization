@@ -265,6 +265,9 @@ test('a family camped on the road is asked what the road asks, in its own words,
   assert.equal(household.flight.status, 'refuged');
   const who = Object.keys(view(world, id).request.answerers)[0];
   assert.equal(world.entities[who].location.siteId, household.flight.refuge, 'somebody who is not in the camp was asked');
+  // On a day the measles family would be asked of a house, the same family in camp is asked only what the road asks.
+  const other = structuredClone(world); delete other.homeAsks[id]; other.minute = askMinute(other, 1836, 3, 30, 9); stepWorld(other);
+  assert.deepEqual(Object.keys(other.homeAsks[id] || {}), ['lost-children'], 'a question for a house was put to a family in camp');
   household.resources.food = 12;
   applyAction(world, id, { action: 'ask-keep', entityId: who });
   assert.equal(household.resources.food, 8);

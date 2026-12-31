@@ -36,8 +36,8 @@ const INJECTIONS = [
   { name: 'a hide the family has not got is given', file: ASKS, from: "  if (answer.hides && !((household.resources.hides ?? 0) >= answer.hides))", to: '  if (false)', expect: T.coats },
   { name: 'the hide given is kept', file: ASKS, from: '  if (answer.hides) resources.hides = r4((resources.hides ?? 0) - answer.hides);\n', to: '', expect: T.coats },
   { name: 'the neighbour leaves after the Alamo falls', file: ASKS, from: 'askMinute(world, 1836, 3, 3, 9)', to: 'askMinute(world, 1836, 3, 9, 9)', expect: T.early },
-  { name: 'no family in camp is asked anything', file: ASKS, from: "&& !(HOME_ASKS[askId].road && camped(household))", to: '', expect: T.camp },
-  { name: 'a family in camp is asked what is asked at home', file: ASKS, from: "!(HOME_ASKS[askId].road && camped(household))", to: '!camped(household)', expect: T.camp },
+  { name: 'no family in camp is asked anything', file: ASKS, from: 'Boolean(household.flight) && !camped(household)', to: 'Boolean(household.flight)', expect: T.camp },
+  { name: 'a family in camp is asked what is asked at home', file: ASKS, from: 'Boolean(HOME_ASKS[askId]?.road) && withFamilyOnRoad', to: 'withFamilyOnRoad', expect: T.camp },
   { name: 'the river camp is told to a family in it as to one at home', file: ASKS, from: '(camped(household) && HOME_ASKS[askId].roadText) || ', to: '', expect: T.camp },
   { name: 'the mother comes only to a house', file: ASKS, from: ' || withFamilyOnRoad(household, person))', to: ')', expect: T.camp },
   { name: 'a price is not said', file: ASKS, from: "note: '5 food, for nothing.'", to: "note: 'For nothing.'", expect: T.short },
@@ -68,7 +68,7 @@ for (const injection of INJECTIONS) {
   try { failed = run([injection.expect === T.bog ? FILES[2] : injection.expect === T.farm ? FILES[1] : FILES[0]]); } finally { writeFileSync(injection.file, original); }
   const caught = failed.some(name => name.includes(injection.expect));
   record.push({ name: injection.name, file: injection.file, expected: injection.expect, caught, failed });
-  console.log(`${caught ? 'CAUGHT' : 'MISSED'} ${injection.name}${caught ? '' : ` (failed: ${failed.join('; ') || 'nothing'})`}`);
+  console.log(`${caught ? 'CAUGHT' : 'MISSED'} ${record.length} of ${INJECTIONS.length} ${injection.name}${caught ? '' : ` (failed: ${failed.join('; ') || 'nothing'})`}`);
 }
 if (run().length) throw new Error('The tests fail after every file was put back');
 mkdirSync('docs/evidence', { recursive: true });

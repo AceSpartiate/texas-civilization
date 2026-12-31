@@ -189,8 +189,8 @@ const present = (household, person, askId) => (camped(household) ? Boolean(HOME_
 const mayAnswer = (household, person, askId) => person?.kind === 'person' && !GONE.includes(person.health?.condition) && canAnswerCalls(person) && present(household, person, askId);
 /** The question in the words for where the family is. */
 const wordsOf = (household, askId) => (camped(household) && HOME_ASKS[askId].roadText) || HOME_ASKS[askId].text;
-/** Whether a family with a flight can be asked this: only what the road asks too, and only in camp. */
-const awayFrom = (household, askId) => Boolean(household.flight) && !(HOME_ASKS[askId].road && camped(household));
+/** Whether the family is on its way and can be asked nothing: `present` says what is asked in camp. */
+const awayFrom = household => Boolean(household.flight) && !camped(household);
 
 /**
  * The question open to this family now, or null: the first of them in the order above. Two can be open only over the election, whose
@@ -250,13 +250,13 @@ export function advanceHomeAsks(world) {
     // Its student gone, or its day past, or the family told to leave: closed.
     for (const askId of HOME_ASK_IDS) {
       if (world.homeAsks?.[household.id]?.[askId]?.status !== 'open') continue;
-      if (world.minute >= HOME_ASKS[askId].closes(world) || awayFrom(household, askId) || HOME_ASKS[askId].period !== period) closeAsk(world, household, askId);
+      if (world.minute >= HOME_ASKS[askId].closes(world) || awayFrom(household) || HOME_ASKS[askId].period !== period) closeAsk(world, household, askId);
       else if (!household.played || household.absent) closeAsk(world, household, askId, { quiet: true });
     }
     if (!household.played || household.absent || household.arriving) continue;
     for (const askId of HOME_ASK_IDS) {
       const ask = HOME_ASKS[askId];
-      if (ask.period !== period || awayFrom(household, askId) || world.homeAsks?.[household.id]?.[askId]) continue;
+      if (ask.period !== period || awayFrom(household) || world.homeAsks?.[household.id]?.[askId]) continue;
       if (!(world.minute >= ask.opens(world)) || !(world.minute < ask.closes(world)) || asked(world, household.id, askId)) continue;
       const home = people(world, household).filter(person => mayAnswer(household, person, askId));
       if (!home.length || (ask.who && !ask.who(world, household, home))) continue;
