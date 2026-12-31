@@ -260,7 +260,7 @@ try {
   assert.equal(savedDisk.revision, pausedDisk.revision + 1, 'Save did not write the game');
   await play.locator('#solo-controls [data-solo="solo-resume"]').click();
   await play.waitForFunction(tick => window.__snapshot.world.status === 'running' && window.__snapshot.world.tick > tick, pausedAt, { timeout: 30000 });
-  observed.controls = { openedAt: opened.tick, pausedAt, held: '1.5 s', pausedHelp, savedRevision: savedDisk.revision, savedLabel: await play.locator('#solo-saved').textContent() };
+  observed.controls = { openedAt: opened.tick, pausedAt, held: '1.5 s', savedRevision: savedDisk.revision, savedLabel: await play.locator('#solo-saved').textContent() };
   ok(`the page's own Resume runs the game, Pause holds it (tick ${pausedAt} for 1.5 s, written paused), Save writes it (revision ${savedDisk.revision}, "${observed.controls.savedLabel}"), and Resume runs it on`);
 
   // The window's X: the page closes. Paused and written at once, and the server gone once the page has not come back.

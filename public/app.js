@@ -4005,6 +4005,24 @@ function drawHolding(ctx, world, camera) {
  */
 // `missing`: the sheets the kept ground was last drawn without (public/art.js `watchMissing`); null when that is not known.
 const mapBase = { canvas: null, key: null, state: null, time: 0, audited: null, missing: null };
+/**
+ * What a proof reads of the ground says where it lies on the screen now. The ground may be drawn with a margin round it and slid while
+ * the camera moves (public/map-base.js `layGround`), and a proof that tapped a plot by where it was drawn tapped beside it for the
+ * two and a half seconds after the map stopped (scripts/mixed-field-browser-proof.mjs, 2026-12-30). Worked out only when it is read.
+ */
+for (const name of ['__plotsDrawn', '__holdingRect', '__yardDrawn', '__pathsDrawn']) {
+  let kept;
+  const slid = (value, lay) => {
+    if (Array.isArray(value)) return value.map(one => slid(one, lay));
+    if (!value || typeof value !== 'object') return value;
+    const across = ['x', 'left', 'right'], down = ['y', 'top', 'bottom'];
+    return Object.fromEntries(Object.entries(value).map(([key, one]) => [key, Number.isFinite(one) && across.includes(key) ? lay.x + one * lay.ratio : Number.isFinite(one) && down.includes(key) ? lay.y + one * lay.ratio : slid(one, lay)]));
+  };
+  Object.defineProperty(window, name, { configurable: true, set(value) { kept = value; }, get() {
+    const lay = window.__groundLaid;
+    return !lay || (lay.ratio === 1 && !lay.x && !lay.y) ? kept : slid(kept, lay);
+  } });
+}
 const GROUND_KEY_PARTS = ['art or tiles', 'land', 'pick', 'weather', 'map', 'flowers', 'width', 'height', 'margin', 'camera', 'camera', 'zoom'];
 /** The kept ground's fog, set where the ground is laid while a moving camera slides it (`groundPlan`). */
 let slidFog = null, slideTimer = 0;

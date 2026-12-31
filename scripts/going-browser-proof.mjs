@@ -66,14 +66,15 @@ const measure = page => page.evaluate(() => {
   }).map(button => button.id || button.dataset.way || button.textContent);
   // Every row on one line inside the column it is drawn in, with the whole name in its box (owner, 2026-09-30, "Move Idle and
   // House off"): after the 12 px type a row with Idle, House, Auto and the star ran 11 px past the 19rem column, which cut the star
-  // and squeezed the name to nothing. One line: the tools stand level with the name. Whole: the name's box scrolls nothing.
+  // and squeezed the name to nothing. One line: the tools stand level with the name. Whole: the name's box scrolls nothing. Two faces
+  // to a line on a short screen (2026-12-30, `data-faces`): the tools stand over the name there.
   const panel = document.querySelector('#family-panel').getBoundingClientRect();
   const rows = [...document.querySelectorAll('#family-rows .panel-row')].map(row => {
     const r = row.getBoundingClientRect(), input = row.querySelector('.panel-name'), name = input?.getBoundingClientRect();
     const tools = [...row.querySelectorAll('.panel-tools > *')].filter(one => one.getClientRects().length).map(one => one.getBoundingClientRect());
     const middle = name ? (name.top + name.bottom) / 2 : 0;
     return { id: row.dataset.entityId, right: Math.round(r.right), name: input?.value ?? null, box: input?.clientWidth ?? null, needs: input?.scrollWidth ?? null,
-      oneLine: tools.every(one => one.top <= middle && one.bottom >= middle) };
+      oneLine: tools.every(one => (document.querySelector('#family-panel').dataset.faces === 'true' && row.dataset.focused !== 'true' ? one.bottom <= name.top + 3 : one.top <= middle && one.bottom >= middle)) };
   });
   const rowsOut = rows.filter(row => row.right > panel.right + 1 || !row.oneLine || (row.name !== null && row.needs > row.box + 1));
   return { screen: { w: innerWidth, h: innerHeight }, going, fits: Boolean(going) && going.x >= 0 && going.y >= 0 && going.r <= innerWidth && going.b <= innerHeight, overColumn: overlap(column), bar, covered, panelRight: Math.round(panel.right), rowsOut };

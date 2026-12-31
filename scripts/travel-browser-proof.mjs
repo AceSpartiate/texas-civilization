@@ -73,7 +73,9 @@ try {
   // how they'll travel"; public/going.js), not set beforehand on the card: pressing Travel opens the chooser.
   const hunt = page.locator('.panel-row[data-entity-id="hh-1-thomas"] .panel-icon[data-key=hunt-timber]');
   const note = await hunt.getAttribute('data-note');
-  await page.locator('#selection-close').click().catch(() => {});
+  await page.locator('#selection-close').click({ timeout: 500 }).catch(() => {});
+  // Six jobs stand on the bar and the rest under More since 2026-12-30 (docs/FAMILY_PANEL.md, "clear space").
+  await page.locator('.panel-row[data-entity-id="hh-1-thomas"] [data-more-for]').click();
   await page.locator('button[data-action=travel][data-destination=gonzales]').click();
   await page.locator('#going').waitFor({ state: 'visible' });
   await page.waitForFunction(() => window.__going?.ways?.length === 3);
