@@ -55,12 +55,24 @@ try {
   await host.waitForFunction(() => window.__snapshot?.world.role === 'host');
   const lobby = await host.evaluate(() => ({ days: document.querySelector('#class-days').textContent, daysShown: !document.querySelector('#class-days').hidden, connection: document.querySelector('#connection').textContent, sizeShown: !document.querySelector('#class-size-row').hidden }));
   assert.ok(lobby.daysShown, 'the class days are not shown before Start');
-  // 1.5 s a tick is no named pace, so none is marked "(now)".
-  assert.match(lobby.days, /^A whole game takes about 6–11 class days at Study · 3–5 at Brisk · 1–2 at Quick, counting 40 minutes of play a day\.$/);
+  assert.match(lobby.days, /How many class days do you have\?/);
+  assert.match(lobby.days, /At this speed the whole game takes about 2 class days, with 40 minutes of play a day\. That is fast/);
+  assert.ok(await host.evaluate(() => document.querySelector('#host-pace').hidden), 'the pace buttons stand beside the question before Start');
   assert.match(lobby.connection, /15 families$/);
   assert.ok(lobby.sizeShown);
   measured.lobby = lobby;
   ok(`before Start the Host says "${lobby.days}" and "${lobby.connection}"`);
+  // Read before Start without scrolling: the question, and the whole of how students join.
+  const sight = await host.evaluate(() => { const column = document.querySelector('#hud-right').getBoundingClientRect(); return ['#class-days', '#join-code', '#join-qr'].map(selector => { const box = document.querySelector(selector).getBoundingClientRect(); return { selector, top: Math.round(box.top), bottom: Math.round(box.bottom), foot: Math.round(column.bottom), seen: box.height > 0 && box.top >= column.top && box.bottom <= column.bottom }; }); });
+  assert.ok(sight.every(one => one.seen), `out of sight before Start: ${JSON.stringify(sight)}`);
+  // The teacher's answer sets the speed; put back at once, as this proof waits on ticks.
+  await host.selectOption('#class-days-pick', '5');
+  await host.waitForFunction(() => window.__snapshot?.schedule?.now === 5 && /takes about 5 class days/.test(document.querySelector('#class-days-where').textContent), null, { timeout: 10000 });
+  assert.ok(app.pace > 4000 && app.pace < 9500, `five class days set ${app.pace} ms a tick`);
+  await shot(host, 'class-days');
+  measured.fiveDays = app.pace;
+  app.setPace(1500);
+  ok(`five class days chosen on the Host's page: the class goes at ${measured.fiveDays} ms a tick, and the page says so`);
   await host.selectOption('#class-size', '30');
   await host.click('#class-size-set');
   await host.waitForFunction(() => window.__snapshot?.classSize === 30 && /30 families$/.test(document.querySelector('#connection').textContent));
@@ -74,8 +86,8 @@ try {
   await host.waitForFunction(() => window.__snapshot?.presence?.joined === 24);
   await host.getByRole('button', { name: 'Start' }).click();
   await host.waitForFunction(() => window.__snapshot?.world.status === 'running', null, { timeout: 20000 });
-  await host.waitForFunction(() => /^Now: the autumn of 1835 \(period 1 of 3\), about \d+% of the way through\. Left: about .+ class days at Study/.test(document.querySelector('#class-days').textContent), null, { timeout: 20000 });
-  measured.running = await host.evaluate(() => document.querySelector('#class-days').textContent);
+  await host.waitForFunction(() => /^Now: the autumn of 1835 \(period 1 of 3\), about \d+% of the way through\. At this speed: about .+ class days? more\./.test(document.querySelector('#class-days-where').textContent), null, { timeout: 20000 });
+  measured.running = await host.evaluate(() => document.querySelector('#class-days-where').textContent);
   ok(`after Start: "${measured.running}"`);
   const rows = await host.evaluate(() => document.querySelectorAll('.host-family').length);
   assert.equal(rows, 30);

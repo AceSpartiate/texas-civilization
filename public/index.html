@@ -265,6 +265,14 @@
         <button data-pace="brisk">Brisk</button>
         <button data-pace="quick">Quick</button>
       </nav>
+      <!-- How many class days there are (public/class-panel.js): the answer sets the speed. Above the join card, so that it is
+           read before Start on a small screen (2026-12-30). -->
+      <div id="class-days" hidden>
+        <label for="class-days-pick" id="class-days-ask"></label>
+        <select id="class-days-pick"></select>
+        <p id="class-days-where" role="status"></p>
+        <p id="class-days-note" role="alert"></p>
+      </div>
       <!-- A student who has lost both their browser and their family key is recovered
            here. One family at a time, never a list, because this screen is sometimes a
            projector. -->
@@ -304,10 +312,8 @@
           </details>
         </div>
       </section>
-      <!-- The teacher's class controls (2026-09-28, public/class-panel.js): how many class days a game takes and where the
-           class is; the class size, in the lobby; which family a late student is given; and every class kept on this
+      <!-- The teacher's class controls (2026-09-28, public/class-panel.js): the class size, in the lobby; which family a late student is given; and every class kept on this
            computer, opened again or a new one started. -->
-      <p id="class-days" role="status" hidden></p>
       <div id="class-size-row" hidden>
         <label for="class-size">Families in this class</label>
         <select id="class-size"></select>

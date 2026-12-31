@@ -1,7 +1,8 @@
 // What the family is asked at home (sim/home-asks.mjs, docs/HOME_QUESTIONS.md, `FIC-GONZ-1242`, `-1243`): the winter's news put as
 // questions - Houston's offer of land, the election, Travis's letter - and one question in each long quiet stretch. And, from the same
 // day, a wagon stuck again answered as the family answered before (sim/road.mjs, `FIC-GONZ-1244`) and what a burned farm counts for a
-// family that stayed home (sim/farm-sale.mjs, `FIC-GONZ-1245`). Each test was seen failing under the injection
+// family that stayed home (sim/farm-sale.mjs, `FIC-GONZ-1245`). And the four of 2026-12-30, and the river camp asked in camp
+// (`FIC-GONZ-1256`). Each test was seen failing under the injection
 // scripts/home-asks-injections.mjs names for it (docs/evidence/home-asks-injections.json).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -47,6 +48,8 @@ const autumn = memo(() => {
 });
 /** A family this question stands open to and is shown to: not waiting behind the rider who brought the word. */
 const openFor = (world, askId) => Object.keys(world.households).find(id => asked(world, id, askId)?.status === 'open' && directorProjection(world, id, 'student').request?.askId === askId);
+const trader = memo(() => { const world = autumn(); return run(world, () => openFor(world, 'trader'), { keep: 'trader' }); });
+const coats = memo(() => { const world = gate(); return run(world, () => openFor(world, 'coats'), { keep: 'coats' }); });
 const gate = memo(() => { const world = autumn(); return run(world, () => openFor(world, 'road-volunteers'), { keep: 'road-volunteers' }); });
 const winter = memo(() => { const world = gate(); run(world, () => world.director.complete); beginSecondPeriod(world); world.status = 'running'; return world; });
 const offer = memo(() => { const world = winter(); return run(world, () => openFor(world, 'land-offer'), { keep: 'land-offer' }); });
@@ -202,12 +205,92 @@ test('a family on the run: taking them in counts more than food for the road, an
   assert.ok(Array.from({ length: 40 }, (_, i) => outcome(i, 'ask-food-road').exposed.length).every(n => n === 0), 'food for the road brought the measles in');
 });
 
+test('a trader the war has shut off the Béxar road sells powder for coin and buys corn for coin, and gives no credit', () => {
+  const world = trader(), id = openFor(world, 'trader'), household = world.households[id], who = Object.keys(view(world, id).request.answerers)[0];
+  assert.equal(dateOf(world, asked(world, id, 'trader').offeredMinute).toISOString().slice(0, 10), '1835-10-08');
+  Object.assign(household.resources, { money: 0, food: 10, powder: 1 });
+  const can = option => view(world, id).request.answerers[who].find(one => one.id === option).can;
+  assert.equal(can('ask-buy-powder'), false);
+  assert.throws(() => applyAction(world, id, { action: 'ask-buy-powder', entityId: who }), /less than 1 real\./);
+  assert.equal(household.resources.powder, 1, 'a refused answer gave powder');
+  const bought = structuredClone(world); bought.households[id].resources.money = 3;
+  applyAction(bought, id, { action: 'ask-buy-powder', entityId: who });
+  assert.deepEqual([bought.households[id].resources.money, bought.households[id].resources.powder], [2, 4]);
+  assert.equal(bought.events.findLast(event => /bought 3 powder/.test(event.text)).coin, -1, 'the ledger of coin does not have it');
+  applyAction(world, id, { action: 'ask-sell-corn', entityId: who });
+  assert.deepEqual([household.resources.money, household.resources.food], [2, 6]);
+  validateWorld(world); validateWorld(bought);
+});
+
+test('a coat for the army before Béxar takes the coin or the hide it says, and counts as what was sent', () => {
+  const base = coats(), id = openFor(base, 'coats'), who = Object.keys(view(base, id).request.answerers)[0];
+  assert.equal(dateOf(base, asked(base, id, 'coats').offeredMinute).toISOString().slice(0, 10), '1835-12-07');
+  Object.assign(base.households[id].resources, { money: 5, hides: 0 });
+  assert.throws(() => applyAction(base, id, { action: 'ask-hide', entityId: who }), /no hide/);
+  base.households[id].resources.hides = 1;
+  const after = answer => { const world = structuredClone(base); applyAction(world, id, { action: answer, entityId: who }); validateWorld(world); return { ...world.households[id].resources, award: Object.values(world.glory?.[id]?.awards || {}).find(one => one.event === 'ask-coats')?.role }; };
+  const cloth = after('ask-cloth'), hide = after('ask-hide'), none = after('ask-none');
+  assert.deepEqual([cloth.money, cloth.hides, cloth.award], [3, 1, 'supplied']);
+  assert.deepEqual([hide.money, hide.hides, hide.award], [5, 0, 'supplied']);
+  assert.deepEqual([none.money, none.hides, none.award], [5, 1, undefined]);
+});
+
+test('a neighbour leaving before the Alamo falls sells her corn cheap, before this family is told to go', () => {
+  const world = letter();
+  run(world, () => openFor(world, 'early-neighbour'), { keep: 'early-neighbour' });
+  const id = openFor(world, 'early-neighbour'), household = world.households[id], who = Object.keys(view(world, id).request.answerers)[0];
+  assert.equal(dateOf(world, asked(world, id, 'early-neighbour').offeredMinute).toISOString().slice(0, 10), '1836-03-03');
+  Object.assign(household.resources, { money: 2, food: 10 });
+  applyAction(world, id, { action: 'ask-buy-corn', entityId: who });
+  assert.deepEqual([household.resources.money, household.resources.food], [0, 16]);
+});
+
+test('a family camped on the road is asked what the road asks, in its own words, and never on the way or of what is asked at home', () => {
+  const world = spring(), fled = new Set();
+  const go = () => { for (const household of Object.values(world.households)) if (household.flight?.status === 'ordered' && !fled.has(household.id)) {
+    const main = household.members.map(one => world.entities[one]).find(one => one.id === household.principalId && !one.travel && one.location?.siteId === household.homeSiteId);
+    if (!main) continue;
+    try { applyAction(world, household.id, { action: 'flee', entityId: main.id, take: { food: Math.min(20, Math.floor(household.resources.food)) }, refuge: 'san-felipe' }); fled.add(household.id); } catch { /* held up a tick: tried again */ }
+  } };
+  const seen = {};
+  const look = () => { go(); for (const [id, given] of Object.entries(world.homeAsks || {})) for (const [askId, ask] of Object.entries(given)) if (!seen[`${id}:${askId}`]) {
+    const household = world.households[id];
+    seen[`${id}:${askId}`] = { askId, status: household.flight?.status || 'home', people: ask.status === 'open' ? Object.keys(view(world, id).request?.answerers || {}) : [] };
+    if (household.flight) assert.ok(HOME_ASKS[askId].road, `${askId} was asked of a family that is ${household.flight.status}`);
+  } return false; };
+  const camp = askId => Object.keys(world.households).find(id => fled.has(id) && asked(world, id, askId)?.status === 'open' && view(world, id).request?.askId === askId);
+  run(world, () => { look(); return camp('lost-children'); }, { keep: ['lost-children', 'river-camp'] });
+  const id = camp('lost-children'), household = world.households[id];
+  assert.ok(id, `no family in camp was asked (${JSON.stringify(Object.values(seen))})`);
+  assert.equal(household.flight.status, 'refuged');
+  const who = Object.keys(view(world, id).request.answerers)[0];
+  assert.equal(world.entities[who].location.siteId, household.flight.refuge, 'somebody who is not in the camp was asked');
+  household.resources.food = 12;
+  applyAction(world, id, { action: 'ask-keep', entityId: who });
+  assert.equal(household.resources.food, 8);
+  assert.equal(Object.values(world.glory[id].awards).find(one => one.event === 'ask-lost-children').role, 'sheltered');
+  // The mother comes for them in April, wherever the family is with somebody to meet her.
+  run(world, () => { look(); return asked(world, id, 'lost-children').returned; }, { keep: ['river-camp'], limit: 3000 });
+  const back = world.events.find(event => event.householdId === id && /mother of the two lost children/.test(event.text));
+  assert.ok(back, 'the mother never came');
+  assert.ok(back.minute >= askMinute(world, 1836, 4, 13, 9));
+  const river = Object.entries(seen).filter(([, one]) => one.askId === 'river-camp');
+  assert.ok(river.some(([, one]) => one.status === 'refuged'), `the river camp was asked of nobody in it (${JSON.stringify(river)})`);
+  const wet = river.find(([, one]) => one.status === 'refuged')[0].split(':')[0];
+  assert.match(world.events.find(event => event.householdId === wet && /rivers are over their banks/.test(event.text)).text, /camped in the mud all round yours/);
+  validateWorld(world);
+});
+
 test('every question is short enough to read, has a "none" answer, and says each price', () => {
   for (const [id, ask] of Object.entries(HOME_ASKS)) {
+    assert.ok((ask.roadText || '').length <= 330 && Boolean(ask.roadText) <= Boolean(ask.road), `${id}'s words for the road`);
     assert.ok(ask.text.length <= 330, `${id} is ${ask.text.length} characters`);
     assert.ok(ask.answers['ask-none'], `${id} cannot be turned down`);
     for (const [answer, spec] of Object.entries(ask.answers)) {
       if (spec.food) assert.match(`${spec.label} ${spec.note}`, new RegExp(`${spec.food} food`), `${id} ${answer} does not say its food`);
+      if (spec.coin) assert.match(spec.note, new RegExp(`${spec.coin} real`), `${id} ${answer} does not say its coin`);
+      if (spec.hides) assert.match(spec.note, /1 hide/, `${id} ${answer} does not say its hide`);
+      for (const [good, amount] of Object.entries(spec.gains || {})) assert.match(spec.note, new RegExp(`${amount} ${good}`), `${id} ${answer} does not say what it brings`);
       assert.ok(spec.chore || spec.done, `${id} ${answer} says nothing for the journal`);
     }
   }

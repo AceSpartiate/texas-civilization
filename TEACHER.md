@@ -25,20 +25,20 @@ A whole game is three periods: **the autumn of 1835** (it ends after the news th
 (it ends the night Gonzales burns, after the Alamo) and **the spring of 1836** (the Runaway Scrape, to the news of San Jacinto).
 Counting about 40 minutes of play a day, and 15 minutes on the first day for students to join and roll their families:
 
-| Pace | The whole game | Autumn, about | Winter, about | Spring, about |
-|---|---|---|---|---|
-| **Study** (the default) | 6 to 11 class days | 3 to 4½ | 1½ to 2 | 2 to 4 |
-| **Brisk** | 3 to 5 | 1½ to 2 | less than 1 | 1 to 2 |
-| **Quick** | 1 to 2 | less than 1 | less than 1 | less than 1 |
+| Class days you choose | Autumn, about | Winter, about | Spring, about |
+|---|---|---|---|
+| **8** (a new class starts here) | 4 | 1½ | 2½ |
+| **5** | 2½ | 1 | 1½ |
+| **3** | 1½ | ½ | 1 |
 
-The Host page shows these numbers before you press Start, and at any time how far the class has got and roughly how many days
-are left at each pace. A class that answers its questions quickly is at the short end; one with students who sit idle or are away
-is at the long end.
+**The Host page asks "How many class days do you have?" before you press Start**, and sets the game's speed to fit your answer, from
+2 days to 8. Once the class is going the same box says how far it has got and how many days are left. Change the number there at any
+time, for example after a lost day, and the rest of the game is fitted to it. Two days is very fast: students have little time to read.
 
-**Pace** is how fast the days pass: the same news, the same distances, the same choices. Crops and building go by minutes of play, so a
-faster pace brings in fewer harvests before the war reaches a farm. Study is the
-slowest, and at Study a person walking looks like somebody walking. Brisk or Quick fit a tighter schedule. The class keeps the
-pace you chose when it is opened again.
+**The speed** is how fast the days pass: the same news, the same distances, the same choices. Crops and building go by minutes of
+play, so a faster game brings in fewer harvests before the war reaches a farm. At eight days a person walking looks like somebody
+walking. While the class runs there are also three buttons, **Study** (the slowest), **Brisk** and **Quick**, for a minute when you want
+to slow down or hurry on. The class keeps its speed when it is opened again.
 
 ## At the bell: Pause, Stop for today, End Game
 

@@ -9937,7 +9937,8 @@ function render(snapshot) {
     ? 'Write this down. On any device, choose “I already have a family key” and type it to come back to this family.'
     : '';
   $('#host-controls').hidden = !host;
-  $('#host-pace').hidden = !host;
+  // Before Start the speed is set by the class days the teacher has (`#class-days`, 2026-12-30); the three buttons come with the class.
+  $('#host-pace').hidden = !host || (world.status === 'lobby' && Boolean(snapshot.schedule));
   // Play Solo's own Pause, Resume and Save (owner, 2026-09-27), on the player's page only and never once the server is stopping.
   const soloControls = Boolean(snapshot.solo) && !host && !snapshot.lifecycle;
   $('#solo-controls').hidden = !soloControls;

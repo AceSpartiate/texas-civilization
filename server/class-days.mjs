@@ -2,24 +2,40 @@
 // any time after (owner, 2026-09-28, by multiple choice on class length: "Plan for several class days" - keep the pacing,
 // make stopping and resuming smooth and clear, and tell the teacher up front how many class days a game takes at each pace).
 //
-// The pace changes only how many real seconds a tick takes (server/app.mjs `PACES`), never what happens, so a game is a
-// number of ticks and the class days follow from the pace. The ticks are measured, not worked out: the whole classes of
-// docs/audits/2026-09-28-playthrough.md, stepped to the ending at the Study pace with students who answer, students at the
-// screen who do nothing, and students who have gone (the audit's table "Real time at the Study pace"). The low end is a
-// class that answers ("all scripted", `c5s` and `k15`); the high end is the slowest real mix measured (`a30i` and `a30m`,
-// 30 families with idle and absent students; `i30` for the second period). A class nobody plays is quicker than either and
-// is not a class.
+// The pace changes only how long a tick takes (server/app.mjs `PACES`), so a game is some hours of real time and the class days
+// follow from the pace. The hours are measured, not worked out: a fight is held to the time it takes to watch, and a question's
+// five minutes are real minutes, so half the tick is not half the time. `MEASURED` is whole classes of 16 families stepped to the
+// ending at five speeds, the families mixed as a class is - some answer everything, some one thing at a time, some nothing.
 //
-// ceiling: one seed per row, measured in process on one computer; a real class's readers sit somewhere in this range and
-// the range is what is shown. Re-measure (the audit's recipe) if the calendar's holds change, and change these numbers.
-// They did change on 2026-09-29 (real-time limits, sim/decision-budget.mjs `QUESTION_BUDGETS`) and are not yet re-measured: a
-// class of idle students measured about a fifth fewer ticks in the first and third periods, so the high end here is pessimistic
-// (HANDOFF.md, "Real-time limits").
+// Since 2026-12-30 the Host asks the teacher "How many class days do you have?" and sets the pace from the answer
+// (`paceForDays`; the study's sixth: "ask the teacher how many class days they have, and set the pace").
+//
+// ceiling: two seeds a speed, measured in process on one computer; a real class sits somewhere near it and the page says "about".
+// Re-measure (docs/HOST_PAGE.md §2.11) if the calendar's holds or a fight's floor change, and change these numbers.
 import { momentOf } from '../sim/directors.mjs';
 import { periodOf } from '../sim/periods.mjs';
 
-/** Ticks each period takes with students playing: [a class that answers, the slowest measured]. */
-export const PERIOD_TICKS = Object.freeze({ 1: Object.freeze([719, 999]), 2: Object.freeze([331, 450]), 3: Object.freeze([481, 1035]) });
+/**
+ * Real minutes each period takes, by milliseconds a tick: [the quicker of the classes measured, the slower].
+ */
+export const MEASURED = Object.freeze({
+  2000: { 1: [36, 38], 2: [15, 15], 3: [30, 34] },
+  3500: { 1: [54, 57], 2: [21, 21], 3: [42, 46] },
+  5000: { 1: [75, 81], 2: [28, 28], 3: [57, 58] },
+  7000: { 1: [101, 110], 2: [38, 38], 3: [76, 77] },
+  9500: { 1: [135, 150], 2: [51, 51], 3: [98, 99] },
+});
+const SPEEDS = Object.keys(MEASURED).map(Number).sort((a, b) => a - b);
+/** The speeds the days are chosen between: the slowest is the honest walk (`PACES.study`). */
+export const FASTEST_MS = SPEEDS[0], SLOWEST_MS = SPEEDS.at(-1);
+/** Faster than this, the page says that students will have little time to read. */
+export const HURRIED_MS = 3000;
+/** The real minutes a period takes at a speed, [low, high]: read between the two measured speeds either side of it. */
+export function periodMinutes(period, ms) {
+  const at = Math.min(SPEEDS.at(-1), Math.max(SPEEDS[0], ms)), above = SPEEDS.find(speed => speed >= at), below = SPEEDS.findLast(speed => speed <= at);
+  const part = above === below ? 0 : (at - below) / (above - below), scale = ms / at;
+  return [0, 1].map(end => (MEASURED[below][period][end] + (MEASURED[above][period][end] - MEASURED[below][period][end]) * part) * scale);
+}
 /**
  * Minutes of play in a class day: a 45 to 50 minute class period less the minutes spent opening Chromebooks and logging in
  * (the classroom audit's "5-10 minutes of logging in each day").
@@ -44,34 +60,57 @@ export function periodShare(world) {
 }
 /** Real minutes to class days, as a range a teacher can plan with: [fewest, most], never under one. */
 const days = minutes => Math.max(1, minutes / PLAY_MINUTES_A_DAY);
-const range = (lo, hi) => { const a = Math.max(1, Math.round(days(lo))); return [a, Math.max(a, Math.ceil(days(hi)))]; };
+const range = minutes => minutes.map(value => Math.round(days(value)));
+
+/** The real minutes from a period's part to the ending at a speed, [low, high]. `part` is what is left of the first of them. */
+function minutesFrom(from, part, ms) {
+  const total = [0, 0];
+  for (let each = from; each <= 3; each++) periodMinutes(each, ms).forEach((value, end) => { total[end] += value * (each === from ? part : 1); });
+  return total;
+}
+/** The real minutes this class has left at a speed, [low, high], the joining in them while it is in the lobby. */
+function minutesLeft(world, ms) {
+  const period = periodOf(world);
+  if (world.status === 'ended' && period === 3) return [0, 0];
+  return minutesFrom(period, 1 - periodShare(world), ms).map(value => value + (world.status === 'lobby' ? LOBBY_MINUTES : 0));
+}
+const middle = ([low, high]) => (low + high) / 2;
+/** The class days a class has left at a speed, to the nearest whole one. */
+const daysLeft = (world, ms) => Math.max(1, Math.round(middle(minutesLeft(world, ms)) / PLAY_MINUTES_A_DAY));
+/** The class days a teacher can choose now: from the fastest speed to the slowest. */
+export function dayChoices(world) {
+  if (!world?.map?.source || middle(minutesLeft(world, SLOWEST_MS)) === 0) return [];
+  const fewest = Math.max(1, Math.ceil(middle(minutesLeft(world, FASTEST_MS)) / PLAY_MINUTES_A_DAY - 0.5)), most = daysLeft(world, SLOWEST_MS);
+  return Array.from({ length: most - fewest + 1 }, (_, i) => fewest + i);
+}
+/** The milliseconds a tick that finishes this class in about `wanted` more class days, or null when it cannot be done. */
+export function paceForDays(world, wanted) {
+  if (!dayChoices(world).includes(wanted)) return null;
+  let low = FASTEST_MS, high = SLOWEST_MS;
+  const target = wanted * PLAY_MINUTES_A_DAY;
+  // The most days there are is the slowest speed, and the least the fastest, though neither may come to a whole number of days.
+  if (middle(minutesLeft(world, high)) <= target) return high;
+  if (middle(minutesLeft(world, low)) >= target) return low;
+  while (high - low > 50) { const mid = (low + high) / 2; if (middle(minutesLeft(world, mid)) < target) low = mid; else high = mid; }
+  return Math.round((low + high) / 100) * 50;
+}
 
 /**
- * The schedule the Host's page shows. `paces` is server/app.mjs `PACES`. Null for a class on the invented Gonzales country,
- * which is the one afternoon and has no periods.
+ * The schedule the Host's page shows. `pace` is the class's own milliseconds a tick. Null for a class on the invented Gonzales
+ * country, which is the one afternoon and has no periods.
  *
- * - `whole`: each pace's class days for the whole game, from the lobby to the spring's ending.
- * - `left`: each pace's class days from here to the ending, the current period counted by what is left of its calendar.
+ * - `left`: the class days from here to the ending at this pace, as a range; before Start, the whole game.
+ * - `choices`: how many days the teacher may ask for, and `now`, the one this pace comes to.
  * - `period`, `periods`, `season`, `share`: where the class is.
  */
-export function classSchedule(world, paces) {
+export function classSchedule(world, pace) {
   if (!world?.map?.source) return null;
-  const period = periodOf(world), share = periodShare(world);
-  const ticks = (from, part) => [0, 1].map(end => {
-    let total = 0;
-    for (let each = from; each <= 3; each++) total += PERIOD_TICKS[each][end] * (each === from ? part : 1);
-    return total;
-  });
-  const whole = ticks(1, 1), finished = world.status === 'ended' && period === 3;
-  const left = finished ? [0, 0] : ticks(period, 1 - share);
-  const perPace = (count, lobby) => Object.fromEntries(Object.entries(paces).map(([name, ms]) => {
-    const minutes = count.map(value => value * ms / 60000 + lobby);
-    return [name, { minutes: minutes.map(Math.round), days: count[1] === 0 ? [0, 0] : range(minutes[0], minutes[1]) }];
-  }));
+  const period = periodOf(world), minutes = minutesLeft(world, pace), done = minutes[1] === 0, choices = dayChoices(world);
   return {
-    period, periods: 3, season: NAMES[period], share: Math.round(share * 100) / 100,
+    period, periods: 3, season: NAMES[period], share: Math.round(periodShare(world) * 100) / 100,
     playMinutesADay: PLAY_MINUTES_A_DAY,
-    whole: perPace(whole, LOBBY_MINUTES),
-    left: perPace(left, world.status === 'lobby' ? LOBBY_MINUTES : 0),
+    left: { minutes: minutes.map(Math.round), days: done ? [0, 0] : range(minutes) },
+    hurried: !done && pace < HURRIED_MS,
+    choices, now: done ? null : Math.min(choices.at(-1), Math.max(choices[0], daysLeft(world, pace))),
   };
 }

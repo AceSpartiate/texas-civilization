@@ -4,27 +4,22 @@
 // a new one started with a name and a size. It draws what the server sends (server/app.mjs, the Host's snapshot and
 // `/api/classes`) and sends Host commands; it decides nothing.
 
-const PACE_NAMES = Object.freeze({ study: 'Study', brisk: 'Brisk', quick: 'Quick' });
 const span = ([low, high]) => low === high ? `${low}` : `${low}–${high}`;
 const dayWord = ([, high]) => high === 1 ? 'class day' : 'class days';
 
 /**
- * The words of the class-days line. `whole` before Start and always; `left` and `where` once the class has begun. `tickMs`
- * picks out the pace the class is at now.
+ * The words of the class-days box: `ask`, the question the choice of days answers; `where`, the class's place in the year once it
+ * has begun; `left`, what this speed comes to.
  */
-export function classDaysWords(schedule, { status, tickMs, paces = { study: 9500, brisk: 4000, quick: 1000 } } = {}) {
+export function classDaysWords(schedule, { status } = {}) {
   if (!schedule) return null;
-  const current = Object.entries(paces).find(([, ms]) => ms === tickMs)?.[0];
-  const list = part => Object.keys(PACE_NAMES).filter(name => part[name])
-    .map((name, index) => `${span(part[name].days)}${index ? '' : ` ${dayWord(part[name].days)}`} at ${PACE_NAMES[name]}${name === current ? ' (now)' : ''}`).join(' · ');
-  const whole = `A whole game takes about ${list(schedule.whole)}, counting ${schedule.playMinutesADay} minutes of play a day.`;
-  if (status === 'lobby') return { whole, where: null, left: null };
-  const done = schedule.left.study.days[1] === 0;
+  const done = schedule.left.days[1] === 0, about = `about ${span(schedule.left.days)} ${dayWord(schedule.left.days)}`;
+  const hurried = schedule.hurried ? ' That is fast: students will have little time to read.' : '';
+  if (status === 'lobby') return { ask: 'How many class days do you have?', where: null, left: `The game's speed is set to fit. At this speed the whole game takes ${about}, with ${schedule.playMinutesADay} minutes of play a day.${hurried}` };
   const where = done
     ? 'The war is over: the class has reached its ending.'
     : `Now: ${schedule.season} (period ${schedule.period} of ${schedule.periods}), about ${Math.round(schedule.share * 100)}% of the way through${status === 'ended' ? ', waiting to go on' : ''}.`;
-  const left = done ? null : `Left: about ${list(schedule.left)}.`;
-  return { whole, where, left };
+  return { ask: done ? null : 'Class days left for the game', where, left: done ? null : `At this speed: ${about} more.${hurried}` };
 }
 
 /** The label of one family in the late students' list. */
@@ -151,6 +146,11 @@ export function mountClassPanel({ $, api, command, element }) {
     try { await command('class-size', { size }); $('#class-size-note').textContent = ''; }
     catch (error) { $('#class-size-note').textContent = error.message; }
   });
+  $('#class-days-pick')?.addEventListener('change', async event => {
+    try { await command('class-days', { days: Number(event.target.value) }); $('#class-days-note').textContent = ''; }
+    catch (error) { $('#class-days-note').textContent = error.message; }
+    event.target.blur();
+  });
   $('#class-new-size')?.addEventListener('change', event => { event.target.dataset.touched = 'true'; });
   $('#late-seat')?.addEventListener('change', async () => {
     const householdId = $('#late-seat').value || null;
@@ -164,13 +164,19 @@ export function mountClassPanel({ $, api, command, element }) {
     if (!host) return;
     last = snapshot;
     const status = snapshot.world.status;
-    // How many class days, and where the class is (the owner's "Plan for several class days").
-    const words = classDaysWords(snapshot.schedule, { status, tickMs: snapshot.paceMs ?? snapshot.tickMs });
-    const days = $('#class-days');
+    // How many class days, and where the class is (the owner's "Plan for several class days"); the choice sets the speed.
+    const words = classDaysWords(snapshot.schedule, { status }), days = $('#class-days');
     if (days) {
-      const text = words ? [words.where, words.left, words.whole].filter(Boolean).join(' ') : '';
-      if (days.textContent !== text) days.textContent = text;
-      days.hidden = !text;
+      const put = (selector, text) => { const node = $(selector); if (node.textContent !== (text || '')) node.textContent = text || ''; };
+      put('#class-days-ask', words?.ask);
+      put('#class-days-where', words ? [words.where, words.left].filter(Boolean).join(' ') : '');
+      const pick = $('#class-days-pick'), choices = words?.ask ? snapshot.schedule.choices : [];
+      pick.hidden = !choices.length;
+      if (document.activeElement !== pick) {
+        if (pick.dataset.choices !== choices.join()) { pick.dataset.choices = choices.join(); pick.replaceChildren(...choices.map(count => { const option = element('option', `${count} ${count === 1 ? 'class day' : 'class days'}`); option.value = String(count); return option; })); }
+        if (snapshot.schedule?.now && pick.value !== String(snapshot.schedule.now)) pick.value = String(snapshot.schedule.now);
+      }
+      days.hidden = !words;
     }
     // The class's size, set in the lobby.
     const sizeRow = $('#class-size-row');

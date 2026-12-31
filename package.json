@@ -187,6 +187,7 @@
     "test:settlement-call": "node scripts/settlement-call-browser-proof.mjs",
     "test:solo-class-screen": "node scripts/solo-class-screen-browser-proof.mjs",
     "test:tips-injections": "node scripts/tips-injections.mjs",
+    "test:class-days-injections": "node scripts/class-days-injections.mjs",
     "test:home-asks-injections": "node scripts/home-asks-injections.mjs",
     "test:teaching-injections": "node scripts/teaching-injections.mjs",
     "test:real-time-limits-injections": "node scripts/real-time-limits-injections.mjs",

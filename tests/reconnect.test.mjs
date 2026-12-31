@@ -74,16 +74,14 @@ test('the page wires it: the stream\'s error starts the reconnector, and the joi
   assert.match(page, /api\('\/api\/claim'/, 'and the claim');
 });
 
-test('the Host is told the class days at each pace, where the class is, and who a late student could be given', () => {
-  const pace = days => ({ days, minutes: [0, 0] });
-  const schedule = { period: 1, periods: 3, season: 'the autumn of 1835', share: 0.42, playMinutesADay: 40,
-    whole: { study: pace([6, 11]), brisk: pace([3, 5]), quick: pace([1, 2]) }, left: { study: pace([5, 9]), brisk: pace([2, 4]), quick: pace([1, 1]) } };
-  const lobby = classDaysWords(schedule, { status: 'lobby', tickMs: 9500 });
-  assert.equal(lobby.whole, 'A whole game takes about 6–11 class days at Study (now) · 3–5 at Brisk · 1–2 at Quick, counting 40 minutes of play a day.');
-  assert.equal(lobby.where, null);
-  const running = classDaysWords(schedule, { status: 'running', tickMs: 4000 });
+test('the Host is asked how many class days there are, told where the class is, and who a late student could be given', () => {
+  const schedule = { period: 1, periods: 3, season: 'the autumn of 1835', share: 0.42, playMinutesADay: 40, hurried: false, choices: [2, 3, 4], now: 4, left: { days: [3, 4], minutes: [0, 0] } };
+  assert.deepEqual(classDaysWords(schedule, { status: 'lobby' }), { ask: 'How many class days do you have?', where: null, left: "The game's speed is set to fit. At this speed the whole game takes about 3–4 class days, with 40 minutes of play a day." });
+  const running = classDaysWords({ ...schedule, hurried: true, left: { days: [1, 1], minutes: [0, 0] } }, { status: 'running' });
   assert.equal(running.where, 'Now: the autumn of 1835 (period 1 of 3), about 42% of the way through.');
-  assert.equal(running.left, 'Left: about 5–9 class days at Study · 2–4 at Brisk (now) · 1 at Quick.');
+  assert.equal(running.left, 'At this speed: about 1 class day more. That is fast: students will have little time to read.');
+  const over = classDaysWords({ ...schedule, period: 3, choices: [], now: null, left: { days: [0, 0], minutes: [0, 0] } }, { status: 'ended' });
+  assert.deepEqual([over.ask, over.left], [null, null]);
   assert.equal(seatLabel({ kind: 'free', family: 'The Ortiz family' }), 'The Ortiz family (nobody\'s)');
   assert.equal(seatLabel({ kind: 'student-away', family: 'Thomas\'s family', student: 'Sam', presence: 'absent' }), 'Thomas\'s family (Sam, absent)');
   assert.equal(classLine({ name: 'Period 2', code: 'A1B2C3', joined: 24, families: 30, status: 'paused', date: 'October 14, 1835', period: 1 }), 'Period 2 · code A1B2C3 · 24 of 30 families joined · paused, October 14, 1835 (period 1)');

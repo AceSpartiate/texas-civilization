@@ -125,11 +125,14 @@ clear, and tell the teacher up front how many class days a game takes at each pa
 - **How many families.** The connection line reads *"12 here · 1 away of 24 joined · 30 families"*. In the lobby,
   **Families in this class** (5-30) sets the size; a new class has 30. Changing it deals the world again with the same seed:
   a student who has joined keeps their place and rolls again, and the page says so before the second press.
-- **Class days.** Before Start: *"A whole game takes about 6–11 class days at Study · 3–5 at Brisk · 1–2 at Quick, counting
-  40 minutes of play a day."* Once begun: *"Now: the autumn of 1835 (period 1 of 3), about 42% of the way through. Left:
-  about 5–9 class days at Study (now) · …"*. The ticks behind it are measured (`server/class-days.mjs` `PERIOD_TICKS`,
-  from the playthrough audit's whole classes with students answering and not answering); the share is of the period's
-  calendar. `ceiling:` the range is wide because readers differ; a class's own ticks so far would narrow it.
+- **Class days** (asked since 2026-12-30, the study's sixth: *"ask the teacher how many class days they have, and set the pace"*).
+  Before Start: **How many class days do you have?**, 2 to 8, and under it what the speed comes to. The answer sets the class's pace
+  (`class-days`, `server/class-days.mjs` `paceForDays`), so the three pace buttons come only with the running class. Once begun:
+  *"Now: the autumn of 1835 (period 1 of 3), about 42% of the way through. At this speed: about 3–4 class days more."*, and the
+  number can be changed from where the class is. The box keeps no answer of its own: it shows the days the class's pace comes to, so
+  pressing Quick for a minute moves it, and choosing the days again puts the speed back. The minutes are measured at five speeds
+  (`MEASURED`), because a fight and a question last their own real minutes and half the tick is not half the time. `ceiling:` two
+  seeds a speed, in process; a class's own ticks so far would narrow it.
 - **Late students.** After Start, a student joining with the class code is given a family: the one chosen here (**Late
   students: the next to join is given**, a family nobody plays or one whose student is not here, used once), or else the
   first family nobody plays. Taking over a family whose student is not here signs that student's old device out; the class

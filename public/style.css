@@ -1592,16 +1592,16 @@ body[data-creating=true] #away>button{min-height:50px;background:#355243;border-
 #replaced button{margin-left:8px}
 /* The teacher's class controls (public/class-panel.js). */
 #class-days,#class-size-row,#late,#student-row,#classes-panel{background:var(--shade);color:#f2f0e2;border-radius:10px;padding:8px 12px;font-size:12px;line-height:1.35;max-width:340px;text-align:left;margin:0}
-#class-size-row label,#late label{display:block;font-size:12px;margin-bottom:3px}
+#class-size-row label,#late label,#class-days label{display:block;font-size:12px;margin-bottom:3px}
 #student-row label{display:block;margin:6px 0 3px}
 #student-row summary{cursor:pointer}#student-row:not([open])>:not(summary){display:none}
 #student-row .student-buttons{display:flex;gap:6px;margin-top:6px}
 #student-row #student-remove[data-confirming=true]{background:#8a3b22;color:#fff}
 #student-row select,#student-row input{width:100%;box-sizing:border-box}
-#class-size-row select,#late select,#student-row select,#student-row input,#classes-panel select,#classes-panel input{font:inherit;padding:5px 7px;border-radius:6px;border:1px solid #85988a}
+#class-size-row select,#late select,#class-days select,#student-row select,#student-row input,#classes-panel select,#classes-panel input{font:inherit;padding:5px 7px;border-radius:6px;border:1px solid #85988a}
 #late select{width:100%}
-#class-size-hint,#class-size-note,#late-note,#student-note{margin:4px 0 0;font-size:12px;opacity:.9}
-#late-note:empty,#student-note:empty,#class-size-note:empty,#classes-note:empty{display:none}
+#class-days-where,#class-days-note,#class-size-hint,#class-size-note,#late-note,#student-note{margin:4px 0 0;font-size:12px;opacity:.9}
+#late-note:empty,#student-note:empty,#class-size-note:empty,#class-days-note:empty,#class-days-ask:empty,#classes-note:empty{display:none}
 #classes{max-width:340px}
 #classes-panel{margin-top:6px;max-height:52vh;overflow:auto}
 #classes-panel p{margin:4px 0}
@@ -1650,6 +1650,8 @@ body[data-creating=true] #away>button{min-height:50px;background:#355243;border-
   /* The teacher's column down the right ran off the foot of the screen and over the map's buttons with Classes open
      (1366x768, 1280x720): it scrolls inside itself above the spotlight's banner instead. */
   #hud-right:has(#host-controls:not([hidden])){max-height:calc(100% - 212px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+  /* Before Start there is no spotlight to keep clear of: down to the map's buttons, so the join card is whole at 1366x768. */
+  #hud-right:has(#host-controls [data-action=start]:not([hidden])){max-height:calc(100% - 88px)}
 }
 /* Packing the wagon and the messages share the right-hand side. Packing is before the class begins, when no message can
    have come in a class as it is played; one that has (a class handed over in the lobby, as the proofs do) waits until the

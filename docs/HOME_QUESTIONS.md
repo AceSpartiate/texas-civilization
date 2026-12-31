@@ -11,17 +11,23 @@ The review measured thirty-two classes with a student at every screen:
 - A family that sent nobody to the war had a stretch of 40 to 55 minutes in the first and third periods with nothing asked of it but by
   riders. A family at Liberty was asked the least of any.
 
-## 2. The seven questions
+## 2. The eleven questions
 
 | When | Question | Answers |
 | --- | --- | --- |
+| October 8 * | A trader the fighting has shut off the Béxar road | buy powder (1 real, 3 powder) - sell him corn (4 food for 2 reales) - send him on |
 | October 14 | Volunteers at the gate want supper | give it (3 food) - sell it (3 food for 2 reales) - send them on |
 | November 12 | A neighbour's husband is with the army; her corn is nearly gone | corn (4 food) - powder (1) - say no |
+| December 7 * | Coats for the men before Béxar | cloth (2 reales) - a hide (1) - send nothing |
 | When Houston's call reaches the family | Land for soldiers | join the regular army - join as a volunteer - nobody goes |
 | January 31 | The election | go into town and vote - stay at work |
 | When Travis's letter reaches the family | Men and provisions | ride to Gonzales - send 6 food - send nothing |
+| March 3 * | A neighbour leaving before the Alamo falls | buy her corn (2 reales, 6 food) - bread for the road (2 food) - wish her well |
 | March 18 | A family on the run, one child with measles | take them in (3 food, and the measles may spread) - food for the road (3) - send them on |
+| March 29 * | Two children lost on the road | keep them (4 food) - feed them and send them on (2 food) - leave them to others |
 | April 9 | The camp at the flooded river | give corn (5 food) - sell it (4 food for 2 reales) - keep it |
+
+\* Added 2026-12-30 (§7).
 
 - **The winter's three are never ahead of the news.** Each opens when the family has heard the word it rests on. Its first answer begins
   the work the list already has (`enlist-regular`, `go-vote`, `join-relief`), by that work's own rules and refusals, by the quickest way.
@@ -45,7 +51,7 @@ the message, the "!" and the answers on the person's card.
 
 - **A family nobody plays, or whose student has gone.** The director still chooses the winter's work for them. `ceiling:` a share for the
   home front's four, as `sim/supplies.mjs` has, if a class wants to hear what the neighbours did.
-- **A family told to leave, or on the road.** The road asks its own.
+- **A family told to leave, or travelling.** The road asks its own. In camp it is asked the two questions the road asks too (§7).
 
 ## 5. The same day
 
@@ -54,5 +60,22 @@ the message, the "!" and the answers on the person's card.
 
 ## 6. Proof
 
-`tests/home-asks.test.mjs` (10), one test each in `tests/road.test.mjs` and `tests/farm-sale.test.mjs`; `npm run test:home-asks-injections`
-(25); `npm run test:home-asks` in a browser. Same computer only.
+`tests/home-asks.test.mjs` (14), one test each in `tests/road.test.mjs` and `tests/farm-sale.test.mjs`; `npm run test:home-asks-injections`
+(35); `npm run test:home-asks` in a browser. Same computer only.
+
+## 7. Four more, and the camp (2026-12-30)
+
+The study of 2026-12-30, its sixth suggestion (*"I like all eight"*): *"Three quiet stretches of 23 to 42 minutes remain. Add one family
+question to each."* `FIC-GONZ-1256`. The longest time with nothing asked of a family, the middle of 32 families in four classes at Study:
+
+| Period | Before | After |
+| --- | --- | --- |
+| Autumn | 34 to 42 min | 29 to 32 min, and what is left is the first three days, when the family is settling in |
+| Winter | 23 min | 15 to 19 min |
+| Spring | 32 to 40 min | 27 to 30 min |
+
+- **`road`.** The river camp had reached one family in eight, because it was put only to a family at home. It and the lost children are now
+  put to a family **in camp** as well (`flight.status` *refuged*), to those who are there, in words of their own (`roadText`). Nobody is
+  asked while travelling, and a question open at home closes when the family is told to leave, as before.
+- **Coin and hides are spent like food**: the answer is greyed, with why, when the family has not got it. Coin spent is in the ledger.
+- **What is given may come back in the spring too**: the lost children's mother comes for them on April 13, to the house or the camp.

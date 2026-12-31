@@ -215,6 +215,27 @@ test('the pace the teacher chose comes back with the class the next day, and a c
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('the class days a teacher has set the pace, are kept with the class, and are refused when they cannot be met or a student asks', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'texas-pace-days-'));
+  const open = () => createClassroom({ seed: 'pace-days', playerCount: 5, savePath: join(dir, 'class.json'), worldFactory: (seed, count) => createGonzalesWorld(seed, count, { map: 'colonies', neighbours: true }), tickMs: PACES.study });
+  try {
+    const today = open(), port = await today.listen(0, '127.0.0.1');
+    const host = client(port), student = client(port);
+    await host.call('/api/host', { key: today.state.hostKey });
+    assert.equal((await student.call('/api/join', { name: 'Sam', code: today.state.sessionCode })).status, 200);
+    assert.equal((await command(host, 'class-days', { days: 5 })).status, 200);
+    const pace = today.pace;
+    assert.ok(pace > PACES.brisk && pace < PACES.study, `five class days is ${pace} ms a tick`);
+    assert.equal((await host.call('/api/state')).body.schedule.now, 5);
+    for (const days of [40, 0, '5']) assert.equal((await command(host, 'class-days', { days })).status, 400, `${days} days was taken`);
+    assert.notEqual((await command(student, 'class-days', { days: 2 })).status, 200, 'a student set the class\'s speed');
+    assert.equal(today.pace, pace);
+    await today.close();
+    const tomorrow = open();
+    try { assert.equal(tomorrow.pace, pace, 'the class came back at another speed'); } finally { await tomorrow.close(); }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('each class kept on the computer opens at its own pace, and a new class goes on at the pace in use', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'texas-pace-classes-'));
   const app = createClassroom({ seed: 'pace-classes', playerCount: 5, savePath: join(dir, 'class.json'), worldFactory: createGonzalesWorld, tickMs: PACES.study });

@@ -1,6 +1,6 @@
-// How many class days a game takes at each pace, and where a class is in it (owner, 2026-09-28, by multiple choice on class
-// length: "Plan for several class days"). The one figure a teacher was given said a class took about 54 minutes; a whole
-// game with students playing is four to six and a half hours at Study (docs/audits/2026-09-28-playthrough.md).
+// How many class days a game takes, where a class is in it, and the pace set from the days a teacher has (owner, 2026-09-28,
+// "Plan for several class days"; the study of 2026-12-30, "ask the teacher how many class days they have, and set the pace").
+// Each test was seen failing under the injection scripts/class-days-injections.mjs names for it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
@@ -9,45 +9,59 @@ import { join } from 'node:path';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { momentOf } from '../sim/directors.mjs';
 import { createClassroom, PACES } from '../server/app.mjs';
-import { classSchedule, PERIOD_TICKS, PLAY_MINUTES_A_DAY } from '../server/class-days.mjs';
+import { LOBBY_MINUTES, MEASURED, classSchedule, dayChoices, paceForDays, periodMinutes, PLAY_MINUTES_A_DAY } from '../server/class-days.mjs';
 import { DISCUSSION } from '../sim/ending.mjs';
 
-test('the whole game is several class days at Study, fewer at Brisk, and the measured ticks say so', () => {
-  const world = createGonzalesWorld('days', 5, { map: 'colonies', neighbours: true });
-  const schedule = classSchedule(world, PACES);
-  assert.equal(schedule.period, 1);
-  assert.equal(schedule.periods, 3);
-  assert.equal(schedule.share, 0);
-  // The playthrough audit's measured classes, at 9.5 s a tick: 230 to 389 minutes of play, plus a first-day lobby.
-  const ticks = [1, 2, 3].reduce((sum, period) => [sum[0] + PERIOD_TICKS[period][0], sum[1] + PERIOD_TICKS[period][1]], [0, 0]);
-  assert.deepEqual(ticks, [1531, 2484]);
-  assert.deepEqual(schedule.whole.study.minutes, [Math.round(1531 * 9500 / 60000 + 15), Math.round(2484 * 9500 / 60000 + 15)]);
-  assert.deepEqual(schedule.whole.study.days, [6, 11], 'Study: six to eleven class days, not one afternoon');
-  assert.deepEqual(schedule.whole.brisk.days, [3, 5]);
-  assert.deepEqual(schedule.whole.quick.days, [1, 2]);
-  assert.equal(PLAY_MINUTES_A_DAY, 40);
-  // Before Start, what is left is the whole game.
-  assert.deepEqual(schedule.left.study, schedule.whole.study);
+const lobby = () => createGonzalesWorld('days', 5, { map: 'colonies', neighbours: true });
+
+test('a whole game is about eight class days at Study and is read off what was measured, a fight and a question at their own length', () => {
+  const world = lobby(), schedule = classSchedule(world, PACES.study);
+  assert.deepEqual([schedule.period, schedule.periods, schedule.share, schedule.playMinutesADay], [1, 3, 0, PLAY_MINUTES_A_DAY]);
+  // 284 to 300 minutes of play and fifteen to join: 7.5 to 7.9 class days of forty minutes.
+  assert.deepEqual(schedule.left, { minutes: [299, 315], days: [7, 8] });
+  assert.equal(schedule.now, 8);
+  assert.deepEqual(periodMinutes(1, 9500), [...MEASURED[9500][1]]);
+  assert.deepEqual(periodMinutes(1, 4250), [64.5, 69], 'between two speeds measured');
+  // Half the tick is more than half the time, all the way down: what is held in real minutes does not shrink.
+  for (const period of [1, 2, 3]) for (const [slow, fast] of [[9500, 5000], [7000, 3500], [5000, 2000]]) assert.ok(periodMinutes(period, fast)[0] / periodMinutes(period, slow)[0] >= fast / slow);
 });
 
-test('where the class is: halfway through the autumn leaves half the first period and both others', () => {
-  const world = createGonzalesWorld('days-mid', 5, { map: 'colonies', neighbours: true });
+test('the teacher says how many class days there are, and the pace is the one that comes to it', () => {
+  const world = lobby();
+  assert.deepEqual(dayChoices(world), [2, 3, 4, 5, 6, 7, 8]);
+  let before = 0;
+  for (const wanted of dayChoices(world)) {
+    const pace = paceForDays(world, wanted), schedule = classSchedule(world, pace);
+    assert.ok(Number.isInteger(pace) && pace > before && pace <= PACES.study, `${wanted} days at ${pace}`);
+    assert.equal(schedule.now, wanted, `${wanted} class days asked for and ${schedule.now} shown`);
+    assert.ok(Math.abs((schedule.left.minutes[0] + schedule.left.minutes[1]) / 2 - wanted * PLAY_MINUTES_A_DAY) <= 20, `${wanted} days: ${schedule.left.minutes}`);
+    before = pace;
+  }
+  assert.equal(classSchedule(world, paceForDays(world, 2)).hurried, true);
+  assert.equal(classSchedule(world, paceForDays(world, 4)).hurried, false);
+  for (const wrong of [0, 1, 9, 2.5, '4', null, undefined]) assert.equal(paceForDays(world, wrong), null, String(wrong));
+});
+
+test('where the class is: halfway through the autumn leaves half the first period and both others, and the days are asked again from there', () => {
+  const world = lobby();
   world.status = 'running';
   world.minute = Math.round(momentOf(world, 'bexar-end') / 2);
-  const schedule = classSchedule(world, PACES);
+  const schedule = classSchedule(world, PACES.study);
   assert.equal(schedule.season, 'the autumn of 1835');
   assert.ok(Math.abs(schedule.share - 0.5) <= 0.01, `share ${schedule.share}`);
-  const leftTicks = [0, 1].map(end => PERIOD_TICKS[1][end] * (1 - schedule.share) + PERIOD_TICKS[2][end] + PERIOD_TICKS[3][end]);
-  assert.deepEqual(schedule.left.study.minutes, leftTicks.map(value => Math.round(value * 9500 / 60000)));
+  assert.ok(Math.abs(schedule.left.minutes[0] - (135 / 2 + 51 + 98)) <= 2, `${schedule.left.minutes}`);
+  assert.deepEqual(dayChoices(world), [2, 3, 4, 5, 6]);
+  assert.ok(paceForDays(world, 4) > paceForDays(lobby(), 4), 'four more days from halfway is no slower than four for the whole game');
   // The first period over, waiting for the teacher's Continue: nothing of it is left.
   world.status = 'ended'; world.minute = momentOf(world, 'bexar-end');
   world.director.milestones['bexar-end'] = true;
-  assert.equal(classSchedule(world, PACES).share, 1);
-  // The spring's ending: nothing left at all.
+  assert.equal(classSchedule(world, PACES.study).share, 1);
+  // The spring's ending: nothing left at all, and nothing to choose.
   world.period = 3; world.minute = momentOf(world, 'scrape-end');
-  assert.deepEqual(classSchedule(world, PACES).left.study.days, [0, 0]);
+  const over = classSchedule(world, PACES.study);
+  assert.deepEqual([over.left.days, over.choices, over.now], [[0, 0], [], null]);
   // The invented Gonzales country is one afternoon with no periods, and says nothing.
-  assert.equal(classSchedule(createGonzalesWorld('days-slice', 5), PACES), null);
+  assert.equal(classSchedule(createGonzalesWorld('days-slice', 5), PACES.study), null);
 });
 
 test('the Host is sent the schedule before Start and after, and a student is not', async () => {
@@ -55,7 +69,7 @@ test('the Host is sent the schedule before Start and after, and a student is not
   const app = createClassroom({ seed: 'days-host', savePath: join(dir, 'class.json'), tickMs: 10000, playerCount: 5, worldFactory: (seed, count) => createGonzalesWorld(seed, count, { map: 'colonies', neighbours: true }) });
   try {
     const host = app.snapshot({ role: 'host' });
-    assert.deepEqual(host.schedule.whole.study.days, [6, 11]);
+    assert.equal(host.schedule.playMinutesADay, 40);
     assert.equal(host.classSize, 5);
     const student = app.snapshot({ role: 'student', householdId: 'hh-1' });
     assert.equal(student.schedule, undefined);
@@ -71,13 +85,17 @@ test('the teacher\'s README no longer says a class is one afternoon of 54 minute
 
 test('the teacher\'s guide ships, and its class days are the Host page\'s (design audit S3)', () => {
   const guide = readFileSync(new URL('../TEACHER.md', import.meta.url), 'utf8');
-  const schedule = classSchedule(createGonzalesWorld('days-guide', 5, { map: 'colonies', neighbours: true }), PACES);
-  // Each pace's row of the table: the whole game's days, as the Host page shows them.
-  for (const pace of ['study', 'brisk', 'quick']) {
-    const row = guide.split(/\r?\n/).find(line => line.toLowerCase().startsWith(`| **${pace}**`));
-    assert.ok(row, `TEACHER.md has no row for ${pace}`);
-    const [low, high] = schedule.whole[pace].days;
-    assert.match(row, new RegExp(`\\| ${low} to ${high}( class days)? \\|`), `TEACHER.md says something else than ${low} to ${high} days at ${pace}: ${row}`);
+  // Each row of the table: the days asked for, and what the pace they set makes of each period, to the nearest half day.
+  const world = lobby(), rows = guide.split(/\r?\n/).map(line => line.match(/^\| \*\*(\d+)\*\*[^|]*\| ([\d½]+) \| ([\d½]+) \| ([\d½]+) \|$/)).filter(Boolean);
+  const half = text => (Number.parseInt(text, 10) || 0) + (text.includes('½') ? 0.5 : 0);
+  assert.equal(rows.length, 3, 'TEACHER.md has no table of class days');
+  for (const [line, wanted, ...parts] of rows) {
+    const pace = paceForDays(world, Number(wanted));
+    assert.ok(pace, `TEACHER.md offers ${wanted} days, and the Host page does not`);
+    for (const period of [1, 2, 3]) {
+      const [low, high] = periodMinutes(period, pace), days = ((low + high) / 2 + (period === 1 ? LOBBY_MINUTES : 0)) / PLAY_MINUTES_A_DAY;
+      assert.ok(Math.abs(half(parts[period - 1]) - days) <= 0.36, `${line}: period ${period} is ${days.toFixed(2)} days`);
+    }
   }
   // The words on the Host's own buttons, and the debrief's standing questions, as the game has them.
   for (const words of ['Stop for today', 'End Game', 'Pause', 'Resume', 'Continue this class', 'Recover a student', 'I was already in this class', 'For the class']) assert.ok(guide.includes(words), `TEACHER.md does not say "${words}"`);

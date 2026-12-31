@@ -42,7 +42,7 @@ import { ROLES, voiceOfPerson } from './voice/text.mjs';
 // The end of the game as a sequence the class goes through together (owner, 2026-09-29, D10; sim/end-sequence.mjs).
 import { advanceEndSequence, beginEndSequence, dueChange, endSequenceStep, endSequenceView } from '../sim/end-sequence.mjs';
 import { CLASS_SCRIPT_VERSION, CLASS_VIDEO_ID } from '../sim/class-flashback.mjs';
-import { classSchedule } from './class-days.mjs';
+import { classSchedule, paceForDays } from './class-days.mjs';
 import { answerQuestion, askQuestion, breakDay, classReport, closeQuestion, putAwayTalk, teachingView } from './teaching.mjs';
 // Join words (owner, 2026-10-03; docs/HOST_PAGE.md §2.17): the module the page at playtexas.github.io decodes them with.
 import { encodeJoin, isClassroomAddress, joinLink, JOIN_SITE } from '../sim/join-words.mjs';
@@ -287,6 +287,8 @@ async function body(req) {
 export const PACES = Object.freeze({ study: 9500, brisk: 4000, quick: 1000 });
 /** Whether `name` is one of the offered paces - its own key, never something every object has (`toString`). */
 const paceNamed = name => typeof name === 'string' && Object.hasOwn(PACES, name);
+/** A class's kept pace in milliseconds: a name's, or the number its class days came to (`class-days`); null when it has none. */
+const keptPace = kept => paceNamed(kept) ? PACES[kept] : Number.isInteger(kept) && kept >= PACES.quick && kept <= PACES.study ? kept : null;
 /**
  * How long a student's page can be closed before their family goes on by itself (owner, 2026-09-16: "Absent families
  * automatically become npc, but may be played again by the player if they return later"; sim/absence.mjs). Two minutes:
@@ -422,7 +424,8 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
   // class set to Brisk yesterday is Brisk today. `state.pace` is the name ('study', 'brisk', 'quick'); a class that never chose
   // one, and every save written before this, has none and opens at the server's own pace, which the launcher sets to Study
   // (server/main.mjs). No `saveVersion` move: nothing is reinterpreted, and the missing field's value is the right one.
-  if (paceNamed(state.pace)) pace = PACES[state.pace];
+  // A number since 2026-12-30, when the teacher said how many class days there are.
+  if (keptPace(state.pace)) pace = keptPace(state.pace);
   /**
    * Which map a page holds. The session's id, as it always was, and a count after it once the class size has been changed
    * in the lobby (`class-size`), which deals a new world with the same session - so a page drops the map it fetched.
@@ -840,7 +843,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     if (identity.role === 'host') Object.assign(payload, {
       sessionCode: state.sessionCode, joinUrls, joinWords: joinView(), canStop: Boolean(onStopRequested), presence: presence(),
       classSize: state.world.playerCount, className: state.className || null, keepsClasses: Boolean(shelfDir),
-      lateSeat: state.lateSeat || null, seats: seats(), schedule: classSchedule(state.world, PACES),
+      lateSeat: state.lateSeat || null, seats: seats(), schedule: classSchedule(state.world, pace),
       // Opened from a backup because the save itself could not be read (`openSave`), said until the class goes on.
       ...(restoredSave && restoredSave.sessionId === state.sessionId && state.world.status !== 'running' && { restoredSave: { savedAt: restoredSave.savedAt } }),
       ...(recoveredLock && { recoveredLock: { reason: recoveredLock.reason, backup: recoveredLock.backup && basename(recoveredLock.backup) } }),
@@ -1822,6 +1825,12 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
               if (!paceNamed(input.pace)) throw new Error('Unknown pace');
               wantedPace = PACES[input.pace];
               s.pace = input.pace;
+            } else if (input.action === 'class-days') {
+              // "How many class days do you have?" (2026-12-30): the pace that gets there, from where the class is now.
+              const wanted = paceForDays(s.world, input.days);
+              if (!wanted) throw new Error('The game cannot be fitted to that many class days.');
+              wantedPace = wanted;
+              s.pace = wanted;
             } else if (input.action === 'join-network') {
               // Which of this computer's addresses the students' network reaches (§2.17): the address, words and QR code follow it.
               // Not a world change and not saved (`joinPick`).
@@ -1887,8 +1896,8 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
               breakDay(s);
               if (saved.lateSeat) s.lateSeat = saved.lateSeat; else delete s.lateSeat;
               // At its own pace, or the server's if it never chose one (`state.pace`).
-              if (paceNamed(saved.pace)) s.pace = saved.pace; else delete s.pace;
-              wantedPace = paceNamed(s.pace) ? PACES[s.pace] : tickMs;
+              if (keptPace(saved.pace)) s.pace = saved.pace; else delete s.pace;
+              wantedPace = keptPace(s.pace) ?? tickMs;
               // A class opened again waits for the teacher's Resume, whatever it was doing when it was put away.
               if (s.world.status === 'running') s.world.status = 'paused';
               rotatedSession = s.sessionId;
@@ -1996,7 +2005,8 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
         }
         // The flashbacks told the class as it was ended; continued, they are thrown away and made again at its next end.
         if (continued) flashbacks.discard(continued);
-        if (wantedPace) setPace(wantedPace);
+        // And said at once: the commit's own broadcast went out at the old pace, and before Start no tick follows it to put that right.
+        if (wantedPace) { setPace(wantedPace); broadcast(); }
         // Resumed, or ended: the Host's page no longer says why the class paused itself (`pauseIfEmpty`).
         if (state.world.status !== 'paused') emptyPaused = null;
         if (stopping) requestStop(forToday ? STOPPED_FOR_TODAY : null);
