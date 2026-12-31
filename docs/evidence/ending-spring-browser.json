@@ -1,5 +1,5 @@
 {
- "at": "2026-09-30T23:08:22.901Z",
+ "at": "2026-12-31T09:17:15.500Z",
  "flights": {
   "hh-1": "fled",
   "hh-2": "returning",
@@ -8,12 +8,12 @@
   "hh-5": "returning"
  },
  "pass": [
-  "a class of five families was played headless to April in 13 s: {\"hh-1\":\"fled\",\"hh-2\":\"returning\",\"hh-3\":\"returning\",\"hh-4\":\"returning\",\"hh-5\":\"returning\"}",
-  "the Host's table has the spring beside October: the Springwright family: Fled; still on the road east, farm Standing, heard the Alamo March 14; Bartolo's family: Fled; on the road home, farm Burned April 7, heard the Alamo March 14; Anselmo's family: Fled; on the road home, farm Burned April 13, heard the Alamo March 14; Amos's family: Fled; on the road home, farm Standing, heard the Alamo March 15; Trinidad's family: Fled; on the road home, farm Burned March 15, heard the Alamo March 13",
+  "a class of five families was played headless to April in 23 s: {\"hh-1\":\"fled\",\"hh-2\":\"returning\",\"hh-3\":\"returning\",\"hh-4\":\"returning\",\"hh-5\":\"returning\"}",
+  "the Host's table has the spring beside October: the Springwright family: Fled; still on the road east, farm Standing, heard the Alamo March 14; Joel's family: Fled; on the road home, farm Burned April 7, heard the Alamo March 14; Elias's family: Fled; on the road home, farm Burned April 13, heard the Alamo March 15; Nathan's family: Fled; on the road home, farm Standing, heard the Alamo March 15; Asa's family: Fled; on the road home, farm Burned March 15, heard the Alamo March 13",
   "the questions for the class: 1 of the class's own first, then 3 standing ones, none about the scoring",
   "the footer is the whole formula as the server counts it, prisoners' share and all; no \"Road miles from Gonzales\" and no virtue word",
-  "\"Who went\" names nobody under 18 who died of a sickness (0 such in this class): Hiram Springwright, Ignacio Springwright | Bartolo, Mahala | Anselmo, Charity | Amos | Trinidad, Cayetano",
-  "the family sees 6 awards each with its own sum (\"Being there counts 2 × 14 (200 road miles from home) = 28 glory.\"), and its number said: \"The family had 14 reales, and sold the farm for 75 reales: 14 + 75 = 89 reales. Bringing the bedding and the iron pot home through the Scrape counts 1 glory, which is in the glory below. 127 glory multiplies it by 128 (1 + 127): 89 × 128 = 11392.\"",
+  "\"Who went\" names nobody under 18 who died of a sickness (0 such in this class): Joseph Springwright, Thomas Springwright | Joel, Priscilla | Elias | Nathan | Asa, Jane",
+  "the family sees 5 awards each with its own sum (\"Being there counts 2 × 18 (270 road miles from home) = 36 glory.\"), and its number said: \"The family had 11 reales, and sold the farm for 60 reales: 11 + 60 = 71 reales. Bringing the bedding and the iron pot home through the Scrape counts 1 glory, which is in the glory below. 99 glory multiplies it by 100 (1 + 99): 71 × 100 = 7100.\"",
   "its spring as it was: \"They fled east in the spring, making for Nacogdoches. They took a hoe, a felling axe, the bedding and the iron pot with them. The farm they left was never burned. When the class ended they were still on the road east.\"",
   "a family with no award reads \"No award was earned.\", not \"the events of that October\"",
   "no page error on either page"
@@ -28,7 +28,7 @@
  ],
  "host": {
   "discussion": [
-   "Bartolo's family heard what had happened to Fannin's men at Goliad on April 1; the Springwright family not until April 3. Why did the same news reach them so far apart, and what did each do in between?",
+   "Joel's family heard of San Jacinto on April 22; the Springwright family not until April 24. Why did the same news reach them so far apart, and what did each do in between?",
    "Which families heard the news first, and did hearing first change what they did?",
    "Why did some families flee east in the spring and others stay, and what did each choice cost them?",
    "What did a family give up at home when somebody went, and what did staying home cost?"
@@ -37,81 +37,80 @@
    {
     "name": "the Springwright family",
     "went": [
-     "Hiram Springwright",
-     "Ignacio Springwright"
+     "Joseph Springwright",
+     "Thomas Springwright"
     ],
-    "heard": "October 8",
+    "heard": "October 12",
     "heardAlamo": "March 14",
     "spring": "Fled; still on the road east",
     "farm": "Standing",
     "prisoners": 0,
-    "money": 14,
-    "glory": 127,
+    "money": 11,
+    "glory": 99,
     "land": 0,
-    "final": 11392
+    "final": 7100
    },
    {
-    "name": "Bartolo's family",
+    "name": "Joel's family",
     "went": [
-     "Bartolo",
-     "Mahala"
+     "Joel",
+     "Priscilla"
     ],
-    "heard": "October 2",
+    "heard": "October 4",
     "heardAlamo": "March 14",
     "spring": "Fled; on the road home",
     "farm": "Burned April 7",
     "prisoners": 0,
-    "money": 52,
+    "money": 68,
     "glory": 181,
     "land": 40,
-    "final": 9504
+    "final": 12416
    },
    {
-    "name": "Anselmo's family",
+    "name": "Elias's family",
     "went": [
-     "Anselmo",
-     "Charity"
+     "Elias"
     ],
     "heard": "October 1",
-    "heardAlamo": "March 14",
+    "heardAlamo": "March 15",
     "spring": "Fled; on the road home",
     "farm": "Burned April 13",
     "prisoners": 0,
-    "money": 111,
-    "glory": 63,
+    "money": 263,
+    "glory": 3,
     "land": 0,
-    "final": 7104
+    "final": 1052
    },
    {
-    "name": "Amos's family",
+    "name": "Nathan's family",
     "went": [
-     "Amos"
+     "Nathan"
     ],
     "heard": "October 2",
     "heardAlamo": "March 15",
     "spring": "Fled; on the road home",
     "farm": "Standing",
     "prisoners": 0,
-    "money": 39,
+    "money": 75,
     "glory": 46,
     "land": 0,
-    "final": 10575
+    "final": 12267
    },
    {
-    "name": "Trinidad's family",
+    "name": "Asa's family",
     "went": [
-     "Trinidad",
-     "Cayetano"
+     "Asa",
+     "Jane"
     ],
     "heard": "September 29",
     "heardAlamo": "March 13",
     "spring": "Fled; on the road home",
     "farm": "Burned March 15",
     "prisoners": 0,
-    "money": 28,
-    "glory": 39,
+    "money": 18,
+    "glory": 88,
     "land": 0,
-    "final": 1120
+    "final": 1602
    }
   ]
  }

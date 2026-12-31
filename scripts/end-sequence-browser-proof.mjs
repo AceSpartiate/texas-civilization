@@ -332,7 +332,7 @@ try {
     await film.waitFor({ state: 'hidden', timeout: 15000 });
     ok(`${who === 'host' ? 'the class screen' : `${who}'s screen`} played its film before the numbers: ${parts.join(', ')}`);
   }));
-  await one.reload(); await one.waitForFunction(() => window.__snapshot?.world?.ending?.family); await one.waitForTimeout(1500);
+  await one.reload(); await one.evaluate(() => { window.__refusedOnce = true; }); /* not refused twice */ await one.waitForFunction(() => window.__snapshot?.world?.ending?.family); await one.waitForTimeout(1500);
   assert.equal(await one.locator('#film').isHidden(), true, 'the film came again on a reload');
   await host.locator('#ending').waitFor({ state: 'visible', timeout: 15000 });
   await host.waitForFunction(() => document.querySelector('#finale').hidden);

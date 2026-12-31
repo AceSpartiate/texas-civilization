@@ -1,10 +1,10 @@
 {
   "record": "The trees drawn over a walker are the ground's own (owner, 2026-10-05)",
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "verdict": "PASS",
   "note": "Same computer only: headless Chrome at 1366x768. No Chromebook, LAN or classroom claim.",
   "checks": [
-    "close in: 40 frames of him walking among the trees, 6 trees drawn again over him, every one the ground's own at full strength",
+    "close in: 40 frames of him walking among the trees, 31 trees drawn again over him, every one the ground's own at full strength",
     "in the fade band (trees at 0.68): 40 frames of him walking, no tree drawn again over him",
     "no page errors"
   ],
@@ -15,7 +15,7 @@
     },
     "closeWalk": {
       "frames": 40,
-      "drawnAgain": 6,
+      "drawnAgain": 31,
       "notTheGround": 0
     },
     "fade": {
