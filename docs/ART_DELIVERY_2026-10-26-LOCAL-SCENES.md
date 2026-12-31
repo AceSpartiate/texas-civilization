@@ -23,7 +23,7 @@ E19), painted with the owner's local pipeline on FLUX.2 klein 4B fp8 (Apache-2.0
 Wiring: `backdropOf(setting)` in `public/rider-scene.js` names the painting; `drawBackdrop` draws it to cover the scene
 (`drawCover`, as the courtship yards are) and the page grades it for the hour; a place with its painting drawn sets none of the
 library's buildings, tents or trees on it (`piecesOf(setting, { painted })`), but the family's yard keeps its own house and field
-on the night yard. The family's yard by day is its own map ground, house and field, as designed (there is no daytime yard
+on the night yard. (Since 2026-12-31 the yard by day is painted too: ART_DELIVERY_2026-12-31-YARDS.md.) The family's yard by day is its own map ground, house and field, as designed (there is no daytime yard
 painting to ask for). An Irish colony's town (San Patricio, Refugio) keeps its assembled street: none was asked. A painting not
 yet loaded falls back to the assembly. `public/courtship.js` already asked for its yards by name. Opaque paintings are framed to
 their exact rectangle by `scripts/build-atlas-manifest.mjs` (`BACKDROP_SHEET`), so no padding shows as a hairline at the screen's

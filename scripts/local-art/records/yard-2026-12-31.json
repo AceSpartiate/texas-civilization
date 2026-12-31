@@ -1,0 +1,109 @@
+{
+ "batch": "yard",
+ "date": "2026-12-31",
+ "model": "FLUX.2 klein 4B fp8 (Apache-2.0)",
+ "rows": [
+  {
+   "name": "scene-yard-day",
+   "stage": "paint",
+   "prompt": "Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks and grass, but not its sunset. Image 2 shows a live oak. Paint a new wide landscape picture: the dooryard of a new homestead on the open Texas prairie in 1835. A broad level yard of trodden pale earth and short grass fills the lower half of the picture, with a worn footpath across it. Behind it lies open golden-green prairie, with a few live oaks far off and a low line of timber along a creek on the horizon. A chopping block with an axe and a small pile of split firewood stand at the far right edge. No house, no cabin, no buildings, no fence, no road, no wagon. Bright clear midday light. Seen from eye level with the camera slightly raised, the horizon two fifths of the way down the picture; the whole lower half of the picture is open level ground. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.",
+   "references": [
+    "output/local-2026-12-31/yard/refs/ref-astra-landscape.png",
+    "output/local-2026-12-31/yard/refs/board-scene-yard-day.png"
+   ],
+   "size": [
+    1360,
+    768
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "chosen": 2
+  },
+  {
+   "name": "scene-yard-woods",
+   "stage": "paint",
+   "prompt": "Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks and grass, but not its sunset. Image 2 shows a post oak and a pecan. Paint a new wide landscape picture: the dooryard of a new homestead in a clearing in the Texas woods in 1835. A broad level yard of trodden pale earth and short grass fills the lower half of the picture, with a few cut tree stumps at its edges and a worn footpath across it. Behind it stands a wall of tall post oaks and pecans with sun between the trunks. A small pile of split firewood stands at the far right edge. No house, no cabin, no buildings, no fence, no road, no wagon. Bright clear midday light. Seen from eye level with the camera slightly raised, the horizon two fifths of the way down the picture; the whole lower half of the picture is open level ground. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.",
+   "references": [
+    "output/local-2026-12-31/yard/refs/ref-astra-landscape.png",
+    "output/local-2026-12-31/yard/refs/board-scene-yard-woods.png"
+   ],
+   "size": [
+    1360,
+    768
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "chosen": 8
+  },
+  {
+   "name": "scene-street-irish",
+   "stage": "paint",
+   "prompt": "Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks and grass, but not its sunset. Image 2 shows two small houses of upright posts and clay with thatched roofs. Paint a new wide landscape picture: the single wide grassy street of a small, poor new settlement on the flat Texas coastal prairie in 1835. Three or four small houses of upright posts and clay with thatched roofs, like those in image 2, stand well apart along the back of the street on both sides, with a few mesquite and huisache trees and the open prairie behind them. A trodden wagon track of pale earth runs up the middle. No church, no fence, no wagon. Bright clear midday light. Seen from eye level with the camera slightly raised, the horizon two fifths of the way down the picture; the whole lower half of the picture is open level ground. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.",
+   "references": [
+    "output/local-2026-12-31/yard/refs/ref-astra-landscape.png",
+    "output/local-2026-12-31/yard/refs/board-scene-street-irish.png"
+   ],
+   "size": [
+    1360,
+    768
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "chosen": 8
+  },
+  {
+   "name": "scene-yard-winter",
+   "stage": "paint",
+   "prompt": "Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks and grass, but not its sunset. Paint a new wide landscape picture: the dooryard of a new homestead on the open Texas prairie in January 1836. A broad level yard of cold damp trodden earth and short dead grass fills the lower half of the picture, with a worn footpath across it. Behind it lies open prairie of pale straw-brown winter grass, with a few leafless grey post oaks far off and a low line of bare timber along a creek on the horizon, under a low grey winter sky. The big tree at the edge of the picture is bare of leaves. No snow, no house, no cabin, no buildings, no fence, no road, no wagon. Dull cold grey winter daylight. Seen from eye level with the camera slightly raised, the horizon two fifths of the way down the picture; the whole lower half of the picture is open level ground. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.",
+   "references": [
+    "output/local-2026-12-31/yard/refs/ref-astra-landscape.png"
+   ],
+   "size": [
+    1360,
+    768
+   ],
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "chosen": 2
+  }
+ ],
+ "flags": {},
+ "jobs": 32,
+ "failedJobs": 0,
+ "gpuSeconds": 189.2,
+ "cards": [
+  "4080"
+ ]
+}

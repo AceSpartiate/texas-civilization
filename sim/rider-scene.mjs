@@ -229,7 +229,7 @@ export function sceneView(world, encounter) {
   const carrier = world.entities[encounter.carrierId];
   const rider = { id: encounter.carrierId, name: encounter.carrierName, given: given(carrier || { name: encounter.carrierName }), on: encounter.kind === 'alamo-runner' ? 'foot' : 'horse', side: 'right', slot: 0, row: 0, face: 'w' };
   return {
-    setting: { ...scene.setting, light: light.light, when: light.when },
+    setting: { ...scene.setting, light: light.light, when: light.when, month: dateOf(world, encounter.openedMinute ?? world.minute).getUTCMonth() },
     place: `${scene.setting.name} · ${light.when}`,
     // Where on the map they stand, for the page to lay the map's own ground under them (stand-in until the backdrops are drawn).
     at: encounter.place && Number.isFinite(encounter.place.x) ? { x: encounter.place.x, y: encounter.place.y } : null,

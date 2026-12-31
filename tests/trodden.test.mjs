@@ -115,16 +115,18 @@ test('a ford or a bridge lies where its road is drawn over the water, the way th
 });
 
 test('grass stands in a wide square, never in a way, at a door or over its edge, and always in the same places', () => {
-  const ring = [{ x: 0, y: 0 }, { x: 900, y: 0 }, { x: 900, y: 600 }, { x: 0, y: 600 }], door = { x: 450, y: 300, wide: 60, high: 25 }, scale = 4000;
-  const at = grassIn(ring, { scale, origin: { x: 0, y: 0 }, clear: p => Math.abs(p.x - 200) - 20, doors: [door] });
-  assert.ok(at.length > 3, `only ${at.length} patches`);
+  // Five streets run down it, forty pixels wide.
+  const street = p => Math.min(...[200, 700, 1200, 1700, 2200].map(x => Math.abs(p.x - x) - 20));
+  const ring = [{ x: 0, y: 0 }, { x: 2700, y: 0 }, { x: 2700, y: 1800 }, { x: 0, y: 1800 }], door = { x: 450, y: 300, wide: 60, high: 25 }, scale = 4000;
+  const at = grassIn(ring, { scale, origin: { x: 0, y: 0 }, clear: p => street(p), doors: [door] });
+  assert.ok(at.length > 30, `only ${at.length} patches`);
   for (const p of at) {
-    assert.ok(p.x - p.r >= -1e-6 && p.x + p.r <= 900 && p.y - p.r >= -1e-6 && p.y + p.r <= 600, 'over the edge');
-    assert.ok(Math.abs(p.x - 200) - 20 >= p.r, 'in the street');
+    assert.ok(p.x - p.r >= -1e-6 && p.x + p.r <= 2700 && p.y - p.r >= -1e-6 && p.y + p.r <= 1800, 'over the edge');
+    assert.ok(street(p) >= p.r, 'in the street');
     assert.ok(Math.hypot((p.x - door.x) / (door.wide + p.r), (p.y - door.y) / (door.high + p.r)) >= 1, 'on the doorstep');
   }
   // Dragged, the grass goes with the ground.
-  const moved = grassIn(ring.map(p => ({ x: p.x + 40, y: p.y + 10 })), { scale, origin: { x: 40, y: 10 }, clear: p => Math.abs(p.x - 240) - 20, doors: [{ ...door, x: 490, y: 310 }] });
+  const moved = grassIn(ring.map(p => ({ x: p.x + 40, y: p.y + 10 })), { scale, origin: { x: 40, y: 10 }, clear: p => street({ x: p.x - 40 }), doors: [{ ...door, x: 490, y: 310 }] });
   assert.deepEqual(moved.map(p => [Math.round(p.x - 40), Math.round(p.y - 10)]), at.map(p => [Math.round(p.x), Math.round(p.y)]));
   assert.deepEqual(grassIn(ring, { scale: 300, origin: { x: 0, y: 0 } }), [], 'too far out to see it');
 });

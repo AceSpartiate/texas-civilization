@@ -1,6 +1,6 @@
 # Complete art manifest
 
-Generated from the shipped library: **7158 usable sprites, 525 PNG atlases, 2102 clips** (1693 pose cycles; 4 layered rigs).
+Generated from the shipped library: **7162 usable sprites, 526 PNG atlases, 2102 clips** (1693 pose cycles; 4 layered rigs).
 
 Read [ASSETS.md](ASSETS.md) for integration. The complete machine-readable inventory is [manifest.json](../public/assets/frontier-v1/manifest.json); every frame, clip, duration, anchor, direction, rig part, checksum, location kit and exclusion is indexed there. Rebuild with `npm run build:art`.
 
@@ -392,6 +392,7 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | scenes-local-3 | 4 | 2240 × 1400 | 4292950 |
 | tools-local-1 | 6 | 1024 × 1536 | 598930 |
 | tools-local-2 | 1 | 512 × 512 | 99353 |
+| scenes-local-yard | 4 | 2240 × 1400 | 4678826 |
 | marsh-edge | 8 | 2172 × 724 | 1222516 |
 | marsh-wading | 8 | 1774 × 887 | 1112271 |
 | military-camp-life | 16 | 1254 × 1254 | 1457813 |
@@ -4284,6 +4285,10 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | tool-pails | tools-local-1 | State artwork; no motion required |
 | tool-cane-pole | tools-local-1 | State artwork; no motion required |
 | tool-battling-stick | tools-local-2 | State artwork; no motion required |
+| scene-yard-day | scenes-local-yard | State artwork; no motion required |
+| scene-yard-woods | scenes-local-yard | State artwork; no motion required |
+| scene-street-irish | scenes-local-yard | State artwork; no motion required |
+| scene-yard-winter | scenes-local-yard | State artwork; no motion required |
 | marsh-edge-dense-1 | marsh-edge | marsh-edge-dense |
 | marsh-edge-dense-2 | marsh-edge | marsh-edge-dense |
 | marsh-edge-dense-3 | marsh-edge | marsh-edge-dense |

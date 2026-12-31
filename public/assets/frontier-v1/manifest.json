@@ -3,8 +3,8 @@
   "library": "frontier-v1",
   "maturity": "prototype",
   "counts": {
-    "sheets": 525,
-    "sprites": 7158,
+    "sheets": 526,
+    "sprites": 7162,
     "clips": 2102,
     "poseCycles": 1693,
     "rigs": 4
@@ -33972,6 +33972,64 @@
               [
                 24,
                 488
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "scenes-local-yard": {
+      "image": "atlases/scenes-local-yard.png",
+      "width": 2240,
+      "height": 1400,
+      "bytes": 4678826,
+      "sha256": "9751b50ea5088b49fb5d410bb2390534124b16cf02c3a7b407a1f82062ce7775",
+      "alpha": {
+        "threshold": 24,
+        "transparentFraction": 0.338776,
+        "cornerAlpha": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "layout": {
+        "rows": 2,
+        "columns": 2,
+        "method": "Connected alpha components grouped in reading order; measured bounds with two-pixel padding and audited overlap splits.",
+        "measuredRows": [
+          {
+            "row": 1,
+            "yRange": [
+              78,
+              622
+            ],
+            "columns": [
+              [
+                78,
+                1042
+              ],
+              [
+                1198,
+                2162
+              ]
+            ]
+          },
+          {
+            "row": 2,
+            "yRange": [
+              778,
+              1322
+            ],
+            "columns": [
+              [
+                78,
+                1042
+              ],
+              [
+                1198,
+                2162
               ]
             ]
           }
@@ -187894,6 +187952,142 @@
       "clips": [],
       "locationKits": [],
       "promptId": "frontier-v1/tools-local-2"
+    },
+    "scene-yard-day": {
+      "sheet": "scenes-local-yard",
+      "x": 80,
+      "y": 80,
+      "w": 960,
+      "h": 540,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "label": "scene yard day",
+      "kind": "scenes-local-yard",
+      "row": 1,
+      "column": 1,
+      "audit": {
+        "sourceBounds": [
+          80,
+          80,
+          960,
+          540
+        ],
+        "visiblePixels": 518400,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      },
+      "logicalHeight": 540,
+      "backdrop": true,
+      "source": "atlases/scenes-local-yard.png",
+      "status": "usable-prototype",
+      "classifications": [
+        "state-artwork"
+      ],
+      "clips": [],
+      "locationKits": [],
+      "promptId": "frontier-v1/scenes-local-yard"
+    },
+    "scene-yard-woods": {
+      "sheet": "scenes-local-yard",
+      "x": 1200,
+      "y": 80,
+      "w": 960,
+      "h": 540,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "label": "scene yard woods",
+      "kind": "scenes-local-yard",
+      "row": 1,
+      "column": 2,
+      "audit": {
+        "sourceBounds": [
+          1200,
+          80,
+          960,
+          540
+        ],
+        "visiblePixels": 518400,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      },
+      "logicalHeight": 540,
+      "backdrop": true,
+      "source": "atlases/scenes-local-yard.png",
+      "status": "usable-prototype",
+      "classifications": [
+        "state-artwork"
+      ],
+      "clips": [],
+      "locationKits": [],
+      "promptId": "frontier-v1/scenes-local-yard"
+    },
+    "scene-street-irish": {
+      "sheet": "scenes-local-yard",
+      "x": 80,
+      "y": 780,
+      "w": 960,
+      "h": 540,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "label": "scene street irish",
+      "kind": "scenes-local-yard",
+      "row": 2,
+      "column": 1,
+      "audit": {
+        "sourceBounds": [
+          80,
+          780,
+          960,
+          540
+        ],
+        "visiblePixels": 518400,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      },
+      "logicalHeight": 540,
+      "backdrop": true,
+      "source": "atlases/scenes-local-yard.png",
+      "status": "usable-prototype",
+      "classifications": [
+        "state-artwork"
+      ],
+      "clips": [],
+      "locationKits": [],
+      "promptId": "frontier-v1/scenes-local-yard"
+    },
+    "scene-yard-winter": {
+      "sheet": "scenes-local-yard",
+      "x": 1200,
+      "y": 780,
+      "w": 960,
+      "h": 540,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "label": "scene yard winter",
+      "kind": "scenes-local-yard",
+      "row": 2,
+      "column": 2,
+      "audit": {
+        "sourceBounds": [
+          1200,
+          780,
+          960,
+          540
+        ],
+        "visiblePixels": 518400,
+        "trimmedPixels": 0,
+        "retainedFraction": 1
+      },
+      "logicalHeight": 540,
+      "backdrop": true,
+      "source": "atlases/scenes-local-yard.png",
+      "status": "usable-prototype",
+      "classifications": [
+        "state-artwork"
+      ],
+      "clips": [],
+      "locationKits": [],
+      "promptId": "frontier-v1/scenes-local-yard"
     },
     "marsh-edge-dense-1": {
       "sheet": "marsh-edge",
@@ -381328,7 +381522,7 @@
   ],
   "provenance": {
     "tool": "Built-in image_gen.imagegen",
-    "sourceCount": 525,
+    "sourceCount": 526,
     "originalPNGsUnmodified": true,
     "referenceImagesRedistributed": false,
     "details": "docs/art-provenance.json"

@@ -68,15 +68,41 @@ const HOUSE_ART = Object.freeze({ 'round-log': 'house-round-log', 'hewn-log': 'h
  */
 export function backdropOf(setting) {
   const kind = setting?.kind || 'road';
-  if (kind === 'home') return setting.light === 'night' ? 'scene-yard-night' : null;
+  if (kind === 'home') return setting.light === 'night' ? 'scene-yard-night' : [11, 0, 1].includes(setting.month) ? 'scene-yard-winter' : setting.woods ? 'scene-yard-woods' : 'scene-yard-day';
   if (kind === 'town') {
     const id = setting.siteId || '';
-    return id === 'gonzales' ? 'scene-street-gonzales' : TEJANO_TOWNS.has(id) ? 'scene-street-tejano' : IRISH_TOWNS.has(id) ? null : 'scene-street-texian';
+    return id === 'gonzales' ? 'scene-street-gonzales' : TEJANO_TOWNS.has(id) ? 'scene-street-tejano' : IRISH_TOWNS.has(id) ? 'scene-street-irish' : 'scene-street-texian';
   }
   if (kind === 'camp') return 'scene-camp-volunteers';
   if (kind === 'alamo') return 'scene-alamo-plaza';
   if (kind === 'ford') return 'scene-ford';
   return setting.woods ? 'scene-road-woods' : 'scene-road-prairie';
+}
+
+/**
+ * Where people can stand in each painting, down it: its open ground, before its walls, its fire and its water. The paintings are made to be
+ * looked at whole, with that ground low in them, and the people stand higher up the screen, over the words at its foot (`SCENE_GROUND`): laid to
+ * fill the screen and no more, the men in the Alamo's plaza hung in front of the church wall and a rider at the ford stood on the water (2026-12-31).
+ */
+export const STAND = Object.freeze({
+  'scene-street-gonzales': .76, 'scene-street-texian': .74, 'scene-street-tejano': .8, 'scene-camp-volunteers': .82, 'scene-alamo-plaza': .76,
+  'scene-ford': .8, 'scene-road-prairie': .72, 'scene-road-woods': .76, 'scene-yard-night': .72,
+  'scene-yard-day': .66, 'scene-yard-winter': .7, 'scene-yard-woods': .76, 'scene-street-irish': .72,
+});
+/** Where the land goes out of sight behind a painted yard, down the screen: the family's house and field stand between that and the people. */
+const YARD_BACK = Object.freeze({ 'scene-yard-night': .42, 'scene-yard-day': .42, 'scene-yard-winter': .42, 'scene-yard-woods': .49 });
+/**
+ * How a painting `tall` pixels high (as wide as it needs to be to fill the screen) is laid down a screen `height` high so that its own `stand` comes
+ * at `ground` of the screen: `[{ from, rows, y, high }]`, `from` and `rows` in its pixels. What is above that line only moves up, whole. The bare
+ * ground below it is drawn out to the foot of the screen, a little more with each row, as ground nearer the eye is.
+ */
+export function layDown(tall, height, stand, ground = SCENE_GROUND) {
+  const line = ground * height, cut = stand * tall, top = cut - line, rest = tall - cut, room = height - line;
+  const out = [{ from: Math.max(0, top), rows: cut - Math.max(0, top), y: Math.max(0, -top), high: line - Math.max(0, -top) }];
+  if (rest >= room) return [{ ...out[0], rows: out[0].rows + room, high: out[0].high + room }];
+  const at = t => line + rest * t + (room - rest) * t * t, bands = 40;
+  for (let i = 0; i < bands; i++) out.push({ from: cut + rest * i / bands, rows: rest / bands, y: at(i / bands), high: at((i + 1) / bands) - at(i / bands) });
+  return out;
 }
 
 /**
@@ -100,7 +126,7 @@ export function piecesOf(setting, { painted = false } = {}) {
       for (let i = 0; i < 6; i++) put(crop, 0.66 + i * 0.06, 0.62 + (i % 2) * 0.04);
       put('fence-rail', 0.7, 0.5); put('fence-rail', 0.86, 0.5);
     }
-    if (setting.woods) { put('post-oak-large', 0.04, 0.7); put('live-oak-large', 0.93, 0.78, undefined, true); }
+    if (setting.woods && !painted) { put('post-oak-large', 0.04, 0.7); put('live-oak-large', 0.93, 0.78, undefined, true); }
   } else if (kind === 'town') {
     const id = setting.siteId || '';
     const row = id === 'gonzales' ? STREET.gonzales : TEJANO_TOWNS.has(id) ? STREET.tejano : IRISH_TOWNS.has(id) ? STREET.irish : STREET.anglo;
@@ -133,7 +159,7 @@ export function createRiderScene({ root, hooks = {} }) {
   const evidence = { open: false, id: null, phase: 'closed', setting: null, place: null, backdrop: null, pieces: [], drawn: [], rider: null, speaker: null, timeline: [] };
   window.__riderScene = evidence;
   let data = null, world = null, phase = 'closed', since = 0, frame = 0, speakerId = null, onGone = null;
-  let ground = { key: null, canvas: null, kind: null };
+  let ground = { key: null, canvas: null, kind: null }, laidPicture = { key: null, canvas: null };
   const clips = new Map();
   const clipOf = name => { if (!clips.has(name)) clips.set(name, clipInfo(name)); return clips.get(name); };
   const fadeMs = () => (reducedMotion() ? REDUCED_FADE_MS : FADE_MS);
@@ -221,11 +247,28 @@ export function createRiderScene({ root, hooks = {} }) {
     return ground;
   }
 
+  /** The painting laid so that the people stand on its open ground (`layDown`), kept for as long as the screen is this size. */
+  function drawPainting(name, frameOf, width, height) {
+    const key = `${name}|${width}|${height}`;
+    if (laidPicture.key !== key) {
+      const scale = Math.max(width / frameOf.w, height / frameOf.h), wide = Math.round(frameOf.w * scale), tall = Math.round(frameOf.h * scale);
+      const whole = document.createElement('canvas'), laid = document.createElement('canvas'), ratio = stage.canvas.width / width || 1;
+      whole.width = Math.round(wide * ratio); whole.height = Math.round(tall * ratio); laid.width = stage.canvas.width; laid.height = stage.canvas.height;
+      const g = whole.getContext('2d'), to = laid.getContext('2d'); g.scale(ratio, ratio); to.scale(ratio, ratio);
+      if (!(drawSprite(g, name, wide / 2 + (frameOf.anchorX - 0.5) * wide, tall * (frameOf.anchorY ?? 1), (frameOf.logicalHeight || frameOf.h) * scale) > 0)) return false;
+      for (const band of layDown(tall, height, STAND[name] ?? SCENE_GROUND))
+        to.drawImage(whole, 0, band.from * ratio, whole.width, Math.max(1, band.rows * ratio), (width - wide) / 2, band.y, wide, band.high + (band.y + band.high < height ? .6 : 0));
+      laidPicture = { key, canvas: laid };
+    }
+    ctx.drawImage(laidPicture.canvas, 0, 0, width, height);
+    return true;
+  }
+
   function drawBackdrop(width, height) {
     const setting = data.scene.setting || {};
     const light = setting.light || 'noon';
     const painted = backdropOf(setting), paintedFrame = painted && spriteFrame(painted);
-    if (paintedFrame && stage.drawCover(painted, paintedFrame, width, height)) return painted;
+    if (paintedFrame && drawPainting(painted, paintedFrame, width, height)) return painted;
     const horizon = height * HORIZON;
     const sky = ctx.createLinearGradient(0, 0, 0, horizon + height * 0.05);
     const tones = skyTones(light);
@@ -264,7 +307,7 @@ export function createRiderScene({ root, hooks = {} }) {
   /** The buildings, tents and trees set on the ground, far ones first. Returns the names drawn. */
   function drawPieces(width, height, h, backdrop) {
     const drawn = [];
-    const groundY = height * SCENE_GROUND, horizon = height * HORIZON;
+    const groundY = height * SCENE_GROUND, horizon = height * (YARD_BACK[backdrop] ?? HORIZON);
     for (const piece of piecesOf(data.scene.setting, { painted: !!backdrop && backdrop === backdropOf(data.scene.setting) }).sort((a, b) => b.back - a.back)) {
       if (!spriteFrame(piece.name)) continue;
       const y = groundY - (groundY - horizon) * piece.back;

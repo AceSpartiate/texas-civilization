@@ -22,7 +22,7 @@ import { closeRunner } from '../sim/alamo-runner.mjs';
 import { sendExpress } from '../sim/expresses.mjs';
 import { partOfDay } from '../sim/courtship.mjs';
 import { CALENDAR_SCALE, calendarMinutes, dateOf } from '../sim/clock.mjs';
-import { STREET, backdropOf, piecesOf } from '../public/rider-scene.js';
+import { SCENE_GROUND, STAND, STREET, backdropOf, layDown, piecesOf } from '../public/rider-scene.js';
 import { placeCast } from '../public/cutscene.js';
 
 const view = (world, householdId) => projectWorld(world, householdId, 'student', { includeMap: false });
@@ -359,13 +359,16 @@ test("each place away from home is its painted backdrop, and with it drawn only 
   assert.equal(backdropOf({ kind: 'town', siteId: 'bexar' }), 'scene-street-tejano');
   assert.equal(backdropOf({ kind: 'town', siteId: 'goliad' }), 'scene-street-tejano');
   assert.equal(backdropOf({ kind: 'town', siteId: 'san-felipe' }), 'scene-street-texian');
-  assert.equal(backdropOf({ kind: 'town', siteId: 'san-patricio' }), null, "an Irish colony's town has no painting and keeps its assembled street");
+  assert.equal(backdropOf({ kind: 'town', siteId: 'san-patricio' }), 'scene-street-irish');
   assert.equal(backdropOf({ kind: 'camp' }), 'scene-camp-volunteers');
   assert.equal(backdropOf({ kind: 'alamo' }), 'scene-alamo-plaza');
   assert.equal(backdropOf({ kind: 'ford' }), 'scene-ford');
   assert.equal(backdropOf({ kind: 'road' }), 'scene-road-prairie');
   assert.equal(backdropOf({ kind: 'road', woods: true }), 'scene-road-woods');
-  assert.equal(backdropOf({ kind: 'home', light: 'noon' }), null, "the family's yard by day is its own ground, house and field");
+  assert.equal(backdropOf({ kind: 'home', light: 'noon' }), 'scene-yard-day');
+  assert.equal(backdropOf({ kind: 'home', light: 'morning', woods: true }), 'scene-yard-woods');
+  assert.equal(backdropOf({ kind: 'home', light: 'morning', woods: true, month: 0 }), 'scene-yard-winter');
+  assert.equal(backdropOf({ kind: 'home', light: 'night', month: 0 }), 'scene-yard-night');
   assert.equal(backdropOf({ kind: 'home', light: 'night' }), 'scene-yard-night');
   // The painting holds the place's buildings and trees: none are set on it twice. The yard's own house still stands on the night yard.
   for (const setting of [{ kind: 'town', siteId: 'gonzales' }, { kind: 'camp', woods: true }, { kind: 'ford' }, { kind: 'alamo' }, { kind: 'road', woods: true }]) {
@@ -382,4 +385,18 @@ test('a rider with word of the Declaration can be asked who is left out of it', 
   assert.match(said.enslaved, /^No\..*held in slavery/, 'the enslaved are not said to be free');
   assert.match(said.cherokee, /Houston signed a treaty.*keep their land.*yet to agree/, 'what was promised, and that it was not yet agreed');
   assert.equal(expressScript('winter-grass').lines.length, lines.length - 2, 'other words have the questions they had');
+});
+
+test('the people stand on the open ground of the painting, whatever the screen, and it fills the screen', () => {
+  const settings = [{ kind: 'town', siteId: 'gonzales' }, { kind: 'town', siteId: 'bexar' }, { kind: 'town', siteId: 'san-felipe' }, { kind: 'camp' }, { kind: 'alamo' }, { kind: 'ford' }, { kind: 'road' }, { kind: 'road', woods: true }, { kind: 'home', light: 'night' }, { kind: 'home' }, { kind: 'home', woods: true }, { kind: 'home', month: 11 }, { kind: 'town', siteId: 'refugio' }];
+  for (const [width, height] of [[1366, 633], [1366, 768], [1440, 950], [1024, 600], [400, 780]]) for (const setting of settings) {
+    const name = backdropOf(setting), stand = STAND[name], tall = Math.max(height, width * 540 / 960), bands = layDown(tall, height, stand);
+    assert.ok(stand > SCENE_GROUND, `nobody has said where to stand in ${name}`);
+    // Which row of the painting is drawn at the people's feet.
+    const feet = SCENE_GROUND * height, on = bands.find(band => band.y <= feet + .01 && band.y + band.high >= feet - .01);
+    assert.ok(Math.abs(on.from + (feet - on.y) * on.rows / on.high - stand * tall) < 1, `${name} at ${width}x${height}: they stand ${((on.from + (feet - on.y) * on.rows / on.high) / tall).toFixed(2)} down it, not ${stand}`);
+    assert.equal(bands[0].y, 0);
+    bands.forEach((band, i) => { if (i) assert.ok(Math.abs(band.y - bands[i - 1].y - bands[i - 1].high) < .01, 'a gap between two bands'); assert.ok(band.from >= 0 && band.from + band.rows <= tall + .01, 'off the painting'); });
+    assert.ok(Math.abs(bands.at(-1).y + bands.at(-1).high - height) < .01, 'it stops short of the foot of the screen');
+  }
 });

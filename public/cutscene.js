@@ -188,7 +188,8 @@ export function createStage(canvas) {
   }
   /** One person of the scene in their clip: only the speaker moves; the rest stand and breathe (a paused clip). */
   function drawPerson(person, place, clip, { at = 0, speaking = false } = {}) {
-    shadow(place.x, place.y, place.h);
+    // No shadow under somebody whose picture is still on its way: three stood on the ground by themselves as the scene opened (2026-12-31).
+    if (clipReady(clip.id)) shadow(place.x, place.y, place.h);
     const draw = (x, y) => drawClip(ctx, clip.id, x, y, place.h, { timeMs: at, seed: place.id, paused: !speaking, reducedMotion: reducedMotion(), flip: clip.flip, appearance: figureOf(person).appearance });
     if (!clip.talks || !speaking || reducedMotion()) return draw(place.x, place.y);
     ctx.save();

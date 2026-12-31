@@ -674,14 +674,14 @@
     {
       "sheet": "wildlife-deer",
       "promptId": "frontier-v1/wildlife-deer",
-      "tool": "built-in image_gen.imagegen",
-      "mode": "generate from style reference",
-      "prompt": "Use case: historical-scene. Asset type: production animated wildlife sprite atlas for a top-down classroom game. Create a square 1254x1254 PNG with EXACTLY 4 columns and 4 rows, sixteen isolated sprites on a genuinely transparent RGBA background. Use the attached animal-stock atlas as the strict STYLE, perspective, outline weight, shading, scale, and warm earthy palette reference only. Subject is the SAME adult Texas white-tailed deer in every cell, east-facing in a slightly elevated side view, natural tawny-brown coat, pale underside and throat, distinct raised white tail underside when running, modest antlers. Row 1 deer-idle four coherent animation frames: grazing low, chewing, lifting head halfway, calm head up. Row 2 deer-alert four subtle coherent frames: head fully up, ears pivot forward, weight shifts, one forehoof lifts; same planted location and silhouette scale. Row 3 deer-bound four clearly distinct locomotion frames: gather, launch, airborne stretched bound, landing; alternating legs and readable forward motion while keeping the body centered in each cell. Row 4 deer-drink four coherent frames: head lowering, muzzle at water level, swallow, head lifting; NO water or scenery, only the isolated deer. Keep the same deer identity, proportions, baseline, lighting and apparent size across all cells. Each complete animal including antlers, tail, hooves and airborne legs stays fully inside its equal cell with at least 24 pixels of transparent gutter on every side and no overlap across cell boundaries. Tiny contact shadow allowed only beneath hooves in planted poses; no ground patches. Constraints: true transparency, no checkerboard, no solid background, no text, no labels, no borders, no blood, no carcass, no hunter, no weapons, no plants, no extra animals, no photorealism. Production-ready rustic outlined illustrated game art.",
-      "reference": "public/assets/frontier-v1/atlases/animal-stock.png",
-      "generatedSourcePath": "C:/Users/zachw/.codex/generated_images/01a0a64f-e643-7982-979c-b7a6f21fe3ec/exec-172aafee-c06e-44f2-9a24-b9e46a78d92b.png",
+      "tool": "FLUX.2 klein 4B fp8 (Apache-2.0), local",
+      "mode": "edit of the sheet it replaces",
+      "prompt": "Edit image 1, a sprite sheet of one animal in sixteen poses. Keep all sixteen animals in exactly the same places, at the same sizes and in the same poses, with the same thin dark ink outline and soft painted shading. Change only the animal itself, so that every one is unmistakably a wild white-tailed deer buck and not a cow: a slim, light body with a tucked-up belly and long thin delicate legs; a narrow graceful neck and a fine narrow head with large ears; a rich warm tawny brown coat as in image 1 (reddish brown fur, never grey), white throat and belly; branched ivory-tan antlers whose main beams curve forward, each with four upright pointed tines; and a short bushy tail, brown above and white beneath, no longer than the ear, hanging close against the rump and ending well above the knee. No long cow tail anywhere. In the third row the running deer keep their short white tail raised. The background stays plain flat pale grey, no ground, no shadow, no text.",
+      "reference": "public/assets/frontier-v1/atlases/wildlife-deer.png as delivered 2026-09-15",
+      "generatedSourcePath": "output/local-2026-12-31/deer/raw/deer-brown/deer-brown-s23_00001_.png (seed 23; scripts/local-art/records/deer-2026-12-31.json)",
       "runtimeFile": "public/assets/frontier-v1/atlases/wildlife-deer.png",
-      "postProcessing": "None. Generated original copied unchanged.",
-      "review": "One consistent adult white-tailed deer. Four idle, alert, bound and drinking poses; complete antlers, tail and hooves remain inside their cells on true alpha."
+      "postProcessing": "Ground keyed out and scaled to 1254 square (scripts/local-art/deer_2026_12_31.py).",
+      "review": "One adult white-tailed buck in the four idle, alert, bound and drinking poses of the sheet it replaces, whose long tail and plain curved horns read as a cow (2026-12-31). Branched antlers, short tail, white throat and flag."
     },
     {
       "sheet": "people-cast2-carry",
@@ -9230,6 +9230,75 @@
       "runtimeFile": "public/assets/frontier-v1/atlases/burned-town.png",
       "postProcessing": "Five edited at 1024x1024 from the library's own houses on a flat pale grey ground, the frame house painted new from the burned log house; keyed out on the CPU, also between the fallen beams; cut to the sprite and fitted to 440 px in a clear 512 cell.",
       "review": "Six candidates of each (eight of the frame house) on one keyed contact sheet (contact.jpg); picked for the same front view as the houses they replace, no roof left and no glow of fire. A first round painted corner-on and a frame house that kept its white boards were refused."
+    },
+    {
+      "sheet": "scenes-local-yard",
+      "promptId": "frontier-v1/scenes-local-yard",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits of Astra's own frames (style, palette, line) or of a chosen painting of the same batch",
+      "prompt": "scene-yard-day (seed 2 of 1, 2, 3, 4, 5, 6, 7, 8; 1360x768; references: output/local-2026-12-31/yard/refs/ref-astra-landscape.png, output/local-2026-12-31/yard/refs/board-scene-yard-day.png): Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks and grass, but not its sunset. Image 2 shows a live oak. Paint a new wide landscape picture: the dooryard of a new homestead on the open Texas prairie in 1835. A broad level yard of trodden pale earth and short grass fills the lower half of the picture, with a worn footpath across it. Behind it lies open golden-green prairie, with a few live oaks far off and a low line of timber along a creek on the horizon. A chopping block with an axe and a small pile of split firewood stand at the far right edge. No house, no cabin, no buildings, no fence, no road, no wagon. Bright clear midday light. Seen from eye level with the camera slightly raised, the horizon two fifths of the way down the picture; the whole lower half of the picture is open level ground. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.\n\nscene-yard-woods (seed 8 of 1, 2, 3, 4, 5, 6, 7, 8; 1360x768; references: output/local-2026-12-31/yard/refs/ref-astra-landscape.png, output/local-2026-12-31/yard/refs/board-scene-yard-woods.png): Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks and grass, but not its sunset. Image 2 shows a post oak and a pecan. Paint a new wide landscape picture: the dooryard of a new homestead in a clearing in the Texas woods in 1835. A broad level yard of trodden pale earth and short grass fills the lower half of the picture, with a few cut tree stumps at its edges and a worn footpath across it. Behind it stands a wall of tall post oaks and pecans with sun between the trunks. A small pile of split firewood stands at the far right edge. No house, no cabin, no buildings, no fence, no road, no wagon. Bright clear midday light. Seen from eye level with the camera slightly raised, the horizon two fifths of the way down the picture; the whole lower half of the picture is open level ground. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.\n\nscene-street-irish (seed 8 of 1, 2, 3, 4, 5, 6, 7, 8; 1360x768; references: output/local-2026-12-31/yard/refs/ref-astra-landscape.png, output/local-2026-12-31/yard/refs/board-scene-street-irish.png): Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks and grass, but not its sunset. Image 2 shows two small houses of upright posts and clay with thatched roofs. Paint a new wide landscape picture: the single wide grassy street of a small, poor new settlement on the flat Texas coastal prairie in 1835. Three or four small houses of upright posts and clay with thatched roofs, like those in image 2, stand well apart along the back of the street on both sides, with a few mesquite and huisache trees and the open prairie behind them. A trodden wagon track of pale earth runs up the middle. No church, no fence, no wagon. Bright clear midday light. Seen from eye level with the camera slightly raised, the horizon two fifths of the way down the picture; the whole lower half of the picture is open level ground. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.\n\nscene-yard-winter (seed 2 of 1, 2, 3, 4, 5, 6, 7, 8; 1360x768; references: output/local-2026-12-31/yard/refs/ref-astra-landscape.png): Image 1 is the style reference: match its detailed hand-painted brushwork and the look of its oaks and grass, but not its sunset. Paint a new wide landscape picture: the dooryard of a new homestead on the open Texas prairie in January 1836. A broad level yard of cold damp trodden earth and short dead grass fills the lower half of the picture, with a worn footpath across it. Behind it lies open prairie of pale straw-brown winter grass, with a few leafless grey post oaks far off and a low line of bare timber along a creek on the horizon, under a low grey winter sky. The big tree at the edge of the picture is bare of leaves. No snow, no house, no cabin, no buildings, no fence, no road, no wagon. Dull cold grey winter daylight. Seen from eye level with the camera slightly raised, the horizon two fifths of the way down the picture; the whole lower half of the picture is open level ground. Hand-painted storybook game art for a warm illustrated 1830s Texas frontier game: warm detailed gouache and oil brushwork, muted warm earth palette. No people, no animals, no lettering, no text, no signature, no watermark.",
+      "candidates": [
+        {
+          "sprite": "scene-yard-day",
+          "chosen": 2,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "sprite": "scene-yard-woods",
+          "chosen": 8,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "sprite": "scene-street-irish",
+          "chosen": 8,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "sprite": "scene-yard-winter",
+          "chosen": 2,
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ],
+      "generatedSourcePath": "docs/art-sources/scenes-yard-2026-12-31/raw/",
+      "runtimeFile": "public/assets/frontier-v1/atlases/scenes-local-yard.png",
+      "postProcessing": "Painted at 1360x768; cropped to 16:9 about the middle and Lanczos-scaled to 960x540; moved toward Astra's oil landscape (creation-title-landscape.png) by colour as the talk scenes of 2026-10-26 were, all but the winter yard, which keeps its grey.",
+      "review": "Eight candidates of each on one contact sheet (contact.jpg), every one licence-checked from its own file (32 of 32 allowed); picked for open bare ground where the people stand, no fence, building or second road in a yard, and post-walled thatched houses well apart in the street."
     }
   ]
 }

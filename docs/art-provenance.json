@@ -659,13 +659,13 @@
     {
       "sheet": "wildlife-deer",
       "promptId": "frontier-v1/wildlife-deer",
-      "tool": "built-in image_gen.imagegen",
-      "mode": "generate from style reference",
-      "reference": "public/assets/frontier-v1/atlases/animal-stock.png",
-      "generatedSourcePath": "C:/Users/zachw/.codex/generated_images/01a0a64f-e643-7982-979c-b7a6f21fe3ec/exec-172aafee-c06e-44f2-9a24-b9e46a78d92b.png",
+      "tool": "FLUX.2 klein 4B fp8 (Apache-2.0), local",
+      "mode": "edit of the sheet it replaces",
+      "reference": "public/assets/frontier-v1/atlases/wildlife-deer.png as delivered 2026-09-15",
+      "generatedSourcePath": "output/local-2026-12-31/deer/raw/deer-brown/deer-brown-s23_00001_.png (seed 23; scripts/local-art/records/deer-2026-12-31.json)",
       "runtimeFile": "public/assets/frontier-v1/atlases/wildlife-deer.png",
-      "postProcessing": "None. Generated original copied unchanged.",
-      "review": "One consistent adult white-tailed deer. Four idle, alert, bound and drinking poses; complete antlers, tail and hooves remain inside their cells on true alpha."
+      "postProcessing": "Ground keyed out and scaled to 1254 square (scripts/local-art/deer_2026_12_31.py).",
+      "review": "One adult white-tailed buck in the four idle, alert, bound and drinking poses of the sheet it replaces, whose long tail and plain curved horns read as a cow (2026-12-31). Branched antlers, short tail, white throat and flag."
     },
     {
       "sheet": "people-cast2-carry",
@@ -7581,6 +7581,16 @@
       "runtimeFile": "public/assets/frontier-v1/atlases/burned-town.png",
       "postProcessing": "Five edited at 1024x1024 from the library's own houses on a flat pale grey ground, the frame house painted new from the burned log house; keyed out on the CPU, also between the fallen beams; cut to the sprite and fitted to 440 px in a clear 512 cell.",
       "review": "Six candidates of each (eight of the frame house) on one keyed contact sheet (contact.jpg); picked for the same front view as the houses they replace, no roof left and no glow of fire. A first round painted corner-on and a frame house that kept its white boards were refused."
+    },
+    {
+      "sheet": "scenes-local-yard",
+      "promptId": "frontier-v1/scenes-local-yard",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits of Astra's own frames (style, palette, line) or of a chosen painting of the same batch",
+      "generatedSourcePath": "docs/art-sources/scenes-yard-2026-12-31/raw/",
+      "runtimeFile": "public/assets/frontier-v1/atlases/scenes-local-yard.png",
+      "postProcessing": "Painted at 1360x768; cropped to 16:9 about the middle and Lanczos-scaled to 960x540; moved toward Astra's oil landscape (creation-title-landscape.png) by colour as the talk scenes of 2026-10-26 were, all but the winter yard, which keeps its grey.",
+      "review": "Eight candidates of each on one contact sheet (contact.jpg), every one licence-checked from its own file (32 of 32 allowed); picked for open bare ground where the people stand, no fence, building or second road in a yard, and post-walled thatched houses well apart in the street."
     }
   ],
   "rejectedAttempts": [
