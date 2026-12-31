@@ -119,7 +119,7 @@ try {
   ok('folded to one line, still folded after a reload, and one press brings it back');
 
   // ------------------------------------------------------------------------------------------------- a job given, and the house
-  for (const id of household().members) { const one = world.entities[id]; if (one.kind === 'person' && (one.age ?? 30) >= 16 && !one.chore) { one.auto = false; } }
+  for (const id of household().members) { const one = world.entities[id]; if (one.kind === 'person' && (one.age ?? 30) >= 16 && !one.chore) { delete one.auto; } }
   const first = await page.evaluate(() => document.querySelector('.panel-row[data-focused=true] .panel-icon:not([aria-disabled=true])[data-action=chore]:not([data-key=visit-shop])')?.dataset.key);
   await putAwayTips(page);
   await page.locator(`.panel-row[data-focused=true] .panel-icon[data-key="${first}"]`).click();
