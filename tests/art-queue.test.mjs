@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const frame = sheet => ({ sheet, x: 0, y: 0, w: 10, h: 10, anchorX: .5, anchorY: 1 });
-const names = ['nature', 'buildings', 'transport', 'civilians', 'far-town', 'left-behind', 'battle'];
+const names = ['nature', 'buildings', 'transport', 'market', 'far-town', 'left-behind', 'battle'];
 const atlas = { sheets: Object.fromEntries(names.map(name => [name, { image: `atlases/${name}.png` }])), frames: Object.fromEntries(names.map(name => [`${name}-1`, frame(name)])) };
 const asked = [], open = new Map();
 globalThis.createImageBitmap = async () => ({ width: 10, height: 10 });
@@ -22,7 +22,7 @@ const arrive = async name => { open.get(name)(); open.delete(name); await settle
 const ctx = { canvas: { width: 100, height: 100 }, globalAlpha: 1, getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }), translate() {}, scale() {}, transform() {}, rotate() {}, drawImage() {} };
 
 test('two sheets come at once, off-screen ones are never asked for, and the next is one still wanted', async () => {
-  void loadArt();
+  void loadArt({ sheets: ['market'] });
   await settle();
   assert.equal(SHEETS_AT_ONCE, 2);
   assert.deepEqual(asked, ['nature', 'buildings']);
@@ -33,10 +33,10 @@ test('two sheets come at once, off-screen ones are never asked for, and the next
   assert.equal(open.size, 2, 'more than two were on their way');
   await arrive('buildings');
   await arrive('transport');
-  assert.deepEqual(asked.slice(2, 5), ['transport', 'civilians', 'left-behind']);
+  assert.deepEqual(asked.slice(2, 5), ['transport', 'market', 'left-behind']);
   // The page moves on: something asked for long ago waits behind what is on the screen now.
   drawSprite(ctx, 'battle-1', 50, 50, 10);
-  await arrive('civilians'); await arrive('left-behind');
+  await arrive('market'); await arrive('left-behind');
   assert.ok(asked.includes('battle'));
   assert.ok(!asked.includes('far-town'), 'a town a hundred miles off the screen was fetched');
   drawSprite(ctx, 'far-town-1', 50, 50, 10); await settle();

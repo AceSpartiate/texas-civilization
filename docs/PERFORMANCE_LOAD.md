@@ -248,3 +248,31 @@ ceiling: a battle draws from about a hundred sheets, so its peak bends the limit
 The files are untouched. Checked once with a real parser over 1,085 files (same tree, no comment left), and by `tests/plain-code.test.mjs` each run.
 
 Same computer, headless Chrome: bytes counted, not a Chromebook's memory measured.
+
+## Pictures at the size they are drawn — 2026-12-31
+
+One student's page, from the join page through making a family to a minute of play (`headless Chrome, 1366x633, a 22-family class`; bytes on
+the wire, everything counted, art as WebP):
+
+| | Before | Now |
+| --- | --- | --- |
+| Join page | 4.4 MB | **2.5 MB** |
+| The family made and dressed | 35.5 MB | **15.4 MB** |
+| After a minute of play | 46.8 MB | **19.6 MB** |
+| Thirty students at once | 1.4 GB | **0.6 GB** |
+
+- **Nearly everything on the map is drawn at a tenth to a third of the size it was painted.** So each sheet also has a copy at half its
+  size, a quarter of the pixels (`webp/half/`, `scripts/build-webp.mjs`), and the page asks for that first (`public/art.js` `HALF_BASE`).
+  Only a drawing larger than half its painted size asks for the whole sheet: the family's portraits, a close camera, the painted ground.
+  The half is drawn until the whole is here. A sheet held unpacked falls from about 6 MB to 1.5, and a person is recoloured in a quarter
+  of the pixels.
+- **A figure that is recoloured is halved without mixing its flat colours** (`webp-encode.py` `halved`, *keyed*): an average across an edge
+  would be a colour that means something else. The older cast, whose colours are found by growing regions between thin ink lines, has no
+  half and comes whole as before.
+- **Eight portrait sheets nobody saw any more are not fetched** (7.6 MB): the creation screen asked for the old parents' faces, which the
+  dressed figures of 2026-12-30 replaced. The first cast's sheet is no longer fetched before it is asked for either.
+- A measuring surface (`drawnBox`, public/app.js) did not say how large it drew, and every picture it measured came whole.
+
+The package grows by 52 MB. A server with no halves made sends the whole sheets, and the page reads which it got from the width.
+`npm run test:first-load` now fails above 2 MB of pictures on the join page or 16 MB in the first minute. Tests: `tests/half-sheets.test.mjs`,
+`npm run test:half-sheets-injections`. Not measured on a Chromebook or a school's Wi-Fi.

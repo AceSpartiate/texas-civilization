@@ -9,7 +9,7 @@
 // The choice preview uses the same painted cast frames as the live map and family portrait.
 
 import { drawAvatarFigure, drawAvatarPortrait } from '/avatar-art.js';
-import { loadArt, onArtReady } from '/art.js';
+import { onArtReady } from '/art.js';
 import { SKIN_COLOURS, HAIR_COLOURS, CLOTHING_COLOURS } from '/looks-art.js';
 import { clothAt } from '/semantic-rig.js';
 
@@ -139,8 +139,6 @@ function draw(person, { index = 0, of = 1, steps = 4 } = {}) {
   document.querySelector('#looks-done').textContent = index + 1 < of ? 'Save & choose the next parent' : 'Save & meet your family';
 }
 
-/** The parents' looks, nine sheets: asked for when the family book opens on somebody still to be dressed, not by every page as it opens. */
-let wantLooks = () => {}, looksWanted = false;
 /** Show the pop-up while a parent waits to be chosen for, and only once the family has its last name. */
 export function renderLooks(family, { blocked = false } = {}) {
   const box = document.querySelector('#looks');
@@ -148,7 +146,6 @@ export function renderLooks(family, { blocked = false } = {}) {
   // Only for a rolled family that has its last name - or one a late student took over from the computer, which has no die
   // (`joinedBegun`, owner 2026-09-30) - the looks come next after the name.
   const next = blocked || !(family?.roll || family?.joinedBegun) || family.canRoll || !family.named ? null : waiting(family)[0];
-  if (!looksWanted && family && !blocked && waiting(family).length) { looksWanted = true; wantLooks(); }
   if (!next) { box.hidden = true; showing = null; return; }
   if (showing !== next.id) {
     showing = next.id;
@@ -176,7 +173,6 @@ export function bindLooks({ command, refresh, family }) {
     const person = waiting(book).find(one => one.id === showing);
     if (person) paintLooks(person);
   });
-  wantLooks = () => loadArt({ sheets: ['people-cast2-idle', ...['mother-scarf', 'mother-braid', 'mother-loose', 'mother-straw', 'father-hat', 'father-beard', 'father-moustache', 'father-straw'].map(name => `people-family-${name}`)] });
   document.querySelector('#looks-walk')?.addEventListener('click', event => {
     previewWalking = !previewWalking;
     event.currentTarget.setAttribute('aria-pressed', String(previewWalking));

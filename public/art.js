@@ -13,8 +13,18 @@ import { tintSemanticFrame, removeSocketPixels, semanticDefaults } from './seman
 const STANDIN_MANIFEST = '/assets/claude-standins/atlas.json';
 /** Where the WebPs are (scripts/build-webp.mjs `WEBP_DIR`), and a sheet's path under /assets/: Astra's are relative to her library. */
 const WEBP_BASE = '/assets/webp/';
+/**
+ * Every sheet but the older cast's is also here at half its size, a quarter of the pixels (scripts/build-webp.mjs `HALF_DIR`, 2026-12-31).
+ * On a Chromebook's map a figure is drawn at a tenth to a third of the size it was painted, so the half is asked for first and is all that
+ * most sheets ever need; a drawing larger than half asks for the whole sheet, and has the half until it comes. A student's first minute
+ * went from 47 MB to what docs/PERFORMANCE_LOAD.md says, and a sheet held unpacked from 6 MB to 1.5.
+ * The server sends the whole sheet where no half was made, so what came is known by its width: `image.k`, its size against the painted one.
+ */
+const HALF_BASE = `${WEBP_BASE}half/`;
+/** Sheets something has been drawn from, or asked for, at more than half their size. */
+const wholeWanted = new Set();
 const sheetPath = source => (source.startsWith('/') ? source : BASE + source).replace(/^\/assets\//, '');
-const CORE_SHEETS = ['nature', 'buildings', 'transport', 'civilians'];
+const CORE_SHEETS = ['nature', 'buildings', 'transport'];
 const MOTIONS = new Set(['none', 'sway', 'breathe', 'rock', 'recoil', 'drift', 'pulse']);
 const art = { status: 'idle', frames: {}, sheets: {}, images: {}, clips: {} };
 let manifestPending = null;
@@ -196,7 +206,7 @@ function letSheetsGo(now = nowMs()) {
     if (held <= SHEET_BYTES || now - image.usedAt < (held > SHEET_BYTES * 2 ? SHEET_REST_PRESSED_MS : SHEET_REST_MS)) break;
     if (keptSheets.has(name) || groundSheets.has(name)) continue;
     held -= weightOf(image); sheetsLetGo++;
-    delete art.images[name]; sheetPending.delete(name); image.close?.();
+    delete art.images[name]; sheetPending.delete(name); wholeWanted.delete(name); image.close?.();
   }
   // Still over, with some only lately put down: looked at again when they have rested.
   if (held > SHEET_BYTES && !sweeping) { sweeping = setTimeout(() => { sweeping = null; letSheetsGo(); }, SHEET_REST_PRESSED_MS); sweeping?.unref?.(); }
@@ -230,9 +240,13 @@ function retrySheet(name) {
   const timer = setTimeout(() => { sheetPending.delete(name); requestSheet(name); }, RETRY_SHEET_MS[Math.min(tries, RETRY_SHEET_MS.length - 1)]);
   timer?.unref?.(); // in node (the tests) a retry never holds the process open
 }
-function requestSheet(name, held = false) {
+/** `whole`: at its own size, where otherwise half would do. */
+function requestSheet(name, held = false, whole = false) {
   if (!art.sheets[name]) return Promise.resolve(null);
   if (held) keptSheets.add(name);
+  // Said while it still waits its turn, or before it is asked for, and only the whole sheet comes; said once the half is here, that is
+  // asked for as a sheet let go of is, and the half is drawn meanwhile.
+  if (whole && !wholeWanted.has(name)) { wholeWanted.add(name); if (art.images[name]?.k < 1) sheetPending.delete(name); }
   const waiting = waitingSheets.get(name);
   if (waiting) { waiting.asked = nowMs(); if (held) waiting.held = true; }
   if (!sheetPending.has(name)) {
@@ -248,9 +262,15 @@ function requestSheet(name, held = false) {
       // records. The server sends the PNG where no current WebP was made (server/delivery.mjs `pictureFor`).
       await takeTurn(name, held);
       let image = null;
-      try { image = await loadImage(`${WEBP_BASE}${sheetPath(source).replace(/\.png$/, '.webp')}${pin}`); } finally { leaveQueue(); }
+      const half = !wholeWanted.has(name);
+      try { image = await loadImage(`${half ? HALF_BASE : WEBP_BASE}${sheetPath(source).replace(/\.png$/, '.webp')}${pin}`); } finally { leaveQueue(); }
       sheetsLoading--;
-      if (image) { image.usedAt = nowMs(); art.images[name] = image; sheetFailures.delete(name); letSheetsGo(); } else retrySheet(name);
+      if (image) {
+        image.usedAt = nowMs(); image.k = half && image.width < art.sheets[name].width * .75 ? .5 : 1;
+        // Asked for whole while the half was on its way: the next drawing that size asks again.
+        if (image.k < 1) wholeWanted.delete(name);
+        const was = art.images[name]; art.images[name] = image; if (was && was !== image) was.close?.(); sheetFailures.delete(name); letSheetsGo();
+      } else retrySheet(name);
       art.status = Object.keys(art.images).length ? 'ready' : 'unavailable';
       notifyReady(name);
       return image;
@@ -260,7 +280,7 @@ function requestSheet(name, held = false) {
 }
 
 /**
- * Normal play decodes only the core scenery/transport sheets and civilians, if supplied.
+ * Normal play fetches only the core scenery and transport sheets before it is asked (the first cast's sheet too until 2026-12-31).
  * drawSprite/drawClip request a missing sheet on first use. The developer catalog uses
  * loadArt({ all: true }); a caller may also explicitly preload { sheets: ['military'] }.
  * Concurrent calls share manifest and sheet requests, including failed requests.
@@ -268,7 +288,8 @@ function requestSheet(name, held = false) {
 export async function loadArt({ all = false, sheets = [] } = {}) {
   if (!await ensureManifests()) return art;
   const wanted = all ? Object.keys(art.sheets) : [...CORE_SHEETS, ...sheets];
-  await Promise.all([...new Set(wanted)].filter(name => art.sheets[name]).map(name => requestSheet(name, true)));
+  // The core sheets come at half like any other; what a caller names, it wants as painted.
+  await Promise.all([...new Set(wanted)].filter(name => art.sheets[name]).map(name => requestSheet(name, true, all || sheets.includes(name))));
   art.status = Object.keys(art.images).length ? 'ready' : 'unavailable';
   return art;
 }
@@ -333,13 +354,18 @@ function framesOfStem(stem) {
 }
 function colourFrame(image, frame, name, appearance, key, small = false) {
   let canvas = document.createElement('canvas');
-  canvas.width = frame.w; canvas.height = frame.h;
+  // Whole pixels of the half sheet, from the one the frame begins in to the one it ends in: a half pixel off would mix the flat colours
+  // the recolouring reads. `at` is where that stands in the frame's own measures, so a walk does not shake by a pixel from step to step.
+  const k = image.k ?? 1, left = Math.floor(frame.x * k), top = Math.floor(frame.y * k), dx = left / k - frame.x, dy = top / k - frame.y;
+  const wide = Math.ceil((frame.x + frame.w) * k) - left, high = Math.ceil((frame.y + frame.h) * k) - top;
+  canvas.width = wide; canvas.height = high;
   const paint = canvas.getContext('2d', { willReadFrequently: true });
-  paint.drawImage(image, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
-  const pixels = paint.getImageData(0, 0, frame.w, frame.h);
-  if(frame.semantic)tintSemanticFrame(pixels,appearance,{neutralClothing:frame.neutralClothing,outfit:Boolean(frame.outfit),socket:frame.socket,socketPixels:frame.socketPixels,...(frame.fixedTint?{fixedTint:frame.fixedTint,body:false}:{cloth:appearance.cloth,unit:(frame.logicalHeight||frame.h)/26})});else if(frame.socketOnly)removeSocketPixels(pixels);else recolourPersonFrame(pixels, name, appearance);
+  paint.drawImage(image, left, top, wide, high, 0, 0, wide, high);
+  const pixels = paint.getImageData(0, 0, wide, high);
+  if(frame.semantic)tintSemanticFrame(pixels,appearance,{neutralClothing:frame.neutralClothing,outfit:Boolean(frame.outfit),socket:frame.socket&&frame.socket.map((at,i)=>(at-[dx,dy][i])*k),socketPixels:frame.socketPixels&&frame.socketPixels*k*k,grain:k,...(frame.fixedTint?{fixedTint:frame.fixedTint,body:false}:{cloth:appearance.cloth,unit:(frame.logicalHeight||frame.h)*k/26})});else if(frame.socketOnly)removeSocketPixels(pixels);else recolourPersonFrame(pixels, name, appearance);
   paint.putImageData(pixels, 0, 0);
-  if (small) {
+  if (k < 1) { canvas.small = true; canvas.at = [dx, dy, wide / k, high / k]; }
+  else if (small) {
     const half = document.createElement('canvas');
     half.width = Math.ceil(frame.w / 2); half.height = Math.ceil(frame.h / 2);
     const shrink = half.getContext('2d');
@@ -368,7 +394,7 @@ function askIdle() {
       colourAhead.delete(key);
       const frame = art.frames[name], image = frame && sheetFor(frame.sheet);
       const kept = personPaletteCache.get(key);
-      if (image && (!kept || (kept.small && !small))) colourFrame(image, frame, name, appearance, key, small);
+      if (image && (!kept || (kept.small && !small && image.k === 1))) colourFrame(image, frame, name, appearance, key, small);
     }
     askIdle();
   });
@@ -378,7 +404,7 @@ function appearanceFrame(image, frame, name, appearance, small = false) {
   const palette = paletteKey(appearance), key = `${name}:${palette}`, hold = `${stemOf(name)}:${palette}`;
   let canvas = personPaletteCache.get(key);
   // Kept at half size for a drawing far off, and now drawn close: coloured again at its own size.
-  if (canvas?.small && !small) canvas = null;
+  if (canvas?.small && !small && !(image.k < 1)) canvas = null;
   if (canvas) { personPaletteCache.delete(key); personPaletteCache.set(key, canvas); }
   else {
     if (!budgetArmed) { budgetArmed = true; colourSpent = 0; queueMicrotask(() => { budgetArmed = false; }); }
@@ -492,10 +518,12 @@ export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, a
   if (frame?.rig && appearance?.outfit) { const dress = dressedFrame(frame, appearance.outfit); if (dress) { name = dress.name; frame = dress.frame; } }
   if (frame && art.images[frame.sheet] && height > 0 && plainlyOff(ctx, x, y, height)) return frame.w * height / (frame.logicalHeight || frame.h) * widthScale;
   const image = frame && sheetFor(frame.sheet);
+  const large = frame && drawnPixels(ctx, height) * 2 > (frame.logicalHeight || frame.h);
   if (!image || !(height > 0)) {
-    if (frame && !image && !offCanvas(ctx, x, y, height)) { missing?.add(frame.sheet); requestSheet(frame.sheet); }
+    if (frame && !image && !offCanvas(ctx, x, y, height)) { missing?.add(frame.sheet); requestSheet(frame.sheet, false, large); }
     return 0;
   }
+  if (large && image.k < 1) requestSheet(frame.sheet, false, true);
   // A frame of Astra's family rig (2026-10-13) is a body with its head on the painted neck socket (`rig`), or one person carrying
   // another (`compound`): drawn only when every part's sheet is here, each asked for. Uncoloured, it wears its identity's own.
   const head = frame.rig && art.frames[frame.rig.head];
@@ -509,7 +537,7 @@ export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, a
   if ((frame.semantic || frame.socketOnly) && !appearance) appearance = semanticDefaults(frame.rig?.identity || frame.compound?.identity || name.split('-rig-')[0]);
   drawnSheets.add(frame.sheet);
   let source = null;
-  if (appearance && typeof document !== 'undefined') ({ canvas: source, frame } = appearanceFrame(image, frame, name, appearance, drawnPixels(ctx, height) * 2 <= (frame.logicalHeight || frame.h)));
+  if (appearance && typeof document !== 'undefined') ({ canvas: source, frame } = appearanceFrame(image, frame, name, appearance, !large));
   const scale = height / (frame.logicalHeight || frame.h);
   const width = frame.w * scale * widthScale, drawnHeight = frame.h * scale;
   // Undone by hand rather than with save and restore: the map lays down hundreds of sprites a redraw, and save and restore
@@ -522,9 +550,12 @@ export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, a
   ctx.translate(x, y);
   if (lean) ctx.transform(1, 0, lean, 1, 0, 0);
   if (flip) ctx.scale(-1, 1);
-  if (source) {
+  if (source?.at) {
+    const [dx, dy, w, h] = source.at, across = scale * widthScale;
+    ctx.drawImage(source, -width * (anchor?.[0] ?? frame.anchorX) + dx * across, -drawnHeight * (anchor?.[1] ?? frame.anchorY) + dy * scale, w * across, h * scale);
+  } else if (source) {
     ctx.drawImage(source, -width * (anchor?.[0] ?? frame.anchorX), -drawnHeight * (anchor?.[1] ?? frame.anchorY), width, drawnHeight);
-  } else ctx.drawImage(image, frame.x, frame.y, frame.w, frame.h, -width * (anchor?.[0] ?? frame.anchorX), -drawnHeight * (anchor?.[1] ?? frame.anchorY), width, drawnHeight);
+  } else ctx.drawImage(image, frame.x * image.k, frame.y * image.k, frame.w * image.k, frame.h * image.k, -width * (anchor?.[0] ?? frame.anchorX), -drawnHeight * (anchor?.[1] ?? frame.anchorY), width, drawnHeight);
   if(head){
     const hx=(frame.socket[0]-frame.w*(anchor?.[0]??frame.anchorX))*scale*widthScale,hy=(frame.socket[1]-frame.h*(anchor?.[1]??frame.anchorY))*scale;
     ctx.translate(hx,hy);ctx.rotate(frame.rig.headAngle||0);
@@ -551,7 +582,8 @@ export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, a
  */
 export function spriteImage(name) {
   const frame = art.frames[name], image = frame && sheetFor(frame.sheet);
-  if (frame && !image) { missing?.add(frame.sheet); requestSheet(frame.sheet); }
+  // A pattern is laid at whatever size its caller works out and is kept once it is made, so only the whole sheet will do.
+  if (frame && image?.k !== 1) { missing?.add(frame.sheet); requestSheet(frame.sheet, false, true); return null; }
   if (!image) return null;
   drawnSheets.add(frame.sheet);
   // The painted pixels exactly (`audit.sourceBounds`), not the frame's two pixels of clear padding: a tile repeated with its

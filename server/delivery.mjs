@@ -104,6 +104,8 @@ function facts(entry) {
  * is the server's own checked path of a file under the assets root, or null. The record is read again only when it changes.
  */
 export const WEBP_DIR = 'webp/';
+/** Sheets at half their size, for what is drawn that small. */
+const HALF_DIR = 'webp/half/';
 let record = { sha256: null, pictures: {} };
 export function webpRecord(find) {
   const path = find(`${WEBP_DIR}record.json`);
@@ -130,6 +132,14 @@ export function webpRecord(find) {
  * the answer is never pinned.
  */
 export function pictureFor(rel, find) {
+  // A sheet at half its size (scripts/build-webp.mjs `HALF_DIR`): itself while it is current, and otherwise the whole sheet, never pinned.
+  if (rel.startsWith(HALF_DIR)) {
+    const whole = WEBP_DIR + rel.slice(HALF_DIR.length), png = find(rel.slice(HALF_DIR.length).replace(/\.webp$/, '.png'));
+    const entry = webpRecord(find)[rel], half = entry ? find(rel) : null;
+    if (half && fileFacts(half).sha256 === entry.webp && (!png || fileFacts(png).sha256 === entry.png)) return { path: half, extension: 'webp', pins: [entry.png] };
+    const instead = pictureFor(whole, find);
+    return instead && { ...instead, pins: null };
+  }
   const extension = rel.endsWith('.webp') ? 'webp' : 'png';
   const made = extension === 'webp' && rel.startsWith(WEBP_DIR);
   const webpRel = made ? rel : extension === 'png' ? WEBP_DIR + rel.replace(/\.png$/, '.webp') : null;

@@ -189,6 +189,7 @@
     "test:tips-injections": "node scripts/tips-injections.mjs",
     "test:class-days-injections": "node scripts/class-days-injections.mjs",
     "test:home-asks-injections": "node scripts/home-asks-injections.mjs",
+    "test:half-sheets-injections": "node scripts/half-sheets-injections.mjs",
     "test:safe-class": "node scripts/safe-class-browser-proof.mjs",
     "test:safe-class-injections": "node scripts/safe-class-injections.mjs",
     "test:teaching-injections": "node scripts/teaching-injections.mjs",

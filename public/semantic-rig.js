@@ -37,15 +37,15 @@ export function clothAt(cloth,x,y,unit){
  if(cloth==='calico'){const row=Math.floor(y/unit),u=((x/unit+(row%2)*.5)%1+1)%1-.5,v=(y/unit)%1-.5;return u*u+v*v<.045?0:1;}
  return 1;
 }
-/** `outfit`: a body painted in one of the outfits. `socket` with its `socketPixels`: the painted neck mark, filled with skin. */
-export function tintSemanticFrame(imageData,appearance={}, {neutralClothing=false,fixedTint=[151,116,71],outfit=false,cloth=null,unit=14,socket=null,socketPixels=0,body=true}={}){
+/** `grain`: the picture's size against the one it was painted at. `outfit`: a body painted in one of the outfits. `socket` with its `socketPixels`: the painted neck mark, filled with skin. */
+export function tintSemanticFrame(imageData,appearance={}, {neutralClothing=false,fixedTint=[151,116,71],outfit=false,cloth=null,unit=14,socket=null,socketPixels=0,body=true,grain=1}={}){
  const own=rgb(CLOTHING_COLOURS[appearance.clothing]||CLOTHING_COLOURS.rust);
  const targets={skin:rgb(SKIN_COLOURS[appearance.skin]||SKIN_COLOURS.tan),hair:rgb(HAIR_COLOURS[appearance.hair]||HAIR_COLOURS.brown),clothing:own,fixed:outfit?rgb(BOOTS):fixedTint,trousers:rgb(trousersFor(appearance.clothing)),accent:rgb(accentFor(appearance.clothing)),buckskin:rgb(BUCKSKIN)};
  // The other colour of a patterned cloth: undyed thread on a dark cloth, a dark one on a light.
  const pale=(own[0]*.3+own[1]*.59+own[2]*.11)>150,other=own.map((c,i)=>Math.round(pale?c*.62:c+([240,230,205][i]-c)*.6));
  const d=imageData.data,w=imageData.width||0,material=outfit?outfitMaterial:semanticMaterial,patterned=cloth&&cloth!=='plain'&&w>0;
  // The mark is a dot with an inked ring where head and body join; it is not part of either picture (it stood as a pale hole in the neck).
- const reach=socket&&socketPixels?(Math.sqrt(socketPixels/Math.PI)+3)**2:0,d0=reach&&!body?new Uint8ClampedArray(d):d;
+ const reach=socket&&socketPixels?(Math.sqrt(socketPixels/Math.PI)+3*grain)**2:0,d0=reach&&!body?new Uint8ClampedArray(d):d;
  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=d[i],g=d[i+1],b=d[i+2];let part=material(r,g,b),lit=null;
   if(reach){const p=i/4,x=p%w-socket[0],y=(p-p%w)/w-socket[1];if(x*x+y*y<reach){
    // On a body, the neck; on a head, whatever stands just above it: a neck, or the hair that hides it from behind.

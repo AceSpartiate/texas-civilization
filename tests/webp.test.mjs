@@ -20,7 +20,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const libraries = () => [{ atlas: atlas('frontier-v1/atlas.json'), base: 'frontier-v1/' }, { atlas: atlas('claude-standins/atlas.json'), base: '' }];
 
 test('every sheet with a person the page recolours is lossless, and everything else is quality 90', () => {
-  const plan = planWebp(libraries(), readFileSync(`${publicRoot}style.css`, 'utf8'));
+  const plan = planWebp(libraries(), readFileSync(`${publicRoot}style.css`, 'utf8')).filter(item => !item.half);
   const by = new Map(plan.map(item => [item.png, item]));
   assert.equal(BUILT_DIR, WEBP_DIR, 'the build and the server name different folders');
   // Her cast and Claude's cast, whose skin, hair and clothes public/person-palette.js finds by colour: exact.

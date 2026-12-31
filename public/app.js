@@ -1960,6 +1960,8 @@ function drawnBox(draw) {
     translate(x, y) { m = times(m, [1, 0, 0, 1, x, y]); }, scale(x, y) { m = times(m, [x, 0, 0, y, 0, 0]); },
     rotate(t) { m = times(m, [Math.cos(t), Math.sin(t), -Math.sin(t), Math.cos(t), 0, 0]); },
     transform(...by) { m = times(m, by); }, setTransform(...to) { m = to; },
+    // Asked by public/art.js for how large a picture will stand: with no answer it took each for a very large one, and fetched it so.
+    getTransform: () => ({ a: m[0], b: m[1], c: m[2], d: m[3], e: m[4], f: m[5] }),
     drawImage(image, ...args) {
       const [x, y, w, h] = args.length >= 8 ? args.slice(4, 8) : args.length >= 4 ? args : [args[0], args[1], image?.width || 0, image?.height || 0];
       for (const [px, py] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) {

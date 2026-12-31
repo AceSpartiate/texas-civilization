@@ -1,0 +1,116 @@
+{
+  "record": "half-sheets-injections",
+  "date": "2026-12-31",
+  "caught": 12,
+  "of": 12,
+  "injections": [
+    {
+      "name": "the older cast is halved",
+      "file": "scripts/build-webp.mjs",
+      "expected": "every sheet has a half",
+      "caught": true,
+      "failed": [
+        "every sheet has a half but those of the cast whose colours are found by growing regions, and every sheet says its width"
+      ]
+    },
+    {
+      "name": "a recoloured figure is averaged like a tree",
+      "file": "scripts/webp-encode.py",
+      "expected": "keeps its flat colours",
+      "caught": true,
+      "failed": [
+        "a half figure keeps its flat colours: no pixel between two of them, and none from the clear ground"
+      ]
+    },
+    {
+      "name": "an outline is mixed into the colour beside it",
+      "file": "scripts/webp-encode.py",
+      "expected": "keeps its flat colours",
+      "caught": true,
+      "failed": [
+        "a half figure keeps its flat colours: no pixel between two of them, and none from the clear ground"
+      ]
+    },
+    {
+      "name": "a half made from an older picture is sent",
+      "file": "server/delivery.mjs",
+      "expected": "the server sends the half",
+      "caught": true,
+      "failed": [
+        "the server sends the half while it is current, and the whole sheet, never pinned, where there is none"
+      ]
+    },
+    {
+      "name": "the whole sheet is kept a year as the half",
+      "file": "server/delivery.mjs",
+      "expected": "the server sends the half",
+      "caught": true,
+      "failed": [
+        "the server sends the half while it is current, and the whole sheet, never pinned, where there is none"
+      ]
+    },
+    {
+      "name": "everything comes whole",
+      "file": "public/art.js",
+      "expected": "the page takes the half",
+      "caught": true,
+      "failed": [
+        "the page takes the half for what it draws small, the whole for what it draws large, and draws both in the same place"
+      ]
+    },
+    {
+      "name": "what is drawn large comes at half",
+      "file": "public/art.js",
+      "expected": "the page takes the half",
+      "caught": true,
+      "failed": [
+        "the page takes the half for what it draws small, the whole for what it draws large, and draws both in the same place"
+      ]
+    },
+    {
+      "name": "the whole sheet is never asked for once the half is here",
+      "file": "public/art.js",
+      "expected": "the page takes the half",
+      "caught": true,
+      "failed": [
+        "the page takes the half for what it draws small, the whole for what it draws large, and draws both in the same place"
+      ]
+    },
+    {
+      "name": "a frame is read from where it stands in the whole sheet",
+      "file": "public/art.js",
+      "expected": "the page takes the half",
+      "caught": true,
+      "failed": [
+        "the page takes the half for what it draws small, the whole for what it draws large, and draws both in the same place"
+      ]
+    },
+    {
+      "name": "a whole sheet sent for a half is read as one",
+      "file": "public/art.js",
+      "expected": "the page takes the half",
+      "caught": true,
+      "failed": [
+        "the page takes the half for what it draws small, the whole for what it draws large, and draws both in the same place"
+      ]
+    },
+    {
+      "name": "the half is held beside the whole",
+      "file": "public/art.js",
+      "expected": "the page takes the half",
+      "caught": true,
+      "failed": [
+        "the page takes the half for what it draws small, the whole for what it draws large, and draws both in the same place"
+      ]
+    },
+    {
+      "name": "the ground is laid from the half",
+      "file": "public/art.js",
+      "expected": "the page takes the half",
+      "caught": true,
+      "failed": [
+        "the page takes the half for what it draws small, the whole for what it draws large, and draws both in the same place"
+      ]
+    }
+  ]
+}

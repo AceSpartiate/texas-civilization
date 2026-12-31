@@ -40,6 +40,9 @@ const LIBRARIES = [
 
 /** A sheet's image as a path under public/assets/: Astra's are relative to her library, Claude's are absolute URLs. */
 export const assetPath = (image, base) => image.startsWith('/assets/') ? image.slice('/assets/'.length) : base + image;
+/** A sheet at half its size, for whatever is drawn that small or smaller, which is nearly everything on a Chromebook's map (public/art.js `HALF`). */
+export const HALF_DIR = 'webp/half/';
+export const halfOf = png => HALF_DIR + png.replace(/\.png$/, '.webp');
 export const webpOf = png => WEBP_DIR + png.replace(/\.png$/, '.webp');
 
 /**
@@ -50,13 +53,19 @@ export const webpOf = png => WEBP_DIR + png.replace(/\.png$/, '.webp');
 export function planWebp(manifests, stylesheet = '') {
   const plan = new Map();
   for (const { atlas, base } of manifests) {
-    const people = new Map();
-    for (const [name, frame] of Object.entries(atlas?.frames || {})) if (variantOf(name) || frame.outfit) people.set(frame.sheet, name);
+    const people = new Map(), semantic = new Set();
+    for (const [name, frame] of Object.entries(atlas?.frames || {})) {
+      if (variantOf(name) || frame.outfit) people.set(frame.sheet, name);
+      if (frame.semantic) semantic.add(frame.sheet);
+    }
     for (const [sheet, info] of Object.entries(atlas?.sheets || {})) {
       if (typeof info?.image !== 'string' || !info.image.endsWith('.png')) continue;
       const png = assetPath(info.image, base);
       const lossless = people.has(sheet);
       plan.set(png, { png, webp: webpOf(png), lossless, why: lossless ? `recoloured person frames (${people.get(sheet)})` : `quality ${QUALITY}` });
+      // No half of the older cast, whose cloth and skin are found by growing regions between ink lines a pixel or two wide.
+      const half = semantic.has(sheet) ? 'keyed' : lossless ? null : 'mean';
+      if (half) plan.set(`half ${png}`, { png, webp: halfOf(png), lossless: half === 'keyed', half, why: `half size, ${half}` });
     }
   }
   // The stylesheet's own pictures (the creation screen's landscapes), named there by their WebP: made from the PNG they mirror.
@@ -64,7 +73,7 @@ export function planWebp(manifests, stylesheet = '') {
     const png = `${name}.png`;
     if (!plan.has(png)) plan.set(png, { png, webp: webpOf(png), lossless: false, why: `quality ${QUALITY}, public/style.css` });
   }
-  return [...plan.values()].sort((a, b) => a.png.localeCompare(b.png));
+  return [...plan.values()].sort((a, b) => a.webp.localeCompare(b.webp));
 }
 
 const sha256 = path => createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -86,6 +95,7 @@ export function staleness(plan, record, assets = ASSETS) {
     const kept = record.pictures?.[item.webp];
     if (!kept) out.push({ ...item, pngSha: png, problem: 'never made' });
     else if (kept.png !== png) out.push({ ...item, pngSha: png, problem: 'made from an older PNG' });
+    else if ((kept.half || null) !== (item.half || null)) out.push({ ...item, pngSha: png, problem: 'made another way' });
     else if (kept.lossless !== item.lossless) out.push({ ...item, pngSha: png, problem: item.lossless ? 'must be lossless' : 'may be lossy' });
     else if (!existsSync(assets + item.webp) || sha256(assets + item.webp) !== kept.webp) out.push({ ...item, pngSha: png, problem: 'the WebP on disk is not the one recorded' });
   }
@@ -111,7 +121,7 @@ export function buildWebp({ assets = ASSETS, check = false, log = console.log } 
   record.pictures ||= {};
   const stale = staleness(plan, record, assets);
   if (check) return { plan, stale, pictures: record.pictures };
-  const jobs = stale.filter(item => item.pngSha).map(item => ({ src: assets + item.png, dst: assets + item.webp, lossless: item.lossless, quality: QUALITY }));
+  const jobs = stale.filter(item => item.pngSha).map(item => ({ src: assets + item.png, dst: assets + item.webp, lossless: item.lossless, quality: QUALITY, ...(item.half && { half: item.half }) }));
   for (const job of jobs) mkdirSync(dirname(job.dst), { recursive: true });
   const started = Date.now();
   const byDst = new Map(encode(jobs).map(result => [result.dst, result]));
@@ -120,7 +130,7 @@ export function buildWebp({ assets = ASSETS, check = false, log = console.log } 
     if (!result) throw new Error(`${item.webp}: no result from the encoder`);
     if (item.lossless && result.exact !== true) { rmSync(assets + item.webp, { force: true }); throw new Error(`${item.webp}: the lossless WebP does not decode to its PNG`); }
     record.pictures[item.webp] = {
-      png: item.pngSha, webp: sha256(assets + item.webp), lossless: item.lossless,
+      png: item.pngSha, webp: sha256(assets + item.webp), lossless: item.lossless, ...(item.half && { half: item.half }),
       pngBytes: readFileSync(assets + item.png).length, webpBytes: result.bytes,
     };
   }
@@ -145,10 +155,10 @@ export function buildWebp({ assets = ASSETS, check = false, log = console.log } 
 
 /** The totals the handoff reports: every picture's PNG and WebP bytes, and the lossless ones. */
 export function totals(pictures) {
-  const values = Object.values(pictures);
+  const values = Object.values(pictures).filter(item => !item.half), halves = Object.values(pictures).filter(item => item.half);
   const sum = (list, key) => list.reduce((total, item) => total + item[key], 0);
   const lossless = values.filter(item => item.lossless);
-  return { count: values.length, png: sum(values, 'pngBytes'), webp: sum(values, 'webpBytes'), lossless: lossless.length, losslessPng: sum(lossless, 'pngBytes'), losslessWebp: sum(lossless, 'webpBytes') };
+  return { halves: halves.length, halfWebp: sum(halves, 'webpBytes'), count: values.length, png: sum(values, 'pngBytes'), webp: sum(values, 'webpBytes'), lossless: lossless.length, losslessPng: sum(lossless, 'pngBytes'), losslessWebp: sum(lossless, 'webpBytes') };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -161,6 +171,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   const sum = totals(pictures);
   const mb = bytes => (bytes / 1e6).toFixed(1);
-  console.log(`${sum.count} pictures: PNG ${mb(sum.png)} MB -> WebP ${mb(sum.webp)} MB; ${sum.lossless} lossless (${mb(sum.losslessPng)} -> ${mb(sum.losslessWebp)} MB)`);
+  console.log(`${sum.count} pictures: PNG ${mb(sum.png)} MB -> WebP ${mb(sum.webp)} MB; ${sum.lossless} lossless (${mb(sum.losslessPng)} -> ${mb(sum.losslessWebp)} MB); ${sum.halves} at half size, ${mb(sum.halfWebp)} MB`);
   if (stale.some(item => !item.pngSha)) process.exit(1);
 }
