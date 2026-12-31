@@ -107,7 +107,9 @@ export function tipsPresent(world, { errandOpen = false } = {}) {
     milk: Boolean(flight?.cow) && onRoad,
     baby: own.some(one => one.baby?.state === 'cry'),
     child: own.some(one => one.talk || one.aside?.kind === 'talk'),
-    enlist: own.some(one => one.service?.status === 'serving') || Object.values(world.work || {}).some(list => (list || []).some(entry => WINTER_WORK.has(entry.id))),
+    // Only what somebody can really do, and never to a family on the road east: it stood in the middle of the flight, over people in the mud with no
+    // food, telling them that a grown man could enlist (found by playing, 2026-12-31).
+    enlist: !onRoad && (own.some(one => one.service?.status === 'serving') || Object.values(world.work || {}).some(list => (list || []).some(entry => WINTER_WORK.has(entry.id) && entry.can))),
     trade: (world.offers || []).some(offer => offer.direction === 'received')
       || (world.others || []).some(other => other.kind === 'person' && other.householdId && other.householdId !== world.householdId && !other.resident && !other.carrier && !other.travel && here.has(other.location?.siteId)),
     store: Boolean(errandOpen),

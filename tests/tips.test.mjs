@@ -275,3 +275,10 @@ test('a retired tip saved as seen still opens, and is never shown or marked agai
   assert.equal(tipsInvalid({ tipsSeen: ['nonsense'] }), 'Invalid tips seen');
   assert.throws(() => markTipSeen({}, { played: true, tipsSeen: [] }, 'tent'), /no such tip/);
 });
+
+test('the tip about enlisting is for a family that has somebody who can, and not for one on the road east', () => {
+  const world = (can, flight) => ({ role: 'student', status: 'running', householdId: 'hh-1', household: { members: ['a'], tipsSeen: [], resources: { food: 9 }, larder: { days: 20 } }, entities: [{ id: 'a', kind: 'person', given: 'Ben', health: { condition: 'well' }, location: { siteId: 'camp' } }], work: { a: [{ id: 'enlist-regular', can }] }, ...(flight && { flight }) });
+  assert.ok(tipsPresent(world(true)).includes('enlist'));
+  assert.ok(!tipsPresent(world(false)).includes('enlist'), 'a tip for work nobody of the family can do');
+  assert.ok(!tipsPresent(world(true, { status: 'fled' })).includes('enlist'), 'a tip about enlisting on the road east');
+});
