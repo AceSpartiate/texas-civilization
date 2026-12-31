@@ -55,8 +55,8 @@ test('little grows on the sand, in a field or in the water', () => {
 
 test('the page has the grass, and draws the ground again as the flowers come on', () => {
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), server = readFileSync(new URL('../server/app.mjs', import.meta.url), 'utf8');
-  assert.match(server, /'\/sward\.js'/); assert.match(app, /const baseKey =\[[^\n]*inFlower\(springMinute\(world\)\)\]/);
-  const parts = app.match(/const GROUND_KEY_PARTS = \[([^\]]*)\]/)[1].split(',').length, key = app.match(/const baseKey =\[(.*)\];/)[1];
-  let depth = 0, inputs = 1; for (const c of key) { if ('([{'.includes(c)) depth++; else if (')]}'.includes(c)) depth--; else if (c === ',' && !depth) inputs++; }
+  assert.match(server, /'\/sward\.js'/); assert.match(app, /const drawnFrom = \[[^\n]*inFlower\(springMinute\(world\)\)[^\n]*\];/);
+  const parts = app.match(/const GROUND_KEY_PARTS = \[([^\]]*)\]/)[1].split(',').length, from = app.match(/const drawnFrom = \[(.*)\];/)[1], key = app.match(/const baseKey = \[\.\.\.drawnFrom(.*)\];/)[1];
+  let depth = 0, inputs = 1; for (const c of from + key) { if ('([{'.includes(c)) depth++; else if (')]}'.includes(c)) depth--; else if (c === ',' && !depth) inputs++; }
   assert.equal(parts, inputs, 'every input of the kept ground has its name');
 });

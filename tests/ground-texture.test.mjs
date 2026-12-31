@@ -107,7 +107,7 @@ test('the road, the streets and a family\'s paths are laid in the tiles, and dra
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   const paths = app.slice(app.indexOf('function drawLandPaths('), app.indexOf('function drawYardFence('));
   assert.match(paths, /textured = paveWay\(ctx, 'path', line, width, \{ tile, anchor \}\);\s*if \(!textured\) \{/, 'drawLandPaths does not fall back to its flat strokes');
-  assert.match(app, /drawTrodden\(ground, \{ \.\.\.trod, scale: camera\.scale, origin: worldOrigin, tile: roadTile/, 'the map\'s roads are not pinned to the world');
+  assert.match(app, /drawTrodden\(ground, \{ \.\.\.trod, scale: groundCamera\.scale, origin: worldOrigin, tile: roadTile/, 'the map\'s roads are not pinned to the world');
 });
 
 test('every tile the roads ask for is a measured, whole, square frame of the delivered sheet', () => {

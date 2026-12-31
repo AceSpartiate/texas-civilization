@@ -101,5 +101,5 @@ test('the page cuts the road at Lynch\'s landings and draws the ferry between th
   const page = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(page, /splitAlong\(route\.points\.filter\(Boolean\), over\.from\)\[0\], splitAlong\(route\.points\.filter\(Boolean\), over\.to\)\[1\]/);
   assert.match(page, /if \(!over\) trod\.ways\.push/);
-  assert.match(page, /if \(banked\) \{ const a = camera\.toScreen\(banked\.a\), b = camera\.toScreen\(banked\.b\); drawFerry\(/);
+  assert.match(page, /if \(banked\) \{ const a = groundCamera\.toScreen\(banked\.a\), b = groundCamera\.toScreen\(banked\.b\); drawFerry\(/);
 });
