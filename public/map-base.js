@@ -97,6 +97,12 @@ export function withMargin(camera, margin, nudge = null, at = camera) {
 }
 
 /**
+ * How many miles the screen itself spans, the longer way: not the ground's own canvas, which has a margin while the camera moves. By the canvas,
+ * the grass and the bushes were thinned the moment the map moved, and stayed thin where that ground was kept (2026-12-31, the farm proof's audit).
+ */
+export const screenMiles = (camera, canvas) => Math.max(canvas.width - 2 * (camera.margin?.x || 0), canvas.height - 2 * (camera.margin?.y || 0)) / camera.scale;
+
+/**
  * What in a snapshot the kept ground is drawn from, as one string: the ground is drawn again when this changes, and not when
  * only people move, the clock turns or the story grows (2026-09-18, docs/PERFORMANCE_RENDER.md "Redrawn only when it
  * changed"). Until then every snapshot - and every click, which renders one - drew the whole country again.

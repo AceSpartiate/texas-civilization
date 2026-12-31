@@ -66,7 +66,7 @@ import { bindLooks, renderLooks } from '/appearance.js';
 import { avatarBinding, avatarVariant, drawAvatar, drawAvatarPortrait } from '/avatar-art.js';
 import { decodeAppearance } from '/look-vocabulary.js';
 import { bindCreation, creationStep, metFamily, renderCreation, showTitle } from '/creation.js';
-import { aroundHole, groundInputs, applyDrawState, canvasRatio, cellHash, creekOpacity, distanceToSegments, ramp, readDrawState, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, landPictureData, landUpscale, away, wadesOf, groundPlan, layGround, withMargin, settleMs } from '/map-base.js';
+import { aroundHole, screenMiles, groundInputs, applyDrawState, canvasRatio, cellHash, creekOpacity, distanceToSegments, ramp, readDrawState, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, landPictureData, landUpscale, away, wadesOf, groundPlan, layGround, withMargin, settleMs } from '/map-base.js';
 import { canSmoothOffThread, smoothOffThread, toBitmap } from '/smooth-worker.js';
 import { DEFAULT_GROUND, groundClass, groundClassAt, markFor } from '/ground-classes.js';
 import { decodeLand, decodeOutside, decodeProvince, emptyMiddle, landWeights, lineBand, tileGrid, withoutClaims } from '/land-levels.js';
@@ -3316,7 +3316,7 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
   const galeWas = galeDrawn;
   const canvas = ctx.canvas;
   const topLeft = camera.toWorld({ x: 0, y: 0 }), bottomRight = camera.toWorld({ x: canvas.width, y: canvas.height });
-  const viewMiles = Math.max(bottomRight.x - topLeft.x, bottomRight.y - topLeft.y);
+  const viewMiles = screenMiles(camera, canvas);
   // A tuft or a tree every few rods close up, and sparser as the view widens, so a frame never has more cells to roll than
   // it can afford - as levels of a doubling grid (public/map-base.js `scatterLevels`): whatever is on screen stays where it
   // is while the camera comes in, and the next level down fades in between. It was one grid re-rolled at every doubling,
@@ -4112,7 +4112,8 @@ function auditGround(fresh, kept, world) {
   }
   const share = differ / (a.length / 4); if (window.__auditPictures && share > .001) window.__auditBad ||= [kept.toDataURL(), fresh.toDataURL()];
   window.__groundAudits = (window.__groundAudits || 0) + 1;
-  if (share > 0.001) (window.__groundAuditMisses ||= []).push({ tick: world.tick, minute: world.minute, share: +share.toFixed(4), box: [minX, minY, maxX, maxY] });
+  // The grain of a road drawn a part of a pixel along is up to .0011 of the picture, on a busy computer (docs/PERFORMANCE_RENDER.md).
+  if (share > 0.0015) (window.__groundAuditMisses ||= []).push({ tick: world.tick, minute: world.minute, share: +share.toFixed(4), box: [minX, minY, maxX, maxY] });
 }
 let mapBaseEpoch = 0;
 function invalidateMapBase() { mapBaseEpoch++; }

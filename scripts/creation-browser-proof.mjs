@@ -86,7 +86,7 @@ try {
   await page.locator('#join').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#creation').getAttribute('data-step'), 'join');
   assert.ok(await page.locator('#creation-name').isVisible(), 'the join form stands on a bare page');
-  await whole(page, '#join', '#join > button'); await page.screenshot({ path: 'docs/evidence/creation-join.png' }); shots.push('docs/evidence/creation-join.png');
+  await whole(page, '#join', '#join > button:not(.spanish-switch)'); await page.screenshot({ path: 'docs/evidence/creation-join.png' }); shots.push('docs/evidence/creation-join.png');
   ok('the first thing a student sees is the game\'s name over its country, with the whole join form on the screen');
   await page.goto(`${url}/${app.state.sessionCode}`);
   await page.locator('[name=name]').fill('Creation reader');

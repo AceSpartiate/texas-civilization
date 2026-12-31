@@ -7,7 +7,7 @@
 // how a class of ground looks - is here, pure, and held.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MARGIN, REST_MS, SETTLE_MS, groundPlan, groundReuse, layGround, withMargin, CANVAS_PIXEL_BUDGET, canvasRatio, groundInputs, distanceToSegments, ramp, sameLayerKey, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, creekOpacity } from '../public/map-base.js';
+import { screenMiles, MARGIN, REST_MS, SETTLE_MS, groundPlan, groundReuse, layGround, withMargin, CANVAS_PIXEL_BUDGET, canvasRatio, groundInputs, distanceToSegments, ramp, sameLayerKey, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, creekOpacity } from '../public/map-base.js';
 import { curveThrough, visibleSegments } from '../public/curve.js';
 import { WOODS_BANDS, woodsLayers } from '../public/woods-view.js';
 import { DEFAULT_GROUND, GROUND_CLASSES, groundClassAt, markFor } from '../public/ground-classes.js';
@@ -503,4 +503,11 @@ test('woods that arrive are painted where they stand, and the rest of the ground
   // The same view with nothing landed is not painted at all, and a country of tiles is painted whole.
   assert.equal(pieced([[0, 0, 10], [0, 0, 10]]).shows.length, 1);
   assert.equal(pieced([[0, 0, 10], [0, 0, 10, { minX: -9, minY: -9, maxX: 9, maxY: 9 }]]).whole, 2);
+});
+
+test('a ground drawn larger than the screen while the map moves has the same bushes as one the size of the screen', () => {
+  const camera = { ...cameraAt(3, 2, 900), scale: 900 }, still = { width: VIEW.width, height: VIEW.height }, margin = { x: 340, y: 190 };
+  const levels = (camera, canvas) => JSON.stringify(scatterLevels(screenMiles(camera, canvas), { finest: .01, across: 48 }));
+  assert.equal(levels(withMargin(camera, margin), { width: VIEW.width + 680, height: VIEW.height + 380 }), levels(camera, still));
+  assert.ok(Math.abs(screenMiles(camera, still) - Math.max(VIEW.width, VIEW.height) / 900) < 1e-9);
 });

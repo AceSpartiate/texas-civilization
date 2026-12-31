@@ -586,5 +586,7 @@ and every river in Texas measured point by point for its sound.
   screen's grid. It is reckoned on the land's now (`swardField`), and the scatter looks past the edge.
 - The first swaying oak switched off the shadow of every tree and bush drawn after it (`drawClip`), since 2026-12-29.
 - Ground drawn from a half-size sheet was not drawn again when the whole sheet came.
+- Found later the same day, only with the computer busy: a ground with a margin has a wider canvas, and the scatter was thinned by the canvas and not by
+  the screen (`screenMiles`). Bushes and lone oaks went as the map began to move, and where that ground was kept (above) they stayed away.
 
 After them the two differ by under a thousandth of the picture, in the grain of the road. Tests: `npm run test:ground-parts-injections`.
