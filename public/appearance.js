@@ -11,14 +11,34 @@
 import { drawAvatarFigure, drawAvatarPortrait } from '/avatar-art.js';
 import { loadArt, onArtReady } from '/art.js';
 import { SKIN_COLOURS, HAIR_COLOURS, CLOTHING_COLOURS } from '/looks-art.js';
+import { clothAt } from '/semantic-rig.js';
 
+// Two pages since there is a choice of clothes (owner, 2026-12-30: "There's no real clothes options"), so that each fits a Chromebook's
+// screen whole: who they are, and what they wear.
 const PARTS = Object.freeze([
-  ['skin', 'Skin'],
-  ['hair', 'Hair'],
-  ['clothing', 'Clothes'],
-  ['head', null],
+  ['head', 'Hair & headwear', 'face'],
+  ['hair', 'Hair color', 'face'],
+  ['skin', 'Skin', 'face'],
+  ['outfit', 'What they wear', 'clothes'],
+  ['clothing', 'Color', 'clothes'],
+  ['cloth', 'Cloth', 'clothes'],
 ]);
+const OUTFIT_WORDS = Object.freeze({ 'work shirt': 'Work shirt', waistcoat: 'Waistcoat', 'frock coat': 'Frock coat', buckskins: 'Buckskins', 'short jacket': 'Jacket & sash', apron: 'Dress & apron', 'plain dress': 'Plain dress', 'blouse and skirt': 'Blouse & skirt', shawl: 'Dress & shawl' });
+const CLOTH_WORDS = Object.freeze({ plain: 'Plain', stripes: 'Striped', checks: 'Checked', calico: 'Calico' });
+let page = 'face';
 const HEAD_WORDS = Object.freeze({ hat: 'Felt hat', beard: 'Beard', bonnet: 'Bonnet', 'pinned hair': 'Hair pinned up', bareheaded: 'Bareheaded', 'hat and beard': 'Hat & beard', moustache: 'Moustache', 'straw hat': 'Straw hat', braid: 'Braid', 'loose hair': 'Loose hair', headscarf: 'Headscarf' });
+/** A square of the cloth itself, in the color chosen. */
+function paintCloth(canvas, cloth, colour) {
+  const ctx = canvas.getContext('2d'), size = canvas.width, own = [1, 3, 5].map(i => parseInt(colour.slice(i, i + 2), 16));
+  const pale = own[0] * .3 + own[1] * .59 + own[2] * .11 > 150, other = own.map((c, i) => (pale ? c * .62 : c + ([240, 230, 205][i] - c) * .6));
+  const image = ctx.createImageData(size, size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const k = clothAt(cloth, x, y, size / 5), i = (y * size + x) * 4;
+    for (let c = 0; c < 3; c++) image.data[i + c] = own[c] * k + other[c] * (1 - k);
+    image.data[i + 3] = 255;
+  }
+  ctx.putImageData(image, 0, 0);
+}
 const capital = word => word[0].toUpperCase() + word.slice(1);
 
 let actions = null;
@@ -52,6 +72,7 @@ const placeOf = (family, id) => {
 function paintLooks(person) {
   drawAvatarPortrait(document.querySelector('#looks-preview'), picked, person.sex, person);
   drawAvatarFigure(document.querySelector('#looks-figure'), picked, person.sex, person, { walking: previewWalking, direction: previewDirection });
+  for (const option of document.querySelectorAll('#looks-parts button[data-part="outfit"]')) drawAvatarFigure(option.querySelector('canvas'), { ...picked, outfit: option.dataset.value }, person.sex, person);
   for (const option of document.querySelectorAll('#looks-parts button[data-part="head"]')) drawAvatarPortrait(option.querySelector('canvas'), { ...picked, head: option.dataset.value }, person.sex, person);
 }
 
@@ -69,11 +90,13 @@ function draw(person, { index = 0, of = 1, steps = 4 } = {}) {
     // The step counter (four steps, three without a die) and Astra's Save wording (2026-10-02), whose button says the same.
     step.textContent = `Step ${steps} of ${steps}. ${of > 1 ? `Parent ${index + 1} of ${of}. ` : ''}${last ? 'Save when ready to meet your family.' : 'Save this look, then choose the next parent.'}`;
   }
-  document.querySelector('#looks-summary').textContent = `${capital(picked.skin)} skin · ${picked.hair} hair · ${picked.clothing} clothes`;
+  document.querySelector('#looks-summary').textContent = `${capital(picked.skin)} skin · ${picked.hair} hair · ${(OUTFIT_WORDS[picked.outfit] || 'Clothes').toLowerCase()}, ${picked.clothing}${picked.cloth && picked.cloth !== 'plain' ? ` ${CLOTH_WORDS[picked.cloth].toLowerCase()}` : ''}`;
+  for (const tab of document.querySelectorAll('#looks-pages button')) tab.setAttribute('aria-selected', String(tab.dataset.page === page));
   const rows = document.querySelector('#looks-parts');
-  rows.replaceChildren(...PARTS.map(([part, label]) => {
+  rows.replaceChildren(...PARTS.filter(([part]) => person.choices[part]?.length).map(([part, label, on]) => {
     const row = make('fieldset', null, 'looks-part');
-    row.append(make('legend', label || 'Hair & headwear'));
+    row.hidden = on !== page;
+    row.append(make('legend', label));
     const options = make('div', null, 'looks-options');
     for (const value of person.choices[part] || []) {
       const option = make('button', null, 'looks-option');
@@ -81,18 +104,29 @@ function draw(person, { index = 0, of = 1, steps = 4 } = {}) {
       option.dataset.part = part;
       option.dataset.value = value;
       option.setAttribute('aria-pressed', String(picked[part] === value));
-      const words = part === 'head' ? HEAD_WORDS[value] || value : capital(value);
-      option.setAttribute('aria-label', `${label || 'Head'}: ${words}`);
+      const words = { head: HEAD_WORDS, outfit: OUTFIT_WORDS, cloth: CLOTH_WORDS }[part]?.[value] || capital(value);
+      option.setAttribute('aria-label', `${label}: ${words}`);
       if (part === 'head') {
         const canvas = make('canvas');
         canvas.width = canvas.height = 96;
         option.append(canvas);
+      } else if (part === 'outfit') {
+        const canvas = make('canvas');
+        canvas.width = 132; canvas.height = 172;
+        option.append(canvas);
+        option.classList.add('looks-outfit-option');
+      } else if (part === 'cloth') {
+        const canvas = make('canvas');
+        canvas.width = canvas.height = 60;
+        paintCloth(canvas, value, CLOTHING_COLOURS[picked.clothing] || CLOTHING_COLOURS.rust);
+        option.append(canvas);
+        option.classList.add('looks-cloth-option');
       } else {
         const swatch = make('span', null, 'looks-swatch');
         swatch.style.backgroundColor = COLOURS[part][value];
         swatch.setAttribute('aria-hidden', 'true');
         option.append(swatch);
-        option.classList.add('looks-colour-option');
+        option.classList.add('looks-colour-option'); if (part === 'clothing') option.classList.add('of-cloth');
       }
       option.append(make('span', words));
       options.append(option);
@@ -118,6 +152,7 @@ export function renderLooks(family, { blocked = false } = {}) {
   if (!next) { box.hidden = true; showing = null; return; }
   if (showing !== next.id) {
     showing = next.id;
+    page = 'face';
     previewWalking = false;
     previewDirection = 's';
     document.querySelector('#looks-walk').setAttribute('aria-pressed', 'false');
@@ -158,6 +193,11 @@ export function bindLooks({ command, refresh, family }) {
     requestAnimationFrame(animatePreview);
   }
   requestAnimationFrame(animatePreview);
+  for (const tab of document.querySelectorAll('#looks-pages button')) tab.addEventListener('click', () => {
+    page = tab.dataset.page;
+    const book = actions.family(), person = waiting(book).find(one => one.id === showing);
+    if (person) draw(person, placeOf(book, person.id));
+  });
   document.querySelector('#looks-parts')?.addEventListener('click', event => {
     const option = event.target.closest('button[data-part]');
     if (!option || !picked) return;
@@ -173,7 +213,7 @@ export function bindLooks({ command, refresh, family }) {
     const done = document.querySelector('#looks-done');
     done.disabled = true;
     try {
-      await actions.command({ action: 'set-appearance', entityId: showing, skin: picked.skin, hair: picked.hair, clothing: picked.clothing, head: picked.head });
+      await actions.command({ action: 'set-appearance', entityId: showing, skin: picked.skin, hair: picked.hair, clothing: picked.clothing, head: picked.head, ...(picked.outfit && { outfit: picked.outfit }), ...(picked.cloth && { cloth: picked.cloth }) });
       document.querySelector('#looks-error').textContent = '';
       // Marked chosen here at once, so the next parent comes up without waiting for the book to be fetched again.
       const book = actions.family();

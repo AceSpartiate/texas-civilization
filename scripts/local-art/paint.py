@@ -70,10 +70,12 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     log = json.load(open(log_path, encoding='utf8')) if os.path.exists(log_path) else []
     extra = lambda r: {k: v for k, v in r.items() if k not in ('name', 'model', 'prompt', 'refs', 'width', 'height', 'seeds')}
+    total, n = sum(len(r['seeds']) for r in rows), 0
     with Comfy() as c:
         for r in rows:
             folder = os.path.join(a.out, r['name'])
             todo = [s for s in r['seeds'] if not os.path.exists(os.path.join(folder, f"{r['name']}-s{s}_00001_.png"))]
+            n += len(r['seeds']) - len(todo)   # painted by an earlier run
             if not todo:
                 continue
             refs = [c.upload(p) for p in r.get('refs', [])]
@@ -93,7 +95,8 @@ def main():
                 entry['vramPeakMiB'], entry['vramStartMiB'] = v.peak, v.start
                 log.append(entry)
                 json.dump(log, open(log_path, 'w', encoding='utf8'), indent=1)
-                print(f"{r['model']:10} {r['name']} s{seed}: {entry['seconds']} s, peak {v.peak} MiB"
+                n += 1
+                print(f"{n} of {total}  {r['model']:10} {r['name']} s{seed}: {entry['seconds']} s, peak {v.peak} MiB"
                       + (f"  FAILED {entry['error'][:200]}" if 'error' in entry else ''), flush=True)
 
 

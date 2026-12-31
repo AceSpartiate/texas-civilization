@@ -11,7 +11,7 @@ export function avatarBand(person = {}) {
 // sombrero and a rebozo.
 export const PARENT_VARIANTS = Object.freeze({
   male: { hat: 'father-hat', beard: 'father-beard', bareheaded: 'ochre', 'hat and beard': 'elder', moustache: 'father-moustache', 'straw hat': 'father-straw' },
-  female: { bonnet: 'rust-woman', 'pinned hair': 'teal', braid: 'mother-braid', 'loose hair': 'mother-loose', headscarf: 'mother-scarf', 'straw hat': 'mother-straw' },
+  female: { bonnet: 'rust-woman', 'pinned hair': 'indigo', braid: 'mother-braid', 'loose hair': 'mother-loose', headscarf: 'mother-scarf', 'straw hat': 'mother-straw' },
 });
 
 const CAMP_IDENTITIES = new Set(['rust','teal','elder','blue','rust-woman','indigo','ochre','blue-girl','girl','boy','smallchild','infant','mother-scarf','father-straw','father-beard','father-moustache','mother-braid','mother-loose','mother-straw','youth-boy','youth-girl','father-hat']);

@@ -29,9 +29,9 @@ test('every sheet with a person the page recolours is lossless, and everything e
   }
   // Land, buildings, animals: quality 90.
   for (const png of ['frontier-v1/atlases/nature.png', 'frontier-v1/atlases/buildings.png']) assert.equal(by.get(png)?.lossless, false, `${png} is lossless`);
-  // And the rule, sheet by sheet, for both libraries: lossless exactly where a recoloured frame is.
+  // And the rule, sheet by sheet, for both libraries: lossless exactly where a recoloured frame or a painted outfit is.
   for (const { atlas: library, base } of libraries()) {
-    const people = new Set(Object.entries(library.frames).filter(([name]) => variantOf(name)).map(([, frame]) => frame.sheet));
+    const people = new Set(Object.entries(library.frames).filter(([name, frame]) => variantOf(name) || frame.outfit).map(([, frame]) => frame.sheet));
     for (const [sheet, info] of Object.entries(library.sheets)) {
       const png = info.image.startsWith('/assets/') ? info.image.slice(8) : base + info.image;
       assert.equal(by.get(png)?.lossless, people.has(sheet), `${sheet}`);

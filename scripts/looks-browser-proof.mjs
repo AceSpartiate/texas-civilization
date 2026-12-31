@@ -104,10 +104,10 @@ try {
   await page.locator('#looks').waitFor({ state: 'visible', timeout: 10000 });
   for (const [index, parent] of parents.entries()) {
     await page.waitForFunction(id => document.querySelector('#looks')?.dataset.entityId === id && !document.querySelector('#looks').hidden, parent.id, { timeout: 10000 });
-    for (const part of ['skin', 'hair', 'clothing', 'head']) {
+    for (const part of ['skin', 'hair', 'clothing', 'head', 'outfit', 'cloth']) {
       const offered = await page.locator(`#looks-parts button[data-part="${part}"]`).evaluateAll(buttons => buttons.map(b => b.dataset.value));
       assert.deepEqual(offered, parent.choices[part], `${part} offers something other than the server's choices`);
-      const graphic = part === 'head' ? 'canvas' : '.looks-swatch';
+      const graphic = ['head', 'outfit', 'cloth'].includes(part) ? 'canvas' : '.looks-swatch';
       assert.equal(await page.locator(`#looks-parts button[data-part="${part}"] ${graphic}`).count(), offered.length, `a ${part} choice has no graphic`);
       const pressed = await page.locator(`#looks-parts button[data-part="${part}"][aria-pressed="true"]`).evaluateAll(b => b.map(x => x.dataset.value));
       assert.deepEqual(pressed, [parent.appearance[part]], `the default ${part} is not the one chosen`);
@@ -149,6 +149,24 @@ try {
     assert.equal(await page.locator(`#looks-parts button[data-part="hair"][data-value="${hair}"]`).getAttribute('aria-pressed'), 'true');
     if (index === 0) await page.screenshot({ path: 'docs/evidence/looks-popup.png' });
     if (index === 1) await page.screenshot({ path: 'docs/evidence/looks-popup-mother.png' });
+    // The clothes, on their own page (owner, 2026-12-30): each outfit is a different figure, and so is each cloth.
+    await page.locator('#looks-pages button[data-page="clothes"]').click();
+    assert.equal(await page.locator('#looks-parts button[data-part="hair"]').first().isVisible(), false, 'both pages of choices are up at once');
+    const worn = new Set();
+    for (const part of ['cloth', 'outfit']) for (const value of parent.choices[part]) {
+      await page.locator(`#looks-parts button[data-part="${part}"][data-value="${value}"]`).click();
+      await page.waitForTimeout(400); // an outfit's sheet is fetched the first time it is worn
+      worn.add(await page.locator('#looks-figure').evaluate(canvas => canvas.toDataURL()));
+    }
+    assert.ok(worn.size >= parent.choices.cloth.length + parent.choices.outfit.length - 1, `only ${worn.size} different figures for every cloth and outfit`);
+    await page.setViewportSize({ width: 1366, height: 633 });
+    const small = await page.locator('#looks').boundingBox(), saveSmall = await page.locator('#looks-done').boundingBox();
+    assert.ok(small.y >= 0 && saveSmall.y + saveSmall.height <= 633, 'the clothes page escapes a Chromebook\'s screen');
+    // Everything to choose is in sight there, with nothing to scroll for (2026-12-30: the cloth was cut off under the colours).
+    const under = await page.locator('#looks-parts button').evaluateAll(all => { const view = document.querySelector('#looks-studio').getBoundingClientRect(); return all.filter(one => one.offsetParent && one.getBoundingClientRect().bottom > view.bottom + 1).map(one => one.dataset.value); });
+    assert.deepEqual(under, [], 'choices on the clothes page are below what a Chromebook shows');
+    await page.screenshot({ path: `docs/evidence/looks-clothes-${index === 0 ? 'father' : 'mother'}.png` });
+    await page.setViewportSize({ width: 1440, height: 950 });
     await page.locator('#looks-done').click();
     await page.waitForFunction(async ([id, value, headValue]) => {
       const person = (await (await fetch('/api/family')).json()).family.people.find(one => one.id === id);

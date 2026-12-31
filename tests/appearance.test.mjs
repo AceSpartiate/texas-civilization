@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { createGonzalesWorld } from '../sim/gonzales.mjs';
 import { applyAction, projectFamily, stepWorld, projectWorld, validateWorld } from '../sim/world.mjs';
 import { learn } from '../sim/knowledge.mjs';
-import { CLOTHING, HAIR, HEAD, SKIN, appearanceCode, appearanceOf } from '../sim/appearance.mjs';
+import { CLOTH, CLOTHING, HAIR, HEAD, OUTFIT, SKIN, appearanceCode, appearanceOf, looksWords } from '../sim/appearance.mjs';
 import { decodeAppearance } from '../sim/look-vocabulary.mjs';
 
 test('every offered appearance survives the compact map channel exactly', () => {
@@ -45,7 +45,7 @@ test('a parent\'s looks are chosen after the roll, from the choices for them, an
   // Part by part until every part is chosen: choosing one thing keeps the others.
   applyAction(world, 'hh-1', { action: 'set-appearance', entityId: parent.id, skin: 'olive', hair: 'red' });
   applyAction(world, 'hh-1', { action: 'set-appearance', entityId: parent.id, hair: 'black', clothing: 'indigo', head: own });
-  assert.deepEqual(appearanceOf(world, parent), { skin: 'olive', hair: 'black', clothing: 'indigo', head: own });
+  assert.deepEqual(appearanceOf(world, parent), { skin: 'olive', hair: 'black', clothing: 'indigo', head: own, outfit: OUTFIT[parent.kin.role === 'father' ? 'male' : 'female'][0], cloth: 'plain' });
   // Then kept (owner, 2026-09-17: the looks are set once, in the pop-up).
   assert.throws(() => applyAction(world, 'hh-1', { action: 'set-appearance', entityId: parent.id, hair: 'red' }), /already been chosen/);
   for (const child of childrenOf(world, 'hh-1')) {
@@ -57,7 +57,7 @@ test('a parent\'s looks are chosen after the roll, from the choices for them, an
   // The book says it in words, offers the choices for parents only, and says which were chosen.
   const book = projectFamily(world, 'hh-1').people;
   const shown = book.find(person => person.id === parent.id);
-  assert.match(shown.looks, /olive skin, black hair, indigo clothes/);
+  assert.match(shown.looks, /olive skin, black hair, an indigo (work shirt|dress and an apron)/);
   assert.equal(shown.chosen, true);
   assert.deepEqual(shown.choices.head, HEAD[parent.sex]);
   const projected = projectWorld(world, 'hh-1', 'student', { includeMap: false });
@@ -69,6 +69,36 @@ test('a parent\'s looks are chosen after the roll, from the choices for them, an
     assert.equal(child.choices, undefined, 'a child was offered choices');
   }
   validateWorld(world);
+});
+
+test('what they wear and its cloth travel in the map channel, and leave every older code as it was', () => {
+  for (const sex of ['male', 'female']) for (const outfit of OUTFIT[sex]) for (const cloth of CLOTH) {
+    const appearance = { skin: 'brown', hair: 'auburn', clothing: 'teal', head: HEAD[sex].at(-1), outfit, cloth };
+    assert.deepEqual(decodeAppearance(appearanceCode(appearance, sex), sex), appearance);
+  }
+  const child = { skin: 'olive', hair: 'black', clothing: 'indigo', cloth: 'checks' };
+  assert.deepEqual(decodeAppearance(appearanceCode(child, 'male'), 'male'), child);
+});
+
+test('a parent may be dressed in any outfit and cloth for them, never another\'s, and one dressed before there was a choice keeps their clothes', () => {
+  const world = rolled('looks-clothes');
+  const father = parentsOf(world, 'hh-1').find(p => p.kin.role === 'father') || parentsOf(world, 'hh-1')[0], sex = father.kin.role === 'father' ? 'male' : 'female';
+  const base = { action: 'set-appearance', entityId: father.id, skin: 'tan', hair: 'black', clothing: 'indigo', head: HEAD[sex][0] };
+  if (appearanceOf(world, father).skin !== 'tan') base.skin = appearanceOf(world, father).skin;
+  assert.throws(() => applyAction(structuredClone(world), 'hh-1', { ...base, outfit: OUTFIT[sex === 'male' ? 'female' : 'male'][0] }), /not one of the choices for what to wear/);
+  assert.throws(() => applyAction(structuredClone(world), 'hh-1', { ...base, cloth: 'silk' }), /not one of the choices for cloth/);
+  const dressed = structuredClone(world);
+  applyAction(dressed, 'hh-1', { ...base, outfit: OUTFIT[sex][2], cloth: 'stripes' });
+  assert.equal(appearanceOf(dressed, dressed.entities[father.id]).outfit, OUTFIT[sex][2]);
+  assert.match(looksWords(appearanceOf(dressed, dressed.entities[father.id])), sex === 'male' ? /an indigo striped frock coat/ : /a white blouse and an indigo striped skirt/);
+  const before = structuredClone(world);
+  applyAction(before, 'hh-1', base);
+  const kept = appearanceOf(before, before.entities[father.id]);
+  assert.deepEqual([kept.outfit, kept.cloth], [OUTFIT[sex][0], 'plain'], 'a parent dressed before there was a choice was given new clothes');
+  // Dealt, not chosen, a class of families is not all dressed alike.
+  const worn = new Set();
+  for (let n = 0; n < 40; n++) { const w = rolled(`looks-worn-${n}`); for (const p of parentsOf(w, 'hh-1')) worn.add(appearanceOf(w, p).outfit); }
+  assert.equal(worn.size, OUTFIT.male.length + OUTFIT.female.length, `only ${[...worn].join(', ')} were ever dealt`);
 });
 
 test('children take after their parents: skin between theirs, hair and clothes from one of them', () => {
@@ -96,8 +126,8 @@ test('children take after their parents: skin between theirs, hair and clothes f
   let world = rolled('looks-carry'), tries = 0;
   while (!childrenOf(world, 'hh-1').length && tries < 20) world = rolled(`looks-carry-${++tries}`);
   const child = childrenOf(world, 'hh-1')[0];
-  for (const parent of parentsOf(world, 'hh-1')) applyAction(world, 'hh-1', { action: 'set-appearance', entityId: parent.id, skin: 'tan', hair: 'auburn', clothing: 'teal' });
-  assert.deepEqual(appearanceOf(world, child), { skin: 'tan', hair: 'auburn', clothing: 'teal' });
+  for (const parent of parentsOf(world, 'hh-1')) applyAction(world, 'hh-1', { action: 'set-appearance', entityId: parent.id, skin: 'tan', hair: 'auburn', clothing: 'teal', cloth: 'stripes' });
+  assert.deepEqual(appearanceOf(world, child), { skin: 'tan', hair: 'auburn', clothing: 'teal', cloth: 'stripes' });
 });
 
 test('appearance changes nothing: the same class with different looks plays out the same', () => {

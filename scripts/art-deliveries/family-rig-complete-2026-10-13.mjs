@@ -6,8 +6,12 @@ export const LOCOMOTION=['idle-s','idle-e','idle-n','idle-w','walk-e-1','walk-e-
 export const WORK=['dig','hoe','chop','hammer','carry','trade','care','search'].flatMap(p=>[1,2].map(i=>p+'-'+i));
 export const SERVICE=['aim','fire','load','ramrod','horse-e-1','horse-e-2','passenger-e-1','passenger-e-2','passenger-s-1','passenger-s-2','passenger-n-1','passenger-n-2','wounded-1','wounded-2','fall','still'];
 export const SHEETS={},FRAME_ALIASES={},ANIMATION_CLIPS={};
+// These four sheets were painted front, right, LEFT, back, not front, right, back, left as the others were: read in the usual order, a
+// woman or a child facing away had the back of the head on a side-on body (the owner, 2026-12-30: "The heads don't all fit the bodies").
+const LEFT_BEFORE_BACK=new Set(['adult-female','child-male','child-female','smallchild']);
+const asPainted=body=>p=>!LEFT_BEFORE_BACK.has(body)?p:p==='idle-n'?'idle-w':p==='idle-w'?'idle-n':p;
 for(const body of BODY_TYPES){
- SHEETS['rig-'+body+'-locomotion']=LOCOMOTION.map(p=>'rig-body-'+body+'-'+p);
+ SHEETS['rig-'+body+'-locomotion']=LOCOMOTION.map(asPainted(body)).map(p=>'rig-body-'+body+'-'+p);
  SHEETS['rig-'+body+'-work']=WORK.map(p=>'rig-body-'+body+'-'+p);
  const service=COMBAT_TYPES.includes(body)?SERVICE:['comfort-1','comfort-2','rest-1','rest-2',...SERVICE.slice(4)];
  SHEETS['rig-'+body+'-service']=service.map(p=>'rig-body-'+body+'-'+p);

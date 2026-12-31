@@ -7031,6 +7031,546 @@
       "runtimeFile": "public/assets/frontier-v1/atlases/scenes-local-country.png",
       "postProcessing": "Painted at 1360x768; cropped to 16:9 about the middle and Lanczos-scaled to 960x540; moved a quarter of the way toward Astra's oil landscape (creation-title-landscape.png) by colour; packed alone in a clear 1120x700 cell. scripts/local-art/batches_2026_12_29_cards.py `finish`, CPU only.",
       "review": "Eight painted, every one licence-checked from its own file (8 of 8 allowed); the pick looked at full size for people, text, signatures, roads and anachronism."
+    },
+    {
+      "sheet": "rig-dress-work-shirt-locomotion",
+      "promptId": "frontier-v1/rig-dress-work-shirt-locomotion",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-work-shirt-locomotion.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-work-shirt-work",
+      "promptId": "frontier-v1/rig-dress-work-shirt-work",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-work-shirt-work.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-work-shirt-service",
+      "promptId": "frontier-v1/rig-dress-work-shirt-service",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-work-shirt-service.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-work-shirt-saddle",
+      "promptId": "frontier-v1/rig-dress-work-shirt-saddle",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-work-shirt-saddle.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-work-shirt-mounted",
+      "promptId": "frontier-v1/rig-dress-work-shirt-mounted",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-work-shirt-mounted.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-work-shirt-field",
+      "promptId": "frontier-v1/rig-dress-work-shirt-field",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-work-shirt-field.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-waistcoat-locomotion",
+      "promptId": "frontier-v1/rig-dress-waistcoat-locomotion",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-waistcoat-locomotion.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-waistcoat-work",
+      "promptId": "frontier-v1/rig-dress-waistcoat-work",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-waistcoat-work.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-waistcoat-service",
+      "promptId": "frontier-v1/rig-dress-waistcoat-service",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-waistcoat-service.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-waistcoat-saddle",
+      "promptId": "frontier-v1/rig-dress-waistcoat-saddle",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-waistcoat-saddle.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-waistcoat-mounted",
+      "promptId": "frontier-v1/rig-dress-waistcoat-mounted",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-waistcoat-mounted.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-waistcoat-field",
+      "promptId": "frontier-v1/rig-dress-waistcoat-field",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-waistcoat-field.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-frock-coat-locomotion",
+      "promptId": "frontier-v1/rig-dress-frock-coat-locomotion",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-frock-coat-locomotion.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-frock-coat-work",
+      "promptId": "frontier-v1/rig-dress-frock-coat-work",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-frock-coat-work.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-frock-coat-service",
+      "promptId": "frontier-v1/rig-dress-frock-coat-service",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-frock-coat-service.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-frock-coat-saddle",
+      "promptId": "frontier-v1/rig-dress-frock-coat-saddle",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-frock-coat-saddle.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-frock-coat-mounted",
+      "promptId": "frontier-v1/rig-dress-frock-coat-mounted",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-frock-coat-mounted.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-frock-coat-field",
+      "promptId": "frontier-v1/rig-dress-frock-coat-field",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-frock-coat-field.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-buckskins-locomotion",
+      "promptId": "frontier-v1/rig-dress-buckskins-locomotion",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-buckskins-locomotion.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-buckskins-work",
+      "promptId": "frontier-v1/rig-dress-buckskins-work",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-buckskins-work.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-buckskins-service",
+      "promptId": "frontier-v1/rig-dress-buckskins-service",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-buckskins-service.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-buckskins-saddle",
+      "promptId": "frontier-v1/rig-dress-buckskins-saddle",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-buckskins-saddle.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-buckskins-mounted",
+      "promptId": "frontier-v1/rig-dress-buckskins-mounted",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-buckskins-mounted.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-buckskins-field",
+      "promptId": "frontier-v1/rig-dress-buckskins-field",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-buckskins-field.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-short-jacket-locomotion",
+      "promptId": "frontier-v1/rig-dress-short-jacket-locomotion",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-short-jacket-locomotion.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-short-jacket-work",
+      "promptId": "frontier-v1/rig-dress-short-jacket-work",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-short-jacket-work.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-short-jacket-service",
+      "promptId": "frontier-v1/rig-dress-short-jacket-service",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-short-jacket-service.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-short-jacket-saddle",
+      "promptId": "frontier-v1/rig-dress-short-jacket-saddle",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-short-jacket-saddle.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-short-jacket-mounted",
+      "promptId": "frontier-v1/rig-dress-short-jacket-mounted",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-short-jacket-mounted.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-short-jacket-field",
+      "promptId": "frontier-v1/rig-dress-short-jacket-field",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-short-jacket-field.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-apron-locomotion",
+      "promptId": "frontier-v1/rig-dress-apron-locomotion",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-apron-locomotion.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-apron-work",
+      "promptId": "frontier-v1/rig-dress-apron-work",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-apron-work.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-apron-service",
+      "promptId": "frontier-v1/rig-dress-apron-service",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-apron-service.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-apron-saddle",
+      "promptId": "frontier-v1/rig-dress-apron-saddle",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-apron-saddle.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-apron-mounted",
+      "promptId": "frontier-v1/rig-dress-apron-mounted",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-apron-mounted.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-apron-field",
+      "promptId": "frontier-v1/rig-dress-apron-field",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-apron-field.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-plain-dress-locomotion",
+      "promptId": "frontier-v1/rig-dress-plain-dress-locomotion",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-plain-dress-locomotion.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-plain-dress-work",
+      "promptId": "frontier-v1/rig-dress-plain-dress-work",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-plain-dress-work.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-plain-dress-service",
+      "promptId": "frontier-v1/rig-dress-plain-dress-service",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-plain-dress-service.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-plain-dress-saddle",
+      "promptId": "frontier-v1/rig-dress-plain-dress-saddle",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-plain-dress-saddle.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-plain-dress-mounted",
+      "promptId": "frontier-v1/rig-dress-plain-dress-mounted",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-plain-dress-mounted.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-plain-dress-field",
+      "promptId": "frontier-v1/rig-dress-plain-dress-field",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-plain-dress-field.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-blouse-and-skirt-locomotion",
+      "promptId": "frontier-v1/rig-dress-blouse-and-skirt-locomotion",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-blouse-and-skirt-locomotion.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-blouse-and-skirt-work",
+      "promptId": "frontier-v1/rig-dress-blouse-and-skirt-work",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-blouse-and-skirt-work.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-blouse-and-skirt-service",
+      "promptId": "frontier-v1/rig-dress-blouse-and-skirt-service",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-blouse-and-skirt-service.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-blouse-and-skirt-saddle",
+      "promptId": "frontier-v1/rig-dress-blouse-and-skirt-saddle",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-blouse-and-skirt-saddle.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-blouse-and-skirt-mounted",
+      "promptId": "frontier-v1/rig-dress-blouse-and-skirt-mounted",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-blouse-and-skirt-mounted.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-blouse-and-skirt-field",
+      "promptId": "frontier-v1/rig-dress-blouse-and-skirt-field",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-blouse-and-skirt-field.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-shawl-locomotion",
+      "promptId": "frontier-v1/rig-dress-shawl-locomotion",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-shawl-locomotion.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-shawl-work",
+      "promptId": "frontier-v1/rig-dress-shawl-work",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-shawl-work.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-shawl-service",
+      "promptId": "frontier-v1/rig-dress-shawl-service",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-shawl-service.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-shawl-saddle",
+      "promptId": "frontier-v1/rig-dress-shawl-saddle",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-shawl-saddle.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-shawl-mounted",
+      "promptId": "frontier-v1/rig-dress-shawl-mounted",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-shawl-mounted.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
+    },
+    {
+      "sheet": "rig-dress-shawl-field",
+      "promptId": "frontier-v1/rig-dress-shawl-field",
+      "tool": "local ComfyUI, FLUX.2 klein 4B fp8 (Apache-2.0) with the Qwen3-4B fp8-mixed encoder and the FLUX.2 VAE (4 steps, CFG 1), built by scripts/local-art/tx_workflows.py, through E:/VN-Tools/asset-toolkit/comfy.py",
+      "mode": "generate: reference edits, each of one pose of the family rig's own plain body",
+      "generatedSourcePath": "scripts/local-art/records/family-clothes-2026-12-30.json",
+      "runtimeFile": "public/assets/frontier-v1/atlases/rig-dress-shawl-field.png",
+      "postProcessing": "Each pose of the rig's grown bodies cut out alone on flat grey at 640x640 and repainted in the outfit; on the CPU the ground cleared, every colour returned to its pure code, the neck found in the painting and marked there, and each brought down to the plain body's own scale. scripts/local-art/family_clothes_2026_12_30/.",
+      "review": "Two tries or more of each pose; the better kept by how well hands, outline and the outfit's own colours match (`fin.py score`), then every pose looked at on contact sheets and the poor ones repainted."
     }
   ],
   "rejectedAttempts": [

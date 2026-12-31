@@ -55,5 +55,5 @@ test('a parent with a look carries and mends in her own family rig, whatever her
   const entity = { id: 'parent', kind: 'person', sex: 'female', band: 'adult', appearance: { ...appearance, head: 'headscarf' } };
   assert.equal(avatarBinding(entity, { id: 'rust-woman-carry' }).id, 'mother-scarf-rig-carry');
   assert.equal(avatarBinding(entity, { id: 'rust-woman-repair' }).id, 'mother-scarf-rig-hammer');
-  assert.equal(avatarBinding({ ...entity, appearance: { ...appearance, head: 'pinned hair' } }, { id: 'rust-woman-carry' }).id, 'teal-rig-carry');
+  assert.equal(avatarBinding({ ...entity, appearance: { ...appearance, head: 'pinned hair' } }, { id: 'rust-woman-carry' }).id, 'indigo-rig-carry');
 });

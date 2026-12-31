@@ -1,6 +1,6 @@
 # Complete art manifest
 
-Generated from the shipped library: **6450 usable sprites, 470 PNG atlases, 2102 clips** (1693 pose cycles; 4 layered rigs).
+Generated from the shipped library: **7152 usable sprites, 524 PNG atlases, 2102 clips** (1693 pose cycles; 4 layered rigs).
 
 Read [ASSETS.md](ASSETS.md) for integration. The complete machine-readable inventory is [manifest.json](../public/assets/frontier-v1/manifest.json); every frame, clip, duration, anchor, direction, rig part, checksum, location kit and exclusion is indexed there. Rebuild with `npm run build:art`.
 
@@ -100,6 +100,60 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | people-family-youth-boy | 16 | 1254 × 1254 | 1278306 |
 | people-family-youth-girl | 16 | 1254 × 1254 | 1537178 |
 | people-family-father-hat | 16 | 1254 × 1254 | 1292458 |
+| rig-dress-work-shirt-locomotion | 12 | 1208 × 1266 | 494656 |
+| rig-dress-work-shirt-work | 16 | 1296 × 1412 | 405510 |
+| rig-dress-work-shirt-service | 16 | 1300 × 1320 | 420302 |
+| rig-dress-work-shirt-saddle | 12 | 1160 × 1125 | 450682 |
+| rig-dress-work-shirt-mounted | 12 | 1128 × 1422 | 423810 |
+| rig-dress-work-shirt-field | 10 | 1555 × 674 | 367134 |
+| rig-dress-waistcoat-locomotion | 12 | 1208 × 1266 | 499672 |
+| rig-dress-waistcoat-work | 16 | 1296 × 1416 | 441723 |
+| rig-dress-waistcoat-service | 16 | 1292 × 1320 | 444606 |
+| rig-dress-waistcoat-saddle | 12 | 1160 × 1116 | 503240 |
+| rig-dress-waistcoat-mounted | 12 | 1124 × 1422 | 430945 |
+| rig-dress-waistcoat-field | 10 | 1555 × 674 | 369694 |
+| rig-dress-frock-coat-locomotion | 12 | 1200 × 1263 | 502277 |
+| rig-dress-frock-coat-work | 16 | 1296 × 1412 | 442617 |
+| rig-dress-frock-coat-service | 16 | 1304 × 1320 | 444213 |
+| rig-dress-frock-coat-saddle | 12 | 1152 × 1128 | 531958 |
+| rig-dress-frock-coat-mounted | 12 | 1120 × 1413 | 420182 |
+| rig-dress-frock-coat-field | 10 | 1550 × 672 | 356964 |
+| rig-dress-buckskins-locomotion | 12 | 1200 × 1293 | 643452 |
+| rig-dress-buckskins-work | 16 | 1300 × 1420 | 548960 |
+| rig-dress-buckskins-service | 16 | 1288 × 1368 | 564534 |
+| rig-dress-buckskins-saddle | 12 | 1168 × 1128 | 580806 |
+| rig-dress-buckskins-mounted | 12 | 1132 × 1395 | 541797 |
+| rig-dress-buckskins-field | 10 | 1590 × 678 | 408051 |
+| rig-dress-short-jacket-locomotion | 12 | 1212 × 1278 | 506445 |
+| rig-dress-short-jacket-work | 16 | 1296 × 1412 | 466936 |
+| rig-dress-short-jacket-service | 16 | 1300 × 1316 | 454109 |
+| rig-dress-short-jacket-saddle | 12 | 1160 × 1125 | 503955 |
+| rig-dress-short-jacket-mounted | 12 | 1124 × 1413 | 468644 |
+| rig-dress-short-jacket-field | 10 | 1550 × 674 | 371595 |
+| rig-dress-apron-locomotion | 12 | 1000 × 996 | 366016 |
+| rig-dress-apron-work | 16 | 912 × 1004 | 277345 |
+| rig-dress-apron-service | 16 | 992 × 908 | 296011 |
+| rig-dress-apron-saddle | 12 | 1096 × 1044 | 518226 |
+| rig-dress-apron-mounted | 12 | 968 × 831 | 270509 |
+| rig-dress-apron-field | 10 | 1580 × 640 | 347940 |
+| rig-dress-plain-dress-locomotion | 12 | 1012 × 999 | 353839 |
+| rig-dress-plain-dress-work | 16 | 904 × 996 | 269969 |
+| rig-dress-plain-dress-service | 16 | 996 × 912 | 288372 |
+| rig-dress-plain-dress-saddle | 12 | 1104 × 1038 | 527698 |
+| rig-dress-plain-dress-mounted | 12 | 972 × 840 | 260759 |
+| rig-dress-plain-dress-field | 10 | 1575 × 640 | 338069 |
+| rig-dress-blouse-and-skirt-locomotion | 12 | 1008 × 999 | 380556 |
+| rig-dress-blouse-and-skirt-work | 16 | 888 × 1012 | 275197 |
+| rig-dress-blouse-and-skirt-service | 16 | 992 × 920 | 287491 |
+| rig-dress-blouse-and-skirt-saddle | 12 | 1100 × 1041 | 561935 |
+| rig-dress-blouse-and-skirt-mounted | 12 | 956 × 831 | 283607 |
+| rig-dress-blouse-and-skirt-field | 10 | 1570 × 636 | 370394 |
+| rig-dress-shawl-locomotion | 12 | 1000 × 999 | 388286 |
+| rig-dress-shawl-work | 16 | 896 × 1012 | 300268 |
+| rig-dress-shawl-service | 16 | 980 × 924 | 310179 |
+| rig-dress-shawl-saddle | 12 | 1108 × 1050 | 588308 |
+| rig-dress-shawl-mounted | 12 | 972 × 855 | 325540 |
+| rig-dress-shawl-field | 10 | 1565 × 640 | 393433 |
 | family-panel-marks | 6 | 1286 × 1223 | 985678 |
 | family-portraits | 12 | 1448 × 1086 | 1237816 |
 | rig-adult-male-locomotion | 96 | 1254 × 1254 | 1165962 |
@@ -130,8 +184,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | rig-smallchild-work | 32 | 1254 × 1254 | 715296 |
 | rig-smallchild-service | 32 | 1254 × 1254 | 1223881 |
 | rig-infant-body | 24 | 1254 × 1254 | 1142277 |
-| rig-heads-cast1 | 16 | 1254 × 1254 | 1570747 |
-| rig-heads-cast2 | 16 | 1254 × 1254 | 1345830 |
+| rig-heads-cast1 | 16 | 1254 × 1254 | 1371731 |
+| rig-heads-cast2 | 16 | 1254 × 1254 | 859771 |
 | rig-heads-fathers | 16 | 1254 × 1254 | 1427967 |
 | rig-heads-mothers | 16 | 1254 × 1254 | 853732 |
 | rig-heads-young | 16 | 1254 × 1254 | 1508461 |
@@ -1355,6 +1409,708 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | father-hat-rest | people-family-father-hat | father-hat-rest |
 | father-hat-injured-rest | people-family-father-hat | father-hat-injured-rest |
 | father-hat-quiet | people-family-father-hat | State artwork; no motion required |
+| rig-dress-work-shirt-idle-s | rig-dress-work-shirt-locomotion | State artwork; no motion required |
+| rig-dress-work-shirt-idle-e | rig-dress-work-shirt-locomotion | State artwork; no motion required |
+| rig-dress-work-shirt-idle-n | rig-dress-work-shirt-locomotion | State artwork; no motion required |
+| rig-dress-work-shirt-idle-w | rig-dress-work-shirt-locomotion | State artwork; no motion required |
+| rig-dress-work-shirt-walk-e-1 | rig-dress-work-shirt-locomotion | State artwork; no motion required |
+| rig-dress-work-shirt-walk-e-2 | rig-dress-work-shirt-locomotion | State artwork; no motion required |
+| rig-dress-work-shirt-walk-e-3 | rig-dress-work-shirt-locomotion | State artwork; no motion required |
+| rig-dress-work-shirt-walk-e-4 | rig-dress-work-shirt-locomotion | State artwork; no motion required |
+| rig-dress-work-shirt-walk-s-1 | rig-dress-work-shirt-locomotion | State artwork; no motion required |
+| rig-dress-work-shirt-walk-s-2 | rig-dress-work-shirt-locomotion | State artwork; no motion required |
+| rig-dress-work-shirt-walk-n-1 | rig-dress-work-shirt-locomotion | State artwork; no motion required |
+| rig-dress-work-shirt-walk-n-2 | rig-dress-work-shirt-locomotion | State artwork; no motion required |
+| rig-dress-work-shirt-dig-1 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-dig-2 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-hoe-1 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-hoe-2 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-chop-1 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-chop-2 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-hammer-1 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-hammer-2 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-carry-1 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-carry-2 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-trade-1 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-trade-2 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-care-1 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-care-2 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-search-1 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-search-2 | rig-dress-work-shirt-work | State artwork; no motion required |
+| rig-dress-work-shirt-aim | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-fire | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-load | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-ramrod | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-horse-e-1 | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-horse-e-2 | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-passenger-e-1 | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-passenger-e-2 | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-passenger-s-1 | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-passenger-s-2 | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-passenger-n-1 | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-passenger-n-2 | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-wounded-1 | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-wounded-2 | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-fall | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-still | rig-dress-work-shirt-service | State artwork; no motion required |
+| rig-dress-work-shirt-saddle-e-1 | rig-dress-work-shirt-saddle | State artwork; no motion required |
+| rig-dress-work-shirt-saddle-e-2 | rig-dress-work-shirt-saddle | State artwork; no motion required |
+| rig-dress-work-shirt-saddle-wounded-e-1 | rig-dress-work-shirt-saddle | State artwork; no motion required |
+| rig-dress-work-shirt-saddle-wounded-e-2 | rig-dress-work-shirt-saddle | State artwork; no motion required |
+| rig-dress-work-shirt-saddle-s-1 | rig-dress-work-shirt-saddle | State artwork; no motion required |
+| rig-dress-work-shirt-saddle-s-2 | rig-dress-work-shirt-saddle | State artwork; no motion required |
+| rig-dress-work-shirt-saddle-wounded-s-1 | rig-dress-work-shirt-saddle | State artwork; no motion required |
+| rig-dress-work-shirt-saddle-wounded-s-2 | rig-dress-work-shirt-saddle | State artwork; no motion required |
+| rig-dress-work-shirt-saddle-n-1 | rig-dress-work-shirt-saddle | State artwork; no motion required |
+| rig-dress-work-shirt-saddle-n-2 | rig-dress-work-shirt-saddle | State artwork; no motion required |
+| rig-dress-work-shirt-saddle-wounded-n-1 | rig-dress-work-shirt-saddle | State artwork; no motion required |
+| rig-dress-work-shirt-saddle-wounded-n-2 | rig-dress-work-shirt-saddle | State artwork; no motion required |
+| rig-dress-work-shirt-mounted-e-aim | rig-dress-work-shirt-mounted | State artwork; no motion required |
+| rig-dress-work-shirt-mounted-e-fire | rig-dress-work-shirt-mounted | State artwork; no motion required |
+| rig-dress-work-shirt-mounted-e-load | rig-dress-work-shirt-mounted | State artwork; no motion required |
+| rig-dress-work-shirt-mounted-e-ramrod | rig-dress-work-shirt-mounted | State artwork; no motion required |
+| rig-dress-work-shirt-mounted-s-aim | rig-dress-work-shirt-mounted | State artwork; no motion required |
+| rig-dress-work-shirt-mounted-s-fire | rig-dress-work-shirt-mounted | State artwork; no motion required |
+| rig-dress-work-shirt-mounted-s-load | rig-dress-work-shirt-mounted | State artwork; no motion required |
+| rig-dress-work-shirt-mounted-s-ramrod | rig-dress-work-shirt-mounted | State artwork; no motion required |
+| rig-dress-work-shirt-mounted-n-aim | rig-dress-work-shirt-mounted | State artwork; no motion required |
+| rig-dress-work-shirt-mounted-n-fire | rig-dress-work-shirt-mounted | State artwork; no motion required |
+| rig-dress-work-shirt-mounted-n-load | rig-dress-work-shirt-mounted | State artwork; no motion required |
+| rig-dress-work-shirt-mounted-n-ramrod | rig-dress-work-shirt-mounted | State artwork; no motion required |
+| rig-dress-work-shirt-camp-rest-1 | rig-dress-work-shirt-field | State artwork; no motion required |
+| rig-dress-work-shirt-camp-rest-2 | rig-dress-work-shirt-field | State artwork; no motion required |
+| rig-dress-work-shirt-camp-sleep-1 | rig-dress-work-shirt-field | State artwork; no motion required |
+| rig-dress-work-shirt-camp-sleep-2 | rig-dress-work-shirt-field | State artwork; no motion required |
+| rig-dress-work-shirt-sow-1 | rig-dress-work-shirt-field | State artwork; no motion required |
+| rig-dress-work-shirt-sow-2 | rig-dress-work-shirt-field | State artwork; no motion required |
+| rig-dress-work-shirt-harvest-1 | rig-dress-work-shirt-field | State artwork; no motion required |
+| rig-dress-work-shirt-harvest-2 | rig-dress-work-shirt-field | State artwork; no motion required |
+| rig-dress-work-shirt-surrender-1 | rig-dress-work-shirt-field | State artwork; no motion required |
+| rig-dress-work-shirt-surrender-2 | rig-dress-work-shirt-field | State artwork; no motion required |
+| rig-dress-waistcoat-idle-s | rig-dress-waistcoat-locomotion | State artwork; no motion required |
+| rig-dress-waistcoat-idle-e | rig-dress-waistcoat-locomotion | State artwork; no motion required |
+| rig-dress-waistcoat-idle-n | rig-dress-waistcoat-locomotion | State artwork; no motion required |
+| rig-dress-waistcoat-idle-w | rig-dress-waistcoat-locomotion | State artwork; no motion required |
+| rig-dress-waistcoat-walk-e-1 | rig-dress-waistcoat-locomotion | State artwork; no motion required |
+| rig-dress-waistcoat-walk-e-2 | rig-dress-waistcoat-locomotion | State artwork; no motion required |
+| rig-dress-waistcoat-walk-e-3 | rig-dress-waistcoat-locomotion | State artwork; no motion required |
+| rig-dress-waistcoat-walk-e-4 | rig-dress-waistcoat-locomotion | State artwork; no motion required |
+| rig-dress-waistcoat-walk-s-1 | rig-dress-waistcoat-locomotion | State artwork; no motion required |
+| rig-dress-waistcoat-walk-s-2 | rig-dress-waistcoat-locomotion | State artwork; no motion required |
+| rig-dress-waistcoat-walk-n-1 | rig-dress-waistcoat-locomotion | State artwork; no motion required |
+| rig-dress-waistcoat-walk-n-2 | rig-dress-waistcoat-locomotion | State artwork; no motion required |
+| rig-dress-waistcoat-dig-1 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-dig-2 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-hoe-1 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-hoe-2 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-chop-1 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-chop-2 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-hammer-1 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-hammer-2 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-carry-1 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-carry-2 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-trade-1 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-trade-2 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-care-1 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-care-2 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-search-1 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-search-2 | rig-dress-waistcoat-work | State artwork; no motion required |
+| rig-dress-waistcoat-aim | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-fire | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-load | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-ramrod | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-horse-e-1 | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-horse-e-2 | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-passenger-e-1 | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-passenger-e-2 | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-passenger-s-1 | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-passenger-s-2 | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-passenger-n-1 | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-passenger-n-2 | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-wounded-1 | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-wounded-2 | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-fall | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-still | rig-dress-waistcoat-service | State artwork; no motion required |
+| rig-dress-waistcoat-saddle-e-1 | rig-dress-waistcoat-saddle | State artwork; no motion required |
+| rig-dress-waistcoat-saddle-e-2 | rig-dress-waistcoat-saddle | State artwork; no motion required |
+| rig-dress-waistcoat-saddle-wounded-e-1 | rig-dress-waistcoat-saddle | State artwork; no motion required |
+| rig-dress-waistcoat-saddle-wounded-e-2 | rig-dress-waistcoat-saddle | State artwork; no motion required |
+| rig-dress-waistcoat-saddle-s-1 | rig-dress-waistcoat-saddle | State artwork; no motion required |
+| rig-dress-waistcoat-saddle-s-2 | rig-dress-waistcoat-saddle | State artwork; no motion required |
+| rig-dress-waistcoat-saddle-wounded-s-1 | rig-dress-waistcoat-saddle | State artwork; no motion required |
+| rig-dress-waistcoat-saddle-wounded-s-2 | rig-dress-waistcoat-saddle | State artwork; no motion required |
+| rig-dress-waistcoat-saddle-n-1 | rig-dress-waistcoat-saddle | State artwork; no motion required |
+| rig-dress-waistcoat-saddle-n-2 | rig-dress-waistcoat-saddle | State artwork; no motion required |
+| rig-dress-waistcoat-saddle-wounded-n-1 | rig-dress-waistcoat-saddle | State artwork; no motion required |
+| rig-dress-waistcoat-saddle-wounded-n-2 | rig-dress-waistcoat-saddle | State artwork; no motion required |
+| rig-dress-waistcoat-mounted-e-aim | rig-dress-waistcoat-mounted | State artwork; no motion required |
+| rig-dress-waistcoat-mounted-e-fire | rig-dress-waistcoat-mounted | State artwork; no motion required |
+| rig-dress-waistcoat-mounted-e-load | rig-dress-waistcoat-mounted | State artwork; no motion required |
+| rig-dress-waistcoat-mounted-e-ramrod | rig-dress-waistcoat-mounted | State artwork; no motion required |
+| rig-dress-waistcoat-mounted-s-aim | rig-dress-waistcoat-mounted | State artwork; no motion required |
+| rig-dress-waistcoat-mounted-s-fire | rig-dress-waistcoat-mounted | State artwork; no motion required |
+| rig-dress-waistcoat-mounted-s-load | rig-dress-waistcoat-mounted | State artwork; no motion required |
+| rig-dress-waistcoat-mounted-s-ramrod | rig-dress-waistcoat-mounted | State artwork; no motion required |
+| rig-dress-waistcoat-mounted-n-aim | rig-dress-waistcoat-mounted | State artwork; no motion required |
+| rig-dress-waistcoat-mounted-n-fire | rig-dress-waistcoat-mounted | State artwork; no motion required |
+| rig-dress-waistcoat-mounted-n-load | rig-dress-waistcoat-mounted | State artwork; no motion required |
+| rig-dress-waistcoat-mounted-n-ramrod | rig-dress-waistcoat-mounted | State artwork; no motion required |
+| rig-dress-waistcoat-camp-rest-1 | rig-dress-waistcoat-field | State artwork; no motion required |
+| rig-dress-waistcoat-camp-rest-2 | rig-dress-waistcoat-field | State artwork; no motion required |
+| rig-dress-waistcoat-camp-sleep-1 | rig-dress-waistcoat-field | State artwork; no motion required |
+| rig-dress-waistcoat-camp-sleep-2 | rig-dress-waistcoat-field | State artwork; no motion required |
+| rig-dress-waistcoat-sow-1 | rig-dress-waistcoat-field | State artwork; no motion required |
+| rig-dress-waistcoat-sow-2 | rig-dress-waistcoat-field | State artwork; no motion required |
+| rig-dress-waistcoat-harvest-1 | rig-dress-waistcoat-field | State artwork; no motion required |
+| rig-dress-waistcoat-harvest-2 | rig-dress-waistcoat-field | State artwork; no motion required |
+| rig-dress-waistcoat-surrender-1 | rig-dress-waistcoat-field | State artwork; no motion required |
+| rig-dress-waistcoat-surrender-2 | rig-dress-waistcoat-field | State artwork; no motion required |
+| rig-dress-frock-coat-idle-s | rig-dress-frock-coat-locomotion | State artwork; no motion required |
+| rig-dress-frock-coat-idle-e | rig-dress-frock-coat-locomotion | State artwork; no motion required |
+| rig-dress-frock-coat-idle-n | rig-dress-frock-coat-locomotion | State artwork; no motion required |
+| rig-dress-frock-coat-idle-w | rig-dress-frock-coat-locomotion | State artwork; no motion required |
+| rig-dress-frock-coat-walk-e-1 | rig-dress-frock-coat-locomotion | State artwork; no motion required |
+| rig-dress-frock-coat-walk-e-2 | rig-dress-frock-coat-locomotion | State artwork; no motion required |
+| rig-dress-frock-coat-walk-e-3 | rig-dress-frock-coat-locomotion | State artwork; no motion required |
+| rig-dress-frock-coat-walk-e-4 | rig-dress-frock-coat-locomotion | State artwork; no motion required |
+| rig-dress-frock-coat-walk-s-1 | rig-dress-frock-coat-locomotion | State artwork; no motion required |
+| rig-dress-frock-coat-walk-s-2 | rig-dress-frock-coat-locomotion | State artwork; no motion required |
+| rig-dress-frock-coat-walk-n-1 | rig-dress-frock-coat-locomotion | State artwork; no motion required |
+| rig-dress-frock-coat-walk-n-2 | rig-dress-frock-coat-locomotion | State artwork; no motion required |
+| rig-dress-frock-coat-dig-1 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-dig-2 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-hoe-1 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-hoe-2 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-chop-1 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-chop-2 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-hammer-1 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-hammer-2 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-carry-1 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-carry-2 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-trade-1 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-trade-2 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-care-1 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-care-2 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-search-1 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-search-2 | rig-dress-frock-coat-work | State artwork; no motion required |
+| rig-dress-frock-coat-aim | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-fire | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-load | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-ramrod | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-horse-e-1 | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-horse-e-2 | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-passenger-e-1 | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-passenger-e-2 | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-passenger-s-1 | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-passenger-s-2 | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-passenger-n-1 | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-passenger-n-2 | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-wounded-1 | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-wounded-2 | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-fall | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-still | rig-dress-frock-coat-service | State artwork; no motion required |
+| rig-dress-frock-coat-saddle-e-1 | rig-dress-frock-coat-saddle | State artwork; no motion required |
+| rig-dress-frock-coat-saddle-e-2 | rig-dress-frock-coat-saddle | State artwork; no motion required |
+| rig-dress-frock-coat-saddle-wounded-e-1 | rig-dress-frock-coat-saddle | State artwork; no motion required |
+| rig-dress-frock-coat-saddle-wounded-e-2 | rig-dress-frock-coat-saddle | State artwork; no motion required |
+| rig-dress-frock-coat-saddle-s-1 | rig-dress-frock-coat-saddle | State artwork; no motion required |
+| rig-dress-frock-coat-saddle-s-2 | rig-dress-frock-coat-saddle | State artwork; no motion required |
+| rig-dress-frock-coat-saddle-wounded-s-1 | rig-dress-frock-coat-saddle | State artwork; no motion required |
+| rig-dress-frock-coat-saddle-wounded-s-2 | rig-dress-frock-coat-saddle | State artwork; no motion required |
+| rig-dress-frock-coat-saddle-n-1 | rig-dress-frock-coat-saddle | State artwork; no motion required |
+| rig-dress-frock-coat-saddle-n-2 | rig-dress-frock-coat-saddle | State artwork; no motion required |
+| rig-dress-frock-coat-saddle-wounded-n-1 | rig-dress-frock-coat-saddle | State artwork; no motion required |
+| rig-dress-frock-coat-saddle-wounded-n-2 | rig-dress-frock-coat-saddle | State artwork; no motion required |
+| rig-dress-frock-coat-mounted-e-aim | rig-dress-frock-coat-mounted | State artwork; no motion required |
+| rig-dress-frock-coat-mounted-e-fire | rig-dress-frock-coat-mounted | State artwork; no motion required |
+| rig-dress-frock-coat-mounted-e-load | rig-dress-frock-coat-mounted | State artwork; no motion required |
+| rig-dress-frock-coat-mounted-e-ramrod | rig-dress-frock-coat-mounted | State artwork; no motion required |
+| rig-dress-frock-coat-mounted-s-aim | rig-dress-frock-coat-mounted | State artwork; no motion required |
+| rig-dress-frock-coat-mounted-s-fire | rig-dress-frock-coat-mounted | State artwork; no motion required |
+| rig-dress-frock-coat-mounted-s-load | rig-dress-frock-coat-mounted | State artwork; no motion required |
+| rig-dress-frock-coat-mounted-s-ramrod | rig-dress-frock-coat-mounted | State artwork; no motion required |
+| rig-dress-frock-coat-mounted-n-aim | rig-dress-frock-coat-mounted | State artwork; no motion required |
+| rig-dress-frock-coat-mounted-n-fire | rig-dress-frock-coat-mounted | State artwork; no motion required |
+| rig-dress-frock-coat-mounted-n-load | rig-dress-frock-coat-mounted | State artwork; no motion required |
+| rig-dress-frock-coat-mounted-n-ramrod | rig-dress-frock-coat-mounted | State artwork; no motion required |
+| rig-dress-frock-coat-camp-rest-1 | rig-dress-frock-coat-field | State artwork; no motion required |
+| rig-dress-frock-coat-camp-rest-2 | rig-dress-frock-coat-field | State artwork; no motion required |
+| rig-dress-frock-coat-camp-sleep-1 | rig-dress-frock-coat-field | State artwork; no motion required |
+| rig-dress-frock-coat-camp-sleep-2 | rig-dress-frock-coat-field | State artwork; no motion required |
+| rig-dress-frock-coat-sow-1 | rig-dress-frock-coat-field | State artwork; no motion required |
+| rig-dress-frock-coat-sow-2 | rig-dress-frock-coat-field | State artwork; no motion required |
+| rig-dress-frock-coat-harvest-1 | rig-dress-frock-coat-field | State artwork; no motion required |
+| rig-dress-frock-coat-harvest-2 | rig-dress-frock-coat-field | State artwork; no motion required |
+| rig-dress-frock-coat-surrender-1 | rig-dress-frock-coat-field | State artwork; no motion required |
+| rig-dress-frock-coat-surrender-2 | rig-dress-frock-coat-field | State artwork; no motion required |
+| rig-dress-buckskins-idle-s | rig-dress-buckskins-locomotion | State artwork; no motion required |
+| rig-dress-buckskins-idle-e | rig-dress-buckskins-locomotion | State artwork; no motion required |
+| rig-dress-buckskins-idle-n | rig-dress-buckskins-locomotion | State artwork; no motion required |
+| rig-dress-buckskins-idle-w | rig-dress-buckskins-locomotion | State artwork; no motion required |
+| rig-dress-buckskins-walk-e-1 | rig-dress-buckskins-locomotion | State artwork; no motion required |
+| rig-dress-buckskins-walk-e-2 | rig-dress-buckskins-locomotion | State artwork; no motion required |
+| rig-dress-buckskins-walk-e-3 | rig-dress-buckskins-locomotion | State artwork; no motion required |
+| rig-dress-buckskins-walk-e-4 | rig-dress-buckskins-locomotion | State artwork; no motion required |
+| rig-dress-buckskins-walk-s-1 | rig-dress-buckskins-locomotion | State artwork; no motion required |
+| rig-dress-buckskins-walk-s-2 | rig-dress-buckskins-locomotion | State artwork; no motion required |
+| rig-dress-buckskins-walk-n-1 | rig-dress-buckskins-locomotion | State artwork; no motion required |
+| rig-dress-buckskins-walk-n-2 | rig-dress-buckskins-locomotion | State artwork; no motion required |
+| rig-dress-buckskins-dig-1 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-dig-2 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-hoe-1 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-hoe-2 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-chop-1 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-chop-2 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-hammer-1 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-hammer-2 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-carry-1 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-carry-2 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-trade-1 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-trade-2 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-care-1 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-care-2 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-search-1 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-search-2 | rig-dress-buckskins-work | State artwork; no motion required |
+| rig-dress-buckskins-aim | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-fire | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-load | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-ramrod | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-horse-e-1 | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-horse-e-2 | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-passenger-e-1 | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-passenger-e-2 | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-passenger-s-1 | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-passenger-s-2 | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-passenger-n-1 | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-passenger-n-2 | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-wounded-1 | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-wounded-2 | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-fall | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-still | rig-dress-buckskins-service | State artwork; no motion required |
+| rig-dress-buckskins-saddle-e-1 | rig-dress-buckskins-saddle | State artwork; no motion required |
+| rig-dress-buckskins-saddle-e-2 | rig-dress-buckskins-saddle | State artwork; no motion required |
+| rig-dress-buckskins-saddle-wounded-e-1 | rig-dress-buckskins-saddle | State artwork; no motion required |
+| rig-dress-buckskins-saddle-wounded-e-2 | rig-dress-buckskins-saddle | State artwork; no motion required |
+| rig-dress-buckskins-saddle-s-1 | rig-dress-buckskins-saddle | State artwork; no motion required |
+| rig-dress-buckskins-saddle-s-2 | rig-dress-buckskins-saddle | State artwork; no motion required |
+| rig-dress-buckskins-saddle-wounded-s-1 | rig-dress-buckskins-saddle | State artwork; no motion required |
+| rig-dress-buckskins-saddle-wounded-s-2 | rig-dress-buckskins-saddle | State artwork; no motion required |
+| rig-dress-buckskins-saddle-n-1 | rig-dress-buckskins-saddle | State artwork; no motion required |
+| rig-dress-buckskins-saddle-n-2 | rig-dress-buckskins-saddle | State artwork; no motion required |
+| rig-dress-buckskins-saddle-wounded-n-1 | rig-dress-buckskins-saddle | State artwork; no motion required |
+| rig-dress-buckskins-saddle-wounded-n-2 | rig-dress-buckskins-saddle | State artwork; no motion required |
+| rig-dress-buckskins-mounted-e-aim | rig-dress-buckskins-mounted | State artwork; no motion required |
+| rig-dress-buckskins-mounted-e-fire | rig-dress-buckskins-mounted | State artwork; no motion required |
+| rig-dress-buckskins-mounted-e-load | rig-dress-buckskins-mounted | State artwork; no motion required |
+| rig-dress-buckskins-mounted-e-ramrod | rig-dress-buckskins-mounted | State artwork; no motion required |
+| rig-dress-buckskins-mounted-s-aim | rig-dress-buckskins-mounted | State artwork; no motion required |
+| rig-dress-buckskins-mounted-s-fire | rig-dress-buckskins-mounted | State artwork; no motion required |
+| rig-dress-buckskins-mounted-s-load | rig-dress-buckskins-mounted | State artwork; no motion required |
+| rig-dress-buckskins-mounted-s-ramrod | rig-dress-buckskins-mounted | State artwork; no motion required |
+| rig-dress-buckskins-mounted-n-aim | rig-dress-buckskins-mounted | State artwork; no motion required |
+| rig-dress-buckskins-mounted-n-fire | rig-dress-buckskins-mounted | State artwork; no motion required |
+| rig-dress-buckskins-mounted-n-load | rig-dress-buckskins-mounted | State artwork; no motion required |
+| rig-dress-buckskins-mounted-n-ramrod | rig-dress-buckskins-mounted | State artwork; no motion required |
+| rig-dress-buckskins-camp-rest-1 | rig-dress-buckskins-field | State artwork; no motion required |
+| rig-dress-buckskins-camp-rest-2 | rig-dress-buckskins-field | State artwork; no motion required |
+| rig-dress-buckskins-camp-sleep-1 | rig-dress-buckskins-field | State artwork; no motion required |
+| rig-dress-buckskins-camp-sleep-2 | rig-dress-buckskins-field | State artwork; no motion required |
+| rig-dress-buckskins-sow-1 | rig-dress-buckskins-field | State artwork; no motion required |
+| rig-dress-buckskins-sow-2 | rig-dress-buckskins-field | State artwork; no motion required |
+| rig-dress-buckskins-harvest-1 | rig-dress-buckskins-field | State artwork; no motion required |
+| rig-dress-buckskins-harvest-2 | rig-dress-buckskins-field | State artwork; no motion required |
+| rig-dress-buckskins-surrender-1 | rig-dress-buckskins-field | State artwork; no motion required |
+| rig-dress-buckskins-surrender-2 | rig-dress-buckskins-field | State artwork; no motion required |
+| rig-dress-short-jacket-idle-s | rig-dress-short-jacket-locomotion | State artwork; no motion required |
+| rig-dress-short-jacket-idle-e | rig-dress-short-jacket-locomotion | State artwork; no motion required |
+| rig-dress-short-jacket-idle-n | rig-dress-short-jacket-locomotion | State artwork; no motion required |
+| rig-dress-short-jacket-idle-w | rig-dress-short-jacket-locomotion | State artwork; no motion required |
+| rig-dress-short-jacket-walk-e-1 | rig-dress-short-jacket-locomotion | State artwork; no motion required |
+| rig-dress-short-jacket-walk-e-2 | rig-dress-short-jacket-locomotion | State artwork; no motion required |
+| rig-dress-short-jacket-walk-e-3 | rig-dress-short-jacket-locomotion | State artwork; no motion required |
+| rig-dress-short-jacket-walk-e-4 | rig-dress-short-jacket-locomotion | State artwork; no motion required |
+| rig-dress-short-jacket-walk-s-1 | rig-dress-short-jacket-locomotion | State artwork; no motion required |
+| rig-dress-short-jacket-walk-s-2 | rig-dress-short-jacket-locomotion | State artwork; no motion required |
+| rig-dress-short-jacket-walk-n-1 | rig-dress-short-jacket-locomotion | State artwork; no motion required |
+| rig-dress-short-jacket-walk-n-2 | rig-dress-short-jacket-locomotion | State artwork; no motion required |
+| rig-dress-short-jacket-dig-1 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-dig-2 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-hoe-1 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-hoe-2 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-chop-1 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-chop-2 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-hammer-1 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-hammer-2 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-carry-1 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-carry-2 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-trade-1 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-trade-2 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-care-1 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-care-2 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-search-1 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-search-2 | rig-dress-short-jacket-work | State artwork; no motion required |
+| rig-dress-short-jacket-aim | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-fire | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-load | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-ramrod | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-horse-e-1 | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-horse-e-2 | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-passenger-e-1 | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-passenger-e-2 | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-passenger-s-1 | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-passenger-s-2 | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-passenger-n-1 | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-passenger-n-2 | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-wounded-1 | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-wounded-2 | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-fall | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-still | rig-dress-short-jacket-service | State artwork; no motion required |
+| rig-dress-short-jacket-saddle-e-1 | rig-dress-short-jacket-saddle | State artwork; no motion required |
+| rig-dress-short-jacket-saddle-e-2 | rig-dress-short-jacket-saddle | State artwork; no motion required |
+| rig-dress-short-jacket-saddle-wounded-e-1 | rig-dress-short-jacket-saddle | State artwork; no motion required |
+| rig-dress-short-jacket-saddle-wounded-e-2 | rig-dress-short-jacket-saddle | State artwork; no motion required |
+| rig-dress-short-jacket-saddle-s-1 | rig-dress-short-jacket-saddle | State artwork; no motion required |
+| rig-dress-short-jacket-saddle-s-2 | rig-dress-short-jacket-saddle | State artwork; no motion required |
+| rig-dress-short-jacket-saddle-wounded-s-1 | rig-dress-short-jacket-saddle | State artwork; no motion required |
+| rig-dress-short-jacket-saddle-wounded-s-2 | rig-dress-short-jacket-saddle | State artwork; no motion required |
+| rig-dress-short-jacket-saddle-n-1 | rig-dress-short-jacket-saddle | State artwork; no motion required |
+| rig-dress-short-jacket-saddle-n-2 | rig-dress-short-jacket-saddle | State artwork; no motion required |
+| rig-dress-short-jacket-saddle-wounded-n-1 | rig-dress-short-jacket-saddle | State artwork; no motion required |
+| rig-dress-short-jacket-saddle-wounded-n-2 | rig-dress-short-jacket-saddle | State artwork; no motion required |
+| rig-dress-short-jacket-mounted-e-aim | rig-dress-short-jacket-mounted | State artwork; no motion required |
+| rig-dress-short-jacket-mounted-e-fire | rig-dress-short-jacket-mounted | State artwork; no motion required |
+| rig-dress-short-jacket-mounted-e-load | rig-dress-short-jacket-mounted | State artwork; no motion required |
+| rig-dress-short-jacket-mounted-e-ramrod | rig-dress-short-jacket-mounted | State artwork; no motion required |
+| rig-dress-short-jacket-mounted-s-aim | rig-dress-short-jacket-mounted | State artwork; no motion required |
+| rig-dress-short-jacket-mounted-s-fire | rig-dress-short-jacket-mounted | State artwork; no motion required |
+| rig-dress-short-jacket-mounted-s-load | rig-dress-short-jacket-mounted | State artwork; no motion required |
+| rig-dress-short-jacket-mounted-s-ramrod | rig-dress-short-jacket-mounted | State artwork; no motion required |
+| rig-dress-short-jacket-mounted-n-aim | rig-dress-short-jacket-mounted | State artwork; no motion required |
+| rig-dress-short-jacket-mounted-n-fire | rig-dress-short-jacket-mounted | State artwork; no motion required |
+| rig-dress-short-jacket-mounted-n-load | rig-dress-short-jacket-mounted | State artwork; no motion required |
+| rig-dress-short-jacket-mounted-n-ramrod | rig-dress-short-jacket-mounted | State artwork; no motion required |
+| rig-dress-short-jacket-camp-rest-1 | rig-dress-short-jacket-field | State artwork; no motion required |
+| rig-dress-short-jacket-camp-rest-2 | rig-dress-short-jacket-field | State artwork; no motion required |
+| rig-dress-short-jacket-camp-sleep-1 | rig-dress-short-jacket-field | State artwork; no motion required |
+| rig-dress-short-jacket-camp-sleep-2 | rig-dress-short-jacket-field | State artwork; no motion required |
+| rig-dress-short-jacket-sow-1 | rig-dress-short-jacket-field | State artwork; no motion required |
+| rig-dress-short-jacket-sow-2 | rig-dress-short-jacket-field | State artwork; no motion required |
+| rig-dress-short-jacket-harvest-1 | rig-dress-short-jacket-field | State artwork; no motion required |
+| rig-dress-short-jacket-harvest-2 | rig-dress-short-jacket-field | State artwork; no motion required |
+| rig-dress-short-jacket-surrender-1 | rig-dress-short-jacket-field | State artwork; no motion required |
+| rig-dress-short-jacket-surrender-2 | rig-dress-short-jacket-field | State artwork; no motion required |
+| rig-dress-apron-idle-s | rig-dress-apron-locomotion | State artwork; no motion required |
+| rig-dress-apron-idle-e | rig-dress-apron-locomotion | State artwork; no motion required |
+| rig-dress-apron-idle-n | rig-dress-apron-locomotion | State artwork; no motion required |
+| rig-dress-apron-idle-w | rig-dress-apron-locomotion | State artwork; no motion required |
+| rig-dress-apron-walk-e-1 | rig-dress-apron-locomotion | State artwork; no motion required |
+| rig-dress-apron-walk-e-2 | rig-dress-apron-locomotion | State artwork; no motion required |
+| rig-dress-apron-walk-e-3 | rig-dress-apron-locomotion | State artwork; no motion required |
+| rig-dress-apron-walk-e-4 | rig-dress-apron-locomotion | State artwork; no motion required |
+| rig-dress-apron-walk-s-1 | rig-dress-apron-locomotion | State artwork; no motion required |
+| rig-dress-apron-walk-s-2 | rig-dress-apron-locomotion | State artwork; no motion required |
+| rig-dress-apron-walk-n-1 | rig-dress-apron-locomotion | State artwork; no motion required |
+| rig-dress-apron-walk-n-2 | rig-dress-apron-locomotion | State artwork; no motion required |
+| rig-dress-apron-dig-1 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-dig-2 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-hoe-1 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-hoe-2 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-chop-1 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-chop-2 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-hammer-1 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-hammer-2 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-carry-1 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-carry-2 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-trade-1 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-trade-2 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-care-1 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-care-2 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-search-1 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-search-2 | rig-dress-apron-work | State artwork; no motion required |
+| rig-dress-apron-aim | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-fire | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-load | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-ramrod | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-horse-e-1 | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-horse-e-2 | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-passenger-e-1 | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-passenger-e-2 | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-passenger-s-1 | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-passenger-s-2 | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-passenger-n-1 | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-passenger-n-2 | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-wounded-1 | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-wounded-2 | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-fall | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-still | rig-dress-apron-service | State artwork; no motion required |
+| rig-dress-apron-saddle-e-1 | rig-dress-apron-saddle | State artwork; no motion required |
+| rig-dress-apron-saddle-e-2 | rig-dress-apron-saddle | State artwork; no motion required |
+| rig-dress-apron-saddle-wounded-e-1 | rig-dress-apron-saddle | State artwork; no motion required |
+| rig-dress-apron-saddle-wounded-e-2 | rig-dress-apron-saddle | State artwork; no motion required |
+| rig-dress-apron-saddle-s-1 | rig-dress-apron-saddle | State artwork; no motion required |
+| rig-dress-apron-saddle-s-2 | rig-dress-apron-saddle | State artwork; no motion required |
+| rig-dress-apron-saddle-wounded-s-1 | rig-dress-apron-saddle | State artwork; no motion required |
+| rig-dress-apron-saddle-wounded-s-2 | rig-dress-apron-saddle | State artwork; no motion required |
+| rig-dress-apron-saddle-n-1 | rig-dress-apron-saddle | State artwork; no motion required |
+| rig-dress-apron-saddle-n-2 | rig-dress-apron-saddle | State artwork; no motion required |
+| rig-dress-apron-saddle-wounded-n-1 | rig-dress-apron-saddle | State artwork; no motion required |
+| rig-dress-apron-saddle-wounded-n-2 | rig-dress-apron-saddle | State artwork; no motion required |
+| rig-dress-apron-mounted-e-aim | rig-dress-apron-mounted | State artwork; no motion required |
+| rig-dress-apron-mounted-e-fire | rig-dress-apron-mounted | State artwork; no motion required |
+| rig-dress-apron-mounted-e-load | rig-dress-apron-mounted | State artwork; no motion required |
+| rig-dress-apron-mounted-e-ramrod | rig-dress-apron-mounted | State artwork; no motion required |
+| rig-dress-apron-mounted-s-aim | rig-dress-apron-mounted | State artwork; no motion required |
+| rig-dress-apron-mounted-s-fire | rig-dress-apron-mounted | State artwork; no motion required |
+| rig-dress-apron-mounted-s-load | rig-dress-apron-mounted | State artwork; no motion required |
+| rig-dress-apron-mounted-s-ramrod | rig-dress-apron-mounted | State artwork; no motion required |
+| rig-dress-apron-mounted-n-aim | rig-dress-apron-mounted | State artwork; no motion required |
+| rig-dress-apron-mounted-n-fire | rig-dress-apron-mounted | State artwork; no motion required |
+| rig-dress-apron-mounted-n-load | rig-dress-apron-mounted | State artwork; no motion required |
+| rig-dress-apron-mounted-n-ramrod | rig-dress-apron-mounted | State artwork; no motion required |
+| rig-dress-apron-camp-rest-1 | rig-dress-apron-field | State artwork; no motion required |
+| rig-dress-apron-camp-rest-2 | rig-dress-apron-field | State artwork; no motion required |
+| rig-dress-apron-camp-sleep-1 | rig-dress-apron-field | State artwork; no motion required |
+| rig-dress-apron-camp-sleep-2 | rig-dress-apron-field | State artwork; no motion required |
+| rig-dress-apron-sow-1 | rig-dress-apron-field | State artwork; no motion required |
+| rig-dress-apron-sow-2 | rig-dress-apron-field | State artwork; no motion required |
+| rig-dress-apron-harvest-1 | rig-dress-apron-field | State artwork; no motion required |
+| rig-dress-apron-harvest-2 | rig-dress-apron-field | State artwork; no motion required |
+| rig-dress-apron-surrender-1 | rig-dress-apron-field | State artwork; no motion required |
+| rig-dress-apron-surrender-2 | rig-dress-apron-field | State artwork; no motion required |
+| rig-dress-plain-dress-idle-s | rig-dress-plain-dress-locomotion | State artwork; no motion required |
+| rig-dress-plain-dress-idle-e | rig-dress-plain-dress-locomotion | State artwork; no motion required |
+| rig-dress-plain-dress-idle-n | rig-dress-plain-dress-locomotion | State artwork; no motion required |
+| rig-dress-plain-dress-idle-w | rig-dress-plain-dress-locomotion | State artwork; no motion required |
+| rig-dress-plain-dress-walk-e-1 | rig-dress-plain-dress-locomotion | State artwork; no motion required |
+| rig-dress-plain-dress-walk-e-2 | rig-dress-plain-dress-locomotion | State artwork; no motion required |
+| rig-dress-plain-dress-walk-e-3 | rig-dress-plain-dress-locomotion | State artwork; no motion required |
+| rig-dress-plain-dress-walk-e-4 | rig-dress-plain-dress-locomotion | State artwork; no motion required |
+| rig-dress-plain-dress-walk-s-1 | rig-dress-plain-dress-locomotion | State artwork; no motion required |
+| rig-dress-plain-dress-walk-s-2 | rig-dress-plain-dress-locomotion | State artwork; no motion required |
+| rig-dress-plain-dress-walk-n-1 | rig-dress-plain-dress-locomotion | State artwork; no motion required |
+| rig-dress-plain-dress-walk-n-2 | rig-dress-plain-dress-locomotion | State artwork; no motion required |
+| rig-dress-plain-dress-dig-1 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-dig-2 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-hoe-1 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-hoe-2 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-chop-1 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-chop-2 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-hammer-1 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-hammer-2 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-carry-1 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-carry-2 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-trade-1 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-trade-2 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-care-1 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-care-2 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-search-1 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-search-2 | rig-dress-plain-dress-work | State artwork; no motion required |
+| rig-dress-plain-dress-aim | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-fire | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-load | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-ramrod | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-horse-e-1 | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-horse-e-2 | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-passenger-e-1 | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-passenger-e-2 | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-passenger-s-1 | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-passenger-s-2 | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-passenger-n-1 | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-passenger-n-2 | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-wounded-1 | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-wounded-2 | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-fall | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-still | rig-dress-plain-dress-service | State artwork; no motion required |
+| rig-dress-plain-dress-saddle-e-1 | rig-dress-plain-dress-saddle | State artwork; no motion required |
+| rig-dress-plain-dress-saddle-e-2 | rig-dress-plain-dress-saddle | State artwork; no motion required |
+| rig-dress-plain-dress-saddle-wounded-e-1 | rig-dress-plain-dress-saddle | State artwork; no motion required |
+| rig-dress-plain-dress-saddle-wounded-e-2 | rig-dress-plain-dress-saddle | State artwork; no motion required |
+| rig-dress-plain-dress-saddle-s-1 | rig-dress-plain-dress-saddle | State artwork; no motion required |
+| rig-dress-plain-dress-saddle-s-2 | rig-dress-plain-dress-saddle | State artwork; no motion required |
+| rig-dress-plain-dress-saddle-wounded-s-1 | rig-dress-plain-dress-saddle | State artwork; no motion required |
+| rig-dress-plain-dress-saddle-wounded-s-2 | rig-dress-plain-dress-saddle | State artwork; no motion required |
+| rig-dress-plain-dress-saddle-n-1 | rig-dress-plain-dress-saddle | State artwork; no motion required |
+| rig-dress-plain-dress-saddle-n-2 | rig-dress-plain-dress-saddle | State artwork; no motion required |
+| rig-dress-plain-dress-saddle-wounded-n-1 | rig-dress-plain-dress-saddle | State artwork; no motion required |
+| rig-dress-plain-dress-saddle-wounded-n-2 | rig-dress-plain-dress-saddle | State artwork; no motion required |
+| rig-dress-plain-dress-mounted-e-aim | rig-dress-plain-dress-mounted | State artwork; no motion required |
+| rig-dress-plain-dress-mounted-e-fire | rig-dress-plain-dress-mounted | State artwork; no motion required |
+| rig-dress-plain-dress-mounted-e-load | rig-dress-plain-dress-mounted | State artwork; no motion required |
+| rig-dress-plain-dress-mounted-e-ramrod | rig-dress-plain-dress-mounted | State artwork; no motion required |
+| rig-dress-plain-dress-mounted-s-aim | rig-dress-plain-dress-mounted | State artwork; no motion required |
+| rig-dress-plain-dress-mounted-s-fire | rig-dress-plain-dress-mounted | State artwork; no motion required |
+| rig-dress-plain-dress-mounted-s-load | rig-dress-plain-dress-mounted | State artwork; no motion required |
+| rig-dress-plain-dress-mounted-s-ramrod | rig-dress-plain-dress-mounted | State artwork; no motion required |
+| rig-dress-plain-dress-mounted-n-aim | rig-dress-plain-dress-mounted | State artwork; no motion required |
+| rig-dress-plain-dress-mounted-n-fire | rig-dress-plain-dress-mounted | State artwork; no motion required |
+| rig-dress-plain-dress-mounted-n-load | rig-dress-plain-dress-mounted | State artwork; no motion required |
+| rig-dress-plain-dress-mounted-n-ramrod | rig-dress-plain-dress-mounted | State artwork; no motion required |
+| rig-dress-plain-dress-camp-rest-1 | rig-dress-plain-dress-field | State artwork; no motion required |
+| rig-dress-plain-dress-camp-rest-2 | rig-dress-plain-dress-field | State artwork; no motion required |
+| rig-dress-plain-dress-camp-sleep-1 | rig-dress-plain-dress-field | State artwork; no motion required |
+| rig-dress-plain-dress-camp-sleep-2 | rig-dress-plain-dress-field | State artwork; no motion required |
+| rig-dress-plain-dress-sow-1 | rig-dress-plain-dress-field | State artwork; no motion required |
+| rig-dress-plain-dress-sow-2 | rig-dress-plain-dress-field | State artwork; no motion required |
+| rig-dress-plain-dress-harvest-1 | rig-dress-plain-dress-field | State artwork; no motion required |
+| rig-dress-plain-dress-harvest-2 | rig-dress-plain-dress-field | State artwork; no motion required |
+| rig-dress-plain-dress-surrender-1 | rig-dress-plain-dress-field | State artwork; no motion required |
+| rig-dress-plain-dress-surrender-2 | rig-dress-plain-dress-field | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-idle-s | rig-dress-blouse-and-skirt-locomotion | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-idle-e | rig-dress-blouse-and-skirt-locomotion | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-idle-n | rig-dress-blouse-and-skirt-locomotion | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-idle-w | rig-dress-blouse-and-skirt-locomotion | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-walk-e-1 | rig-dress-blouse-and-skirt-locomotion | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-walk-e-2 | rig-dress-blouse-and-skirt-locomotion | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-walk-e-3 | rig-dress-blouse-and-skirt-locomotion | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-walk-e-4 | rig-dress-blouse-and-skirt-locomotion | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-walk-s-1 | rig-dress-blouse-and-skirt-locomotion | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-walk-s-2 | rig-dress-blouse-and-skirt-locomotion | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-walk-n-1 | rig-dress-blouse-and-skirt-locomotion | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-walk-n-2 | rig-dress-blouse-and-skirt-locomotion | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-dig-1 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-dig-2 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-hoe-1 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-hoe-2 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-chop-1 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-chop-2 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-hammer-1 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-hammer-2 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-carry-1 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-carry-2 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-trade-1 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-trade-2 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-care-1 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-care-2 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-search-1 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-search-2 | rig-dress-blouse-and-skirt-work | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-aim | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-fire | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-load | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-ramrod | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-horse-e-1 | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-horse-e-2 | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-passenger-e-1 | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-passenger-e-2 | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-passenger-s-1 | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-passenger-s-2 | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-passenger-n-1 | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-passenger-n-2 | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-wounded-1 | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-wounded-2 | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-fall | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-still | rig-dress-blouse-and-skirt-service | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-saddle-e-1 | rig-dress-blouse-and-skirt-saddle | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-saddle-e-2 | rig-dress-blouse-and-skirt-saddle | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-saddle-wounded-e-1 | rig-dress-blouse-and-skirt-saddle | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-saddle-wounded-e-2 | rig-dress-blouse-and-skirt-saddle | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-saddle-s-1 | rig-dress-blouse-and-skirt-saddle | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-saddle-s-2 | rig-dress-blouse-and-skirt-saddle | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-saddle-wounded-s-1 | rig-dress-blouse-and-skirt-saddle | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-saddle-wounded-s-2 | rig-dress-blouse-and-skirt-saddle | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-saddle-n-1 | rig-dress-blouse-and-skirt-saddle | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-saddle-n-2 | rig-dress-blouse-and-skirt-saddle | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-saddle-wounded-n-1 | rig-dress-blouse-and-skirt-saddle | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-saddle-wounded-n-2 | rig-dress-blouse-and-skirt-saddle | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-mounted-e-aim | rig-dress-blouse-and-skirt-mounted | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-mounted-e-fire | rig-dress-blouse-and-skirt-mounted | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-mounted-e-load | rig-dress-blouse-and-skirt-mounted | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-mounted-e-ramrod | rig-dress-blouse-and-skirt-mounted | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-mounted-s-aim | rig-dress-blouse-and-skirt-mounted | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-mounted-s-fire | rig-dress-blouse-and-skirt-mounted | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-mounted-s-load | rig-dress-blouse-and-skirt-mounted | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-mounted-s-ramrod | rig-dress-blouse-and-skirt-mounted | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-mounted-n-aim | rig-dress-blouse-and-skirt-mounted | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-mounted-n-fire | rig-dress-blouse-and-skirt-mounted | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-mounted-n-load | rig-dress-blouse-and-skirt-mounted | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-mounted-n-ramrod | rig-dress-blouse-and-skirt-mounted | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-camp-rest-1 | rig-dress-blouse-and-skirt-field | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-camp-rest-2 | rig-dress-blouse-and-skirt-field | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-camp-sleep-1 | rig-dress-blouse-and-skirt-field | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-camp-sleep-2 | rig-dress-blouse-and-skirt-field | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-sow-1 | rig-dress-blouse-and-skirt-field | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-sow-2 | rig-dress-blouse-and-skirt-field | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-harvest-1 | rig-dress-blouse-and-skirt-field | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-harvest-2 | rig-dress-blouse-and-skirt-field | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-surrender-1 | rig-dress-blouse-and-skirt-field | State artwork; no motion required |
+| rig-dress-blouse-and-skirt-surrender-2 | rig-dress-blouse-and-skirt-field | State artwork; no motion required |
+| rig-dress-shawl-idle-s | rig-dress-shawl-locomotion | State artwork; no motion required |
+| rig-dress-shawl-idle-e | rig-dress-shawl-locomotion | State artwork; no motion required |
+| rig-dress-shawl-idle-n | rig-dress-shawl-locomotion | State artwork; no motion required |
+| rig-dress-shawl-idle-w | rig-dress-shawl-locomotion | State artwork; no motion required |
+| rig-dress-shawl-walk-e-1 | rig-dress-shawl-locomotion | State artwork; no motion required |
+| rig-dress-shawl-walk-e-2 | rig-dress-shawl-locomotion | State artwork; no motion required |
+| rig-dress-shawl-walk-e-3 | rig-dress-shawl-locomotion | State artwork; no motion required |
+| rig-dress-shawl-walk-e-4 | rig-dress-shawl-locomotion | State artwork; no motion required |
+| rig-dress-shawl-walk-s-1 | rig-dress-shawl-locomotion | State artwork; no motion required |
+| rig-dress-shawl-walk-s-2 | rig-dress-shawl-locomotion | State artwork; no motion required |
+| rig-dress-shawl-walk-n-1 | rig-dress-shawl-locomotion | State artwork; no motion required |
+| rig-dress-shawl-walk-n-2 | rig-dress-shawl-locomotion | State artwork; no motion required |
+| rig-dress-shawl-dig-1 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-dig-2 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-hoe-1 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-hoe-2 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-chop-1 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-chop-2 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-hammer-1 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-hammer-2 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-carry-1 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-carry-2 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-trade-1 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-trade-2 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-care-1 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-care-2 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-search-1 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-search-2 | rig-dress-shawl-work | State artwork; no motion required |
+| rig-dress-shawl-aim | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-fire | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-load | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-ramrod | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-horse-e-1 | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-horse-e-2 | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-passenger-e-1 | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-passenger-e-2 | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-passenger-s-1 | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-passenger-s-2 | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-passenger-n-1 | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-passenger-n-2 | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-wounded-1 | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-wounded-2 | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-fall | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-still | rig-dress-shawl-service | State artwork; no motion required |
+| rig-dress-shawl-saddle-e-1 | rig-dress-shawl-saddle | State artwork; no motion required |
+| rig-dress-shawl-saddle-e-2 | rig-dress-shawl-saddle | State artwork; no motion required |
+| rig-dress-shawl-saddle-wounded-e-1 | rig-dress-shawl-saddle | State artwork; no motion required |
+| rig-dress-shawl-saddle-wounded-e-2 | rig-dress-shawl-saddle | State artwork; no motion required |
+| rig-dress-shawl-saddle-s-1 | rig-dress-shawl-saddle | State artwork; no motion required |
+| rig-dress-shawl-saddle-s-2 | rig-dress-shawl-saddle | State artwork; no motion required |
+| rig-dress-shawl-saddle-wounded-s-1 | rig-dress-shawl-saddle | State artwork; no motion required |
+| rig-dress-shawl-saddle-wounded-s-2 | rig-dress-shawl-saddle | State artwork; no motion required |
+| rig-dress-shawl-saddle-n-1 | rig-dress-shawl-saddle | State artwork; no motion required |
+| rig-dress-shawl-saddle-n-2 | rig-dress-shawl-saddle | State artwork; no motion required |
+| rig-dress-shawl-saddle-wounded-n-1 | rig-dress-shawl-saddle | State artwork; no motion required |
+| rig-dress-shawl-saddle-wounded-n-2 | rig-dress-shawl-saddle | State artwork; no motion required |
+| rig-dress-shawl-mounted-e-aim | rig-dress-shawl-mounted | State artwork; no motion required |
+| rig-dress-shawl-mounted-e-fire | rig-dress-shawl-mounted | State artwork; no motion required |
+| rig-dress-shawl-mounted-e-load | rig-dress-shawl-mounted | State artwork; no motion required |
+| rig-dress-shawl-mounted-e-ramrod | rig-dress-shawl-mounted | State artwork; no motion required |
+| rig-dress-shawl-mounted-s-aim | rig-dress-shawl-mounted | State artwork; no motion required |
+| rig-dress-shawl-mounted-s-fire | rig-dress-shawl-mounted | State artwork; no motion required |
+| rig-dress-shawl-mounted-s-load | rig-dress-shawl-mounted | State artwork; no motion required |
+| rig-dress-shawl-mounted-s-ramrod | rig-dress-shawl-mounted | State artwork; no motion required |
+| rig-dress-shawl-mounted-n-aim | rig-dress-shawl-mounted | State artwork; no motion required |
+| rig-dress-shawl-mounted-n-fire | rig-dress-shawl-mounted | State artwork; no motion required |
+| rig-dress-shawl-mounted-n-load | rig-dress-shawl-mounted | State artwork; no motion required |
+| rig-dress-shawl-mounted-n-ramrod | rig-dress-shawl-mounted | State artwork; no motion required |
+| rig-dress-shawl-camp-rest-1 | rig-dress-shawl-field | State artwork; no motion required |
+| rig-dress-shawl-camp-rest-2 | rig-dress-shawl-field | State artwork; no motion required |
+| rig-dress-shawl-camp-sleep-1 | rig-dress-shawl-field | State artwork; no motion required |
+| rig-dress-shawl-camp-sleep-2 | rig-dress-shawl-field | State artwork; no motion required |
+| rig-dress-shawl-sow-1 | rig-dress-shawl-field | State artwork; no motion required |
+| rig-dress-shawl-sow-2 | rig-dress-shawl-field | State artwork; no motion required |
+| rig-dress-shawl-harvest-1 | rig-dress-shawl-field | State artwork; no motion required |
+| rig-dress-shawl-harvest-2 | rig-dress-shawl-field | State artwork; no motion required |
+| rig-dress-shawl-surrender-1 | rig-dress-shawl-field | State artwork; no motion required |
+| rig-dress-shawl-surrender-2 | rig-dress-shawl-field | State artwork; no motion required |
 | mark-need | family-panel-marks | State artwork; no motion required |
 | mark-need-rider | family-panel-marks | State artwork; no motion required |
 | mark-main | family-panel-marks | State artwork; no motion required |
@@ -1431,8 +2187,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | rig-body-adult-male-saddle-wounded-n-2 | rig-adult-male-saddle | State artwork; no motion required |
 | rig-body-adult-female-idle-s | rig-adult-female-locomotion | State artwork; no motion required |
 | rig-body-adult-female-idle-e | rig-adult-female-locomotion | State artwork; no motion required |
-| rig-body-adult-female-idle-n | rig-adult-female-locomotion | State artwork; no motion required |
 | rig-body-adult-female-idle-w | rig-adult-female-locomotion | State artwork; no motion required |
+| rig-body-adult-female-idle-n | rig-adult-female-locomotion | State artwork; no motion required |
 | rig-body-adult-female-walk-e-1 | rig-adult-female-locomotion | State artwork; no motion required |
 | rig-body-adult-female-walk-e-2 | rig-adult-female-locomotion | State artwork; no motion required |
 | rig-body-adult-female-walk-e-3 | rig-adult-female-locomotion | State artwork; no motion required |
@@ -1599,8 +2355,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | rig-body-youth-female-saddle-wounded-n-2 | rig-youth-female-saddle | State artwork; no motion required |
 | rig-body-child-male-idle-s | rig-child-male-locomotion | State artwork; no motion required |
 | rig-body-child-male-idle-e | rig-child-male-locomotion | State artwork; no motion required |
-| rig-body-child-male-idle-n | rig-child-male-locomotion | State artwork; no motion required |
 | rig-body-child-male-idle-w | rig-child-male-locomotion | State artwork; no motion required |
+| rig-body-child-male-idle-n | rig-child-male-locomotion | State artwork; no motion required |
 | rig-body-child-male-walk-e-1 | rig-child-male-locomotion | State artwork; no motion required |
 | rig-body-child-male-walk-e-2 | rig-child-male-locomotion | State artwork; no motion required |
 | rig-body-child-male-walk-e-3 | rig-child-male-locomotion | State artwork; no motion required |
@@ -1655,8 +2411,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | rig-body-child-male-saddle-wounded-n-2 | rig-child-male-saddle | State artwork; no motion required |
 | rig-body-child-female-idle-s | rig-child-female-locomotion | State artwork; no motion required |
 | rig-body-child-female-idle-e | rig-child-female-locomotion | State artwork; no motion required |
-| rig-body-child-female-idle-n | rig-child-female-locomotion | State artwork; no motion required |
 | rig-body-child-female-idle-w | rig-child-female-locomotion | State artwork; no motion required |
+| rig-body-child-female-idle-n | rig-child-female-locomotion | State artwork; no motion required |
 | rig-body-child-female-walk-e-1 | rig-child-female-locomotion | State artwork; no motion required |
 | rig-body-child-female-walk-e-2 | rig-child-female-locomotion | State artwork; no motion required |
 | rig-body-child-female-walk-e-3 | rig-child-female-locomotion | State artwork; no motion required |
@@ -1711,8 +2467,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | rig-body-child-female-saddle-wounded-n-2 | rig-child-female-saddle | State artwork; no motion required |
 | rig-body-smallchild-idle-s | rig-smallchild-locomotion | State artwork; no motion required |
 | rig-body-smallchild-idle-e | rig-smallchild-locomotion | State artwork; no motion required |
-| rig-body-smallchild-idle-n | rig-smallchild-locomotion | State artwork; no motion required |
 | rig-body-smallchild-idle-w | rig-smallchild-locomotion | State artwork; no motion required |
+| rig-body-smallchild-idle-n | rig-smallchild-locomotion | State artwork; no motion required |
 | rig-body-smallchild-walk-e-1 | rig-smallchild-locomotion | State artwork; no motion required |
 | rig-body-smallchild-walk-e-2 | rig-smallchild-locomotion | State artwork; no motion required |
 | rig-body-smallchild-walk-e-3 | rig-smallchild-locomotion | State artwork; no motion required |
@@ -5587,8 +6343,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | father-straw-rig-harvest-2 | rig-harvest-poses | father-straw-rig-harvest |
 | teal-rig-idle-s | rig-adult-female-locomotion | teal-rig-idle-s |
 | teal-rig-idle-e | rig-adult-female-locomotion | teal-rig-idle-e |
-| teal-rig-idle-n | rig-adult-female-locomotion | teal-rig-idle-n |
 | teal-rig-idle-w | rig-adult-female-locomotion | teal-rig-idle-w |
+| teal-rig-idle-n | rig-adult-female-locomotion | teal-rig-idle-n |
 | teal-rig-walk-e-1 | rig-adult-female-locomotion | teal-rig-walk-e |
 | teal-rig-walk-e-2 | rig-adult-female-locomotion | teal-rig-walk-e |
 | teal-rig-walk-e-3 | rig-adult-female-locomotion | teal-rig-walk-e |
@@ -5667,8 +6423,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | teal-rig-harvest-2 | rig-harvest-poses | teal-rig-harvest |
 | rust-woman-rig-idle-s | rig-adult-female-locomotion | rust-woman-rig-idle-s |
 | rust-woman-rig-idle-e | rig-adult-female-locomotion | rust-woman-rig-idle-e |
-| rust-woman-rig-idle-n | rig-adult-female-locomotion | rust-woman-rig-idle-n |
 | rust-woman-rig-idle-w | rig-adult-female-locomotion | rust-woman-rig-idle-w |
+| rust-woman-rig-idle-n | rig-adult-female-locomotion | rust-woman-rig-idle-n |
 | rust-woman-rig-walk-e-1 | rig-adult-female-locomotion | rust-woman-rig-walk-e |
 | rust-woman-rig-walk-e-2 | rig-adult-female-locomotion | rust-woman-rig-walk-e |
 | rust-woman-rig-walk-e-3 | rig-adult-female-locomotion | rust-woman-rig-walk-e |
@@ -5747,8 +6503,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | rust-woman-rig-harvest-2 | rig-harvest-poses | rust-woman-rig-harvest |
 | indigo-rig-idle-s | rig-adult-female-locomotion | indigo-rig-idle-s |
 | indigo-rig-idle-e | rig-adult-female-locomotion | indigo-rig-idle-e |
-| indigo-rig-idle-n | rig-adult-female-locomotion | indigo-rig-idle-n |
 | indigo-rig-idle-w | rig-adult-female-locomotion | indigo-rig-idle-w |
+| indigo-rig-idle-n | rig-adult-female-locomotion | indigo-rig-idle-n |
 | indigo-rig-walk-e-1 | rig-adult-female-locomotion | indigo-rig-walk-e |
 | indigo-rig-walk-e-2 | rig-adult-female-locomotion | indigo-rig-walk-e |
 | indigo-rig-walk-e-3 | rig-adult-female-locomotion | indigo-rig-walk-e |
@@ -5827,8 +6583,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | indigo-rig-harvest-2 | rig-harvest-poses | indigo-rig-harvest |
 | mother-braid-rig-idle-s | rig-adult-female-locomotion | mother-braid-rig-idle-s |
 | mother-braid-rig-idle-e | rig-adult-female-locomotion | mother-braid-rig-idle-e |
-| mother-braid-rig-idle-n | rig-adult-female-locomotion | mother-braid-rig-idle-n |
 | mother-braid-rig-idle-w | rig-adult-female-locomotion | mother-braid-rig-idle-w |
+| mother-braid-rig-idle-n | rig-adult-female-locomotion | mother-braid-rig-idle-n |
 | mother-braid-rig-walk-e-1 | rig-adult-female-locomotion | mother-braid-rig-walk-e |
 | mother-braid-rig-walk-e-2 | rig-adult-female-locomotion | mother-braid-rig-walk-e |
 | mother-braid-rig-walk-e-3 | rig-adult-female-locomotion | mother-braid-rig-walk-e |
@@ -5907,8 +6663,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | mother-braid-rig-harvest-2 | rig-harvest-poses | mother-braid-rig-harvest |
 | mother-loose-rig-idle-s | rig-adult-female-locomotion | mother-loose-rig-idle-s |
 | mother-loose-rig-idle-e | rig-adult-female-locomotion | mother-loose-rig-idle-e |
-| mother-loose-rig-idle-n | rig-adult-female-locomotion | mother-loose-rig-idle-n |
 | mother-loose-rig-idle-w | rig-adult-female-locomotion | mother-loose-rig-idle-w |
+| mother-loose-rig-idle-n | rig-adult-female-locomotion | mother-loose-rig-idle-n |
 | mother-loose-rig-walk-e-1 | rig-adult-female-locomotion | mother-loose-rig-walk-e |
 | mother-loose-rig-walk-e-2 | rig-adult-female-locomotion | mother-loose-rig-walk-e |
 | mother-loose-rig-walk-e-3 | rig-adult-female-locomotion | mother-loose-rig-walk-e |
@@ -5987,8 +6743,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | mother-loose-rig-harvest-2 | rig-harvest-poses | mother-loose-rig-harvest |
 | mother-scarf-rig-idle-s | rig-adult-female-locomotion | mother-scarf-rig-idle-s |
 | mother-scarf-rig-idle-e | rig-adult-female-locomotion | mother-scarf-rig-idle-e |
-| mother-scarf-rig-idle-n | rig-adult-female-locomotion | mother-scarf-rig-idle-n |
 | mother-scarf-rig-idle-w | rig-adult-female-locomotion | mother-scarf-rig-idle-w |
+| mother-scarf-rig-idle-n | rig-adult-female-locomotion | mother-scarf-rig-idle-n |
 | mother-scarf-rig-walk-e-1 | rig-adult-female-locomotion | mother-scarf-rig-walk-e |
 | mother-scarf-rig-walk-e-2 | rig-adult-female-locomotion | mother-scarf-rig-walk-e |
 | mother-scarf-rig-walk-e-3 | rig-adult-female-locomotion | mother-scarf-rig-walk-e |
@@ -6067,8 +6823,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | mother-scarf-rig-harvest-2 | rig-harvest-poses | mother-scarf-rig-harvest |
 | mother-straw-rig-idle-s | rig-adult-female-locomotion | mother-straw-rig-idle-s |
 | mother-straw-rig-idle-e | rig-adult-female-locomotion | mother-straw-rig-idle-e |
-| mother-straw-rig-idle-n | rig-adult-female-locomotion | mother-straw-rig-idle-n |
 | mother-straw-rig-idle-w | rig-adult-female-locomotion | mother-straw-rig-idle-w |
+| mother-straw-rig-idle-n | rig-adult-female-locomotion | mother-straw-rig-idle-n |
 | mother-straw-rig-walk-e-1 | rig-adult-female-locomotion | mother-straw-rig-walk-e |
 | mother-straw-rig-walk-e-2 | rig-adult-female-locomotion | mother-straw-rig-walk-e |
 | mother-straw-rig-walk-e-3 | rig-adult-female-locomotion | mother-straw-rig-walk-e |
@@ -6467,8 +7223,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | youth-girl-rig-harvest-2 | rig-harvest-poses | youth-girl-rig-harvest |
 | boy-rig-idle-s | rig-child-male-locomotion | boy-rig-idle-s |
 | boy-rig-idle-e | rig-child-male-locomotion | boy-rig-idle-e |
-| boy-rig-idle-n | rig-child-male-locomotion | boy-rig-idle-n |
 | boy-rig-idle-w | rig-child-male-locomotion | boy-rig-idle-w |
+| boy-rig-idle-n | rig-child-male-locomotion | boy-rig-idle-n |
 | boy-rig-walk-e-1 | rig-child-male-locomotion | boy-rig-walk-e |
 | boy-rig-walk-e-2 | rig-child-male-locomotion | boy-rig-walk-e |
 | boy-rig-walk-e-3 | rig-child-male-locomotion | boy-rig-walk-e |
@@ -6535,8 +7291,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | boy-rig-harvest-2 | rig-harvest-poses | boy-rig-harvest |
 | girl-rig-idle-s | rig-child-female-locomotion | girl-rig-idle-s |
 | girl-rig-idle-e | rig-child-female-locomotion | girl-rig-idle-e |
-| girl-rig-idle-n | rig-child-female-locomotion | girl-rig-idle-n |
 | girl-rig-idle-w | rig-child-female-locomotion | girl-rig-idle-w |
+| girl-rig-idle-n | rig-child-female-locomotion | girl-rig-idle-n |
 | girl-rig-walk-e-1 | rig-child-female-locomotion | girl-rig-walk-e |
 | girl-rig-walk-e-2 | rig-child-female-locomotion | girl-rig-walk-e |
 | girl-rig-walk-e-3 | rig-child-female-locomotion | girl-rig-walk-e |
@@ -6603,8 +7359,8 @@ Assemblies: [Béxar town](BEXAR_ASSEMBLY.md) and [complete Alamo](ALAMO_LAYOUT.m
 | girl-rig-harvest-2 | rig-harvest-poses | girl-rig-harvest |
 | smallchild-rig-idle-s | rig-smallchild-locomotion | smallchild-rig-idle-s |
 | smallchild-rig-idle-e | rig-smallchild-locomotion | smallchild-rig-idle-e |
-| smallchild-rig-idle-n | rig-smallchild-locomotion | smallchild-rig-idle-n |
 | smallchild-rig-idle-w | rig-smallchild-locomotion | smallchild-rig-idle-w |
+| smallchild-rig-idle-n | rig-smallchild-locomotion | smallchild-rig-idle-n |
 | smallchild-rig-walk-e-1 | rig-smallchild-locomotion | smallchild-rig-walk-e |
 | smallchild-rig-walk-e-2 | rig-smallchild-locomotion | smallchild-rig-walk-e |
 | smallchild-rig-walk-e-3 | rig-smallchild-locomotion | smallchild-rig-walk-e |

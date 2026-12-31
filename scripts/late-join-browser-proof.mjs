@@ -188,6 +188,7 @@ try {
     let dressed = 0;
     while (await page.locator('#looks').isVisible()) {
       const who = await page.locator('#looks').getAttribute('data-entity-id');
+      await page.locator('#looks-pages button[data-page="clothes"]').click();
       await page.locator('#looks-parts button[data-part="clothing"]').last().click();
       await page.locator('#looks-done').click();
       dressed++;

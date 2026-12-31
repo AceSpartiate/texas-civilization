@@ -18,6 +18,7 @@ import { ROOF_RIDGES } from '../public/house-roof-art.js';
 import { MODULE_METADATA } from './art-deliveries/house-construction-complete-2026-10-11.mjs';
 import { SHEETS as DELIVERED_SHEETS, ANIMATION_CLIPS as DELIVERED_CLIPS,FRAME_ALIASES } from './art-deliveries/index.mjs';
 import {semanticMaterial} from '../public/semantic-rig.js';
+import {OUTFIT_BODIES} from './art-deliveries/family-outfits-2026-12-30.mjs';
 
 export const root = fileURLToPath(new URL('../public/assets/frontier-v1/', import.meta.url));
 
@@ -450,7 +451,7 @@ for (const [sheet, names] of Object.entries(SHEETS)) {
   for (let p = 3; p < image.data.length; p += 4) if (image.data[p] === 0) transparentPixels++;
   if (transparentPixels / (image.width * image.height) < 0.25) throw new Error(`${sheet}: less than 25% clear alpha; inspect for a baked background`);
   const { found, labels } = regions(image), grouped = new Map();
-  const columns = names.length === 1 ? 1 : (names.length === 2 || names.length === 4 || names.length === 6 || sheet === 'fallen-transport') ? 2 : 4, rows = names.length / columns;
+  const columns = names.length === 1 ? 1 : (names.length === 2 || names.length === 4 || names.length === 6 || sheet === 'fallen-transport') ? 2 : names.length === 10 ? 5 : 4, rows = names.length / columns;
   const cellWidth = image.width / columns, cellHeight = image.height / rows;
   for (const region of found) {
     const col = Math.min(columns - 1, Math.floor((region.minX + region.maxX) / 2 / cellWidth));
@@ -561,14 +562,18 @@ for (const [sheet, names] of Object.entries(SHEETS)) {
     // Astra's family rig (2026-10-13): each body and head carries its painted cyan neck socket and the materials it is tinted by.
     let materialMetadata = {};
     if (sheet.startsWith('rig-') || sheet === 'family-transport-components') {
-      let sx = 0, sy = 0, count = 0, skinMin = Infinity, skinMax = -Infinity;
+      let sx = 0, sy = 0, count = 0, skinMin = Infinity, skinMax = -Infinity; const skinRow = [];
       for (let y = frame.minY; y <= frame.maxY; y++) for (let x = frame.minX; x <= frame.maxX; x++) {
         const i = (y * image.width + x) * 4, d = image.data;
         if (d[i + 3] > 128 && semanticMaterial(d[i], d[i + 1], d[i + 2]) === 'socket') { sx += x - frame.minX; sy += y - frame.minY; count++; }
-        if (d[i + 3] > 128 && semanticMaterial(d[i], d[i + 1], d[i + 2]) === 'skin') { skinMin = Math.min(skinMin, y - frame.minY); skinMax = Math.max(skinMax, y - frame.minY); }
+        if (d[i + 3] > 128 && semanticMaterial(d[i], d[i + 1], d[i + 2]) === 'skin') { skinRow[y - frame.minY] = (skinRow[y - frame.minY] || 0) + 1; skinMin = Math.min(skinMin, y - frame.minY); skinMax = Math.max(skinMax, y - frame.minY); }
       }
+      // A face is measured by its widest row of skin. Its height was, from the topmost red pixel to the lowest: single red specks along a
+      // hat's brim were counted as its top, and every face under a hat was drawn at two thirds of its size (the owner, 2026-12-30: "The
+      // heads don't all fit the bodies").
+      const faceWide = skinRow.reduce((most, n) => Math.max(most, n), 0);
       if (count < 8) throw new Error(`${names[index]}: missing authored cyan neck socket`);
-      materialMetadata = { semantic: sheet.startsWith('rig-'), socketOnly: sheet === 'family-transport-components', socket: [sx / count, sy / count], socketPixels: count,
+      materialMetadata = { semantic: sheet.startsWith('rig-'), socketOnly: sheet === 'family-transport-components', socket: [sx / count, sy / count], socketPixels: count, ...(sheet.startsWith('rig-heads-') ? { faceWide } : {}), ...(sheet.startsWith('rig-dress-') ? { outfit: true } : {}),
         skinSpan: Number.isFinite(skinMin) ? skinMax - skinMin + 1 : 0, neutralClothing: names[index].startsWith('rig-body-infant-') && !names[index].includes('covered'),
         ...(sheet.startsWith('rig-heads-') ? { fixedTint: names[index].includes('straw') ? [191, 159, 91] : names[index].includes('rust-woman') ? [223, 211, 180] : [151, 116, 71] } : {}) };
     }
@@ -597,17 +602,30 @@ for (const f of Object.values(frames)) if (BACKDROP_SHEET.test(f.sheet)) {
   const [x, y, w, h] = f.audit.sourceBounds;
   Object.assign(f, { x, y, w, h, anchorX: 0.5, anchorY: 1, logicalHeight: h, backdrop: true });
 }
+// How much bigger than its face a head is counted, so that every face on one kind of body is the same width. The four of the old cast
+// painted with a grown person's narrower face stand a little smaller than the rest.
+const HEAD_ROOM = { rust: 1.9, teal: 1.85, blue: 1.85 };
+// The two service sheets whose first figure kneels to aim: measured by her, everybody on the sheet was drawn half as big again (a mother
+// on the wagon seat, a wounded girl). This is how tall one of them stands at the sheet's own scale.
+const STANDING = { 'rig-adult-female-service': 250, 'rig-youth-female-service': 270 };
 // Rig parts have explicit painted sockets. All aliases retain exact source bounds; no raster edits.
 for(const [sheet,info] of Object.entries(sheets))if(sheet.startsWith('rig-')){
  const list=Object.values(frames).filter(f=>f.sheet===sheet);
  if(sheet.startsWith('rig-heads-')){
-  for(const [name,f]of Object.entries(frames).filter(([,f])=>f.sheet===sheet)){const front=frames[name.replace(/-(e|n|closed)$/,'-s')]||f;f.logicalHeight=(front.skinSpan||front.h*.65)/.65;}
+  for(const [name,f]of Object.entries(frames).filter(([,f])=>f.sheet===sheet)){const front=frames[name.replace(/-(e|n|closed)$/,'-s')]||f;f.logicalHeight=front.faceWide*(HEAD_ROOM[name.replace(/^rig-head-|-(e|s|n|closed)$/g,'')]||1.4);}
  }else{
   const seated=sheet.endsWith('-saddle')||sheet.endsWith('-mounted-service'),baby=sheet==='rig-infant-body';
   const reference=list[0],height=reference.h-reference.socket[1];
   const paired=['rig-capture-poses','rig-sow-poses','rig-harvest-poses'].includes(sheet);
-  for(const f of list){const ref=sheet.startsWith('rig-camp-')?list.find(p=>p.row===f.row&&p.column===1):paired?list.find(p=>p.row===f.row&&Math.floor((p.column-1)/2)===Math.floor((f.column-1)/2)):reference;f.logicalHeight=(ref.h-ref.socket[1])/(seated||sheet.startsWith('rig-camp-')?.6:baby?.5:.8);}
+  for(const f of list){const ref=sheet.startsWith('rig-camp-')?list.find(p=>p.row===f.row&&p.column===1):paired?list.find(p=>p.row===f.row&&Math.floor((p.column-1)/2)===Math.floor((f.column-1)/2)):reference;f.logicalHeight=STANDING[sheet]||(ref.h-ref.socket[1])/(seated||sheet.startsWith('rig-camp-')?.6:baby?.5:.8);}
  }
+}
+// A body in an outfit (scripts/art-deliveries/family-outfits-2026-12-30.mjs) is the plain body in the same pose, painted over at the same
+// scale: it stands on the plain one's ground point, both measured from the neck, however far a coat's skirt or a shawl reaches.
+for(const [name,f]of Object.entries(frames))if(f.outfit){
+ const plain=frames[OUTFIT_BODIES[name]];if(!plain)throw new Error(`${name}: no plain body for this outfit's pose`);
+ f.logicalHeight=plain.logicalHeight*1.10;f.plain=OUTFIT_BODIES[name];
+ f.anchorX=+((f.socket[0]+plain.anchorX*plain.w-plain.socket[0])/f.w).toFixed(4);f.anchorY=+((f.socket[1]+plain.anchorY*plain.h-plain.socket[1])/f.h).toFixed(4);
 }
 for(const f of Object.values(frames))if(f.sheet==='rig-covered-patients'){
  const partner=Object.values(frames).filter(p=>p.sheet===f.sheet&&p.row===f.row&&Math.floor((p.column-1)/2)===Math.floor((f.column-1)/2));

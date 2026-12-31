@@ -1517,3 +1517,16 @@ Evidence: `tests/family-roll.test.mjs` *a small family has help on the farm* (fo
 the cap on an older table, no late child); `tests/courtship.test.mjs` *the one who marries in is widowed* and *a lone parent too
 young* (eight caught: no children, a child of nine, never joined, the spouse not aged, missing from the second farm, on the wrong
 side at the wedding, the save check gone, not among the children by age).
+
+## Amendment 2026-12-30: real clothes, and heads that fit
+
+Owner: *"The character creation screen, The heads don't all fit the bodies. There's no real clothes options."*
+
+- **Heads.** Every head sheet's neck mark was corrected, and each outfit's neck is read from its own painting, so any head sits on any body in every pose.
+- **Clothes.** A father chooses a work shirt, a waistcoat, a frock coat, buckskins or a jacket with a sash; a mother an apron over a dress, a plain dress, a blouse and
+  skirt, or a shawl. Each comes in any of the eleven colors and in four cloths: plain, striped, checked or calico. All of it goes with the person onto the map, at
+  every kind of work, on horseback and in the fighting. No outfit is tied to a family's start or means (`FIC-GONZ-1251`).
+- **The screen has two pages**, *Face & hair* and *Clothes*, so each fits a Chromebook's screen without scrolling.
+- **Saved** as two more words in a person's `appearance` (`outfit`, `cloth`; `sim/appearance.mjs`). No save version moved: somebody without them wears what they
+  always wore, and children have no choice of outfit.
+- Art and how it was made: [ART_DELIVERY_2026-12-30-FAMILY-CLOTHES.md](ART_DELIVERY_2026-12-30-FAMILY-CLOTHES.md).

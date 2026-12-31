@@ -1,6 +1,6 @@
 {
   "record": "The parents' faces in How We Look: no hair dye off the hair, the face takes the skin (2026-09-28)",
-  "date": "2026-10-03",
+  "date": "2026-12-31",
   "verdict": "PASS",
   "note": "Same computer, headless Chrome. Measured through public/art.js drawSprite, the call the preview, the swatches, the family portrait and the map make. Colours and face boxes measured on the art, not read from the code under test. No LAN or district claim.",
   "limits": {
@@ -15,7 +15,7 @@
     "father-moustache (male: moustache): no hair dye off the hair (0.00% standing, 0.00% at worst walking) and the face takes the skin (0.00% left)",
     "father-straw (male: straw hat): no hair dye off the hair (0.00% standing, 0.00% at worst walking) and the face takes the skin (0.00% left)",
     "rust-woman (female: bonnet): no hair dye off the hair (0.00% standing, 0.00% at worst walking) and the face takes the skin (0.00% left)",
-    "teal (female: pinned hair): no hair dye off the hair (0.00% standing, 0.02% at worst walking) and the face takes the skin (0.00% left)",
+    "indigo (female: pinned hair): no hair dye off the hair (0.00% standing, 0.00% at worst walking) and the face takes the skin (0.00% left)",
     "mother-braid (female: braid): no hair dye off the hair (0.00% standing, 0.00% at worst walking) and the face takes the skin (0.00% left)",
     "mother-loose (female: loose hair): no hair dye off the hair (0.00% standing, 0.00% at worst walking) and the face takes the skin (0.00% left)",
     "mother-scarf (female: headscarf): no hair dye off the hair (0.00% standing, 0.00% at worst walking) and the face takes the skin (0.00% left)",
@@ -28,8 +28,8 @@
     "at 1366x768 both parents' pop-ups draw the preview, the figure and every swatch (How Samuel looks; How Keziah looks)",
     "at 1280x800 both parents' pop-ups draw the preview, the figure and every swatch (How Benjamin looks; How Hannah looks)",
     "at 1024x600 both parents' pop-ups draw the preview, the figure and every swatch (How Jesse looks; How Charity looks)",
-    "at 1366x768 every choice of every part was picked for both parents, and after each all 560 pictures were figures (at least 25% of the card changed from the plain backdrop, 300 colours, 1% ink; the least seen {\"changed\":0.448,\"colours\":2617,\"ink\":0.092}), and the father's Moustache is drawn apart from Bareheaded",
-    "the first request for the second cast sheet lost: it was asked for again (2 requests) and both parents' pop-ups drew every picture as a figure (8 and 8 pictures)",
+    "at 1366x768 every choice of every part was picked for both parents, and after each all 1088 pictures were figures (at least 25% of the card changed from the plain backdrop, 300 colours, 1% ink; the least seen {\"changed\":0.249,\"colours\":1465,\"ink\":0.018}), and the father's Moustache is drawn apart from Bareheaded",
+    "the first request for the second cast sheet lost: it was asked for again (2 requests) and both parents' pop-ups drew every picture as a figure (13 and 12 pictures)",
     "no page errors"
   ],
   "observed": {
@@ -155,13 +155,13 @@
         "undyed": 0,
         "strayAt": []
       },
-      "teal": {
+      "indigo": {
         "heads": [
           "female: pinned hair"
         ],
-        "head": 5233,
+        "head": 6251,
         "stray": 0,
-        "face": 1863,
+        "face": 1866,
         "undyed": 0,
         "strayAt": []
       },
@@ -327,7 +327,7 @@
       "father-moustache": 0,
       "father-straw": 0,
       "rust-woman": 0,
-      "teal": 0.02,
+      "indigo": 0,
       "mother-braid": 0,
       "mother-loose": 0,
       "mother-scarf": 0,
@@ -370,18 +370,18 @@
         "title": "How Charity looks"
       }
     ],
-    "everyChoice": 560,
+    "everyChoice": 1088,
     "moustache": "drawn apart from bareheaded",
     "leastFigure": {
-      "changed": 0.448,
-      "colours": 2617,
-      "ink": 0.092
+      "changed": 0.249,
+      "colours": 1465,
+      "ink": 0.018
     },
     "lostSheet": {
       "requests": 2,
       "pictures": [
-        8,
-        8
+        13,
+        12
       ]
     }
   },

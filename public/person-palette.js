@@ -473,4 +473,4 @@ export function recolourPersonFrame(imageData, frameName, appearance) {
  * moustache too: `father-moustache`), so the head is in the frame's name; the moustache Claude painted on the bareheaded man
  * until then is retired.
  */
-export const paletteKey = appearance => `${appearance.skin}|${appearance.hair}|${appearance.clothing}`;
+export const paletteKey = appearance => `${appearance.skin}|${appearance.hair}|${appearance.clothing}${appearance.cloth && appearance.cloth !== 'plain' ? `|${appearance.cloth}` : ''}`;

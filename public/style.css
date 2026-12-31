@@ -1333,6 +1333,21 @@ body[data-leaving=true] :is(#tip,#first-days,#military-notice,#site-choose,#surv
    touch Chromebooks), over the studio's compact swatches and its Turn and See walking (2026-10-02). */
 #looks .looks-preview-controls button,#looks .looks-colour-option{min-height:44px;min-width:44px}
 #looks .looks-options{gap:8px}
+/* What they wear (owner, 2026-12-30): two pages of choices, the figure in each outfit, and the cloth itself. */
+#looks-choices{display:flex;flex-direction:column;min-width:0}
+#looks-pages{display:flex;gap:8px;border-bottom:2px solid #8e704b;margin-bottom:4px}
+#looks-pages button{min-height:44px;padding:6px 22px;border:2px solid #b99b6c;border-bottom:0;border-radius:8px 8px 0 0;background:#e5d7b8;color:#493824;font:600 16px Georgia,serif}
+#looks-pages button[aria-selected=true]{background:#4d6046;border-color:#36503a;color:#fff7df}
+#looks .looks-preview-controls button:hover:enabled{background:#efe2c2;color:#493824}
+#looks .looks-preview-controls button[aria-pressed=true]:hover:enabled{background:#5b7152;color:#fff7df}
+.looks-part[hidden]{display:none}
+.looks-outfit-option{width:104px}
+.looks-outfit-option canvas{width:92px;height:120px}
+.looks-cloth-option{flex-direction:row;width:auto;min-height:44px;padding:5px 10px 5px 6px;gap:8px}
+.looks-cloth-option canvas{width:36px;height:36px}
+/* The eleven colours in one row on the clothes page, so what they wear, its colour and its cloth are all on a Chromebook's screen at once (2026-12-30). */
+@media(min-width:1000px){#looks .looks-colour-option.of-cloth{flex-direction:column;width:54px;min-width:54px;padding:4px 0 3px;gap:2px;font-size:11px}}
+@media(max-height:790px) and (min-width:800px){.looks-outfit-option canvas{width:80px;height:104px}}
 #family-kin .kin-row{padding:4px 0;border-bottom:1px solid #ddcda3;list-style:none}
 
 /* The curtain over the whole page while a family is made (public/creation.js): the scene, the game's name, and whichever step

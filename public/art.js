@@ -337,7 +337,7 @@ function colourFrame(image, frame, name, appearance, key, small = false) {
   const paint = canvas.getContext('2d', { willReadFrequently: true });
   paint.drawImage(image, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
   const pixels = paint.getImageData(0, 0, frame.w, frame.h);
-  if(frame.semantic)tintSemanticFrame(pixels,appearance,{neutralClothing:frame.neutralClothing,...(frame.fixedTint&&{fixedTint:frame.fixedTint})});else if(frame.socketOnly)removeSocketPixels(pixels);else recolourPersonFrame(pixels, name, appearance);
+  if(frame.semantic)tintSemanticFrame(pixels,appearance,{neutralClothing:frame.neutralClothing,outfit:Boolean(frame.outfit),socket:frame.socket,socketPixels:frame.socketPixels,...(frame.fixedTint?{fixedTint:frame.fixedTint,body:false}:{cloth:appearance.cloth,unit:(frame.logicalHeight||frame.h)/26})});else if(frame.socketOnly)removeSocketPixels(pixels);else recolourPersonFrame(pixels, name, appearance);
   paint.putImageData(pixels, 0, 0);
   if (small) {
     const half = document.createElement('canvas');
@@ -469,8 +469,27 @@ function throwShadow(ctx, name, frame, x, y, width, height, { flip = false, lean
   ctx.transform(side, 0, side * k * up, up, -side * (x + k * y * up), -y * up);
   ctx.globalAlpha = was;
 }
+/**
+ * A family figure's body in what they wear (owner, 2026-12-30): the same pose painted in the outfit, `rig-dress-<outfit>-<pose>`, with this
+ * identity's head on its neck. Null where the outfit has no such pose, or its sheet is not here yet - asked for then - and the
+ * figure is drawn as it was, never with no body.
+ */
+const dressed = new Map();
+export function dressedFrame(frame, outfit) {
+  const pose = frame.rig.source.replace(/^rig-body-adult-(?:fe)?male-/, '');
+  if (pose === frame.rig.source) return null; // a child's clothes have no choice of outfit
+  const name = `rig-dress-${outfit.replaceAll(' ', '-')}-${pose}`, body = art.frames[name];
+  if (!body) return null;
+  if (!art.images[body.sheet]) { requestSheet(body.sheet); return null; }
+  const key = `${name}|${frame.rig.identity}`;
+  let held = dressed.get(key);
+  if (!held) dressed.set(key, held = { name, frame: { ...body, rig: frame.rig } });
+  return held;
+}
 export function drawSprite(ctx, name, x, y, height, { flip = false, alpha = 1, anchor, lean = 0, appearance = null, widthScale = 1 } = {}) {
   let frame = art.frames[name];
+  // Somebody with an outfit wears it in every pose it is painted in, and their old clothes until its sheet is here (`dressedFrame`).
+  if (frame?.rig && appearance?.outfit) { const dress = dressedFrame(frame, appearance.outfit); if (dress) { name = dress.name; frame = dress.frame; } }
   if (frame && art.images[frame.sheet] && height > 0 && plainlyOff(ctx, x, y, height)) return frame.w * height / (frame.logicalHeight || frame.h) * widthScale;
   const image = frame && sheetFor(frame.sheet);
   if (!image || !(height > 0)) {

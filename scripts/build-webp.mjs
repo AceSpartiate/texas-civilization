@@ -44,13 +44,14 @@ export const webpOf = png => WEBP_DIR + png.replace(/\.png$/, '.webp');
 
 /**
  * Every picture to encode, and how: [{ png, webp, lossless, why }], paths under public/assets/. Pure: the manifests and the
- * stylesheet in, the plan out. A sheet is lossless when any frame on it is one public/person-palette.js recolours.
+ * stylesheet in, the plan out. A sheet is lossless when any frame on it is one public/person-palette.js recolours. So is
+ * one of the painted outfits (`frame.outfit`): its colours say what is cloth and what is skin.
  */
 export function planWebp(manifests, stylesheet = '') {
   const plan = new Map();
   for (const { atlas, base } of manifests) {
     const people = new Map();
-    for (const [name, frame] of Object.entries(atlas?.frames || {})) if (variantOf(name)) people.set(frame.sheet, name);
+    for (const [name, frame] of Object.entries(atlas?.frames || {})) if (variantOf(name) || frame.outfit) people.set(frame.sheet, name);
     for (const [sheet, info] of Object.entries(atlas?.sheets || {})) {
       if (typeof info?.image !== 'string' || !info.image.endsWith('.png')) continue;
       const png = assetPath(info.image, base);

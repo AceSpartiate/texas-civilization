@@ -49,7 +49,7 @@ const FIGURES = {
   elder: { face: [.327, .667, .118, .262], skin: [104, 62, 37], hair: [[151, 131, 114], [108, 91, 79], [200, 192, 180]] },
   ochre: { face: [.327, .667, .097, .281], skin: [248, 154, 84], hair: [[69, 43, 26]] },
   'rust-woman': { face: [.350, .675, .108, .293], skin: [233, 130, 62], hair: [[77, 44, 21]] },
-  teal: { face: [.301, .667, .067, .280], skin: [173, 92, 45], hair: [[58, 40, 30]] },
+  indigo: { face: [.300, .680, .075, .275], skin: [206, 110, 52], hair: [[60, 41, 31]] },
   // Astra's family figures of 2026-10-02 (public/avatar-identity.js `PARENT_VARIANTS`): the felt hat, the beard, the moustache
   // and the straw hat; the braid, the loose hair, the headscarf and the woman's straw hat. Since then no parent is drawn as her
   // rust man or her indigo woman. Measured the same way on her south idles (2026-10-02).
@@ -138,7 +138,7 @@ function figureless(page) {
     const { drawAvatarPortrait } = await import('/avatar-art.js');
     const backdrops = new Map();
     const out = [];
-    for (const canvas of document.querySelectorAll('#looks canvas')) {
+    for (const canvas of document.querySelectorAll('#looks canvas:not([data-part=cloth] *)')) {
       const { width: w, height: h } = canvas;
       if (!backdrops.has(`${w}x${h}`)) {
         const plain = document.createElement('canvas');
@@ -156,8 +156,8 @@ function figureless(page) {
       }
       const n = w * h, button = canvas.closest('button[data-part]');
       const tile = { what: button ? `${button.dataset.part}: ${button.dataset.value}` : canvas.id, changed: +(changed / n).toFixed(3), colours: seen.size, ink: +(dark / n).toFixed(3) };
-      // The figure beside the preview is a whole small person on a ground strip: less of its card is the figure.
-      const least = canvas.id === 'looks-figure' ? share / 2 : share;
+      // The figure beside the preview, and each outfit's, is a whole small person on a ground strip: less of its card is the figure.
+      const least = canvas.id === 'looks-figure' || button?.dataset.part === 'outfit' ? share / 2 : share;
       if (tile.changed < least || tile.colours < colours || tile.ink < ink) out.push(tile);
       else for (const key of ['changed', 'colours', 'ink']) if (canvas.id !== 'looks-figure') window.__leastFigure = { ...window.__leastFigure, [key]: Math.min(window.__leastFigure?.[key] ?? Infinity, tile[key]) };
     }
@@ -253,7 +253,7 @@ try {
       await student.locator('#looks').waitFor({ state: 'visible', timeout: 15000 });
       const who = await student.locator('#looks').getAttribute('data-entity-id');
       // Every swatch and both big pictures drawn: a canvas with nothing on it but the backdrop would pass anything.
-      await student.waitForFunction(() => [...document.querySelectorAll('#looks canvas')].every(canvas => {
+      await student.waitForFunction(() => [...document.querySelectorAll('#looks canvas:not([data-part=cloth] *)')].every(canvas => {
         const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
         let dark = 0;
         for (let i = 0; i < data.length; i += 4) if (data[i] + data[i + 1] + data[i + 2] < 150) dark++;
@@ -264,14 +264,16 @@ try {
         const options = await student.locator('#looks-parts button[data-part]').evaluateAll(buttons => buttons.map(b => [b.dataset.part, b.dataset.value]));
         let pictures = 0;
         for (const [part, value] of options) {
+          await student.locator(`#looks-pages button[data-page="${['clothing', 'outfit', 'cloth'].includes(part) ? 'clothes' : 'face'}"]`).click();
           await student.locator(`#looks-parts button[data-part="${part}"][data-value="${value}"]`).click();
           const flat = await figureless(student);
           assert.deepEqual(flat, [], `parent ${parent + 1}, ${part} "${value}" picked: these pictures are not a figure (a plain swatch): ${JSON.stringify(flat)}`);
-          pictures += await student.locator('#looks canvas').count();
+          pictures += await student.locator('#looks canvas:not([data-part=cloth] *)').count();
         }
         observed.everyChoice = (observed.everyChoice || 0) + pictures;
         // A father's "Moustache" is Astra's moustached father since 2026-10-02 (until then a moustache painted on the bareheaded
         // man): its picture is not the "Bareheaded" one, whichever of the two was drawn first.
+        await student.locator('#looks-pages button[data-page="face"]').click();
         const tile = value => student.locator(`#looks-parts button[data-part="head"][data-value="${value}"] canvas`);
         if (await tile('moustache').count() && await tile('bareheaded').count()) {
           for (const value of ['moustache', 'bareheaded']) {
@@ -337,7 +339,7 @@ try {
       await student.locator('#looks').screenshot({ path: file });
       shots.push(file);
       assert.deepEqual(flat, [], `parent ${parent + 1}: the first request for the second cast sheet was lost (${lost} asked) and 20 seconds later these pictures are still plain swatches: ${JSON.stringify(flat)}`);
-      kept.push(await student.locator('#looks canvas').count());
+      kept.push(await student.locator('#looks canvas:not([data-part=cloth] *)').count());
       await student.locator('#looks-done').click();
       await student.waitForFunction(id => document.querySelector('#looks').hidden || document.querySelector('#looks').dataset.entityId !== id, who, { timeout: 15000 });
     }

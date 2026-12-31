@@ -59,7 +59,7 @@ import { dateOf } from './clock.mjs';
 import { CHILD_MAX_AGE, FATHER_AT_BIRTH, MOTHER_AT_BIRTH, SENT_FROM_AGE, ageBand, ageNow, compositionFor, dealTraits, householdName, listWords, obedienceRoll, tableOf } from './family.mjs';
 import { appearanceOf } from './appearance.mjs';
 import { namingOf, poolsFor, skinChoices } from './starts.mjs';
-import { CLOTHING, HAIR, HEAD, SKIN } from './look-vocabulary.mjs';
+import { CLOTH, CLOTHING, HAIR, HEAD, OUTFIT, SKIN } from './look-vocabulary.mjs';
 import { HOUSES, houseBuilt, houseSettled, pieced } from './houses.mjs';
 import { PIECES, planPieces } from './houseplot.mjs';
 import { checkHousePlacement } from './house-placement.mjs';
@@ -223,6 +223,8 @@ const looksFor = (key, sex, age, skins = SKIN) => ({
   hair: age >= 50 && hashOf(`${key}:grey`) % 3 ? 'grey' : pick(HAIR.filter(hair => hair !== 'grey'), `${key}:hair`),
   clothing: pick(CLOTHING, `${key}:clothing`),
   head: pick(HEAD[sex], `${key}:head`),
+  outfit: pick(OUTFIT[sex], `${key}:outfit`),
+  cloth: pick(CLOTH, `${key}:cloth`),
 });
 
 /** A first name from the pools, not one this family or these neighbours already use. */
