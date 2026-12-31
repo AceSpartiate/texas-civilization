@@ -31,6 +31,7 @@ import { COLUMN_SIGHT_MILES, MAX_MARCH_MPH, WORD_MILES_A_DAY, columnsNow, farmFa
 import { meetFamily } from './support/meet-family.mjs';
 import { feed } from '../tests/support/fed.mjs';
 import { actingFor } from '../sim/acting.mjs';
+import { roadAutoRefusal } from '../sim/auto-road.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -178,8 +179,9 @@ try {
     assert.ok(actor, `nobody answers for ${householdId}: ${JSON.stringify(household().members.map(id => [id, world().entities[id]?.location?.siteId, world().entities[id]?.travel?.purpose || null]))}`);
     const food = Math.min(Math.floor(shown.room / shown.space.food), shown.have.food);
     assert.equal(await command(page, { action: 'flee', entityId: actor.id, take: { food }, refuge: refuge.id }), 'ok', 'the family could not leave');
-    // Auto is off on the road since 2026-12-30 (owner: "Turn it off and say so"; sim/auto-road.mjs): the switch is refused, in words.
-    assert.match(await command(page, { action: 'set-auto', entityId: household().mainId || household().principalId, auto: true }), /Auto is off until the family is home/);
+    // Auto is off on the road since 2026-12-30 (owner: "Turn it off and say so"; sim/auto-road.mjs). Asked of the rule and not of the
+    // server: a refused command restores the class from its last save, and this proof would be left holding the world before it.
+    assert.match(roadAutoRefusal(household(), world().entities[household().mainId || household().principalId]) || '', /Auto is off until the family is home/);
     return refuge.id;
   };
   const firstRefuge = await flee(burned, BURNED, refuges => refuges.at(-1));
