@@ -77,6 +77,8 @@ try {
   host.on('pageerror', error => errors.push(`host: ${error.message}`));
   await host.goto(`${url}/host#${app.state.hostKey}`);
   await host.waitForFunction(() => window.__snapshot?.world.role === 'host');
+  // Slow until he is on the road: at 0.3 s a tick a busy computer let fourteen hours of the class go by between Start and Pause.
+  app.setPace(9500);
   await host.getByRole('button', { name: 'Start' }).click();
   await host.waitForTimeout(400);
   if (world().status === 'lobby') await host.getByRole('button', { name: 'Start' }).click();
