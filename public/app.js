@@ -248,6 +248,7 @@ const knownLands = world => hostView(world)
   : world.land ? [{ householdId: world.householdId, homeSiteId: world.household?.homeSiteId, plots: world.land.plots, field: world.household?.field || null }] : [];
 const homeOf = world => sitesOf(world).find(site => site.id === world.household?.homeSiteId)?.id || `home-${String(world.householdId || '').split('-').at(-1)}`;
 const placeName = (world, id) => world.map?.sites?.[id]?.name || id || 'On the road';
+const longDate = date => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const timeLabel = minutes => minutes < 60 ? `${Math.floor(minutes)} min` : minutes < 1440 ? `${(minutes / 60).toFixed(1)} hours` : `${(minutes / 1440).toFixed(1)} days`;
 function element(tag, content, className) { const el = document.createElement(tag); el.textContent = content; if (className) el.className = className; return el; }
 // Teacher actions that discard a class or close the server ask twice, in the page
@@ -4328,7 +4329,7 @@ function drawCinema(ctx, world, camera, canvas, now) {
   ctx.globalAlpha = 1;
   if (title > 0 && fight) {
     // The fight's name, its day and its hour, and who of the class is in it - the families' colours - to watch for.
-    const date = world.historicalDate ? new Date(`${world.historicalDate}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
+    const date = world.historicalDate ? longDate(world.historicalDate) : '';
     const names = evidence.tags.map(tag => tag);
     ctx.globalAlpha = title;
     // In the room between the class down the left and the teacher's controls down the right, as the fight's caption keeps to.
@@ -9983,7 +9984,8 @@ function render(snapshot) {
   const next = $('#host-controls [data-action="next-period"]');
   if (next && world.ending?.host?.nextLabel && next.textContent !== world.ending.host.nextLabel && !next.dataset.confirming) next.textContent = world.ending.host.nextLabel;
   const statusLabel = world.slice?.complete ? 'story preserved' : { lobby: 'waiting to begin', running: '', paused: 'paused', ended: 'session ended' }[world.status] ?? world.status;
-  $('#world').textContent = [world.historicalDate || timeLabel(world.minute ?? 0), statusLabel].filter(Boolean).join(' · ');
+  // The day as people write it, "September 28, 1835": it stood as the computer's own 1835-09-28 until 2026-12-31.
+  $('#world').textContent = [world.historicalDate ? longDate(world.historicalDate) : timeLabel(world.minute ?? 0), statusLabel].filter(Boolean).join(' · ');
   // While a class is under way the stop is *Stop for today* (docs/HOST_PAGE.md §2.8): it saves the class paused, and stops the
   // server when it can. Stop Server, which does the same without the words, is offered only when no class is under way.
   const whenAvailable = { start: ['lobby'], pause: ['running'], resume: ['paused'], 'stop-for-today': ['running', 'paused'], end: ['running', 'paused'], 'new-class': ['lobby', 'ended'], 'stop-server': ['lobby', 'ended'] };
@@ -10683,7 +10685,10 @@ if (!hostPage && /[?&]code=/.test(location.search)) {
 try {
   if (hostPage && location.hash) { await api('/api/host', { key: location.hash.slice(1) }); history.replaceState(null, '', '/host'); }
   connect(await api('/api/state'));
-} catch (error) { $('#join').hidden = hostPage; $('#connection').textContent = hostPage ? 'Host access required' : 'Ready to join'; if (hostPage) say(error.message); }
+} catch (error) {
+  // A student's first sight of the game: its name and the painted country behind the form (public/creation.js `showTitle`), which until
+  // 2026-12-31 came only to a page signed out again. The first visit had a bare green page.
+  $('#join').hidden = hostPage; if (!hostPage) showTitle(); $('#connection').textContent = hostPage ? 'Host access required' : 'Ready to join'; if (hostPage) say(error.message); }
 
 
 function beginHousePlacement(command) {

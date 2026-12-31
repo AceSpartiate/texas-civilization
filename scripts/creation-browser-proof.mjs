@@ -64,12 +64,30 @@ async function fits(page, selector, lastControl, viewport) {
   return { panel: box, control };
 }
 
+/** On the window a Chromebook leaves the page (1366x633): the whole of the card and its button, with nothing to scroll. */
+async function whole(page, card, button) {
+  const was = page.viewportSize();
+  await page.setViewportSize({ width: 1366, height: 633 }); await page.waitForTimeout(150);
+  const [box, control, more] = [await page.locator(card).boundingBox(), await page.locator(button).boundingBox(), await page.locator(card).evaluate(node => node.scrollHeight - node.clientHeight)];
+  assert.ok(box.y >= 0 && box.y + box.height <= 633, `${card} runs off a Chromebook's window: ${JSON.stringify(box)}`);
+  assert.ok(control.y + control.height <= 633, `${button} is below a Chromebook's window: ${JSON.stringify(control)}`);
+  assert.ok(more <= 1, `${card} has ${more} pixels to scroll`);
+  await page.setViewportSize(was);
+}
+
 try {
   mkdirSync('docs/evidence', { recursive: true });
   const context = await browser.newContext({ viewport: CHROMEBOOK });
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(error.message));
   // The address the Host shows, with the class code in it (owner, 2026-09-30): a name is all a student types.
+  // First the bare address, as the join words lead to it: the game's name and its painted country behind the form, on the first visit.
+  await page.goto(url);
+  await page.locator('#join').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#creation').getAttribute('data-step'), 'join');
+  assert.ok(await page.locator('#creation-name').isVisible(), 'the join form stands on a bare page');
+  await whole(page, '#join', '#join > button'); await page.screenshot({ path: 'docs/evidence/creation-join.png' }); shots.push('docs/evidence/creation-join.png');
+  ok('the first thing a student sees is the game\'s name over its country, with the whole join form on the screen');
   await page.goto(`${url}/${app.state.sessionCode}`);
   await page.locator('[name=name]').fill('Creation reader');
   assert.equal(await page.locator('#join [name=code]').isVisible(), false, 'the join address with the code in it still asks for the code');
@@ -83,7 +101,7 @@ try {
   assert.match(observed.titleCard, /A short list of first things to do will be waiting on the map.*a tip says what it costs/, 'the title card does not say what will help the student');
   assert.doesNotMatch(observed.titleCard, /one task at a time/, 'the title card still promises the suspended walk-through');
   assert.doesNotMatch(observed.titleCard, /yours to work: the field, the timber, the town/, 'the old unqualified promise is on the title card');
-  await fits(page, '#creation-begin', '#creation-begin-button', CHROMEBOOK);
+  await fits(page, '#creation-begin', '#creation-begin-button', CHROMEBOOK); await whole(page, '#creation-begin', '#creation-begin-button');
   await page.screenshot({ path: 'docs/evidence/creation-title.png' });
   shots.push('docs/evidence/creation-title.png');
   ok(`the title card says what comes next and fits the Chromebook: "${observed.titleCard.slice(0, 120)}..."`);
@@ -313,7 +331,7 @@ try {
       assert.equal(lead, start.lead, `${heritage}: the card does not say the server's words`);
       assert.equal(kicker, start.kicker);
       assert.equal(await page.locator('#creation-begin .creation-begin-lead:not(#creation-begin-start)').isHidden(), true, `${heritage}: the general line is still shown beside the start`);
-      await fits(page, '#creation-begin', '#creation-begin-button', CHROMEBOOK);
+      await fits(page, '#creation-begin', '#creation-begin-button', CHROMEBOOK); await whole(page, '#creation-begin', '#creation-begin-button');
       const path = `docs/evidence/creation-start-${heritage}.png`;
       await page.screenshot({ path });
       shots.push(path);

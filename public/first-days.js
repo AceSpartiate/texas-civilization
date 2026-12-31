@@ -17,7 +17,7 @@ const FOOD = ['hunt-land', 'hunt-timber', 'fish-the-water', 'take-small-game', '
 export const ITEMS = Object.freeze({
   site: {
     name: 'Choose where your house stands',
-    how: world => (world.land?.arriving ? 'Your family is on the road in. When they stop, you pick the spot.' : 'Click a spot on your land, then press “Set the house here”.'),
+    how: world => (world.land?.arriving ? 'Your family is on the road in. When they stop, you pick the spot.' : 'Pick a house from the list. Then click a spot on your land and press “Set the house here”.'),
   },
   job: { name: 'Give someone a job', how: () => 'Tap a face on the left, then tap a job along the bottom.', keys: ['build-house', 'plant-field', 'hunt-land', 'hunt-timber', 'fish-the-water'] },
   house: {

@@ -84,7 +84,7 @@ function heading(tag, text, className, lines) {
 
 function familyView(family) {
   const reading = endingReading(family);
-  const parts = [heading('h2', family.name, 'ending-title', reading.numbers)];
+  const parts = [heading('h2', family.name.replace(/^the /, 'The '), 'ending-title', reading.numbers)];
   const numbers = make('dl', null, 'ending-numbers');
   // Between periods, coin and land only (owner, 2026-09-28; sim/ending.mjs `interimFamily`, VISION §20): no glory, and none of
   // the ending's story, which is the end's to tell.

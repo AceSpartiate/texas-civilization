@@ -8,6 +8,7 @@
   },
   "note": "Same computer, headless Chrome, one student joined to a real class. Every check runs with the panel it measures visible: a hidden panel has an empty box and would pass against broken code. Play Solo is NOT covered here - a Solo game runs from its first tick, so `wagonProjection` sends nothing and a Solo player never sees the wagon panel or the stock choice at all. No LAN or district claim.",
   "checks": [
+    "the first thing a student sees is the game's name over its country, with the whole join form on the screen",
     "the title card says what comes next and fits the Chromebook: \"YOUR STORY BEGINS HERE Who will your family be? Autumn 1835. Your wagon has reached Texas. The people who step off it—an...\"",
     "the die panel numbers itself and says the roll is taken once, without saying what it means: \"STEP 1 OF 4 · THE BEGINNING Roll for your family The die decides how many are in your family and who they are. It is thrown once. There is no second roll, so the family it gives you is the family you play. 01 · YOUR FAMILY 20 The people who travel with you 02 · WHAT YOU BRING 20 A second die, thrown with it, decides what the family has to start with: a cart, wagons or nothing to haul with, the oxen, and a few reales. One throw. A whole life ahead. Roll the die\"",
     "the second die says the family's means and the panel still fits: \"Hard up. No wagon or cart: an ox to carry the packs, the family's horse, and 3 reales. 1 rides the horse and 6 walk.\"",
@@ -15,7 +16,7 @@
     "the names card says nothing is required, every box holds the dealt name, and an emptied box comes back as \"Benjamin\"",
     "the looks pop-up counts the parents (Step 4 of 4. Parent 1 of 2. Save this look, then choose the next parent.) and says appearance decides nothing, is chosen once, and skips the children",
     "the looks counter keeps its total over every parent (Step 4 of 4. Parent 1 of 2. Save this look, then choose the next parent. | Step 4 of 4. Parent 2 of 2. Save when ready to meet your family.)",
-    "the last card of making the family shows the key, \"J4MR EBQ5\", at 46px with what it is for (\"This key brings you back to your family on any Chromebook. If this one forgets you, or you sit at another, choose “I already have a family key” and type it in.\"), and goes when it is written down",
+    "the last card of making the family shows the key, \"GNZN JKZQ\", at 46px with what it is for (\"This key brings you back to your family on any Chromebook. If this one forgets you, or you sit at another, choose “I already have a family key” and type it in.\"), and goes when it is written down",
     "the wagon panel says the land, the herd and the deadline, its load buttons say what pressing does, and Done packing is reachable at 1366x768",
     "reloaded, the world is there with nothing asked again; a new tab goes straight to the world with no title screen, and no step is asked twice - the key card included, which is shown once",
     "the anglo family's card says who it is and where it came from, in the server's words, and fits: \"Autumn 1835. Your family has come from the United States to land of its own near Mina, in Austin's colony. Tex...\"",
@@ -25,7 +26,7 @@
     "no page errors"
   ],
   "observed": {
-    "titleCard": "YOUR STORY BEGINS HERE Who will your family be? Autumn 1835. Your wagon has reached Texas. The people who step off it—and what they bring—are about to become your story. 01 Roll your household 02 Give it a surname 03 Name each person 04 Choose the parents' looks The first time something new happens, a short tip says what to do and what it costs. Make my family →",
+    "titleCard": "YOUR STORY BEGINS HERE Who will your family be? Autumn 1835. Your wagon has reached Texas. The people who step off it—and what they bring—are about to become your story. 01 Roll your household 02 Give it a surname 03 Name each person 04 Choose the parents' looks A short list of first things to do will be waiting on the map, and the first time something new happens, a tip says what it costs. Make my family →",
     "diePanel": "STEP 1 OF 4 · THE BEGINNING Roll for your family The die decides how many are in your family and who they are. It is thrown once. There is no second roll, so the family it gives you is the family you play. 01 · YOUR FAMILY 20 The people who travel with you 02 · WHAT YOU BRING 20 A second die, thrown with it, decides what the family has to start with: a cart, wagons or nothing to haul with, the oxen, and a few reales. One throw. A whole life ahead. Roll the die",
     "meansResult": "Hard up. No wagon or cart: an ox to carry the packs, the family's horse, and 3 reales. 1 rides the horse and 6 walk.",
     "surnamePanel": "STEP 2 OF 4 Name your family Family Last Name Everybody in the family carries it. It is chosen once and cannot be changed afterwards; first names can be changed at any time, on the family panel. YOUR FAMILY: Benjamin, Mary, Noah, Harriet, Peter, Effie, Louisa Name the family",
@@ -47,10 +48,10 @@
     "looksNote": "Children are not asked for: they inherit your family's colors and grow into their own age-appropriate figures. Chosen once, a look stays with them. Appearance changes nothing in the game.",
     "looksStep1": "Step 4 of 4. Parent 1 of 2. Save this look, then choose the next parent.",
     "looksStep2": "Step 4 of 4. Parent 2 of 2. Save when ready to meet your family.",
-    "keyShown": "J4MR EBQ5",
+    "keyShown": "GNZN JKZQ",
     "keySize": 46,
     "keyFor": "This key brings you back to your family on any Chromebook. If this one forgets you, or you sit at another, choose “I already have a family key” and type it in.",
-    "journalKey": "J4MR EBQ5",
+    "journalKey": "GNZN JKZQ",
     "wagonText": "What you load is what the family arrives with. Tools, seed and powder can be bought in a town later, if there is coin; the things for the house cannot be bought anywhere.",
     "wagonWhen": "You can change all of this until your teacher presses Start. After that the ox's packs are packed.",
     "stockNo": "No stock. The family holds a labor of land, 177 acres, and brings no animals.",
@@ -80,6 +81,7 @@
     }
   },
   "screenshots": [
+    "docs/evidence/creation-join.png",
     "docs/evidence/creation-title.png",
     "docs/evidence/creation-die.png",
     "docs/evidence/creation-die-means.png",
