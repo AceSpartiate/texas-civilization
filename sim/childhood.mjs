@@ -17,6 +17,7 @@
 // Everything here is the game's own (`FIC-GONZ-476` to `-481`) and every line a child or a parent says is RECONSTRUCTED: childlike,
 // of the period, never a word put in a historical person's mouth. Nothing is stored that an old save lacks a correct empty value
 // for - no talk, no automation, not idle - so **no save version moved**.
+import { eachFamily } from './parts.mjs';
 import { CHORES, beginChore, choresFor } from './chores.mjs';
 import { record } from './events.mjs';
 import { SENT_FROM_AGE, listWords, sexOf, tooYoung } from './family.mjs';
@@ -376,7 +377,7 @@ export function talkLines(world, household) {
 
 /** Every tick, after the chores: play drawn, a job wandered from, a child's automation, and the idle child. */
 export function advanceChildhood(world, travel) {
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceChildhood')) {
     // A lone parent's family away at the neighbours' farms (sim/courtship.mjs): the children are with the grown-ups, not idle at home.
     if (household.courtship?.stage === 'away') continue;
     for (const id of household.members) {

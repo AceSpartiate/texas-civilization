@@ -12,6 +12,7 @@
 //
 // Every date a settlement was told to leave, every day the armies passed, the room in the wagon, the wait at a crossing and
 // the sickness are this game's own (`FIC-GONZ-046`); the record gives the days towns were found empty and no count of the dead.
+import { eachFamily } from './parts.mjs';
 import { record } from './events.mjs';
 import { findStockAgain, herdOf, herdWords, leaveStock } from './stock.mjs';
 import { weatherAt } from './weather.mjs';
@@ -504,7 +505,7 @@ const ownGround = (flight, siteId) => { if (flight.early) flight.apart = siteId;
 /** One tick of the flight for every family on the road: the rivers, the food, the sickness, and arriving. */
 export function advanceFlight(world, minutes) {
   const days = minutes / DAY;
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceFlight')) {
     const flight = household.flight;
     if (!flight || !['fled', 'refuged', 'returning'].includes(flight.status)) continue;
     // A family taken in by its neighbours goes where they go, and its road is theirs (sim/acting.mjs).

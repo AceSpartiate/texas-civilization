@@ -30,6 +30,7 @@
 // One question at a time: none is put while another request of the family's is open, and one waits behind a rider as the call does
 // (sim/encounters.mjs `questionWaits`). Shown, it has the call's five real minutes (sim/decision-budget.mjs) and then lapses, nothing
 // done. Kept in `world.homeAsks`, absent on every class saved before, which reads as nothing asked yet: no `saveVersion` moved.
+import { eachFamily } from './parts.mjs';
 import { record } from './events.mjs';
 import { recordLapse } from './lapse.mjs';
 import { awardGlory } from './glory.mjs';
@@ -247,7 +248,7 @@ export function advanceHomeAsks(world) {
   if (!world.map?.sites?.bexar || !world.director || world.status !== 'running') return;
   bringBack(world);
   const period = world.period || 1;
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceHomeAsks')) {
     // Its student gone, or its day past, or the family told to leave: closed.
     for (const askId of HOME_ASK_IDS) {
       if (world.homeAsks?.[household.id]?.[askId]?.status !== 'open') continue;

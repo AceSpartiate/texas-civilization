@@ -18,6 +18,7 @@
 // `HIST-GONZ-013` documents corn and cotton for this locality and buffalo as the only
 // documented local game. So a household grows corn or cotton and nothing else, and no
 // hunted species is ever named.
+import { eachFamily } from './parts.mjs';
 import { heavyWorkPace, tooYoung, tooYoungWhy } from './family.mjs';
 // A grown-up the family's little ones have called aside (docs/CHILDREN.md): their work waits, untouched, until they are back.
 import { asideRefuses, asideWhy, calledAside, heldIndoors } from './aside.mjs';
@@ -3609,7 +3610,7 @@ const RETIRED = Object.freeze({ 'cut-path': { name: 'Cutting the path' } });
  * has a crop standing when someone comes back for it.
  */
 export function advanceChores(world, { beginTravel, modeAvailability, realMs = null }) {
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceChores')) {
     // The crop stands its real minutes (sim/crops.mjs): this tick's real time, as the server measured it, is added to it first.
     // Each plot its own (owner, 2026-09-30): said once a tick for each crop that came on, however many plots of it.
     for (const crop of new Set(growCrop(world, household, realMs).map(plot => plot.crop))) {

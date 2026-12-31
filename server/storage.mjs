@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync, openSync, fsyncSync, closeSync, unlinkSync, realpathSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync, openSync, fsyncSync, closeSync, unlinkSync, realpathSync, statSync, readSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { uptime } from 'node:os';
 import { STARTING_POWDER } from '../sim/world.mjs';
@@ -203,6 +203,20 @@ export function keepBackup(path, text) {
   const places = backupPaths(path);
   for (let i = places.length - 1; i > 0; i--) if (existsSync(places[i - 1])) whileHeld(() => renameSync(places[i - 1], places[i]));
   writeSave(places[0], text);
+}
+/**
+ * The copies of this class a teacher can go back to, newest first: `[{ copy: 1, savedAt }]`. Which class a copy is of is read from its first
+ * few thousand letters (`sessionId` is written near the front of a save), so listing them never reads three whole classes.
+ */
+export function copiesOf(path, sessionId) {
+  return (path ? backupPaths(path) : []).flatMap((place, i) => {
+    let fd;
+    try {
+      fd = openSync(place, 'r');
+      const head = Buffer.alloc(4096), read = readSync(fd, head, 0, head.length, 0);
+      return head.toString('utf8', 0, read).includes(`"sessionId":"${sessionId}"`) ? [{ copy: i + 1, savedAt: statSync(place).mtime.toISOString() }] : [];
+    } catch { return []; } finally { if (fd !== undefined) closeSync(fd); }
+  });
 }
 /**
  * The class to open: the save, or - when it cannot be read at all, cut short by a full disk or a power cut - the newest copy that

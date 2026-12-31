@@ -523,6 +523,18 @@ owner's *"Do 1-6 in order."*
 quiet while it plays; **Question and report** stands while a class runs; and at six moments a small card offers a question to
 pause and ask. All of it is in docs/TEACHING.md. Students' answers are never sent to this page, only how many have come.
 
+### 2.22 Hunger, faults and going back (2026-12-31)
+
+A played family going hungry carries its worst person's stage on its row (*hungry*, *weak with hunger*, *starving*; `sim/host.mjs`
+`hungriest`, `sim/hunger.mjs`), and the weak and starving families are named over the list (`hungerView`). Hunger kills after about two
+weeks, so a teacher who reads it has days to reach the student. A family nobody plays is the director's and is not marked. It says what the
+teacher must do and gives the family no food: Auto and the teacher's page never save a family by themselves (owner, 2026-12-30).
+
+Over the same list, one line when a fault was set aside or a slow computer eased (`steadyView`), and under the date, while the class is
+paused, the times it can go back to: [RECOVERY.md](RECOVERY.md#going-back-a-few-minutes). All of it is on the Host only.
+
+Proof: `npm run test:safe-class`, `tests/safe-class.test.mjs`, `npm run test:safe-class-injections` (19 of 19).
+
 ## 3. Proof
 
 - `tests/absence.test.mjs` (4): the marker; the director's, questions answered at once, nothing held; back again; the

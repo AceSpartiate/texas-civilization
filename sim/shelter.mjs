@@ -28,6 +28,7 @@
 //
 // When the weather clears everybody goes back to where they were and to what they were at; auto takes up its own as it always does.
 // Nothing is stored that an old save lacks a correct empty value for - no tent, nobody sheltering - so **no save version moved**.
+import { eachFamily } from './parts.mjs';
 import { CHORES, beginChore, registerChores } from './chores.mjs';
 import { record } from './events.mjs';
 import { ADULT_AT, listWords, tooYoung } from './family.mjs';
@@ -195,7 +196,7 @@ function tentByItself(world, household, travel) {
  * at. `travel` is what `beginChore` needs to begin the tent.
  */
 export function advanceShelter(world, travel = null) {
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceShelter')) {
     const people = household.members.map(id => world.entities[id]).filter(Boolean);
     // The canvas goes back on the wagon the day a pen is roofed: the family sleeps under its own roof.
     if (household.tent && housed(household)) delete household.tent;

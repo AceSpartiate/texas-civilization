@@ -58,6 +58,15 @@ each family's coin and the land it has been promised, and no winner, because the
 the winter of 1836** (or **Continue to the spring of 1836**) and then **Resume**. Over the winter everybody who was away comes
 home, wounds mend by the time that passed, and the family eats through the winter without starving.
 
+## If something goes wrong in the game
+
+- **A line in the class list says the game had a fault and set it aside.** Teach on. One family may stand still for a few minutes.
+- **Something is stuck, or a wrong button was pressed for the whole class.** Press **Pause**. Buttons with times appear under the date.
+  Press the time you want, twice. The class goes back to how it was then and waits; press **Resume**. Students do nothing.
+- **A family is marked *hungry*, *weak with hunger* or *starving*.** Go to that student first. *Hungry* is early: about two weeks of
+  hunger kill. The list names the starving families at the top.
+- **The page says this computer is busy.** The class runs a little slower so that students' orders still go through. Close other programs.
+
 ## Classes
 
 **Classes**, on the Host page, lists every class on this computer: its name, its code and where in 1835-36 it was left.

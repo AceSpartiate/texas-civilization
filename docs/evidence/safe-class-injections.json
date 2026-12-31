@@ -1,0 +1,183 @@
+{
+  "record": "safe-class-injections",
+  "date": "2026-12-31",
+  "caught": 19,
+  "of": 19,
+  "injections": [
+    {
+      "name": "a part does not say it failed",
+      "file": "sim/parts.mjs",
+      "expected": "a fault names the part",
+      "caught": true,
+      "failed": [
+        "a fault names the part it was in, and in a part that goes family by family, whose turn it was",
+        "one family’s broken day costs that family alone: everybody else’s goes on, and the Host is told whose",
+        "a class with a fault in it goes on in the server, and the Host is told"
+      ]
+    },
+    {
+      "name": "a family left out has its turn",
+      "file": "sim/parts.mjs",
+      "expected": "a fault names the part",
+      "caught": true,
+      "failed": [
+        "a fault names the part it was in, and in a part that goes family by family, whose turn it was",
+        "one family’s broken day costs that family alone: everybody else’s goes on, and the Host is told whose",
+        "a class with a fault in it goes on in the server, and the Host is told"
+      ]
+    },
+    {
+      "name": "what was left out stays out for every tick after",
+      "file": "sim/parts.mjs",
+      "expected": "a fault names the part",
+      "caught": true,
+      "failed": [
+        "a fault names the part it was in, and in a part that goes family by family, whose turn it was"
+      ]
+    },
+    {
+      "name": "a part left out is never tried again",
+      "file": "server/steady.mjs",
+      "expected": "the class makes its tick",
+      "caught": true,
+      "failed": [
+        "the class makes its tick without the part that failed, tries it again later, and stops only when no part can be found"
+      ]
+    },
+    {
+      "name": "a fault that stays is tried as often as a new one",
+      "file": "server/steady.mjs",
+      "expected": "the class makes its tick",
+      "caught": true,
+      "failed": [
+        "the class makes its tick without the part that failed, tries it again later, and stops only when no part can be found"
+      ]
+    },
+    {
+      "name": "a disk that cannot be written is taken for a fault in the game",
+      "file": "server/steady.mjs",
+      "expected": "the class makes its tick",
+      "caught": true,
+      "failed": [
+        "the class makes its tick without the part that failed, tries it again later, and stops only when no part can be found"
+      ]
+    },
+    {
+      "name": "the families go in one turn together",
+      "file": "sim/chores.mjs",
+      "expected": "broken day costs that family alone",
+      "caught": true,
+      "failed": [
+        "one family’s broken day costs that family alone: everybody else’s goes on, and the Host is told whose"
+      ]
+    },
+    {
+      "name": "a fault stops the class as it used to",
+      "file": "server/app.mjs",
+      "expected": "goes on in the server",
+      "caught": true,
+      "failed": [
+        "a class with a fault in it goes on in the server, and the Host is told"
+      ]
+    },
+    {
+      "name": "the Host is not told",
+      "file": "server/app.mjs",
+      "expected": "goes on in the server",
+      "caught": true,
+      "failed": [
+        "a class with a fault in it goes on in the server, and the Host is told"
+      ]
+    },
+    {
+      "name": "one page that cannot be made stops the rest",
+      "file": "server/app.mjs",
+      "expected": "a page that cannot be made",
+      "caught": true,
+      "failed": [
+        "a page that cannot be made is left as it was, and every other page still gets the class"
+      ]
+    },
+    {
+      "name": "a class is taken back while it runs",
+      "file": "server/app.mjs",
+      "expected": "a teacher goes back",
+      "caught": true,
+      "failed": [
+        "a teacher goes back to a copy: the class as it was, paused, what it was kept, and what students wrote kept"
+      ]
+    },
+    {
+      "name": "going back keeps no copy of now",
+      "file": "server/app.mjs",
+      "expected": "a teacher goes back",
+      "caught": true,
+      "failed": [
+        "a teacher goes back to a copy: the class as it was, paused, what it was kept, and what students wrote kept"
+      ]
+    },
+    {
+      "name": "going back loses what students wrote",
+      "file": "server/app.mjs",
+      "expected": "a teacher goes back",
+      "caught": true,
+      "failed": [
+        "a teacher goes back to a copy: the class as it was, paused, what it was kept, and what students wrote kept"
+      ]
+    },
+    {
+      "name": "another class's copy is offered",
+      "file": "server/storage.mjs",
+      "expected": "a teacher goes back",
+      "caught": true,
+      "failed": [
+        "a teacher goes back to a copy: the class as it was, paused, what it was kept, and what students wrote kept"
+      ]
+    },
+    {
+      "name": "a class back at its copy runs on by itself",
+      "file": "server/app.mjs",
+      "expected": "a teacher goes back",
+      "caught": true,
+      "failed": [
+        "a teacher goes back to a copy: the class as it was, paused, what it was kept, and what students wrote kept"
+      ]
+    },
+    {
+      "name": "a slow computer is not eased",
+      "file": "server/app.mjs",
+      "expected": "a computer that cannot keep up",
+      "caught": true,
+      "failed": [
+        "a computer that cannot keep up runs the class slower, and only as a real server"
+      ]
+    },
+    {
+      "name": "every class run by a test is eased",
+      "file": "server/app.mjs",
+      "expected": "a computer that cannot keep up",
+      "caught": true,
+      "failed": [
+        "a computer that cannot keep up runs the class slower, and only as a real server"
+      ]
+    },
+    {
+      "name": "a family nobody plays is marked",
+      "file": "sim/host.mjs",
+      "expected": "a family going hungry",
+      "caught": true,
+      "failed": [
+        "a family going hungry is marked for the teacher while it can still be helped, and only one a student is playing"
+      ]
+    },
+    {
+      "name": "the list is cried over at the first short day",
+      "file": "public/live-page.js",
+      "expected": "a family going hungry",
+      "caught": true,
+      "failed": [
+        "a family going hungry is marked for the teacher while it can still be helped, and only one a student is playing"
+      ]
+    }
+  ]
+}

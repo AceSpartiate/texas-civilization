@@ -169,3 +169,13 @@ Chromebook were not measured.
 Every family's page asked, many times over, how long a calendar step is, and each asking walked the timeline. The broadcast now reads
 it once (server/app.mjs, sim/clock.mjs `withCalendarStep`). Thirty student pages, CPU: 1,343 → 391 ms at tick 960, 906 → 344 at tick
 1184, 469 → 437 at tick 329. The text sent is identical, compared page by page.
+
+## A computer that cannot keep up — 2026-12-31
+
+A tick asked for sooner than the last one can be made leaves no time for orders: every press waits behind the next tick. The real server
+(`easePace` in `server/main.mjs`) now never asks for a tick sooner than **twice** what the middle one of the last nine took, rounded up to a
+quarter second and never more than 20 seconds (`easedPace`, `server/app.mjs`). It reads how long the work took and not how long the wait
+was, so the class goes back to the teacher's pace by itself. The Host is told *This computer is busy, so the class runs a little slower.*
+
+At the paces teachers use this does nothing on a computer that keeps up: a tick of a class of thirty takes well under half of even the quick
+pace's second here. It is not measured on a teacher's real laptop.

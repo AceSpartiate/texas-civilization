@@ -35,6 +35,7 @@
 //
 // Nothing is stored that an old save lacks a correct empty value for: a family nobody took in has no `takenIn`, and nobody is
 // following. **No save version moved.**
+import { eachFamily } from './parts.mjs';
 import { record } from './events.mjs';
 import { householdName, mainPersonId, tooYoung } from './family.mjs';
 
@@ -290,7 +291,7 @@ function goWith(world, host, ours) {
  */
 export function advanceTakenIn(world, { beginTravel } = {}) {
   if (world.status !== 'running') return;
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceTakenIn')) {
     if (!household.takenIn) {
       if (!['fled', 'returning'].includes(household.flight?.status) && nobodyToAct(world, household)) {
         const host = nearestNeighbour(world, household);
@@ -363,7 +364,7 @@ export function followTo(world, household, person = null) {
  */
 export function advanceStragglers(world, { beginTravel, modeWith } = {}) {
   if (world.status !== 'running' || !beginTravel) return;
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceStragglers')) {
     const turned = ['returning', 'home'].includes(household.flight?.status) && !household.takenIn;
     const family = followTo(world, household);
     if (!turned && (!family || !world.map.sites[family])) continue;

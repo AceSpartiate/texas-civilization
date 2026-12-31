@@ -45,6 +45,7 @@
 // (the plot chosen, then the next nearest the house: `plotFor`), the carreta while the family has nothing to draw, furniture while
 // a piece is wanted, and mending the hoe. A builder whose house wants logs the pile has not got says so - *"Waiting for logs."* -
 // and works about the place until the feller brings them.
+import { eachFamily } from './parts.mjs';
 import { CHORES, beginChore, choreAvailability, choresFor, homeWork, quickestForChore, workOf } from './chores.mjs';
 import { customKeepers, customOf } from './custom.mjs';
 import { sexOf } from './family.mjs';
@@ -334,7 +335,7 @@ const homeAndFree = (household, person) => !person.chore && !person.travel && !p
  * nobody plays is never on auto - the switch is a student's order - so no gate on `played` is needed here.
  */
 export function advanceAuto(world, { beginTravel, modeAvailability }) {
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceAuto')) {
     const flight = household.flight;
     // The wait is a played family's: a family nobody plays is fled by its director (sim/neighbours.mjs) or, in a class
     // without one, left as it was. Three real minutes (owner, 2026-09-29), on the real-time clock (`flightLimitKey`).

@@ -49,6 +49,7 @@
 //
 // **What is hidden.** Nothing here. The wagons, the oxen and the coin are things a family can see it has, and the die's
 // number is no secret, as the family's is not (docs/FAMILY_CREATION.md §2). The hidden stats (§4 there) are not read here.
+import { eachFamily } from './parts.mjs';
 import { eatenADay, meansRoll, FAMILY_DIE, SENT_FROM_AGE } from './family.mjs';
 import { addBeast, beastsOf, yardSpot, BEASTS_MOST } from './beasts.mjs';
 import { packForRoom, wagonsOf } from './wagon.mjs';
@@ -203,7 +204,7 @@ export const carriedOnFoot = (world, household) => household.members.map(id => w
  */
 export function settleMeans(world) {
   if (!world.meansRoll) return;
-  for (const household of Object.values(world.households)) if (!household.means) applyMeans(world, household);
+  for (const household of eachFamily(world, 'settleMeans')) if (!household.means) applyMeans(world, household);
 }
 
 /**

@@ -46,6 +46,7 @@
 //
 // This file imports only the travel table, so `sim/world.mjs` (journeys), `sim/army.mjs` (the march) and `sim/chores.mjs`
 // (work) can all ask it without an import arrow between them.
+import { eachFamily } from './parts.mjs';
 import { CARRETA_CARRY, DEFAULT_MODE, MODES } from './travel.mjs';
 import { TOOL_WORDS, loseTool, toolCount } from './tools.mjs';
 import { BEAST_WORDS, allBeasts, beastsOf, kept, lame } from './beasts.mjs';
@@ -228,7 +229,7 @@ export function warRifleWords(world, household, entity, other) {
  * home; one who has come home and gone out again on an errand went without it.
  */
 export function homeAgain(world) {
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'homeAgain')) {
     for (const id of household.members || []) {
       const person = world.entities[id];
       // Somebody dead or taken leads nothing home: the animal stands where they fell, free for whoever of the family comes to it.
@@ -400,7 +401,7 @@ export function leaveBehind(world, entity, taking = []) {
  * journey of their own - the fight at Concepción - it is set down where they are.
  */
 export function keepWithRiders(world) {
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'keepWithRiders')) {
     for (const beast of allBeasts(world, household)) {
       if (!beast.borrowedBy) continue;
       const person = world.entities[beast.borrowedBy];

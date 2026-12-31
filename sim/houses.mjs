@@ -1,3 +1,4 @@
+import { eachFamily } from './parts.mjs';
 import { checkHousePlacement } from './house-placement.mjs';
 import { chooseSite, siteFactsFor } from './homesite.mjs';
 import { layStartingPlot, startingPlotIfSite } from './starting-plot.mjs';
@@ -509,7 +510,7 @@ export function houseProjection(world, household) {
  */
 export function noteLandSeen(world) {
   const homes = new Map(Object.values(world.households).map(household => [household.homeSiteId, household]));
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'noteLandSeen')) {
     for (const id of household.members) {
       const entity = world.entities[id];
       const owner = homes.get(entity?.location?.siteId);

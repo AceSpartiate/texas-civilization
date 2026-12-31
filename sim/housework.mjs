@@ -16,6 +16,7 @@
 // The history is in HISTORY.md (`HIST-TEX-1150` to `-1154`); every number here is the game's (`FIC-GONZ-1153` to `-1157`): no source
 // gives a frontier family's garden by the day, how long a shirt stays clean, or what a storekeeper charged a dirty customer. **The
 // smell and the prices are an invention for play** (`FIC-GONZ-1155`, `-1156`), the owner's, and the game says so in its docs.
+import { eachFamily } from './parts.mjs';
 import { choreAvailability, homeWork, registerChores } from './chores.mjs';
 import { record } from './events.mjs';
 import { housekeepingSaving, sexOf, tooYoung } from './family.mjs';
@@ -247,7 +248,7 @@ function placeKind(world, person, speaker, siteId) {
 export function advanceWash(world) {
   if (!Number.isInteger(world.washBase)) world.washBase = dayOf(world);
   const day = dayOf(world);
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceWash')) {
     if (!household.played || household.absent) continue;
     const fled = household.flight && household.flight.status !== 'home';
     for (const id of household.members) {

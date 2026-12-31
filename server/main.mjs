@@ -71,6 +71,8 @@ const app = createClassroom({
   // Gonzales in a real class: "it happened too fast"; docs/BATTLES.md §15.1, sim/battle-stage.mjs `WATCH_SECONDS`). BATTLE_FLOORS=0
   // turns it off for a developer; nobody else needs it.
   battleFloors: process.env.BATTLE_FLOORS !== '0',
+  // A computer too slow for the pace runs the class a little slower instead of falling behind (`easedPace`).
+  easePace: true,
   voice,
   // Play Solo saves, pauses and stops itself when its player's page has gone (server/app.mjs `SOLO_WATCH`, owner 2026-09-27).
   // SOLO_LEAVE_MS shortens the wait after the page closes, for a browser proof; nobody else needs it.

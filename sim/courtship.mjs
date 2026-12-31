@@ -54,6 +54,7 @@
 // family is away only in what it may be ordered to do and what its own page draws. Undo by giving the visit a real journey.
 // ceiling: the children's `kin.parents` keep the parent they were born to, so how they look (taken after their parents,
 // sim/appearance.mjs) does not change on the wedding day; the new parent is their step-parent (`kin.stepchildren`).
+import { eachFamily } from './parts.mjs';
 import { record } from './events.mjs';
 import { dateOf } from './clock.mjs';
 import { CHILD_MAX_AGE, FATHER_AT_BIRTH, MOTHER_AT_BIRTH, SENT_FROM_AGE, ageBand, ageNow, compositionFor, dealTraits, householdName, listWords, obedienceRoll, tableOf } from './family.mjs';
@@ -400,7 +401,7 @@ function ageWords(world, parent, spouse) {
 
 /** Every tick: the second farm said in the family's story when the clock reaches it, and the family home at `until`. */
 export function advanceCourtship(world) {
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceCourtship')) {
     const path = household.courtship;
     if (path?.stage !== 'away') continue;
     if (!path.seen.includes('second') && world.minute >= path.began + SECOND_FARM_AT) {

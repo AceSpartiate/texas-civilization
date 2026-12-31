@@ -136,6 +136,8 @@
       <p id="save-fault" role="alert" hidden></p>
       <p id="lifecycle" role="status" hidden></p>
       <p id="host-paused" role="status" hidden></p>
+      <!-- A paused class can go back to a copy of a few minutes ago (docs/RECOVERY.md). -->
+      <div id="host-go-back" role="group" aria-label="Go back a few minutes" hidden></div>
       <p id="host-notice" role="status" hidden></p>
       <!-- A student with no family left to play, or whose little ones were taken in, watches another family (owner, 2026-09-29;
            sim/watching.mjs): what happened and whose family this is, in the server's words. Nothing on the page can be ordered. -->
@@ -186,7 +188,7 @@
            Mill - one running story of what the families have heard (sim/rumour-story.mjs). Built by renderHostLive in public/app.js from the Host's
            projection; nothing in it decides anything. -->
       <section id="host-live" aria-label="The class, live" hidden>
-        <details id="host-class" open><summary>The class</summary><p id="host-sickness" hidden></p><ol id="host-families"></ol></details>
+        <details id="host-class" open><summary>The class</summary><p id="host-steady" hidden></p><p id="host-hunger" hidden></p><p id="host-sickness" hidden></p><ol id="host-families"></ol></details>
         <details id="rumor-mill" open><summary>The Rumor Mill</summary><div id="rumor-story" aria-live="polite"></div></details>
       </section>
     </div>

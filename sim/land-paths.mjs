@@ -35,6 +35,7 @@
 // ceiling: the grid is about 21 feet a side and a person is drawn about a hundred feet tall (sim/house-footprint.mjs
 // `PERSON_MILES`), so in open woods a figure still brushes the crowns it passes; the page draws a tree in front of somebody over
 // them (public/app.js `treesInFront`), which is what makes walking among trees read as among and not over.
+import { eachFamily } from './parts.mjs';
 import { record } from './events.mjs';
 import { COVER_PACE, landAround, onRealLand } from './ground.mjs';
 import { countsTrees, PATCH_MILES, patchAt, patchCover, treeInCell, TREE_MILES, woodsRule } from './woods.mjs';
@@ -863,9 +864,9 @@ function leaveOffCutting(household) {
  * walking in or out of it, go through the gate.
  */
 export function advanceLandPaths(world, settled) {
-  for (const household of Object.values(world.households)) leaveOffCutting(household);
+  for (const household of eachFamily(world, 'advanceLandPaths')) leaveOffCutting(household);
   let laid = 0;
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceLandPaths')) {
     if (laid >= TRODDEN_A_TICK) return;
     if (household.choosingSite || !settled(household) || !world.map.sites[household.homeSiteId]) continue;
     const door = doorOf(world, household), gate = yardGate(world, household);

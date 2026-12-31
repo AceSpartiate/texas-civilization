@@ -5,7 +5,7 @@ import { castShadows, drawSprite, drawClip, clipHere, clipInfo, clipKnown, clipR
 import { drawArmy } from '/army-view.js';
 import { drawFamous, famousArt } from '/famous-view.js';
 import { ProjectionMotion, GaitClock, clipGait, STRIDE, entityClip, drawnClipName, travelHeading, travelDirection, figureScale, carryingInfantClip, mountedInfantClip, carriedWithRider, mountOf, seatOf, teamDrivenBy, wagonTeams, seatedClip, seatLayout, wagonRigClip, openCoverClip, OPEN_WAGON, rigReach, DrawnHeading, passengersOf, bedLayout, passengerClip, SEAT, walksBeside, drawnAlone, mounted, MOUNTED_HEIGHT, figureOf, alongRoute, drawnHeightsPerSecond, drawnMilesASecond, fadeToward, FADE_STALE_MS, GAIT_CEILING, landRuns, paceMilesASecond, travelMilesATick, travelSight, passBegin, passRide, passStep, sameRoad, PASS_BEFORE_MILES, routeIndexAfter, sameJourney, gaitMilesASecond, trailHolds, walkToward, roundCorners } from '/motion.js';
-import { emptyPauseWords, familyRows, PRESENCE_LABELS, sicknessView, storyView, spotlightBanner } from '/live-page.js';
+import { emptyPauseWords, familyRows, HUNGER_LABELS, hungerView, PRESENCE_LABELS, sicknessView, steadyView, storyView, spotlightBanner } from '/live-page.js';
 import { portraitSetsMain, herdMarkOf, actingOf, iconPress, takenInWords, autoLabel, autoLine, callMenu, callPlan, columnRoom, drawIcon, drawMark, drawPortrait, focusFor, isIdle, leftWords, lifeLine, goneWord, lifeWord, meetingFor, nameToSave, needsOf, storyLines, panelActions, panelOrder, rankNeeds, requestFor, rowReason, scrollToShow, sickLine, standing, travellingLine, awayLine, armyAwayWords, RENAME_PAUSE_MS, barPerson, larderLevel, larderFill, larderLabel, larderWorse, hungerOf, HUNGER_WORDS, feedsNow, barIcons, nextSteps, goalRoom, WANT_NAMES, plotStage, plotJobFor, plotWorkFor, plotHand, plotHands, keepList, pressHold } from '/family-panel.js';
 import { createLeaving } from './leaving.js';
 import { firstDaysCard, showMe } from '/first-days.js';
@@ -256,9 +256,10 @@ function element(tag, content, className) { const el = document.createElement(ta
 // their place in the ranks and whatever the army does next happens without them.
 // End Game is asked twice too, and says what it does (design audit 2026-09-28 B2): it was one press, final, at the moment a
 // teacher reaches for a button at the bell. *Stop for today* is the button for the bell (docs/HOST_PAGE.md §2.8).
-const confirmLabel = { 'new-class': 'Confirm new class', 'stop-server': 'Confirm stop', end: 'Confirm: end the whole game', 'stop-for-today': 'Confirm: save and stop for today', 'send-for': 'Confirm: bring them home', 'winter-recall': 'Confirm: send for them', flee: 'Confirm: leave, and let it burn', 'flee-early': 'Confirm: leave now, and lose the crop', 'flee-light': 'Confirm: leave most of it behind', 'flee-empty': 'Confirm: leave with nothing', 'flight-stay': 'Confirm: stay, and take the risk', 'road-abandon': 'Confirm: leave the wagon behind' };
+const confirmLabel = { 'go-back': 'Confirm: go back', 'new-class': 'Confirm new class', 'stop-server': 'Confirm stop', end: 'Confirm: end the whole game', 'stop-for-today': 'Confirm: save and stop for today', 'send-for': 'Confirm: bring them home', 'winter-recall': 'Confirm: send for them', flee: 'Confirm: leave, and let it burn', 'flee-early': 'Confirm: leave now, and lose the crop', 'flee-light': 'Confirm: leave most of it behind', 'flee-empty': 'Confirm: leave with nothing', 'flight-stay': 'Confirm: stay, and take the risk', 'road-abandon': 'Confirm: leave the wagon behind' };
 /** What an armed Host button does, said on the Host's notice line while it waits for the second press. */
 const confirmWords = {
+  'go-back': 'This puts the whole class back to how it was then, and waits, paused. What happened since is undone. A copy of the class as it is now is kept.',
   end: 'This ends the whole game for everyone and shows everybody the ending. If it was a mistake, Classes can take the class up again where it was, but the ending will have been seen. To stop at the bell and carry on next class, use Stop for today instead.',
   'stop-for-today': 'This pauses the class and saves it where it stands, then closes the server. Next class, open the Host as usual: the class is there, paused, and Resume carries on.',
 };
@@ -430,6 +431,20 @@ function ensureHomes(snapshot) {
     mapCache.revision = mapRevision = result.revision;
     if (window.__snapshot) render(window.__snapshot);
   }).catch(() => { homesPending = null; });
+}
+let wentBackSeen = null, goBackShown = '';
+/** The copies a paused class can go back to, each said by how long ago it was made. Pressed twice, as every Host order that undoes things. */
+function renderGoBack(snapshot) {
+  const box = $('#host-go-back'), copies = snapshot.world.role === 'host' && snapshot.world.status === 'paused' && !snapshot.lifecycle ? snapshot.copies || [] : [];
+  box.hidden = !copies.length;
+  const key = copies.map(one => one.savedAt).join();
+  if (!copies.length || key === goBackShown) { if (!copies.length) goBackShown = ''; return; }
+  goBackShown = key;
+  box.replaceChildren(element('p', 'Something went wrong? Go back to how the class was:'), ...copies.map(one => {
+    const button = element('button', new Date(one.savedAt).toLocaleString([], { ...(Date.now() - Date.parse(one.savedAt) > 12 * 3600000 && { weekday: 'short' }), hour: 'numeric', minute: '2-digit' }));
+    button.type = 'button'; button.dataset.action = 'go-back'; button.dataset.copy = one.copy;
+    return button;
+  }));
 }
 function resetConfirm(button) {
   if (!button?.dataset.confirming) return;
@@ -6785,6 +6800,7 @@ function renderHostLive(snapshot, host) {
       head.append(presence);
       if (row.quiet) { const quiet = element('span', `no orders for ${row.quiet} min`, 'host-quiet'); quiet.title = 'This student is here and has given no order for this long'; head.append(quiet); }
       if (row.waiting) { const waiting = element('span', `${row.waiting} waiting`, 'host-waiting'); waiting.title = `${row.waiting} thing${row.waiting === 1 ? '' : 's'} wait${row.waiting === 1 ? 's' : ''} unanswered on this family`; head.append(waiting); }
+      if (row.hunger) { const hungry = element('span', HUNGER_LABELS[row.hunger], 'host-hunger'); hungry.dataset.hunger = row.hunger; hungry.title = 'The worst off of this family. Hunger kills after about two weeks without enough food.'; head.append(hungry); }
       const people = element('ul', '', 'host-people');
       people.append(...row.people.map(person => { const line = element('li', ''); line.append(element('span', `${person.name} `), element('span', person.where)); return line; }));
       // A child lost to sickness, counted and not named (the owner, 2026-09-27; sim/host.mjs).
@@ -6807,6 +6823,7 @@ function renderHostLive(snapshot, host) {
       return item;
     }));
   }
+  for (const [node, words] of [[$('#host-steady'), steadyView(snapshot)], [$('#host-hunger'), hungerView(live)]]) if (node) { if (node.textContent !== words) node.textContent = words; node.hidden = !words; }
   // The class's sickness, counted in words (sim/disease.mjs `classSickness`): "Measles: 4 sick, 1 very sick."
   const classSick = sicknessView(live), sickNode = $('#host-sickness');
   if (sickNode) { if (sickNode.textContent !== classSick) sickNode.textContent = classSick; sickNode.hidden = !classSick; }
@@ -9903,9 +9920,15 @@ function render(snapshot) {
   // Or it was opened from a copy, the save itself being damaged (server/storage.mjs `openSave`): said there too, until Resume.
   const pausedWords = snapshot.restoredSave
     ? `The saved class was damaged, so it was opened from the copy made ${new Date(snapshot.restoredSave.savedAt).toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit' })}. Anything after that is lost. Press Resume to go on.`
+    : snapshot.wentBackTo
+    ? `The class is back to how it was at ${new Date(snapshot.wentBackTo).toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit' })}. Press Resume to go on.`
     : emptyPauseWords(snapshot.emptyPaused);
   if ($('#host-paused').textContent !== pausedWords) $('#host-paused').textContent = pausedWords;
   $('#host-paused').hidden = !pausedWords;
+  renderGoBack(snapshot);
+  // The class went back to a copy (server/app.mjs `go-back`): what this page remembers has not happened, so it starts afresh.
+  if (wentBackSeen !== null && wentBackSeen !== (snapshot.wentBack || 0)) { location.reload(); return; }
+  wentBackSeen = snapshot.wentBack || 0;
   renderWatching(snapshot.world);
   window.__snapshot = snapshot;
   // For a proof that changes the snapshot in the page's hand and needs it drawn without waiting for a tick - a lobby does
@@ -10475,6 +10498,7 @@ document.addEventListener('click', async event => {
   // and a second press goes ahead. That is what makes a class of one testable on one
   // machine without a developer setting nobody in a classroom would ever find.
   if (action === 'start' && startAnyway) input.anyway = true;
+  if (action === 'go-back') input.copy = Number(button.dataset.copy);
   if (world?.role !== 'host') {
     // A trade names its own actor: the person making the offer is one of mine, while the
     // person selected on the map is the neighbour it is being made to.

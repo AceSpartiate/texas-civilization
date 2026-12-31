@@ -1010,12 +1010,14 @@ body[data-leaving=true] :is(#tip,#first-days,#military-notice,#site-choose,#surv
 .host-family-settlement{font:500 10.5px/1.3 system-ui;color:#d8c9a2;letter-spacing:.06em;text-transform:uppercase}
 .host-presence{font:600 10px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:9px;background:#3b3427;color:#f7eed5}
 .host-presence[data-presence=here]{background:#4f7a3a}.host-presence[data-presence=away]{background:#8a6a2a}.host-presence[data-presence=absent]{background:#8a3b22}
+#host-hunger{color:#ffd9a0}.host-hunger{font:800 10px/1 system-ui;padding:3px 6px;border-radius:9px;background:#e0b25c;color:#2b2110}.host-hunger[data-hunger=starving]{background:#a3271a;color:#fff8e6}
+#host-go-back{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:19rem;padding:7px 12px;border:1px solid #8fa392;border-radius:6px;background:rgba(255,252,242,.94);color:var(--ink);font-size:13px}#host-go-back[hidden]{display:none}#host-go-back p{margin:0;flex-basis:100%}#host-go-back button{min-height:34px;padding:5px 10px;font-size:13px}
 .host-waiting{font:800 10px/1 system-ui;padding:3px 6px;border-radius:9px;background:#c2582c;color:#fff8e6}
 /* The student's own name and, in the lobby, the ready mark (owner, 2026-09-29: "Show name + ready"). */
 .host-student{font:italic 500 11.5px/1.3 system-ui;color:#f1e6c8}
 .host-ready{font:700 10px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:9px;background:#4f7a3a;color:#f7eed5}
 /* The class's sickness counted, and a child lost to it counted, never named (sim/disease.mjs, the owner 2026-09-27). */
-#host-sickness{margin:2px 0 6px;font:600 12px/1.35 system-ui;color:#f3c1a8}
+#host-steady,#host-hunger,#host-sickness{margin:2px 0 6px;font:600 12px/1.35 system-ui;color:#f3c1a8}
 .host-lost{margin:2px 0 0;font:italic 11.5px/1.35 system-ui;color:#cdbf9c}
 .host-people{margin:3px 0 0;padding:0;list-style:none;font:12px/1.4 system-ui;color:#f2e9d2}
 .host-people li span:first-child{color:#d8c9a2}

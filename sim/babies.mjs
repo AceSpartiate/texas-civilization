@@ -41,6 +41,7 @@
 // Every number is the game's own (`FIC-GONZ-482` to `-486`); every word said is RECONSTRUCTED, and the lullabies are named, never
 // sung (`HIST-TEX-637`, `-638`). Nothing is stored that an old save lacks a correct empty value for: a baby with no `baby` is awake,
 // a person with no `aside` is at their work, and nobody is carried - so **no save version moved**.
+import { eachFamily } from './parts.mjs';
 import { record } from './events.mjs';
 import { sexOf, tooYoung } from './family.mjs';
 import { BABY_UNDER } from './furniture.mjs';
@@ -325,7 +326,7 @@ function crySaid(world, household, baby) {
 export function advanceBabies(world) {
   const slow = calendarMinutes(world) <= COMFORT_SCALE;
   const day = awake(world);
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceBabies')) {
     const people = household.members.map(id => world.entities[id]).filter(Boolean);
     for (const person of people) if (person.aside?.kind === 'baby') holding(world, household, person);
     const place = placeOf(household);
@@ -436,7 +437,7 @@ const BABY_WORDS = Object.freeze({ awake: 'crawling', cry: 'crying', held: 'held
  * Nobody is restored to anything; nothing is said but the one line of going to bed. The family's other people see to the rest.
  */
 export function settleTheUnable(world) {
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'settleTheUnable')) {
     for (const id of household.members) {
       const person = world.entities[id];
       if (!person || person.kind !== 'person') continue;

@@ -32,7 +32,9 @@ import { huntFacts } from '../sim/hunting.mjs';
 import { fellFacts } from '../sim/felling.mjs';
 import { TERRAIN_FILES } from '../sim/province.mjs';
 import { gunzipSync } from 'node:zlib';
-import { readSave, writeSave, acquireSaveLock, archiveSave, BACKUP_EVERY_MS, keepBackup, openSave } from './storage.mjs';
+import { readSave, writeSave, acquireSaveLock, archiveSave, BACKUP_EVERY_MS, backupPaths, copiesOf, keepBackup, openSave } from './storage.mjs';
+import { partWords, steadyTicks } from './steady.mjs';
+import { inParts } from '../sim/parts.mjs';
 // The end-of-game flashback's videos, kept beside the save (docs/FLASHBACK.md): the routes are `/api/flashback/...` below.
 import { bodyBytes, createFlashbackStore, flashbackPayload, scriptCache } from './flashback.mjs';
 import { flashbackReady, SCRIPT_VERSION } from '../sim/flashback.mjs';
@@ -375,7 +377,7 @@ export const WOODS_BATCH_MAX = 64;
 /**
  * `now` is the server's real clock, an option only so a test or a browser proof can hold it or jump it; a real class does not pass it.
  */
-export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tickMs = 200, savePath, joinUrls = [], worldFactory = createWorld, onStopRequested = null, stopDelayMs = 250, solo = false, absentMs = ABSENT_MS, quietMs = 10 * 60000, soloGamesDir = null, timings = null, saveWithinMs = SAVE_WITHIN_MS, decisionBudgetMs = DECISION_BUDGET_MS, callBudgetMs = CALL_BUDGET_MS, questionBudgets = null, now = Date.now, soloWatch = null, flashbackDir, streamTimings = STREAMS, emptyPauseMs = null, voice: givenVoice, battleFloors = false } = {}) {
+export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tickMs = 200, savePath, joinUrls = [], worldFactory = createWorld, onStopRequested = null, stopDelayMs = 250, solo = false, easePace = false, absentMs = ABSENT_MS, quietMs = 10 * 60000, soloGamesDir = null, timings = null, saveWithinMs = SAVE_WITHIN_MS, decisionBudgetMs = DECISION_BUDGET_MS, callBudgetMs = CALL_BUDGET_MS, questionBudgets = null, now = Date.now, soloWatch = null, flashbackDir, streamTimings = STREAMS, emptyPauseMs = null, voice: givenVoice, battleFloors = false } = {}) {
   const { perFamily: streamsPerFamily, pingMs: streamPingMs, staleMs: streamStaleMs } = { ...STREAMS, ...streamTimings };
   if (!Number.isInteger(streamsPerFamily) || streamsPerFamily < 1 || !(streamPingMs > 0) || !(streamStaleMs > streamPingMs)) throw new Error('Stream timings must be a positive count, a ping and a longer stale time');
   if (!Number.isInteger(playerCount) || playerCount < 5 || playerCount > 30) throw new Error('Class size must be 5–30');
@@ -439,6 +441,8 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     writeSave(savePath, committed);
   } catch (error) { lease.release(); throw error; }
   let durable = committed, unsavedTicks = 0, saveTimer = null, backedUpAt = 0;
+  // The copies the Host can go back to (`copiesOf`), listed when they change and not on every page.
+  let copies = copiesOf(savePath, state.sessionId);
   // The flashback videos (server/flashback.mjs): in `flashbacks/` beside the save, a folder a class. A server with no save keeps
   // none unless it is given a folder, and its pages are told so.
   const flashbacks = createFlashbackStore(flashbackDir !== undefined ? flashbackDir : savePath ? join(dirname(savePath), 'flashbacks') : null);
@@ -493,6 +497,8 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
   const setCookie = (name, value, maxAge) => `${name}=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}`;
   // Faults and lifecycle notices are transient runtime overlays, explicitly separate from durable state.
   let runtimeFault = null;
+  // The parts of a tick being left out for a fault in them (server/steady.mjs), and the file a developer is sent.
+  const steady = steadyTicks({ log: savePath ? join(dirname(savePath), 'faults.log') : null });
   let lifecycle = null;
   let closing = false;
   const streams = new Set();
@@ -828,6 +834,8 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     // A page has to know it is a solo game: there is no teacher on it, so its own "Done packing" is the Start
     // (owner, 2026-09-21). One boolean rather than a role of its own - a solo player is a student in every other way.
     if (solo) payload.solo = true;
+    // How often the class has gone back to a copy: a page that sees it change starts afresh, for what it remembers has not happened.
+    if (state.wentBack) payload.wentBack = state.wentBack;
     // And the spotlight's words, which in a class go up on the teacher's screen: a solo game has none, so they go in the player's
     // journal, under their own heading (sim/host.mjs `soloSpotlights`; triage 2026-09-29, 3.17). Only a solo game's player is sent them.
     if (solo && identity.role !== 'host' && identity.householdId) payload.spotlights = soloSpotlights(state.world, identity.householdId);
@@ -846,6 +854,8 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
       lateSeat: state.lateSeat || null, seats: seats(), schedule: classSchedule(state.world, pace),
       // Opened from a backup because the save itself could not be read (`openSave`), said until the class goes on.
       ...(restoredSave && restoredSave.sessionId === state.sessionId && state.world.status !== 'running' && { restoredSave: { savedAt: restoredSave.savedAt } }),
+      // The copies a paused class can go back to, and whose turn is being left out for a fault (server/steady.mjs).
+      ...(copies.length && { copies }), ...(state.wentBackTo && state.world.status !== 'running' && { wentBackTo: state.wentBackTo }), ...(easedPace() && { eased: true }), ...(steady.now.length && { setAside: [...new Set(steady.now.map(name => partWords(state.world, name)))] }),
       ...(recoveredLock && { recoveredLock: { reason: recoveredLock.reason, backup: recoveredLock.backup && basename(recoveredLock.backup) } }),
       // Why the class is paused, when it paused itself with nobody in it (`pauseIfEmpty`, owner 2026-09-29).
       ...(emptyPaused?.sessionId === state.sessionId && state.world.status === 'paused' && { emptyPaused: { at: emptyPaused.at, ms: emptyPaused.ms } }),
@@ -916,7 +926,10 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     // The step of the calendar is worked out once for the whole broadcast (2026-12-28). It is asked for by every person of every
     // family on every page, and working it out reads the whole class; nothing changes between one page and the next, so with thirty
     // families the pages of a late-spring tick took four times as long as they need (docs/PERFORMANCE_SERVER.md).
-    withCalendarStep(state.world, calendarMinutes(state.world), () => { for (const stream of streams) send(stream, made, actors); });
+    withCalendarStep(state.world, calendarMinutes(state.world), () => { for (const stream of [...streams]) {
+      // One page's view that cannot be made is one page left as it was, never the class stopped or the other pages unsent (2026-12-31).
+      try { send(stream, made, actors); } catch (error) { console.error(`A page could not be shown (${stream.identity.role} ${stream.identity.householdId || ''}):`, error); }
+    } });
     lastBroadcastMs = performance.now() - started;
     lastBroadcast = Date.now();
   }
@@ -981,7 +994,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
    */
   function backUp() {
     if (!savePath || Date.now() - backedUpAt < BACKUP_EVERY_MS || (state.world.status === 'lobby' && !Object.keys(state.clients).length)) return;
-    try { keepBackup(savePath, durable); backedUpAt = Date.now(); }
+    try { keepBackup(savePath, durable); backedUpAt = Date.now(); copies = copiesOf(savePath, state.sessionId); }
     catch (error) { console.error(`The class's backup copy could not be made: ${error.message}`); }
   }
   /**
@@ -1795,7 +1808,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
         // A student's order - not Play Solo's own Pause, Resume, Save or Start - is made with the others that arrive in the same
         // moment, in one commit, and answered when it has gone through (`queueOrder`, triage 1.6).
         if (identity.role === 'student' && !SOLO_CONTROLS.has(input.action) && input.action !== 'begin-solo') { lastOrder.set(identity.householdId, ranMs); return queueOrder(identity, input, res); }
-        let archived = null, rotatedSession = null, stopping = false, wantedPace = null, forToday = false, continued = null, deleted = null, removed = null;
+        let archived = null, rotatedSession = null, stopping = false, wantedPace = null, forToday = false, continued = null, deleted = null, removed = null, wentBack = false;
         const priorSession = state.sessionId;
         // The solo player's own Pause, Resume and Save (owner, 2026-09-27: "i shouldn't need to open the class view to pause,
         // save or shut down the server"). Written at once, as the Host's commands are, rather than within SAVE_WITHIN_MS.
@@ -1837,7 +1850,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
               if (!joinUrls.some(entry => entry.address === input.address)) throw new Error('That is not one of this computer’s addresses.');
               joinPick = input.address;
             } else if (input.action === 'pause' && s.world.status === 'running') s.world.status = 'paused';
-            else if (input.action === 'resume' && s.world.status === 'paused') { closeQuestion(s); s.world.status = runtimeFault?.resumeStatus || 'running'; }
+            else if (input.action === 'resume' && s.world.status === 'paused') { closeQuestion(s); delete s.wentBackTo; s.world.status = runtimeFault?.resumeStatus || 'running'; }
             else if (input.action === 'end') { s.world.status = 'ended'; beginEnd(s.world); }
             // The second class period (sim/periods.mjs): the same class carried on into the winter, never a new one.
             else if (input.action === 'next-period') { breakDay(s); beginNextPeriod(s.world); if (s.teaching) s.teaching.from = s.world.minute; }
@@ -1861,7 +1874,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
               s.sessionCode = randomBytes(3).toString('hex').toUpperCase();
               s.clients = {}; s.hostCommands = [];
               s.className = className(input.name);
-              delete s.deal; delete s.lateSeat; delete s.teaching;
+              delete s.deal; delete s.lateSeat; delete s.teaching; delete s.wentBack; delete s.wentBackTo;
               // `s.pace` is left as it is: the new class goes on at the pace the teacher is using, and keeps it (`state.pace`).
               // The seed is new so the next class is its own world.
               s.world = worldFactory(token().slice(0, 16), size);
@@ -1891,6 +1904,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
               s.hostCommands = saved.hostCommands || [];
               s.world = saved.world;
               s.className = saved.className || null;
+              for (const key of ['wentBack', 'wentBackTo']) if (saved[key]) s[key] = saved[key]; else delete s[key];
               if (saved.deal) s.deal = saved.deal; else delete s.deal;
               if (saved.teaching) s.teaching = saved.teaching; else delete s.teaching;
               breakDay(s);
@@ -1901,6 +1915,26 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
               // A class opened again waits for the teacher's Resume, whatever it was doing when it was put away.
               if (s.world.status === 'running') s.world.status = 'paused';
               rotatedSession = s.sessionId;
+            } else if (input.action === 'go-back') {
+              // The open class as it was a few minutes ago (2026-12-31, docs/RECOVERY.md *Going back a few minutes*): the way out of a fault, or
+              // of a mistake that cost the class. What it is now is kept in `archive/` first. What students wrote for the teacher stays.
+              // ceiling: a student who joined after the copy was made is not in it, and joins again with the class code.
+              if (s.world.status !== 'paused') throw new Error('Pause the class first.');
+              const kept = copies.find(one => one.copy === input.copy);
+              if (!kept) throw new Error('That copy is not there any more.');
+              let saved;
+              try { saved = readSave(backupPaths(savePath)[kept.copy - 1]); } catch (error) { throw new Error(`That copy cannot be opened: ${error.message}`); }
+              if (!saved?.world || saved.sessionId !== s.sessionId) throw new Error('That copy is of another class.');
+              flush();
+              archived = archiveSave(savePath, 'before-going-back');
+              s.world = saved.world;
+              s.clients = saved.clients || {};
+              if (saved.deal) s.deal = saved.deal; else delete s.deal;
+              if (saved.lateSeat) s.lateSeat = saved.lateSeat; else delete s.lateSeat;
+              if (s.teaching) s.teaching.from = Math.min(s.teaching.from, s.world.minute);
+              if (['running', 'ended'].includes(s.world.status)) s.world.status = 'paused';
+              s.wentBack = (s.wentBack || 0) + 1; s.wentBackTo = kept.savedAt;
+              steady.clear(); wentBack = true;
             } else if (input.action === 'class-size') {
               // How many families the class has (2026-09-28, the classroom audit's B1): 5 to 30, chosen in the lobby. The world
               // is dealt again for the new number with the same seed, and a student who has joined keeps their place and
@@ -1993,7 +2027,7 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
         if (removed) for (const stream of [...streams]) if (stream.identity.credentialHash === removed) { streams.delete(stream); stream.res.end(); }
         if (rotatedSession) {
           // The class just opened is the one worth a copy, not the one put away (`backUp`).
-          backedUpAt = 0;
+          backedUpAt = 0; steady.clear(); copies = copiesOf(savePath, state.sessionId);
           res.setHeader('Set-Cookie', [setCookie(`tr_host_${rotatedSession}`, state.hostKey, 604800), setCookie(`tr_host_${priorSession}`, '', 0)]);
           // Credentials belong to the archived class. End those streams so a previous
           // student cannot silently inherit a household in the new one.
@@ -2002,6 +2036,11 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
           // so a student who does not come back to it is handed to the director after the usual grace (`markAbsences`); a
           // family it was left with absent stays absent until its page opens (`seedPresence`, as at a launch).
           seedPresence();
+        }
+        // Gone back: the copies stand until the class has been played on for a while, and a student the copy does not know asks again.
+        if (wentBack) {
+          backedUpAt = Date.now();
+          for (const stream of [...streams]) if (stream.identity.role === 'student' && !state.clients[stream.identity.credentialHash]) { streams.delete(stream); stream.res.end(); }
         }
         // The flashbacks told the class as it was ended; continued, they are thrown away and made again at its next end.
         if (continued) flashbacks.discard(continued);
@@ -2068,6 +2107,18 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     if (!dueChange(state.world, facts, now())) return;
     commit(s => { advanceEndSequence(s.world, facts, now()); });
   }
+  // How long the last few ticks took to make and show, for `easedPace`.
+  const took = [];
+  /**
+   * The pace a computer that cannot keep up is given (2026-12-31): a tick never comes round sooner than twice what one takes, so at least
+   * half the server's time is left for the students' orders. It reads how long the work took and never how long the wait was, so it goes
+   * back to the teacher's pace by itself. `easePace` is the real server's (server/main.mjs): a class run by a test keeps the pace it was given.
+   */
+  function easedPace() {
+    if (!easePace || took.length < 5) return 0;
+    const middle = [...took].sort((a, b) => a - b)[took.length >> 1];
+    return middle * 2 > pace ? Math.min(20000, Math.ceil(middle * 2 / 250) * 250) : 0;
+  }
   function tick() {
     // Play Solo's clock waits while the player's family is being made (sim/family.mjs `familyMaking`): the whole world, the
     // neighbours too, as a class waits in its lobby. Still 'running', so the die, the name and the looks are taken.
@@ -2079,8 +2130,17 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
     ranMs += realMs;
     try { if (pauseIfEmpty()) return; } catch (error) { console.error('The class could not pause itself:', error.cause?.message || error.message); }
     // The class's own end, whenever it falls (the last period's end, or held for the news), begins the end sequence in the same commit.
-    try { commit(s => { markAbsences(s.world); stepWorld(s.world, { realMs, decisionBudgetMs, callBudgetMs, ...(questionBudgets && { questionBudgets }) }); if (s.world.status === 'ended') beginEnd(s.world); }, { when: 'tick' }); }
+    const began = performance.now();
+    // A fault in one part of it is left out and the tick made again (server/steady.mjs); only one that cannot be found stops the class.
+    try {
+      steady.run((without, checked) => commit(s => {
+        markAbsences(s.world);
+        inParts(() => stepWorld(s.world, { realMs, decisionBudgetMs, callBudgetMs, ...(questionBudgets && { questionBudgets }) }), { without, checked: checked ? () => validateWorld(s.world) : null });
+        if (s.world.status === 'ended') beginEnd(s.world);
+      }, { when: 'tick' }));
+    }
     catch (error) { if (!runtimeFault) suspend('SIMULATION_FAILED'); console.error('Simulation paused:', error.cause?.message || error.message); }
+    took.push(performance.now() - began); if (took.length > 9) took.shift();
   }
   /**
    * How long the next tick lasts in real time: the class's pace, or longer while a fight's fighting is watched (docs/BATTLES.md
@@ -2089,9 +2149,9 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
    * empty-room watch is; `{ scale }` shortens it for a browser proof, and a class run in process by a test is left at its pace.
    */
   function tickEvery() {
-    if (!battleFloors || state.world.status !== 'running') return pace;
-    const floor = battleTickFloorMs(state.world, { scale: battleFloors.scale ?? 1 });
-    return floor ? Math.max(pace, floor) : pace;
+    if (state.world.status !== 'running') return pace;
+    const floor = battleFloors ? battleTickFloorMs(state.world, { scale: battleFloors.scale ?? 1 }) : 0;
+    return Math.max(pace, floor || 0, easedPace());
   }
   // The interval the timer is set to now, rebuilt when the fight's floor (or the pace) changes it.
   let interval = pace;

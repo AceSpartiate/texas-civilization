@@ -12,6 +12,7 @@
 // gains nothing (tests/host-live.test.mjs). The Rumor Mill is one running story of what the families have heard, in the
 // words of their tellings and as firm as they had it, never the truth beside it (sim/rumour-story.mjs), so the Host still
 // reflects what the colonies knew (VISION.md §18) even though the teacher's map has no fog.
+import { STAGES, stageIn, watchedFamily } from './hunger.mjs';
 import { record } from './events.mjs';
 import { familyMaking, householdName } from './family.mjs';
 import { CHORES } from './chores.mjs';
@@ -147,6 +148,12 @@ export function waitingOn(world, household) {
 /** A played family in the lobby that has rolled, been named and chosen its looks (`familyMaking`), and pressed Done packing. */
 export const readyInLobby = (world, household) => world.status === 'lobby' && Boolean(household.played && household.roll && household.packed) && !familyMaking(world, household);
 
+/** The worst stage of hunger in a family, or null when everybody is fed. */
+export function hungriest(world, household) {
+  const worst = Math.max(0, ...household.members.map(id => world.entities[id]).filter(one => one && one.health?.condition !== 'dead').map(one => STAGES.indexOf(stageIn(one))));
+  return worst > 0 ? STAGES[worst] : null;
+}
+
 /** Every family, in words: who plays it and whether they are here is the server's to add (presence); the rest is the world's. */
 export function familiesOverview(world) {
   return Object.values(world.households).map(household => ({
@@ -160,6 +167,9 @@ export function familiesOverview(world) {
     // teacher sees who is still packing before Start; Start itself waits for nobody.
     ...(readyInLobby(world, household) && { ready: true }),
     waiting: waitingOn(world, household),
+    // Going hungry (2026-12-31): its worst person's stage (sim/hunger.mjs), so the teacher can reach a student days before anybody dies.
+    // Only a family somebody is playing: the director feeds the rest.
+    ...(watchedFamily(household) && hungriest(world, household) && { hunger: hungriest(world, household) }),
     // A child who died of a sickness is never named on the projector (the owner, 2026-09-27, docs/DISEASE.md §4): the family's
     // own record has the one plain sentence, and the class panel only counts it.
     people: household.members.map(id => world.entities[id]).filter(person => person?.kind === 'person' && !diedAChild(person)).map(person => ({

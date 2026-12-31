@@ -21,7 +21,7 @@ The one exception is the `archive` subfolder. Choosing **New Class** on the Host
 The `revision` is the latest committed revision; the save on disk is at most the five seconds described above behind it, and `fault.lastSavedRevision` names the last completed checkpoint when a write fails. Headless `createClassroom()` instances without `savePath` are intentionally ephemeral; they have no disk persistence or save lease. Normal `server/main.mjs` always supplies a save path.
 
 **Copies of the open class, and a damaged save (2026-12-28).** While a class is played, `classroom.json` is copied about every five
-minutes of saving to `classroom.json.backup-1`, `-2` and `-3` beside it, newest first (server/storage.mjs `keepBackup`,
+minutes of saving to `backups/classroom-1.json`, `-2` and `-3` in the same folder, newest first (server/storage.mjs `keepBackup`,
 `BACKUP_EVERY_MS`, `BACKUPS_KEPT`). If the main save cannot be read as JSON at all when the server starts, `openSave` moves it to
 `archive` with `damaged` in its name and opens the newest copy that reads, **paused**; the Host's page says when that copy was made
 until the class is resumed. At most about five minutes of play are lost. Only unreadable text does this: a save from another version,
@@ -84,6 +84,36 @@ The snapshot retains the last committed revision while showing the emergency pau
 5. Confirm the fault clears and the expected state returns. A failure in the lobby returns to the lobby, where the usual five-household Start requirement still applies. A recovered running class resumes advancing.
 
 For `SIMULATION_FAILED`, have the developer inspect and fix the cause before retrying. Resume does not repair invalid logic; a recurring simulation exception will pause again. The timer remains available for recovery instead of disappearing while the UI still claims the world is running.
+
+## A fault in the game itself
+
+*Since 2026-12-31 (the study of 2026-12-30, its eighth).* A mistake in the game's own code used to stop the class: the tick threw, the
+server put the world back, and nothing more happened until the teacher pressed Resume, when the same tick threw again. Now:
+
+- Every step of a tick has a name, and the ones that go family by family name the family as well (`sim/parts.mjs`: `advanceChores:hh-3`).
+  When one throws, or the world it leaves is refused by `validateWorld`, the server makes the same tick again from the world as it was,
+  **without that part** (`server/steady.mjs`). So one family stands still for a while and everybody else's day goes on.
+- A part left out is tried again after 12 ticks, then 24, and so on to 192. If it works, nothing more is said.
+- At most 6 parts are left out of one tick. A fault that names no part, or a disk that refuses the save, stops the class as before.
+- The Host's class list says it: *The game had a fault and set it aside, and the class goes on. It touches the Hall family. If something
+  stays stuck, press Pause and go back a few minutes.* The fault itself, with where it happened, goes to `faults.log` beside the save.
+  That file is what a developer needs.
+- A page that cannot be made (one student's view) is left showing what it last had; every other page is sent.
+
+`ceiling:` a fault that depends on what an earlier part wrote is laid on the part that threw, not on the one that wrote it. The class goes
+on either way; `faults.log` has the whole stack.
+
+## Going back a few minutes
+
+*Since 2026-12-31.* The copies made every five minutes (*What is saved*, above) can be opened from the Host's page. **Press Pause.** Under
+the date is *Something went wrong? Go back to how the class was:* and a button for each copy, with its time. Press one twice.
+
+- The whole class is put back to that time and waits, paused. Press Resume to go on. Every student's page starts afresh by itself.
+- **What happened since is undone, for everybody.** The class as it was the moment before is kept in `archive`, with
+  `before-going-back` in its name, so nothing is thrown away.
+- What students **wrote** is kept (answers to questions, the report), and so are the students' places: nobody joins again. A student who
+  joined after that copy was made joins again with the class code.
+- Only the open class's own copies are offered; never another period's.
 
 ## A student has lost their place
 

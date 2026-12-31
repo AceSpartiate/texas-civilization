@@ -42,6 +42,7 @@
 // What the record gives and what is invented is set out in docs/CHILDREN.md §7: the hiding and the sick first are the record's
 // (`HIST-TEX-639`, `-640`); the rest are the game's own reconstructions of it (`FIC-GONZ-487` to `-489`). Every field written onto
 // `household.flight` here is absent until it happens, so **no save version moved**.
+import { eachFamily } from './parts.mjs';
 import { registerChores } from './chores.mjs';
 import { record } from './events.mjs';
 import { canAnswerCalls, obedienceOf, sexOf, tooYoung } from './family.mjs';
@@ -318,7 +319,7 @@ function setPace(world, household, hurried) {
 
 /** Every tick: the little ones kept walking, or let go back to their own pace when nobody is at it any longer. */
 export function advanceFlightWork(world) {
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceFlightWork')) {
     const flight = household.flight;
     if (!flight || flight.status !== 'fled') { if (flight?.hurried) delete flight.hurried; continue; }
     if (Number.isFinite(flight.oxSpentUntil)) continue;

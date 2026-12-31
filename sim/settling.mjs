@@ -15,6 +15,7 @@
 // A class saved before arrivals has no `arriving` marker and no `improvements.cabin`, which
 // reads as the cabin that always stood (`improvementsOf`). It is housed, it camps nowhere,
 // and it plays as it did - no save version moved.
+import { eachFamily } from './parts.mjs';
 import { holdingOf, holdingWords } from './grants.mjs';
 import { record } from './events.mjs';
 import { findPath } from './geography.mjs';
@@ -193,7 +194,7 @@ const stillArriving = (world, household) =>
  * and three more for the beasts would bury the one line that matters.
  */
 export function advanceArrivals(world) {
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceArrivals')) {
     if (!household.arriving || stillArriving(world, household)) continue;
     delete household.arriving;
     // The wagon drawn over to the site the family chose: said once, and not as a second arrival on the land.

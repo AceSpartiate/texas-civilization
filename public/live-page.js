@@ -43,6 +43,7 @@ export function familyRows(live, presence) {
     student: presence?.students?.[family.id] || '',
     ready: Boolean(family.ready),
     waiting: family.waiting || 0,
+    ...(family.hunger && { hunger: family.hunger }),
     // Minutes of play since this student last gave an order, once it is ten (server/app.mjs `quietFor`, 2026-12-28).
     quiet: presence?.quiet?.[family.id] || 0,
     summary: familySummary(family.people),
@@ -63,6 +64,21 @@ export function sicknessView(live) {
   if (!sickness) return '';
   const died = sickness.died ? `${sickness.died} ${sickness.died === 1 ? 'has' : 'have'} died of sickness.` : '';
   return [...(sickness.lines || []), died].filter(Boolean).join(' ');
+}
+
+/** A hungry family's mark on its row, and the line over the list once anybody is weak or starving: which students to go to first. */
+export const HUNGER_LABELS = Object.freeze({ hungry: 'hungry', weak: 'weak with hunger', starving: 'starving' });
+export function hungerView(live) {
+  const worst = stage => (live?.families || []).filter(family => family.hunger === stage).map(family => family.name);
+  const say = names => (names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
+  const starving = worst('starving'), weak = worst('weak');
+  if (!starving.length && !weak.length) return '';
+  return [starving.length && `Starving: ${say(starving)}.`, weak.length && `Weak with hunger: ${say(weak)}.`, 'Help these students find food first.'].filter(Boolean).join(' ');
+}
+/** What a teacher is told of a fault that was left out, or of a class eased for a slow computer. */
+export function steadyView({ setAside = [], eased = false } = {}) {
+  if (setAside.length) return `The game had a fault and set it aside, and the class goes on. It touches ${setAside.slice(0, 3).join(', ')}. If something stays stuck, press Pause and go back a few minutes.`;
+  return eased ? 'This computer is busy, so the class runs a little slower. Closing other programs helps.' : '';
 }
 
 const STATUS_WORDS = Object.freeze({ rumor: 'a rumour', unconfirmed: 'not yet sure', confirmed: 'confirmed', contradicted: 'contradicted' });

@@ -1,4 +1,5 @@
 // Routine time cannot create death/capture/severe injury or settle loans/service.
+import { eachFamily } from './parts.mjs';
 import { record } from './events.mjs';
 import { eatenADay } from './family.mjs';
 // The saving comes from somebody who kept house (owner, 2026-10-03; sim/housework.mjs `houseSaving`).
@@ -48,7 +49,7 @@ export const REST_MILES_PER_MINUTE = 0.075;
  */
 export function advanceRoutine(world, minutes) {
   const days = minutes / 1440;
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceRoutine')) {
     // The cold, for a family still under canvas on its own land when a norther comes through (`FIC-GONZ-135`,
     // sim/scrape.mjs `COLD_WEIGHT`). On the road it is the third word of "disease, cold, rain and hunger"; at home it is
     // the reason a roof is worth having before the winter, and it reaches nobody who has one.

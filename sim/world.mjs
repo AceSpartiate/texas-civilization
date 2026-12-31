@@ -1,4 +1,5 @@
 // Pure deterministic simulation; credentials and renderer state never belong here.
+import { part } from './parts.mjs';
 import { buildColoniesRegion } from './colonies-region.mjs';
 import { armiesSeen } from './armies.mjs';
 import { famousSeen } from './famous.mjs';
@@ -738,9 +739,9 @@ export function stepWorld(world, { realMs = null, decisionBudgetMs, callBudgetMs
   world.tick++; world.minute += calendar;
   // Every family of a class made since the means were rolled has them before anything moves: those nobody plays, and any
   // Start rolled for, are given theirs on the first running tick (sim/means.mjs `settleMeans`). Nothing to do after that.
-  settleMeans(world);
+  part('settleMeans', () => settleMeans(world));
   // Birthdays (owner, 2026-09-29, D11: ages advance with the calendar; sim/ages.mjs): before anybody is asked or set to anything.
-  advanceAges(world);
+  part('advanceAges', () => advanceAges(world));
   // The real seconds the server says passed since its last running tick are spent on every open military question, and a
   // question out of time is decided by its documented fallback before anything moves (sim/decision-budget.mjs). A tick
   // stepped in process carries none. The same seconds go on the real-time limits of a student's rider, order to leave, road
@@ -750,106 +751,106 @@ export function stepWorld(world, { realMs = null, decisionBudgetMs, callBudgetMs
   // with somebody away from home can have one (a volunteer in camp carries no `service`), so no other family's view is worked out.
   const fightUp = household => household.members.some(id => { const one = world.entities[id]; return one?.location && (one.travel || one.location.siteId !== household.homeSiteId); })
     && Boolean(directorProjection(world, household.id, 'student').battleAlert);
-  spendDecisionBudget(world, realMs, { budgetMs: decisionBudgetMs, callBudgetMs, fightUp, beginTravel, questionBudgets });
-  for (const entity of Object.values(world.entities)) progressTravel(world, entity);
+  part('spendDecisionBudget', () => spendDecisionBudget(world, realMs, { budgetMs: decisionBudgetMs, callBudgetMs, fightUp, beginTravel, questionBudgets }));
+  for (const entity of Object.values(world.entities)) part(`progressTravel:${entity.id}`, () => progressTravel(world, entity));
   // The sick mend by what they did this tick - rested where the road held them, rode or walked where it did not - wherever they
   // are (sim/disease.mjs `mendSickness`, docs/DISEASE.md build step 0 and §3.7).
-  mendSickness(world, calendar);
+  part('mendSickness', () => mendSickness(world, calendar));
   // A baby carried on an errand is where its carrier is, and is set down when they are home (sim/babies.mjs).
-  carryBabies(world);
+  part('carryBabies', () => carryBabies(world));
   // Travis's runner crosses the Alamo's plaza (sim/alamo-runner.mjs): before the director, so one sent this tick is seen at
   // the colonel's door before he takes a step, and no question opens and closes in the same update.
-  advanceRunners(world);
+  part('advanceRunners', () => advanceRunners(world));
   // A family whose last wagon wheel came in off the road this tick has arrived.
-  advanceArrivals(world);
+  part('advanceArrivals', () => advanceArrivals(world));
   // A lone parent's family away at the neighbours' comes home at its hour, married and with a house raised (sim/courtship.mjs).
-  advanceCourtship(world);
+  part('advanceCourtship', () => advanceCourtship(world));
   // What each family's people can see of the homesteads they are standing on (sim/houses.mjs).
-  noteLandSeen(world);
+  part('noteLandSeen', () => noteLandSeen(world));
   // Anybody a rider came by on the road this tick is met before the word changes hands at a fork: a rider who has given
   // it away has nothing left to say to the man they just rode past.
-  advanceEncounters(world);
+  part('advanceEncounters', () => advanceEncounters(world));
   // A rider who has just finished their leg gives the word on in the same tick, so news
   // does not sit at a fork of the road for twenty minutes waiting for the simulation.
-  advanceRelays(world);
+  part('advanceRelays', () => advanceRelays(world));
   // Expresses between the settlements of the real map arrive, wait while the word is read, and send it on (sim/expresses.mjs).
-  advanceExpresses(world, { beginTravel, relayReport });
+  part('advanceExpresses', () => advanceExpresses(world, { beginTravel, relayReport }));
   // A man at the camp's work whom the army has marched away from it leaves it off (sim/camp.mjs), before the chores run.
-  advanceCamp(world);
+  part('advanceCamp', () => advanceCamp(world));
   // Chores run after travel resolves, so a person who arrived this tick picks up the
   // next step of their work in the same tick rather than idling for one.
-  advanceChores(world, { beginTravel, modeAvailability, realMs });
+  part('advanceChores', () => advanceChores(world, { beginTravel, modeAvailability, realMs }));
   // The family's children (sim/childhood.mjs): play drawn about the yard, a job wandered from, a child's own automation, and a
   // child with nothing to do gone to a parent. Then the babies (sim/babies.mjs), and the little ones kept walking on the road
   // east (sim/flight-work.mjs). Before auto, so a grown-up called aside this tick is not given work by it.
-  advanceChildhood(world, { beginTravel, modeAvailability });
+  part('advanceChildhood', () => advanceChildhood(world, { beginTravel, modeAvailability }));
   // The ways a family treads to its water and its plots once its house stands (owner, 2026-10-02; sim/land-paths.mjs).
-  advanceLandPaths(world, houseSettled);
-  advanceBabies(world);
-  advanceFlightWork(world);
+  part('advanceLandPaths', () => advanceLandPaths(world, houseSettled));
+  part('advanceBabies', () => advanceBabies(world));
+  part('advanceFlightWork', () => advanceFlightWork(world));
   // In out of the weather (sim/shelter.mjs, owner 2026-10-02): the tent put up, everybody with no task and every child gone in, and
   // somebody of ten or more with the children; out again when it clears. Before auto, so the one sitting with them is not given work.
-  advanceShelter(world, { beginTravel, modeAvailability });
+  part('advanceShelter', () => advanceShelter(world, { beginTravel, modeAvailability }));
   // A beast or a wagon standing idle where the yard's layout last had it is moved to where it has it now (sim/yard-layout.mjs).
-  settleStands(world);
+  part('settleStands', () => settleStands(world));
   // People on auto take up their last order again, and a family whose main person is on auto goes when told (sim/auto.mjs).
-  advanceAuto(world, { beginTravel, modeAvailability });
+  part('advanceAuto', () => advanceAuto(world, { beginTravel, modeAvailability }));
   // The wash, and what people away from home say of it (owner, 2026-10-03; sim/housework.mjs).
-  advanceWash(world);
-  advanceTown(world);
+  part('advanceWash', () => advanceWash(world));
+  part('advanceTown', () => advanceTown(world));
   // Offers resolve after everyone has moved, because an offer is a thing said face to
   // face and ends the moment the two people part.
-  advanceOffers(world);
+  part('advanceOffers', () => advanceOffers(world));
   // Meetings resolve on the same rule as offers and for the same reason: they are a
   // thing that happens between two people who are standing together, so they are settled
   // once everybody has finished moving for the tick.
-  advanceEncounters(world);
+  part('advanceEncounters', () => advanceEncounters(world));
   // A rider whose errand is done - the word said, handed on or brought in - rides home and is gone, rather than standing about
   // (owner, 2026-09-27; sim/encounters.mjs `advanceDepartures`).
-  advanceDepartures(world, { beginTravel });
+  part('advanceDepartures', () => advanceDepartures(world, { beginTravel }));
   // Days of the calendar: what is eaten, what spoils, what mends, whatever the tick was worth.
-  advanceRoutine(world, calendar); deliverReports(world, tellPassing);
+  part('advanceRoutine', () => advanceRoutine(world, calendar)); part('deliverReports', () => deliverReports(world, tellPassing));
   // Away at the war (sim/militia.mjs): each volunteer eats from the camp's issue and his own pack, walks to his place in the camp,
   // takes up its work when left alone, and goes home when nothing feeds him; and what is said about him is overheard.
-  advanceMilitia(world, { beginTravel, workFor: choresFor, begin: (w, household, person, choreId) => beginChore(w, household, person, choreId, { beginTravel, modeAvailability }, DEFAULT_MODE, { campAuto: true }) });
-  overhear(world);
+  part('advanceMilitia', () => advanceMilitia(world, { beginTravel, workFor: choresFor, begin: (w, household, person, choreId) => beginChore(w, household, person, choreId, { beginTravel, modeAvailability }, DEFAULT_MODE, { campAuto: true }) }));
+  part('overhear', () => overhear(world));
   // Somebody whose wound mended away from home, outside any service, is told to the family and starts home (sim/army.mjs).
-  sendMendedHome(world, { beginTravel });
+  part('sendMendedHome', () => sendMendedHome(world, { beginTravel }));
   // The families on the road east (sim/scrape.mjs): the rivers, the food, the sickness, arriving.
-  advanceFlight(world, calendar);
+  part('advanceFlight', () => advanceFlight(world, calendar));
   // What the eating at home and on the road left each played family's people (sim/hunger.mjs, owner 2026-09-30): a stage said
   // once, and a death of hunger after a sustained stretch - never inside a real minute of their being said to be starving.
-  advanceHunger(world);
+  part('advanceHunger', () => advanceHunger(world));
   // A family with nobody who can act is taken in by its nearest neighbours and goes where they go; and anybody of a family left
   // behind when it went is told where, and follows (sim/acting.mjs, 2026-09-28).
-  advanceTakenIn(world, { beginTravel });
-  advanceStragglers(world, { beginTravel, modeWith });
+  part('advanceTakenIn', () => advanceTakenIn(world, { beginTravel }));
+  part('advanceStragglers', () => advanceStragglers(world, { beginTravel, modeWith }));
   // Sickness for everybody the road's own day did not reach: nursing seen, a sickness caught coming out, the day's roll, the
   // word of the crowded places (sim/disease.mjs, docs/DISEASE.md).
-  advanceDisease(world);
-  advanceDirectors(world, { beginTravel, dispatchReport });
+  part('advanceDisease', () => advanceDisease(world));
+  part('advanceDirectors', () => advanceDirectors(world, { beginTravel, dispatchReport }));
   // What a family's start adds to its story (sim/start-story.mjs, owner 2026-09-29): the law for a free Black family, Seguín's
   // company for a Tejano family's men, and the people nobody plays on the road east. Journal lines only; nothing is decided here.
-  advanceStarts(world);
+  part('advanceStarts', () => advanceStarts(world));
   // What the army before Béxar asks of the families at home (owner, 2026-09-29, D5: "Supply request"; sim/supplies.mjs).
-  advanceSupplies(world);
+  part('advanceSupplies', () => advanceSupplies(world));
   // The winter's news put as questions, and one in each long quiet stretch at home (sim/home-asks.mjs, 2026-12-28).
-  advanceHomeAsks(world);
+  part('advanceHomeAsks', () => advanceHomeAsks(world));
   // Whatever somebody rode to the army marches with them (sim/keeping.mjs), once the army has moved.
-  keepWithRiders(world);
+  part('keepWithRiders', () => keepWithRiders(world));
   // Whoever went to the war with the rifle and is home again, or is dead or taken, has let it go (sim/keeping.mjs).
-  homeAgain(world);
+  part('homeAgain', () => homeAgain(world));
   // Last of what happens to people this tick: the dead and the taken let go of the little ones, and the very sick and the wounded
   // are put to bed, their work in hand stopped (sim/babies.mjs `settleTheUnable`, interactions M1 and S6).
-  settleTheUnable(world);
+  part('settleTheUnable', () => settleTheUnable(world));
   // Each student's "First days" ticks what the tick actually did (sim/first-days.mjs): a house that now stands, a crop now in. Last,
   // so nothing is ticked before it is so.
-  markAllFirstDays(world);
+  part('markAllFirstDays', () => markAllFirstDays(world));
   // Families that owe a family in need offer help back (sim/neighbourly.mjs), before the families nobody plays think, so one
   // told to leave this tick holds its going for an answer about room in its wagon.
-  advanceNeighbourly(world);
+  part('advanceNeighbourly', () => advanceNeighbourly(world));
   // Families nobody plays decide last, from what the tick has left them able to see, through the actions a student sends.
-  advanceNeighbours(world, { project: id => projectWorld(world, id, 'student', { includeMap: false }), apply: (id, input) => applyAction(world, id, input) });
+  part('advanceNeighbours', () => advanceNeighbours(world, { project: id => projectWorld(world, id, 'student', { includeMap: false }), apply: (id, input) => applyAction(world, id, input) }));
   });
 }
 /**

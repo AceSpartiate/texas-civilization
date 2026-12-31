@@ -31,6 +31,7 @@
 //   household.sickFood?: portions            rice and tea kept for sickness
 //   household.flight.apart?: siteId          camped apart from the crowd at that place
 //   world.diseaseDay?: day                   the last calendar day the daily roll was made
+import { eachFamily } from './parts.mjs';
 import { record } from './events.mjs';
 import { share, stirredShare } from './shares.mjs';
 import { frailty } from './army.mjs';
@@ -618,7 +619,7 @@ export function advanceDisease(world) {
   const day = Math.floor(world.minute / DAY);
   const newDay = world.diseaseDay !== day;
   if (newDay) world.diseaseDay = day;
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'advanceDisease')) {
     const members = household.members.map(id => world.entities[id]).filter(person => person?.kind === 'person' && !GONE.includes(person.health?.condition));
     markNursing(world, household, members, day);
     for (const person of members) comesOut(world, household, person);
@@ -637,7 +638,7 @@ export function advanceDisease(world) {
  * Read later in the tick, a halt that ends in it would count a tick of standing still as a tick of walking.
  */
 export function mendSickness(world, minutes = 0) {
-  for (const household of Object.values(world.households)) {
+  for (const household of eachFamily(world, 'mendSickness')) {
     for (const id of household.members) {
       const person = world.entities[id];
       if (person?.kind === 'person' && person.health?.condition === 'sick') mendTick(world, person, minutes);
