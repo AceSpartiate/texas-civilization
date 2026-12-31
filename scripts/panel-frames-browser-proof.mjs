@@ -40,10 +40,8 @@ try {
   await page.locator('[name=name]').fill('Frames'); await page.locator('[name=code]').fill(app.state.sessionCode);
   await page.getByRole('button', { name: 'Join', exact: true }).click(); await page.waitForFunction(() => window.__snapshot?.world.householdId, null, { timeout: 20000 });
   await meetFamily(page, undefined, { cards: true }); if (await page.locator('#wagon-done').isVisible().catch(() => false)) await page.locator('#wagon-done').click();
-  await page.locator('#sheet').waitFor({ timeout: 8000 });
-  measured.sheet = await compare(page, ['#sheet']); steady(measured.sheet, ['#sheet'], 'opening card');
-  await page.screenshot({ path: 'docs/evidence/panel-frames/opening-card.png' });
-  await page.locator('#sheet').getByRole('button', { name: 'Skip', exact: true }).click();
+  // The film that took the opening cards' place (2026-12-30) stands on no panel: it is put away here.
+  await page.locator('#film').waitFor({ timeout: 15000 }); await page.locator('#film').getByRole('button', { name: 'Skip', exact: true }).click(); await page.locator('#film').waitFor({ state: 'hidden' });
   await page.waitForTimeout(1500);
   if (await page.locator('.panel-body').first().isHidden()) await page.locator('#family-collapse').click();
   await page.waitForTimeout(600);
