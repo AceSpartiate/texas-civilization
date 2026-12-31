@@ -1,5 +1,13 @@
 # Claude handoff — Astra foundation
 
+## Released as v2026.12.31.3 — 2026-12-31
+
+Groups 7 and 8 of the second study (d5ee1b34): an ending film for every family and one for the Host's screen, history on the last screen, a teacher's sheet, a class that cannot be
+lost, the first download more than halved, a map that draws only what comes into view, and fixes to its look. Unit suite: one test failed (the ending films' sound was not in the
+licence manifest) and is mended. Browser proofs: 128 of 130 passed the first time; `flashback` and `looks-face` were out of date (the ending film stood over the Host's screen; the
+painted heads' sheet had a new name) and pass once corrected. The packaged game was started from its zip before it was published. Same computer only: no Chromebook, projector or
+classroom network. In work: field strips round the towns, Spanish help (**no Spanish speaker has read it**), windows that fit a Chromebook, and people drawn as themselves in scenes.
+
 ## Released as v2026.12.31.2 — 2026-12-31
 
 The opening film and the class days (0b05a261), with four more family questions. Unit suite on 9f9c5f2c: two tests failed and are mended (the fight's floor read the class days in
