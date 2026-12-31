@@ -590,3 +590,11 @@ and every river in Texas measured point by point for its sound.
   the screen (`screenMiles`). Bushes and lone oaks went as the map began to move, and where that ground was kept (above) they stayed away.
 
 After them the two differ by under a thousandth of the picture, in the grain of the road. Tests: `npm run test:ground-parts-injections`.
+
+## A river asked about by every tree (2026-12-31)
+
+Whether a tree or a bush stands in the water was asked of every piece of every river near the view. When the rivers began to be measured along the curve they
+are drawn on (ten pieces for one), one drawing of a wooded farm by the river took 19 s with the computer slowed four times; it had been 3.3 s. `nearLine`
+(public/map-base.js) puts boxes round the pieces, so only the stretch beside the place is measured: 2.3 s, of which the river is a hundredth. Same computer only.
+
+Tests: `tests/map-base.test.mjs` (the same answer as measuring all of it, and under thirty pieces measured for a place).

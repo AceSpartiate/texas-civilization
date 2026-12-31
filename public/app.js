@@ -66,7 +66,7 @@ import { bindLooks, renderLooks } from '/appearance.js';
 import { avatarBinding, avatarVariant, drawAvatar, drawAvatarPortrait } from '/avatar-art.js';
 import { decodeAppearance } from '/look-vocabulary.js';
 import { bindCreation, creationStep, metFamily, renderCreation, showTitle } from '/creation.js';
-import { aroundHole, screenMiles, groundInputs, applyDrawState, canvasRatio, cellHash, creekOpacity, distanceToSegments, ramp, readDrawState, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, landPictureData, landUpscale, away, wadesOf, groundPlan, layGround, withMargin, settleMs } from '/map-base.js';
+import { aroundHole, nearLine, screenMiles, groundInputs, applyDrawState, canvasRatio, cellHash, creekOpacity, ramp, readDrawState, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, landPictureData, landUpscale, away, wadesOf, groundPlan, layGround, withMargin, settleMs } from '/map-base.js';
 import { canSmoothOffThread, smoothOffThread, toBitmap } from '/smooth-worker.js';
 import { DEFAULT_GROUND, groundClass, groundClassAt, markFor } from '/ground-classes.js';
 import { decodeLand, decodeOutside, decodeProvince, emptyMiddle, landWeights, lineBand, tileGrid, withoutClaims } from '/land-levels.js';
@@ -3396,22 +3396,21 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
     // a cell beyond the view's edge, so the view is grown by a cell. A river across the colonies is thousands of points. Measured to the
     // curve the water is drawn along (public/curve.js `curveNear`), not to the straight lines between the survey's points.
     .map(course => ({ ...course, ...curveNear(course.points, viewBox, course.half + reach) }))
-    .filter(course => course.near.length);
+    .filter(course => course.near.length).map(course => ({ ...course, within: nearLine(course.points, course.near) }));
   // Nor in a bay or a lake: oaks and tufts stood in the water at San Jacinto (2026-12-29). By the shore as it is drawn.
   const bays = landHere ? openWaters(landHere, camera, ctx.canvas) : [], inBay = waterTest(bays);
   const wet = channels.length > 0 || bays.length > 0;
   const onBay = (x, y) => { const q = camera.toScreen({ x, y }); return inBay(q.x, q.y); };
   // `off` keeps a thing that far clear of a channel's bank, in miles: the bank wanders a little either side of its line.
-  const inWater = (x, y, off = 0) => (bays.length > 0 && onBay(x, y)) || channels.some(course =>
-    x >= course.minX - off && x <= course.maxX + off && y >= course.minY - off && y <= course.maxY + off && distanceToSegments({ x, y }, course.points, course.near) < course.half + off);
+  const inWater = (x, y, off = 0) => (bays.length > 0 && onBay(x, y)) || channels.some(course => course.within(x, y, course.half + off));
   // The middle of a channel, which is kept in sight: the crowns still lean over its edges.
-  const overChannel = (x, y) => channels.some(course => x >= course.minX && x <= course.maxX && y >= course.minY && y <= course.maxY && distanceToSegments({ x, y }, course.points, course.near) < course.half * .6);
+  const overChannel = (x, y) => channels.some(course => course.within(x, y, course.half * .6));
   groundWet = wet ? inWater : null; let hidRiver = 0;
-  const timberWater = water.map(course => ({ points: course.points, near: segmentsNear(course.points, viewBox, INVENTED_TIMBER_MILES + reach) }));
+  const timberWater = water.map(course => ({ points: course.points, within: nearLine(course.points, segmentsNear(course.points, viewBox, INVENTED_TIMBER_MILES + reach)) }));
   const inWoods = landWoods
     ? (x, y) => timberAt(x, y, woodsCatalogue.tiles.patches) === true
     : water.length
-    ? (x, y) => timberWater.some(course => distanceToSegments({ x, y }, course.points, course.near) < INVENTED_TIMBER_MILES)
+    ? (x, y) => timberWater.some(course => course.within(x, y, INVENTED_TIMBER_MILES))
     : (x, y) => woods.some(w => x >= w.minX && x <= w.maxX && y >= w.minY && y <= w.maxY && insidePolygon(x, y, w.points));
   const hasWoods = landWoods || water.length > 0 || woods.length > 0;
   const landGrid = (landHere?.outside ? landHere.outside.boxGrids[0] : landHere?.land?.[0]) || null;
@@ -3424,8 +3423,8 @@ function drawGroundDetail(ctx, world, camera, kept = null) {
   // rivers and roads are looked for a strip's length past the view, and kept clear of by a distance on the ground and not on the screen.
   const wide = { minX: viewBox.minX - STRIP.wide, minY: viewBox.minY - STRIP.high, maxX: viewBox.maxX + STRIP.wide, maxY: viewBox.maxY + STRIP.high };
   const ways = [...courses.map(({ points, miles }) => ({ points, off: miles / 2 + .02 })), ...Object.values(world.map?.routes || {}).map(({ points }) => ({ points: (points || []).filter(Boolean), off: .012 }))]
-    .map(way => ({ ...way, ...curveNear(way.points, wide, way.off) })).filter(way => way.near.length);
-  const inStrip = drawTownFields(ctx, camera, viewBox, (x, y) => classOf(x, y) === 'fields' && !inTownArt(x, y) && !onLot(x, y) && !inCleared(x, y) && !ways.some(way => distanceToSegments({ x, y }, way.points, way.near) < way.off),
+    .map(way => ({ ...way, ...curveNear(way.points, wide, way.off) })).filter(way => way.near.length).map(way => ({ ...way, within: nearLine(way.points, way.near) }));
+  const inStrip = drawTownFields(ctx, camera, viewBox, (x, y) => classOf(x, y) === 'fields' && !inTownArt(x, y) && !onLot(x, y) && !inCleared(x, y) && !ways.some(way => way.within(x, y, way.off)),
     { spring: inFlower(springMinute(world)) > 0, drawSprite, ready: hasSprite, makeCanvas: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }) });
   castShadows(shone); window.__townStrips = inStrip.laid;
   for (const { level, cell, alpha } of levels) {

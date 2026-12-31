@@ -7,7 +7,7 @@
 // how a class of ground looks - is here, pure, and held.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { screenMiles, MARGIN, REST_MS, SETTLE_MS, groundPlan, groundReuse, layGround, withMargin, CANVAS_PIXEL_BUDGET, canvasRatio, groundInputs, distanceToSegments, ramp, sameLayerKey, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, creekOpacity } from '../public/map-base.js';
+import { nearLine, screenMiles, MARGIN, REST_MS, SETTLE_MS, groundPlan, groundReuse, layGround, withMargin, CANVAS_PIXEL_BUDGET, canvasRatio, groundInputs, distanceToSegments, ramp, sameLayerKey, scatterItem, scatterLevels, segmentsNear, setText, smoothCover, WATER, waterWidth, creekOpacity } from '../public/map-base.js';
 import { curveThrough, visibleSegments } from '../public/curve.js';
 import { WOODS_BANDS, woodsLayers } from '../public/woods-view.js';
 import { DEFAULT_GROUND, GROUND_CLASSES, groundClassAt, markFor } from '../public/ground-classes.js';
@@ -510,4 +510,19 @@ test('a ground drawn larger than the screen while the map moves has the same bus
   const levels = (camera, canvas) => JSON.stringify(scatterLevels(screenMiles(camera, canvas), { finest: .01, across: 48 }));
   assert.equal(levels(withMargin(camera, margin), { width: VIEW.width + 680, height: VIEW.height + 380 }), levels(camera, still));
   assert.ok(Math.abs(screenMiles(camera, still) - Math.max(VIEW.width, VIEW.height) / 900) < 1e-9);
+});
+
+test('whether a place is near a line is the same answer as measuring every piece of it, and asks only the pieces beside it', () => {
+  let seed = 7; const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const line = [{ x: 0, y: 0 }]; for (let i = 0; i < 1500; i++) line.push({ x: line[i].x + random() * .1 - .03, y: line[i].y + random() * .1 - .05 });
+  let read = 0; const counted = line.map(p => ({ get x() { read++; return p.x; }, y: p.y }));
+  for (const all of [line.map((_, i) => i).slice(1), [3, 4, 5, 900, 901], [1], []]) {
+    const near = nearLine(line, all); let yes = 0;
+    for (let i = 0; i < 3000; i++) { const x = random() * 60 - 5, at = line[Math.floor(random() * line.length)], p = i % 2 ? { x, y: at.y } : { x: at.x + random() * .2 - .1, y: at.y + random() * .2 - .1 }, off = .02 + random() * .1, says = near(p.x, p.y, off);
+      assert.equal(says, distanceToSegments(p, line, all) < off); yes += says; }
+    assert.ok(all.length < 10 || yes > 300, 'the places asked about were never near it');
+  }
+  const near = nearLine(counted, counted.map((_, i) => i).slice(1)); read = 0;
+  for (let i = 0; i < 100; i++) near(line[i * 10].x + 1, line[i * 10].y + 1, .05);
+  assert.ok(read < 100 * 60, `${read / 100} pieces measured for one place`);
 });

@@ -179,6 +179,34 @@ export function distanceToSegments(p, points, indices) {
 }
 
 /**
+ * `(x, y, off) => distanceToSegments({ x, y }, points, indices) < off`, for a line asked about thousands of times in one drawing of the ground:
+ * boxes round every eight pieces, and round every eight of those, so that only the stretch beside the place is measured. Every tree and bush
+ * asked every piece of the river until 2026-12-31, and one drawing of a wooded farm by the Guadalupe stood still for seconds.
+ */
+export function nearLine(points, indices) {
+  let level = indices.map(i => { const a = points[i - 1], b = points[i]; return { a, dx: b.x - a.x, dy: b.y - a.y, minX: Math.min(a.x, b.x), maxX: Math.max(a.x, b.x), minY: Math.min(a.y, b.y), maxY: Math.max(a.y, b.y) }; });
+  while (level.length > 8) {
+    const up = [];
+    for (let i = 0; i < level.length; i += 8) {
+      const inside = level.slice(i, i + 8), box = { inside, minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+      for (const one of inside) { box.minX = Math.min(box.minX, one.minX); box.maxX = Math.max(box.maxX, one.maxX); box.minY = Math.min(box.minY, one.minY); box.maxY = Math.max(box.maxY, one.maxY); }
+      up.push(box);
+    }
+    level = up;
+  }
+  const any = (list, x, y, off) => {
+    for (const one of list) {
+      if (x < one.minX - off || x > one.maxX + off || y < one.minY - off || y > one.maxY + off) continue;
+      if (one.inside) { if (any(one.inside, x, y, off)) return true; continue; }
+      const { a, dx, dy } = one, length = dx * dx + dy * dy, t = length ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / length)) : 0;
+      if (Math.hypot(x - (a.x + dx * t), y - (a.y + dy * t)) < off) return true;
+    }
+    return false;
+  };
+  return (x, y, off) => any(level, x, y, off);
+}
+
+/**
  * Where a family's lane goes over drawn water with no crossing of the map's there: each place its line meets a water
  * course's line, `{ x, y, a, b, kind, name }` in map miles (`a`-`b` the stretch of water it meets, for which way the ford
  * lies across it). The lane is dealt per class (sim/colonies-region.mjs, sim/homesite.mjs) over the easiest ground to the
