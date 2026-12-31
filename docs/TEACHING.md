@@ -36,6 +36,13 @@ about an event is offered only once at least half the families have heard of it.
   three questions to talk about, and each student's family with its answers. One day, or the whole class.
 - It opens in its own tab. **It shows students' names and answers: do not open it on the projector.**
 
+**The family's own days** (2026-12-31): "Previously" and "Today" begin a family's lines with its work added up in one line ("Your family
+planted 2 times, built 1 fence, brought in 8 food…", `sim/recap.mjs` `workLine`), and no errand is told on its own any more.
+
+**The teacher's sheet** (2026-12-31, `server/teacher-sheet.mjs`, `GET /api/teacher-sheet`, the Host's key only): two printed pages with the
+days, a day's routine, six questions and what to listen for, what the films leave out, what is invented, and the standards of 19 TAC
+113.19(c). Each answer names its claims in `HISTORY.md`, and a test holds the days to `TEACHER.md`.
+
 ## 4. Travis's letter
 
 A family that has heard of the siege can open the letter itself from the journal and hear it read (`sim/documents.mjs`, `HIST-TEX-1194`). It is

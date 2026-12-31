@@ -12,7 +12,8 @@ import { momentOf } from '../sim/directors.mjs';
 import { DOCUMENTS } from '../sim/documents.mjs';
 import { GLOSSARY, wordsIn } from '../sim/glossary.mjs';
 import { HOW_WE_GOT_HERE } from '../sim/how-we-got-here.mjs';
-import { classRecap, familyRecap, openingLine, questionsFor } from '../sim/recap.mjs';
+import { ASK, LEFT_OUT, PLAN } from '../server/teacher-sheet.mjs';
+import { classRecap, familyRecap, openingLine, questionsFor, workLine } from '../sim/recap.mjs';
 import { TALK, TALK_STANDS, talkNow } from '../sim/talk.mjs';
 import { breakDay, teachingView } from '../server/teaching.mjs';
 import { shotAt, walkers } from '../public/film.js';
@@ -139,6 +140,9 @@ test('a day ends with a question only the teacher can ask, answers only the repo
     // The report: the teacher's alone, with the names and the answers, and nothing a student typed is markup.
     assert.equal((await call('/api/class-report', null, sam.cookie)).status, 403);
     const report = await call('/api/class-report', null, host.cookie);
+    // The teacher's sheet carries answers: the teacher's alone too.
+    assert.equal((await call('/api/teacher-sheet', null, sam.cookie)).status, 403, 'a student opened the sheet with the answers');
+    assert.ok((await call('/api/teacher-sheet', null, host.cookie)).text.includes('what to listen for'));
     assert.equal(report.status, 200);
     assert.ok(report.text.includes('For land &lt;script&gt;') && report.text.includes('Sam &lt;b&gt;') && report.text.includes('No answer.'));
     assert.ok(!report.text.includes('<script>x'));
@@ -169,4 +173,29 @@ test('"Previously" is told while the class stands still, to each page its own, e
   world.status = 'running'; assert.equal(teachingView(s, student), null);
   world.status = 'paused'; world.minute += 20; assert.equal(teachingView(s, student), null, 'an ordinary pause told it again');
   world.status = 'lobby'; assert.equal(teachingView(s, host), null);
+});
+
+test('a family opening the class again reads what its own people did, added up in one line, and none of its errands one at a time', () => {
+  const event = (minute, text, more = {}) => ({ minute, householdId: 'hh-1', visibility: 'household', type: 'property', importance: 2, text, ...more });
+  const world = { minute: 5000, knowledge: { households: { 'hh-1': {} } }, events: [
+    event(100, 'Ann Hall put in corn on one plot.'), event(200, 'Ann Hall put in cotton on one plot.'), event(300, 'Will Hall split rails and fenced the ten acres beside the house. The stock are out of that crop now.'),
+    event(400, 'Will Hall brought in 8 food. 2 seed kept back for the next planting: 2 of the corn.'), event(450, 'Ann Hall brought in 4 cotton. 3 seed kept back.'),
+    event(500, 'Ann Hall sold 4 cotton at the store and brought home 8 reales.', { type: 'consequence', coin: 8 }), event(600, 'Will Hall brought down a bear: 5 food came home, and the skin.', { type: 'hunt-kill' }),
+    event(700, 'Ann Hall could carry 5 food home and left 1 behind.', { type: 'consequence' }), event(800, 'The house is built: a round-log pen and a stick-and-mud chimney.', { importance: 3 }),
+    event(900, 'Somebody else sold 9 cotton at the store and brought home 18 reales.', { householdId: 'hh-2', coin: 18 }), event(4000, 'Ann Hall sold 1 cotton at the store and brought home 2 reales.', { type: 'consequence', coin: 2 }),
+  ] };
+  assert.equal(workLine(world, 'hh-1', 0, 1000), 'Your family planted 2 times, built 1 fence, brought in 8 food and 4 cotton, shot 1 animal for meat and earned 8 reales at the store.');
+  assert.equal(workLine(world, 'hh-1', 1000, 2000), null, 'a day with no work was given a line for it');
+  const lines = familyRecap(world, 'hh-1', 0, 1000);
+  assert.equal(lines[0].date, 'Your work');
+  assert.deepEqual(lines.slice(1).map(line => line.text), ['The house is built: a round-log pen and a stick-and-mud chimney.']);
+});
+
+test('the teacher\'s sheet says the days as the teacher\'s guide does, and claims nothing HISTORY.md does not', () => {
+  const guide = readFileSync(new URL('../TEACHER.md', import.meta.url), 'utf8'), history = readFileSync(new URL('../HISTORY.md', import.meta.url), 'utf8');
+  for (const [column, days] of [[1, '8'], [2, '5'], [3, '3']]) {
+    const cells = guide.match(new RegExp(`^\\| \\*\\*${days}\\*\\*[^|]*\\|([^|]+)\\|([^|]+)\\|([^|]+)\\|`, 'm')).slice(1).map(cell => cell.trim());
+    assert.deepEqual(PLAN.map(row => row[column]), cells, `the sheet's ${days} days differ from the guide's`);
+  }
+  for (const one of [...ASK, ...LEFT_OUT]) { assert.ok(one.claims.length); for (const claim of one.claims) assert.ok(history.includes(`**${claim}**`), `${claim} is not in HISTORY.md`); }
 });

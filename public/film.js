@@ -36,7 +36,7 @@ export function mountFilm({ element, sound = () => null }) {
   const foot = element('footer', ''); foot.append(track, loud, hold, skip);
   root.append(video, live, year, words, foot); document.body.append(root);
   const stage = createStage(live);
-  let film = null, shots = [], end = null, done = null, frame = 0, clock = null, at = 0, liveSince = 0, before = null, shown = '';
+  let film = null, shots = [], parts = [], part = 0, end = null, done = null, frame = 0, clock = null, at = 0, liveSince = 0, before = null, shown = '';
 
   const paused = () => (clock ? clock.held : video.paused);
   function go() { if (clock) { clock.held = false; clock.last = performance.now(); } else video.play().catch(() => {}); dress(); }
@@ -56,12 +56,17 @@ export function mountFilm({ element, sound = () => null }) {
     frame = 0; if (root.hidden) return;
     if (liveSince) drawLive(now);
     else {
-      if (clock) { if (!clock.held) at += (now - clock.last) / 1000; clock.last = now; } else at = video.currentTime;
+      if (clock) { if (!clock.held) at += (now - clock.last) / 1000; clock.last = now; } else at = (parts[part]?.from || 0) + video.currentTime;
       say(shotAt(shots, at)); bar.style.width = `${Math.min(100, at / film.length * 100)}%`;
       if (clock && at >= film.length) finish();
     }
     frame = requestAnimationFrame(tick);
   }
+  /** A film in parts (the endings, sim/what-came-next.mjs): each its own video, and one film to whoever watches it. */
+  function load(n) {
+    part = n; video.poster = `${FOLDER}${parts[n].id}.webp`; video.src = `${FOLDER}${parts[n].id}-${film.host ? 'host' : 'student'}.webm`;
+  }
+  function next() { if (liveSince || root.hidden || clock) return; if (part + 1 < parts.length) { load(part + 1); video.play().catch(() => dress()); } else finish(); }
   function finish() {
     if (liveSince || root.hidden) return;
     if (!end) return close();
@@ -96,30 +101,38 @@ export function mountFilm({ element, sound = () => null }) {
     cancelAnimationFrame(frame); frame = 0; video.pause(); video.removeAttribute('src'); video.load(); root.hidden = true; clock = null; delete document.body.dataset.film;
     before?.focus?.(); before = null; const after = done; done = null; after?.();
   }
-  video.addEventListener('ended', finish); for (const what of ['play', 'pause', 'volumechange']) video.addEventListener(what, dress);
+  video.addEventListener('ended', next); for (const what of ['play', 'pause', 'volumechange']) video.addEventListener(what, dress);
   // No video on this machine: the words, at the narrator's pace, over the poster.
-  video.addEventListener('error', () => { if (root.hidden || !video.getAttribute('src') || clock) return; clock = { held: false, last: performance.now() }; at = 0; dress(); });
+  video.addEventListener('error', () => { if (root.hidden || !video.getAttribute('src') || clock) return; clock = { held: false, last: performance.now() }; at = parts[part]?.from || 0; dress(); });
   root.addEventListener('keydown', event => {
     if (event.key === 'Escape') { event.stopPropagation(); close(); }
     if (event.key === ' ' && event.target.tagName !== 'BUTTON') { event.preventDefault(); if (!liveSince) (paused() ? go : stop)(); }
   });
 
   return {
-    /** Show a film. `host` asks for the projector's own copy; `ending` is the live last shot: { shot, button, family }. */
-    async open(id, { title, lines, host = false, ending = null, closed = null }) {
-      before = document.activeElement; end = ending; done = closed; clock = null; at = 0; liveSince = 0; shown = ''; film = { title, length: 1 };
+    /**
+     * Show a film. `host` asks for the projector's own copy; `ending` is the live last shot: { shot, button, family }. `lines` are its shots;
+     * a film in parts gives `inParts` instead, [{ id, lines }], and `id` only names it.
+     */
+    async open(id, { title, lines, inParts = [{ id, lines }], host = false, ending = null, closed = null }) {
+      before = document.activeElement; end = ending; done = closed; clock = null; at = 0; liveSince = 0; shown = ''; film = { title, length: 1, host }; parts = []; part = 0;
       root.hidden = false; document.body.dataset.film = id; video.hidden = false; live.hidden = true; words.textContent = ''; year.textContent = ''; bar.style.width = '0';
-      video.poster = `${FOLDER}${id}.webp`; dress(); skip.focus();
-      const cut = await fetch(`${FOLDER}${id}.json`).then(answer => answer.json()).catch(() => null);
+      video.poster = `${FOLDER}${inParts[0].id}.webp`; dress(); skip.focus();
+      const cuts = await Promise.all(inParts.map(one => fetch(`${FOLDER}${one.id}.json`).then(answer => answer.json()).catch(() => null)));
       if (root.hidden || document.body.dataset.film !== id) return;
-      let start = 0;
-      shots = lines.map(line => { const timed = cut?.shots[line.id]; const one = { ...line, start: timed ?? start }; start = one.start + 1.2 + line.say.length / 15; return one; });
-      film = { title, length: cut?.length || start };
+      let start = 0; shots = [];
+      parts = inParts.map((one, n) => {
+        const from = start;
+        for (const line of one.lines) { const timed = cuts[n]?.shots[line.id]; const shot = { ...line, start: timed === undefined ? start : from + timed }; start = shot.start + 1.2 + line.say.length / 15; shots.push(shot); }
+        if (cuts[n]) start = from + cuts[n].length;
+        return { id: one.id, from };
+      });
+      film.length = start;
       const loudness = voiceVolume(sound()); video.muted = loudness === 0; video.volume = loudness || .55;
-      video.src = `${FOLDER}${id}-${host ? 'host' : 'student'}.webm`;
+      load(0);
       if (!reducedMotion()) video.play().catch(() => dress());
       dress(); frame ||= requestAnimationFrame(tick);
     },
-    close, finish, get open_() { return !root.hidden; },
+    close, finish, get open_() { return !root.hidden; }, get part() { return parts[part]?.id || null; },
   };
 }

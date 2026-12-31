@@ -31,6 +31,7 @@ import { NEAR_MILES, canHelp, deedsOf, goodsSpace, homeMiles } from '../sim/neig
 import { meetFamily } from './support/meet-family.mjs';
 
 import { openMore } from './support/short-bar.mjs';
+import { skipEndingFilm } from './support/ending-film.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
@@ -294,6 +295,7 @@ try {
     await host.waitForTimeout(1000);
   }
   await helper.waitForFunction(() => window.__snapshot?.endSequence?.stage === 'reveal', null, { timeout: 30000 });
+  for (const page of [host, helper, helped]) await skipEndingFilm(page);
   await helper.locator('.ending-neighbours').waitFor({ state: 'visible', timeout: 30000 });
   observed.helperEnding = await text(helper, '.ending-neighbours');
   observed.helpedEnding = await text(helped, '.ending-neighbours');

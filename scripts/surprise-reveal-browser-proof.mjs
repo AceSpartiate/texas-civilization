@@ -27,6 +27,7 @@ import { momentOf } from '../sim/directors.mjs';
 import { beginThirdPeriod } from '../sim/periods.mjs';
 import { meetFamily } from './support/meet-family.mjs';
 import { alamoClass } from './support/alamo-class.mjs';
+import { skipEndingFilm } from './support/ending-film.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -153,6 +154,7 @@ try {
   }
   for (const page of [spring.host, ...Object.values(spring.students)]) await page.waitForFunction(() => window.__snapshot?.endSequence?.stage === 'reveal' && window.__snapshot.world.ending, null, { timeout: 30000 });
   assert.equal(await spring.host.evaluate(() => window.__snapshot.world.ending.host.interim), false, 'the class\'s own end came as standings so far');
+  for (const page of [spring.host, ...Object.values(spring.students)]) await skipEndingFilm(page);
   const hostText = await revealOn(spring.host, 1366);
   for (const said of SAID) assert.match(hostText, said, `the Host's reveal does not say ${said}`);
   await shot(spring.host, 'host-1366');

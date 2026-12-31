@@ -9991,7 +9991,7 @@ function render(snapshot) {
   // While a class is under way the stop is *Stop for today* (docs/HOST_PAGE.md §2.8): it saves the class paused, and stops the
   // server when it can. Stop Server, which does the same without the words, is offered only when no class is under way.
   const whenAvailable = { start: ['lobby'], pause: ['running'], resume: ['paused'], 'stop-for-today': ['running', 'paused'], end: ['running', 'paused'], 'new-class': ['lobby', 'ended'], 'stop-server': ['lobby', 'ended'] };
-  $('#host-cards').hidden = !host || world.status !== 'lobby';
+  $('#host-cards').hidden = $('#host-teacher-sheet').hidden = !host || world.status !== 'lobby';
   hostTitle(host, world.status);
   $('#host-day-end').hidden = !host || world.status === 'lobby' || Boolean(snapshot.lifecycle);
   for (const button of $('#host-controls').querySelectorAll('button[data-action]')) {

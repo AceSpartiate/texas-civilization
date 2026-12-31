@@ -8,6 +8,8 @@
 // the family that finished first, and the questions for the class. It can be closed to look at the
 // map again and opened from the same place.
 
+import { ENDING_PARTS, WHO_GAINED } from '../sim/what-came-next.mjs';
+
 const make = (tag, text, className) => {
   const node = document.createElement(tag);
   if (text !== undefined && text !== null) node.textContent = text;
@@ -35,6 +37,18 @@ function revealView(reveal, lines = null) {
  * "Any played family", marked if the computer finished it). Only the first is "nobody played them".
  */
 export const familyLabel = family => family.finishedByDirector ? `${family.name} (finished by the computer)` : family.automatic ? `${family.name} (nobody played them)` : family.name;
+
+/** What came next in Texas, in the film's own words (sim/what-came-next.mjs), and who gained and lost to talk about; the film again. */
+const NEXT = ENDING_PARTS.next.map(shot => ({ years: shot.years, say: shot.say }));
+/** `told`: the sentences too - on the student's own page, to read again; on the projector the film has just said them. */
+function nextView(lines = null, told = true) {
+  const section = make('section', null, 'ending-next'), list = make('ul'), ask = make('ul', null, 'ending-questions'), again = make('button', 'Watch the film again');
+  again.type = 'button'; again.dataset.sheet = 'ending-film'; again.className = 'ending-again';
+  list.append(...NEXT.map(line => { const item = make('li', line.say); if (line.years) item.prepend(make('b', `${line.years}: `)); return item; }));
+  ask.append(...WHO_GAINED.map(text => make('li', text, 'ending-ask')));
+  section.append(heading('h3', 'What came next in Texas', null, lines), ...(told ? [list] : []), ask, again);
+  return section;
+}
 
 let shown = '';
 let closed = false;
@@ -69,6 +83,7 @@ export function endingReading(family) {
     coin: ['Where the coin came from and went.', ...(family.coin?.length ? family.coin.map(line => said(`${line.date}: ${line.text}, ${coinSaid(line.coin)}`)) : ['Nothing was bought or sold for coin.'])],
     glory: ['What earned glory.', ...(family.awards?.length ? [said(mathSaid(family.gloryRule)), ...family.awards.map(award => said(`${award.date}: ${award.text}${award.worth ? `. ${mathSaid(award.worth)}` : ''}`))] : ['No award was earned.'])],
   };
+  if (family.film) reading.next = ['What came next in Texas.', ...NEXT.map(line => (line.years ? `${line.years}. ${line.say}` : line.say)), ...WHO_GAINED];
   if (family.prisoners?.length) reading.prisoners = ['Taken prisoner.', ...family.prisoners.map(one => said(one.text)), said(family.prisonerRule)];
   if (family.neighbours?.length) reading.neighbours = ['Neighbours.', ...family.neighbours.map(line => said(`${line.date}: ${line.text}`))];
   if (family.reveal) reading.reveal = [said(family.reveal.title), ...family.reveal.paragraphs.map(said), said(family.reveal.ask)];
@@ -84,7 +99,7 @@ function heading(tag, text, className, lines) {
 
 function familyView(family) {
   const reading = endingReading(family);
-  const parts = [heading('h2', family.name.replace(/^the /, 'The '), 'ending-title', reading.numbers)];
+  const parts = [heading('h2', family.name.replace(/^the /, 'The '), 'ending-title', family.interim ? reading.numbers : null)];
   const numbers = make('dl', null, 'ending-numbers');
   // Between periods, coin and land only (owner, 2026-09-28; sim/ending.mjs `interimFamily`, VISION §20): no glory, and none of
   // the ending's story, which is the end's to tell.
@@ -98,9 +113,7 @@ function familyView(family) {
   }
   // With the one story the owner lets the winter's close tell (2026-09-30, "Reveal at winter's end"): the snow march.
   if (family.interim) return [...parts, make('p', 'This is where your family stands so far. The war is not over: the next class goes on from here.', 'ending-sum'), numbers, ...(family.reveal ? [revealView(family.reveal, reading.reveal)] : [])];
-  // The sum, then the same sum said a step at a time in whole numbers (triage 2026-09-29 2.10): the server's words.
-  parts.push(numbers, make('p', family.sum, 'ending-sum'));
-  if (family.sumSaid) parts.push(make('p', family.sumSaid, 'ending-said'));
+  // The history first and the sum after it (owner, 2026-12-30, the study's seventh: "the last screen should open on history, not the formula").
   const story = make('section');
   story.append(heading('h3', 'Our story', null, reading.story));
   for (const line of family.story) story.append(make('p', line));
@@ -111,6 +124,13 @@ function familyView(family) {
     story.append(asked);
   }
   parts.push(story);
+  if (family.madeUp) { const plain = make('section', null, 'ending-madeup'); plain.append(heading('h3', 'What is made up, and what is real'), ...family.madeUp.map(text => make('p', text))); parts.push(plain); }
+  if (family.film) parts.push(nextView(reading.next));
+  // The sum, then the same sum said a step at a time in whole numbers (triage 2026-09-29 2.10): the server's words.
+  const count = make('section', null, 'ending-count');
+  count.append(heading('h3', 'How your family finished', null, reading.numbers), numbers, make('p', family.sum, 'ending-sum'));
+  if (family.sumSaid) count.append(make('p', family.sumSaid, 'ending-said'));
+  parts.push(count);
   const coin = make('section');
   coin.append(heading('h3', 'Where the coin came from and went', null, reading.coin));
   if (family.coin.length) {
@@ -184,7 +204,7 @@ function interimHostView(closing) {
 function hostView(closing) {
   if (closing.interim) return interimHostView(closing);
   const names = Object.fromEntries(closing.families.map(family => [family.householdId, family.name]));
-  const parts = [make('h2', 'How the families finished', 'ending-title')];
+  const parts = [...(closing.film ? [nextView(null, false)] : []), make('h2', 'How the families finished', 'ending-title')];
   const first = closing.winners.map(id => names[id]);
   parts.push(make('p', first.length
     ? `${first.length > 1 ? `${first.slice(0, -1).join(', ')} and ${first.at(-1)} finished first, level` : `${first[0]} finished first`}, with a final number of ${closing.best}.`

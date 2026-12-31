@@ -19,6 +19,12 @@ from then on their copy installs, starts and updates exactly as yours does.
 - **A last resort** if the file cannot be passed on at all: this link downloads it straight away, with no page to read -
   <https://github.com/AceSpartiate/texas-civilization/releases/latest/download/TexasRevolutionInstaller.exe>.
 
+## The two-page sheet to print
+
+**Print the teacher's sheet** is on your page before Start, and beside the class report afterwards. It has the plan of the days, how to run
+one, six questions with what to listen for, what the films leave out, what is made up and what is real, and the Grade 7 standards. It
+carries answers, so keep it off the projector.
+
 ## How many class days
 
 A whole game is three periods: **the autumn of 1835** (it ends after the news that Béxar was taken), **the winter of 1836**

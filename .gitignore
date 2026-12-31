@@ -35,3 +35,4 @@ public/voice/
 read-aloud/cache/
 # ...and node scripts/package-read-aloud.mjs builds its zip here (with the voices, hundreds of megabytes).
 dist/read-aloud/
+__pycache__/

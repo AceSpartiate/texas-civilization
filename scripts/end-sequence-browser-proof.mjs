@@ -34,6 +34,8 @@ import { endedClass } from '../tests/support/ended-class.mjs';
 import { beginEndSequence } from '../sim/end-sequence.mjs';
 import { farmAtEnd } from '../sim/farm-sale.mjs';
 import { meetFamily } from './support/meet-family.mjs';
+import { skipEndingFilm } from './support/ending-film.mjs';
+import { ENDING_PARTS } from '../sim/what-came-next.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -310,6 +312,27 @@ try {
   ok(`the reveal came on the server's clock, ${Math.round(late / 100) / 10} s after the stage's stated end (the server looks each second): no page's word was waited for`);
 
   // ------------------------------------------------------------------------------------------------ 3. the reveal
+  // The history first (owner, 2026-12-30; sim/what-came-next.mjs): each family's film for its own kind of ending and then what came next
+  // in Texas; the class screen, what came next alone. It plays by itself, one part after another, each shot under its own words.
+  for (const [page, who] of [[host, 'host'], [one, 'hh-1'], [two, 'hh-2']]) {
+    const parts = await page.evaluate(() => { const ending = window.__snapshot.world.ending; return (ending.host || ending.family).film; });
+    assert.equal(parts.at(-1), 'next'); if (who === 'host') assert.deepEqual(parts, ['next']); else assert.equal(parts[0], reckoned[who].kind === 'burned' ? 'burned' : reckoned[who].kind === 'none' ? 'nobody' : 'home');
+    const film = page.locator('#film'); await film.waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(() => document.querySelector('#film-video').currentTime > .8, null, { timeout: 20000 });
+    for (const [n, part] of parts.entries()) {
+      const shots = ENDING_PARTS[part];
+      await page.waitForFunction(([part, copy]) => document.querySelector('#film-video').currentSrc.endsWith(`/ending-${part}-${copy}.webm`) && document.querySelector('#film-video').readyState >= 2, [part, who === 'host' ? 'host' : 'student'], { timeout: 15000 });
+      await page.waitForFunction(id => document.querySelector('#film').dataset.shot === id, shots[0].id, { timeout: 8000 });
+      assert.equal(await page.locator('#film-words').textContent(), shots[0].say);
+      if (n === 0 || part === 'next') await shot(page, `3-film-${who}-${part}`);
+      // On to the part's last moments: the next comes by itself, and after the last, the numbers.
+      await page.evaluate(() => { const video = document.querySelector('#film-video'); video.currentTime = video.duration - .4; });
+    }
+    await film.waitFor({ state: 'hidden', timeout: 15000 });
+    ok(`${who === 'host' ? 'the class screen' : `${who}'s screen`} played its film before the numbers: ${parts.join(', ')}`);
+  }
+  await one.reload(); await one.waitForFunction(() => window.__snapshot?.world?.ending?.family); await one.waitForTimeout(1500);
+  assert.equal(await one.locator('#film').isHidden(), true, 'the film came again on a reload');
   await host.locator('#ending').waitFor({ state: 'visible', timeout: 15000 });
   await host.waitForFunction(() => document.querySelector('#finale').hidden);
   const winner = await host.locator('.ending-winner').textContent();
@@ -374,6 +397,7 @@ try {
   await shot(solo, '4-solo-own-video');
   ok('Play Solo: no class video; the player\'s page made its own family\'s video and played it by itself');
   await solo.waitForFunction(() => window.__snapshot?.endSequence?.stage === 'reveal' && window.__snapshot.world.ending?.family, null, { timeout: 180000 });
+  assert.ok(await skipEndingFilm(solo), 'Play Solo went without its film');
   await solo.locator('#ending').waitFor({ state: 'visible', timeout: 15000 });
   await shot(solo, '4-solo-breakdown');
   ok('Play Solo: when its video had played its length, the player\'s screen showed the full breakdown');

@@ -26,8 +26,12 @@ LOOK = ' Hand-painted storybook illustration in motion, crisp ink outlines held 
 NEVER = 'static, still image, flicker, morphing, warping, extra limbs, extra people appearing, distorted face, text, watermark, low quality, blurry'
 
 
+# A picture of things that must not move (its words say the camera is fixed): "still image" is left out of what is never wanted, or a pot flies and a grave opens.
+NEVER_QUIET = 'people, person, hands, objects moving, floating objects, opening, breaking, morphing, warping, flicker, text, watermark, low quality, blurry'
+
+
 def build(prompt, seed, image, finish, prefix):
-    wf = wan('I2V', prompt + LOOK, negative=NEVER, seed=seed, w=832, h=480, frames=81, start_image=image)
+    wf = wan('I2V', prompt + LOOK, negative=NEVER_QUIET if 'The camera is fixed' in prompt else NEVER, seed=seed, w=832, h=480, frames=81, start_image=image)
     if finish:
         del wf['16']
         wf['20'] = {'class_type': 'RIFE VFI', 'inputs': {'ckpt_name': 'rife49.pth', 'frames': ['15', 0], 'clear_cache_after_n_frames': 10, 'multiplier': 4, 'fast_mode': True,

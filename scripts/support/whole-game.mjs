@@ -15,6 +15,7 @@ import { actingId } from '../../sim/acting.mjs';
 import { sendTheWay } from './going.mjs';
 import { nobodyLeft } from '../../sim/ending.mjs';
 import { openLeaving, chooseNearest, leavingWords } from './leaving.mjs';
+import { skipEndingFilm } from './ending-film.mjs';
 
 /**
  * Wait for a condition while the class runs, failing if the world stops advancing for `stallMs` while it says it is running.
@@ -373,6 +374,7 @@ export async function playWholeGame(ctx) {
   await student.waitForFunction(() => window.__snapshot?.world.status === 'ended', null, { timeout: 30000 });
   await host.waitForFunction(() => window.__snapshot?.world.status === 'ended', null, { timeout: 30000 });
   periodStats('third');
+  for (const page of [student, host]) await skipEndingFilm(page);
   await student.locator('#ending').waitFor({ state: 'visible' });
   await host.locator('#ending').waitFor({ state: 'visible' });
   const hostText = (await host.locator('#ending').innerText()).replace(/\s+/g, ' ').trim();

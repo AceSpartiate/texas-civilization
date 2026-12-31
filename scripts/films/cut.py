@@ -5,6 +5,8 @@
 Reads <film dir>/picks.json, finish/<shot>/m<n>/*.png (or tries/), voice/lengths.json and, for the Host's copy, music.wav if there is one.
 Writes public/assets/films/<id>-student.webm (960x540, the narrator alone), -host.webm (1280x720, with the music under the narrator, since only the
 Host's page plays recorded music), <id>.webp (the poster) and <id>.json (when each shot begins and what is said over it).
+
+A film in parts (the endings) has `PARTS`, {id: [shots]}, instead of `ID`, each cut as a film of its own; `HOST` says which of them the Host's page is sent.
 """
 import argparse
 import glob
@@ -31,17 +33,23 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('film')
     ap.add_argument('--rough', action='store_true')
+    ap.add_argument('--part', default='')
     a = ap.parse_args()
     film = importlib.import_module(a.film)
+    for part, shots in getattr(film, 'PARTS', {getattr(film, 'ID', ''): list(film.SHOTS)}).items():
+        if not a.part or part in a.part.split(','):
+            cut(film, part, shots, a.rough, part in getattr(film, 'HOST', {part}))
+
+
+def cut(film, part, shots, rough, for_host):
     out = os.path.join(film.ROOT, 'public', 'assets', 'films')
-    work = os.path.join(film.D, 'cut')
+    work = os.path.join(film.D, 'cut', part)
     os.makedirs(out, exist_ok=True)
     os.makedirs(work, exist_ok=True)
     picks = json.load(open(os.path.join(film.D, 'picks.json'), encoding='utf8'))
     voice = json.load(open(os.path.join(film.D, 'voice', 'lengths.json'), encoding='utf8'))
     said = json.loads(subprocess.run(['node', '-e', f"import('./{film.SCRIPT[0]}').then(m=>console.log(JSON.stringify(Object.fromEntries(m.{film.SCRIPT[1]}.map(s=>[s.id,s.say])))))"],
                                      cwd=film.ROOT, capture_output=True, text=True, encoding='utf8').stdout)
-    shots = list(film.SHOTS)
     long = {s: max(LEAST, LEAD + voice[s] + TAIL) for s in shots}
     starts, t = {}, 0
     for s in shots:
@@ -54,7 +62,7 @@ def main():
         need, move = long[s] + JOIN, picks[s]['move']
         path = os.path.join(work, f'{s}.mkv')
         src = sorted(glob.glob(os.path.join(film.D, 'finish', s, f'm{move}', '*.png')))
-        if a.rough or not src:
+        if rough or not src:
             webp = glob.glob(os.path.join(film.D, 'tries', s, f'm{move}', '*.webp'))[0]
             folder = os.path.join(work, f'{s}-rough')
             os.makedirs(folder, exist_ok=True)
@@ -62,7 +70,12 @@ def main():
             for n, f in enumerate(ImageSequence.Iterator(Image.open(webp))):
                 f.convert('RGB').save(os.path.join(folder, f'{n:04d}.png'))
             src = sorted(glob.glob(os.path.join(folder, '*.png')))
-        src = src[int(picks[s].get('from', 0) * len(src)):]
+        # A part of the clip (`from`, `to`, of 1), and `back` where the model did the thing the wrong way round (a log taken down for one put up).
+        src = src[int(picks[s].get('from', 0) * len(src)):int(picks[s].get('to', 1) * len(src))]
+        if picks[s].get('back'):
+            src = src[::-1]
+        # `sway`: the part goes to and fro this many times, for a candle or smoke in a place where nobody may come in.
+        src = sum(([src, src[::-1]][n % 2] for n in range(picks[s].get('sway', 1))), [])
         listing = os.path.join(work, f'{s}.txt')
         with open(listing, 'w', encoding='utf8') as f:
             for p in src:
@@ -94,7 +107,7 @@ def main():
     speech = os.path.join(work, 'speech.wav')
     run(*inputs, '-filter_complex', ';'.join(graph), '-map', '[a]', '-ar', 48000, '-ac', 1, speech)
     music, mixed = os.path.join(film.D, 'music.wav'), os.path.join(work, 'mixed.wav')
-    if os.path.exists(music):
+    if for_host and os.path.exists(music):
         # The bed at one level wherever it came from, then ridden so every word stands 12 dB clear of it (the toolkit's voicemix), and checked.
         sys.path.insert(0, r'E:\VN-Tools\asset-toolkit')
         import voicemix
@@ -111,20 +124,20 @@ def main():
 
     # The students' copy is held near 600 kbit/s: thirty Chromebooks ask for it in the same minute (about 8 MB each).
     def write(copy, size, crf, sound, rate):
-        target = os.path.join(out, f'{film.ID}-{copy}.webm')
+        target = os.path.join(out, f'{part}-{copy}.webm')
         common = ['-i', whole, '-i', sound, '-map', '0:v', '-map', '1:a', '-vf', f'{"hqdn3d=2:1.5:4:4," if copy == "student" else ""}scale={size}:flags=lanczos', '-c:v', 'libvpx-vp9', '-crf', crf, '-b:v', '620k' if copy == 'student' else 0, '-row-mt', 1, '-tile-columns', 2, '-threads', 6, '-g', 96]
         log = os.path.join(work, f'pass-{copy}')
-        if not a.rough:
+        if not rough:
             run(*common, '-an', '-pass', 1, '-passlogfile', log, '-deadline', 'good', '-cpu-used', 4, '-f', 'null', 'NUL')
             common += ['-pass', 2, '-passlogfile', log]
-        run(*common, '-deadline', 'good', '-cpu-used', 5 if a.rough else 2, '-c:a', 'libopus', '-b:a', rate, target)
+        run(*common, '-deadline', 'good', '-cpu-used', 5 if rough else 2, '-c:a', 'libopus', '-b:a', rate, target)
         return f'{copy} {os.path.getsize(target) / 1e6:.1f} MB'
 
     with ThreadPoolExecutor(2) as pool:
-        print(*pool.map(lambda c: write(*c), [('student', '960:540', 38, speech, '40k'), ('host', '1280:720', 36, mixed, '96k')]))
-    run('-ss', '1.2', '-i', whole, '-frames:v', 1, '-vf', 'scale=960:540', '-quality', 80, os.path.join(out, f'{film.ID}.webp'))
-    json.dump({'length': length, 'shots': starts, 'said': {s: said[s] for s in shots}}, open(os.path.join(out, f'{film.ID}.json'), 'w', encoding='utf8', newline='\n'), indent=1, ensure_ascii=False)
-    print(length, 'seconds')
+        print(*pool.map(lambda c: write(*c), [('student', '960:540', 38, speech, '40k')] + [('host', '1280:720', 36, mixed, '96k')] * for_host))
+    run('-ss', '1.2', '-i', whole, '-frames:v', 1, '-vf', 'scale=960:540', '-quality', 80, os.path.join(out, f'{part}.webp'))
+    json.dump({'length': length, 'shots': starts, 'said': {s: said[s] for s in shots}}, open(os.path.join(out, f'{part}.json'), 'w', encoding='utf8', newline='\n'), indent=1, ensure_ascii=False)
+    print(part, length, 'seconds')
 
 
 if __name__ == '__main__':

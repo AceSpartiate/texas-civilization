@@ -2,6 +2,7 @@
 // as a class day opens, the question that ends one, Travis's letter, the words to know, and on the Host's page the end of the day
 // and the talking points. One sheet, one thing on it at a time, and every one of them can be closed. It decides nothing.
 import { HOW_WE_GOT_HERE, HOW_WE_GOT_HERE_ASK } from '../sim/how-we-got-here.mjs';
+import { ENDING_PARTS } from '../sim/what-came-next.mjs';
 import { DOCUMENTS } from '../sim/documents.mjs';
 export function mountTeaching({ $, element, host, api, say, readAloud = null, words = [], film = null, family = () => [] }) {
   const sheet = element('section', '', 'sheet');
@@ -46,6 +47,12 @@ export function mountTeaching({ $, element, host, api, say, readAloud = null, wo
     film.open('how-we-got-here', { title: 'How we got here', lines, host,
       ending: host || !family().length ? null : { shot: last, button: 'Begin', family },
       closed: () => { if (kind !== 'cards') return; close(); if (host) open('ask'); } });
+  }
+  /** The ending's film (sim/what-came-next.mjs): the parts the server named for this family, or for the room what came next. */
+  const endingParts = next => { const ending = next?.world?.ending; return ending?.host ? (ending.host.interim ? [] : ending.host.film || []) : ending?.family?.film || []; };
+  function drawEndingFilm() {
+    sheet.hidden = true;
+    film.open('ending', { title: 'What came next', host, inParts: endingParts(snapshot).map(part => ({ id: `ending-${part}`, lines: ENDING_PARTS[part] })), closed: () => { if (kind === 'ending-film') close(); } });
   }
   function drawAsk() {
     const list = element('ul', '', 'sheet-lines sheet-asks'); list.append(...HOW_WE_GOT_HERE_ASK.map(text => element('li', text)));
@@ -101,7 +108,7 @@ export function mountTeaching({ $, element, host, api, say, readAloud = null, wo
   }
   function drawReport() {
     page('For the teacher', 'Class report', [element('p', 'The report shows every student’s name and what they wrote. If this screen is on the projector, turn the projector off or freeze it first.')],
-      [button('Back', () => open('day-end'), 'quiet'), button('Open the report', () => { window.open('/api/class-report', '_blank', 'noopener'); open('day-end'); })]);
+      [button('Back', () => open('day-end'), 'quiet'), button('Teacher’s sheet', () => window.open('/api/teacher-sheet', '_blank', 'noopener'), 'quiet'), button('Open the report', () => { window.open('/api/class-report', '_blank', 'noopener'); open('day-end'); })]);
   }
   const report = () => open('report');
   function drawTalk() {
@@ -113,7 +120,7 @@ export function mountTeaching({ $, element, host, api, say, readAloud = null, wo
     try { await api('/api/command', { ...input, id: crypto.randomUUID?.() || `cmd-${Date.now()}-${Math.random().toString(36).slice(2)}` }); key = ''; }
     catch (error) { say(error.message); }
   }
-  const DRAW = { cards: drawFilm, ask: drawAsk, letter: drawLetter, words: drawWords, previously: drawPreviously, question: drawQuestion, 'day-end': drawDayEnd, report: drawReport, talk: drawTalk };
+  const DRAW = { cards: drawFilm, 'ending-film': drawEndingFilm, ask: drawAsk, letter: drawLetter, words: drawWords, previously: drawPreviously, question: drawQuestion, 'day-end': drawDayEnd, report: drawReport, talk: drawTalk };
   const draw = () => DRAW[kind]?.();
 
   sheet.addEventListener('keydown', event => { if (event.key === 'Escape' && kind !== 'question') { event.stopPropagation(); close(); } });
@@ -135,6 +142,9 @@ export function mountTeaching({ $, element, host, api, say, readAloud = null, wo
       // The teacher has started: the film is put away, and the journal keeps it.
       if (kind === 'cards' && !host && lastStatus === 'lobby' && status !== 'lobby') film.close();
       lastStatus = status;
+      if (kind === 'ending-film' && !endingParts(next).length) film.close();
+      // The class has ended and its numbers are out: the film first, over the panel they stand in.
+      if (!kind && endingParts(next).length && !remembered('ending-film')) open('ending-film');
       if (free && !kind) {
         if (!host && teaching.question && !remembered(`question-${teaching.question.id}`)) open('question');
         else if (teaching.previously && !remembered(`previously-${teaching.previously.day}`)) open('previously');

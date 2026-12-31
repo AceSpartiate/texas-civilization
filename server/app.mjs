@@ -46,6 +46,7 @@ import { advanceEndSequence, beginEndSequence, dueChange, endSequenceStep, endSe
 import { CLASS_SCRIPT_VERSION, CLASS_VIDEO_ID } from '../sim/class-flashback.mjs';
 import { classSchedule, paceForDays } from './class-days.mjs';
 import { answerQuestion, askQuestion, breakDay, classReport, closeQuestion, putAwayTalk, teachingView } from './teaching.mjs';
+import { teacherSheet } from './teacher-sheet.mjs';
 // Join words (owner, 2026-10-03; docs/HOST_PAGE.md §2.17): the module the page at playtexas.github.io decodes them with.
 import { encodeJoin, isClassroomAddress, joinLink, JOIN_SITE } from '../sim/join-words.mjs';
 // A fight's real-time floor (owner, 2026-09-30, "it happened too fast"; docs/BATTLES.md §15.1).
@@ -1635,6 +1636,12 @@ export function createClassroom({ seed = 'gonzales-1835', playerCount = 15, tick
         if (identity.role !== 'host') return json(res, 403, { error: 'Teacher access required.' });
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
         return res.end(classReport(state, url.searchParams.get('day')));
+      }
+      // The teacher's sheet, to print (server/teacher-sheet.mjs): it carries answers, so it is asked for with the Host's key too.
+      if (req.method === 'GET' && url.pathname === '/api/teacher-sheet') {
+        if (identity.role !== 'host') return json(res, 403, { error: 'Teacher access required.' });
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end(teacherSheet());
       }
       // The classes kept on this computer, for the Host's list (`classList`): the open one first, then the latest put away.
       if (req.method === 'GET' && url.pathname === '/api/classes') {

@@ -42,6 +42,7 @@ import { playedToTheCall, startClassroom, openClass, openEncounter, openCallMenu
 import { STUDENT_FURNITURE, HOST_FURNITURE, LEAST_TYPE, measureScreen, readSmallText } from './support/screen-furniture.mjs';
 import { projectWorld } from '../sim/world.mjs';
 import { URGENT, militaryNotices } from '../public/military-attention.js';
+import { skipEndingFilm } from './support/ending-film.mjs';
 
 /**
  * `OVERLAP_ONLY` (a pattern) runs only the classes whose names match - call, lone, cards, home, rooms, fight, town, solo - for an
@@ -549,6 +550,7 @@ try {
       // whole screen (scripts/end-sequence-browser-proof.mjs proves them); the teacher skips ahead to the ending this measures.
       for (let i = 0; i < 2; i++) await send('/api/end-sequence', { step: 'skip' });
       await page.waitForFunction(() => window.__snapshot?.endSequence?.stage === 'reveal', null, { timeout: 20000 }).catch(() => {});
+      for (const one of [page, host]) await skipEndingFilm(one, { timeout: 4000 });
       await page.locator('#ending').waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
       if (await page.locator('#ending').isVisible()) {
         await walk(page, 'ending', { sizes: STUDENT_SIZES, furniture: STUDENT_FURNITURE, expect: 'ending' });

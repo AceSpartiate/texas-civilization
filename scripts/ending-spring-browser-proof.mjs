@@ -26,6 +26,7 @@ import { createClassroom } from '../server/app.mjs';
 import { endedClass } from '../tests/support/ended-class.mjs';
 import { meetFamily } from './support/meet-family.mjs';
 import { DISCUSSION, UNNAMED_UNDER, hostEnding, familyEnding } from '../sim/ending.mjs';
+import { skipEndingFilm } from './support/ending-film.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -58,6 +59,7 @@ try {
   host.on('pageerror', error => errors.push(`host: ${error.message}`));
   await host.goto(`${url}/host`);
   await host.waitForFunction(() => window.__snapshot?.world?.ending?.host);
+  assert.ok(await skipEndingFilm(host), 'the Host was not shown what came next');
   // The flashback's making (docs/FLASHBACK.md) runs on the Host's page by itself; it is not what is looked at here.
   await host.locator('#ending').waitFor({ state: 'visible', timeout: 30000 });
   const sent = await host.evaluate(() => window.__snapshot.world.ending.host);
@@ -112,6 +114,7 @@ try {
   await student.goto(url);
   await meetFamily(student, 'Springwright', { timeout: 15000 });
   await student.waitForFunction(() => window.__snapshot?.world?.ending?.family);
+  assert.ok(await skipEndingFilm(student), 'the family was not shown its film');
   // The flashback's video, if one was made already, may stand over the ending: close it.
   if (await student.locator('#flashback-close').isVisible().catch(() => false)) await student.locator('#flashback-close').click();
   if (await student.locator('#ending-open').isVisible()) await student.locator('#ending-open').click();

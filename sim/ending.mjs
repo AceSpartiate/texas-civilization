@@ -22,8 +22,8 @@ import { GLORY_MILES_STEP, GLORY_WEIGHT, distanceMultiplier } from './glory.mjs'
 import { automatic } from './neighbours.mjs';
 import { householdName } from './family.mjs';
 import { diedQuietly } from './hunger.mjs';
-import { dateOf } from './directors.mjs';
-import { canContinue, interimStandings, nextPeriodLabel } from './periods.mjs';
+import { dateOf, momentOf } from './directors.mjs';
+import { canContinue, interimStandings, nextPeriodLabel, periodOf } from './periods.mjs';
 import { landPromised } from './winter.mjs';
 import { surpriseReveal } from './surprise.mjs';
 // The spring said as it was, the war's prisoners named, and a debrief from the class's own story (sim/ending-story.mjs).
@@ -34,6 +34,7 @@ import { helpWhat, helpedLines, neighbourLines } from './neighbourly.mjs';
 import { afterWords } from './start-story.mjs';
 // The farm at the end: sold if it stands, glory for it if it burned (owner, 2026-09-29, D8; sim/farm-sale.mjs).
 import { farmAtEnd } from './farm-sale.mjs';
+import { endingFilm, madeUp } from './what-came-next.mjs';
 // The small glory for household goods brought home through the Scrape (owner, 2026-09-30, "A little glory"; sim/flight-goods.mjs).
 import { KEPT_GLORY, goodsWords as keepsakeWords, keptThrough } from './flight-goods.mjs';
 // The end as a sequence (owner, 2026-09-29, D10; sim/end-sequence.mjs): the numbers wait for its reveal.
@@ -83,7 +84,7 @@ export const finalNumber = (money, glory, land = 0, kept = 1) => coinCounted(mon
 // fled again. One until then.
 export const PRISONER_WEIGHT = 1.5;
 /** The rule in the words both screens show it in. */
-export const PRISONER_RULE = `Each person taken prisoner at home or on the road east in the spring takes ${PRISONER_WEIGHT === 1 ? 'their part' : `${PRISONER_WEIGHT} times their part`} of the family's coin out of the count, a part being one share among the family's living people.`;
+export const PRISONER_RULE = `The family's coin is cut into one share for each living person. Each person taken prisoner in the spring, at home or on the road east, takes away ${PRISONER_WEIGHT} of those shares.`;
 /**
  * The formula, written one way (triage 2026-09-29 3.7, design audit M21): VISION.md §20, docs/MONEY_AND_GLORY.md §5 and §7.1
  * and the Host's footer all carry this line, and tests/ending.test.mjs holds the two documents to it - so a change to
@@ -94,10 +95,11 @@ export const PRISONER_RULE = `Each person taken prisoner at home or on the road 
 export const FORMULA = `final = round(max(coin + farm sold, 1) × max(0, 1 − ${PRISONER_WEIGHT} × prisoners ÷ living people)) × (1 + max(glory, 0)) + land`;
 /** The same formula in the Host's words, under the table. */
 export const FORMULA_WORDS = [
-  `Final number = coin counted × (1 + glory) + land.`,
-  `Coin counted: the coin in the house and what the farm sold for at the end, a family with none counted as having 1 real, less ${PRISONER_WEIGHT} parts for each person taken prisoner in the spring out of one part for each of the family's living people, rounded to a whole real.`,
-  'Glory below nothing counts as nothing. A farm burned in the spring had nothing to sell, and counts glory instead.',
-  'Land promised for enlisting counts a real for every 20 acres, if the person is alive and served it out or is serving still; being sent for home forfeits it.',
+  'Final number = coin × (1 + glory) + land.',
+  'Coin is what the family has, and what its farm sold for. A family with none counts as having 1 real.',
+  `The coin is cut into one share for each living person. Each person taken prisoner in the spring takes away ${PRISONER_WEIGHT} of those shares, rounded to a whole real.`,
+  'A burned farm had nothing to sell. It counts glory instead.',
+  'Land promised for serving counts 1 real for every 20 acres, if the person lived and was not sent for home.',
 ].join(' ');
 const GONE_FOR_GOOD = 'dead';
 /** The family's people taken prisoner in the Scrape: at home (where they were taken) or on the road east (moved to the column). */
@@ -279,6 +281,8 @@ function sumSentences({ money, glory, final, counted, living, taken, lostParts, 
  * not counted. Its story is every sale, payment and trade the family's own record tagged with the
  * coin it moved. Glory's story is the sealed awards, said in words rather than as a ledger.
  */
+/** The class was played to the end of the spring, on the real land: what its families' films say of the farm and the war is true. */
+const springOver = world => periodOf(world) === 3 && world.minute >= momentOf(world, 'victory-word');
 export function familyEnding(world, householdId) {
   const household = world.households[householdId];
   if (!household) return null;
@@ -358,6 +362,8 @@ export function familyEnding(world, householdId) {
     // The sum said in sentences, one step each, for a student to follow (triage 2026-09-29 2.10).
     sumSaid: sumSentences({ money, glory, final, counted, living, taken: taken.length, lostParts, land, farm, keepsakes }),
     gloryRule: gloryRule(),
+    // Its film (sim/what-came-next.mjs): only at the ending proper of the spring, whose words say the war is over.
+    ...(world.map?.source && { film: endingFilm({ over: springOver(world), left: !nobodyLeft(world, household), dead: household.members.some(id => world.entities[id]?.health?.condition === 'dead'), burned: farm.kind === 'burned', land: land.reales }), madeUp: madeUp(farm.kind === 'burned') }),
     story, coin, awards,
     // Questions for the family about its own story (S24), shown under it.
     questions: familyQuestions(world, household),
@@ -443,7 +449,7 @@ export function hostEnding(world) {
   // Who helped whom across the class, one line a pair, in plain words (sim/neighbourly.mjs `helpedLines`).
   const helped = helpedLines(world).map(line => line.text);
   // The class's own hooks first (S24, sim/ending-story.mjs), then the standing questions.
-  return { families, winners, best, discussion: [...classHooks(world), ...DISCUSSION], prisonerRule: PRISONER_RULE, formula: FORMULA, formulaWords: FORMULA_WORDS, helped, ...(reveal && { reveal }) };
+  return { families, winners, best, ...(world.map?.source && { film: ['next'] }), discussion: [...classHooks(world), ...DISCUSSION], prisonerRule: PRISONER_RULE, formula: FORMULA, formulaWords: FORMULA_WORDS, helped, ...(reveal && { reveal }) };
 }
 
 /**

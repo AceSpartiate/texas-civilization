@@ -27,8 +27,8 @@ const GREAT_NEWS = Object.freeze({
   'goliad-massacre': 'Fannin’s men, who had surrendered, were shot at Goliad.',
   'san-jacinto': 'Houston’s army won at San Jacinto.',
 });
-/** The day's round of a farm: true, and not what a day is remembered by. */
-const ROUND = /brought in [\d.]+ food|ready to bring in|\bhoe is worn|came out of the mud/;
+/** The day's round of a farm: told added up, in the family's one line of its work (`workLine`), and never one errand at a time. */
+const ROUND = / put in .*(corn|cotton)\b.* plots?\b| fenced the |logs went onto the pile|brought in [\d.]+ (food|cotton)|ready to bring in|\bhoe is worn|came out of the mud|sold [\d.]+ \w+ at the store|could carry [\d.]+ \w+ home and left|^[^.]+ left [^.]+ with [^.]+\.$|^The water is up at the ford/;
 /** A battle's long account to a family: its own man's part is told on a line of its own, and the news says the rest. */
 const ACCOUNT = /^(What happened:|What the men )/;
 const within = (event, from, to) => event.minute >= from && event.minute <= to && event.visibility !== 'sealed' && event.text;
@@ -60,6 +60,29 @@ export function classRecap(world, from, to = world.minute, most = CLASS_LINES) {
   return keep(lines, most).map(line => shown(world, line));
 }
 
+const many = (count, one, more = `${one}s`) => `${count} ${count === 1 ? one : more}`;
+/**
+ * What the family did with its days, added up from its own events in one line, or null: a student opening the class again reads what
+ * their own people did and not only what the war did (the study of 2026-12-30, its seventh).
+ */
+export function workLine(world, householdId, from, to = world.minute) {
+  const done = { fields: 0, fences: 0, food: 0, cotton: 0, game: 0, fish: 0, coin: 0, logs: 0 };
+  for (const event of world.events || []) {
+    if (event.householdId !== householdId || !within(event, from, to)) continue;
+    const text = event.text, number = pattern => Number(text.match(pattern)?.[1] || 0);
+    if (/^\S.* put in .*(corn|cotton)\b.* plots?\b/.test(text)) done.fields += 1;
+    if (/ fenced the /.test(text)) done.fences += 1;
+    done.food += number(/ brought in ([\d.]+) food/); done.cotton += number(/ brought in ([\d.]+) cotton/); done.logs += number(/(\d+) logs went onto the pile/);
+    if (event.type === 'hunt-kill') done.game += 1;
+    if (/ brought home (perch|trout|catfish|fish)/.test(text)) done.fish += 1;
+    if (event.coin > 0 && / sold /.test(text)) done.coin += event.coin;
+  }
+  const said = [done.fields && `planted ${done.fields === 1 ? 'once' : `${done.fields} times`}`, done.logs && `cut ${many(done.logs, 'log')}`, done.fences && `built ${many(done.fences, 'fence')}`,
+    (done.food || done.cotton) && `brought in ${[done.food && `${Math.round(done.food)} food`, done.cotton && `${Math.round(done.cotton)} cotton`].filter(Boolean).join(' and ')}`,
+    done.game && `shot ${many(done.game, 'animal')} for meat`, done.fish && `caught fish ${done.fish === 1 ? 'once' : `${done.fish} times`}`, done.coin && `earned ${many(done.coin, 'real', 'reales')} at the store`].filter(Boolean);
+  return said.length ? `Your family ${said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0]}.` : null;
+}
+
 const heardWords = line => (/^(Word|It is said|News)\b/.test(line) ? line : `Word came: ${line}`);
 /** One family between two moments: its own story and the news that reached it, `[{ date, text }]`, at most `most`. */
 export function familyRecap(world, householdId, from, to = world.minute, most = FAMILY_LINES) {
@@ -68,7 +91,8 @@ export function familyRecap(world, householdId, from, to = world.minute, most = 
   const heard = Object.entries(world.knowledge?.households?.[householdId] || {})
     .filter(([, report]) => report?.text && report.receivedMinute >= from && report.receivedMinute <= to)
     .map(([topic, report]) => ({ minute: report.receivedMinute, text: heardWords(report.status !== 'rumor' && GREAT_NEWS[topic] || openingLine(report.text)), weight: GREAT_NEWS[topic] ? 8 : 4 }));
-  return keep([...own, ...heard].filter(line => line.text.split(/\s+/).length > 4), most).map(line => shown(world, line));
+  const work = workLine(world, householdId, from, to), told = keep([...own, ...heard].filter(line => line.text.split(/\s+/).length > 4), work ? most - 1 : most).map(line => shown(world, line));
+  return work ? [{ date: 'Your work', text: work }, ...told] : told;
 }
 
 /** Whether at least half the families have heard of it: the questions stand on the projector, and never tell a class what it has not heard. */

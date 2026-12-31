@@ -130,6 +130,6 @@ test('the final number is written one way: the code, VISION.md, docs/MONEY_AND_G
   const closing = hostEnding(world());
   assert.equal(closing.formula, FORMULA);
   assert.equal(closing.formulaWords, FORMULA_WORDS);
-  assert.match(FORMULA_WORDS, new RegExp(`${PRISONER_WEIGHT} parts for each person taken prisoner`), 'the Host\'s footer leaves out the prisoners\' share');
+  assert.match(FORMULA_WORDS, new RegExp(`Each person taken prisoner in the spring takes away ${PRISONER_WEIGHT} of those shares`), 'the Host\'s footer leaves out the prisoners\' share');
   assert.match(FORMULA_WORDS, /rounded to a whole real/);
 });

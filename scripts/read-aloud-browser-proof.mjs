@@ -31,6 +31,7 @@ import { createVoice } from '../server/voice/service.mjs';
 import { VOICES, keyOf, splitSentences } from '../server/voice/text.mjs';
 import { meetFamily } from './support/meet-family.mjs';
 import { pickSite } from '../sim/neighbours.mjs';
+import { skipEndingFilm } from './support/ending-film.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -238,6 +239,7 @@ try {
   assert.equal(ended.status, 200, `End Game: ${await ended.text()}`);
   for (let i = 0; i < 2; i++) await asHost('/api/end-sequence', { step: 'skip' }).catch(() => {});
   await student.waitForFunction(() => window.__snapshot?.world?.status === 'ended' && Boolean(window.__snapshot.world.ending?.family), null, { timeout: 60000 });
+  await skipEndingFilm(student, { timeout: 4000 });
   await student.locator('#ending').waitFor({ state: 'visible', timeout: 30000 });
   await student.waitForFunction(() => [...document.querySelectorAll('#ending .read-aloud')].some(one => !one.hidden), null, { timeout: 15000 });
   const endingButtons = await student.evaluate(() => [...document.querySelectorAll('#ending .read-aloud')].filter(one => !one.hidden).map(one => one.closest('h2, h3')?.firstChild?.textContent));

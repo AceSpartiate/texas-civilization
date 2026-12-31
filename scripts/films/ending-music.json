@@ -1,0 +1,11 @@
+{
+ "ending": {
+  "caption": "A small orchestra closes a history film about Texas after the war of 1836. It opens with a short, warm rise: French horns and strings, proud but brief, a victory that does not last. Then the horns fall away and a solo cello sings a slow, grieving melody over a few soft plucked guitar notes and very quiet low strings, honest and sorrowful. A lone wooden flute answers it, far away. The melody passes to a solo violin, calmer, moving forward like wagons on a road, with gentle strings under it. It ends quietly like a sunrise: solo violin, soft strings, one long warm chord that slowly fades. Made to sit under a narrator, with plenty of space. Everything is played by real musicians on acoustic instruments and recorded live in a large scoring stage; there are no synthesizers, no drum machines and no electronic sounds anywhere.",
+  "sections": "[Intro - warm horns and strings, brief]\n[Lament - solo cello, soft plucked guitar]\n[Answer - lone wooden flute, low strings]\n[Theme - solo violin, gentle strings moving forward]\n[Ending - solo violin, one long warm fading chord]",
+  "key": "D major",
+  "bpm": 76,
+  "secs": 54,
+  "codes": true,
+  "want": "cinematic orchestral film music, proud then sorrowful then calm"
+ }
+}

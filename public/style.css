@@ -42,7 +42,7 @@ button:disabled{opacity:.4;cursor:default}
 #session{font-weight:650;font-size:15px}
 #connection:empty,#world:empty,#food:empty,#supplies:empty,#session:empty{display:none}
 #host-controls{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-#host-controls button{background:rgba(255,252,242,.94);color:var(--ink);border-color:#8fa392;min-height:38px;padding:6px 12px;font-size:14px}
+#host-controls button,#host-controls a.button-link{background:rgba(255,252,242,.94);color:var(--ink);border-color:#8fa392;min-height:38px;padding:6px 12px;font-size:14px}
 #host-controls .careful{color:#8a3b22;border-color:#b0705c}
 #host-controls .careful[data-confirming]{background:#8a3b22;color:#fff}
 /* Play Solo's Pause, Resume and Save: the Host's buttons, on the player's own page. */
@@ -798,6 +798,8 @@ body[data-panel=true] #house-plan,body[data-panel=true] #house-plot{z-index:13}
 #ending .ending-title{font-size:22px;margin:8px 0 6px;color:#4b3e28}
 #ending h3{font-size:15px;margin:14px 0 4px;color:#5a4a2e}
 #ending p,#ending li{line-height:1.45;margin:3px 0}
+.ending-next .ending-questions{margin-top:8px}.ending-again{min-height:36px;margin:6px 0 2px}
+.ending-count{border-top:1px solid #c5b286;margin-top:12px}
 .ending-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
 .ending-numbers dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#84714c}
 .ending-numbers dd{margin:0;font-size:26px;font-weight:600}
