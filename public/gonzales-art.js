@@ -5,7 +5,7 @@ import {burnedPicture} from '/burned-town.js';
 // Reconstructed scenery, in miles relative to the existing town. These are not
 // new buildings in the simulation or assertions of an attested street survey.
 const homes=[[-.265,-.21],[-.21,-.24],[-.10,-.23],[.02,-.25],[.13,-.22],[.25,-.19],[.32,-.10],
-[-.34,-.09],[-.29,.04],[-.34,.16],[-.24,.25],[-.12,.29],[.02,.30],[.17,.28],[.29,.22],[.34,.09],
+[-.34,-.09],[-.29,.04],[-.34,.16],[-.17,.17],[-.12,.29],[.02,.30],[.17,.28],[.29,.22],[.34,.09],
 [-.25,-.15],[-.07,-.15],[.06,-.16],[.23,-.10],[-.25,.14],[.29,.15],[.19,.21],[-.12,.22]];
 /**
  * How many times its `height` a Gonzales building is drawn (owner, 2026-10-27: the town buildings were drawn about as tall as
@@ -13,7 +13,8 @@ const homes=[[-.265,-.21],[-.21,-.24],[-.10,-.23],[.02,-.25],[.13,-.22],[.25,-.1
  * foot log house in the towns of the colonies (sim/town-layouts.mjs `townDrawnHeight`), whose lots are drawn wider than
  * surveyed for it. Gonzales needs no spreading: its invented lots were always a tenth of a mile apart, and the town's scenes
  * (sim/town-scenes.mjs), its residents' rounds and its keepers stand where they always did. Only the house the blacksmith's
- * shed stood behind moved, from x -.30, so the shed and the scene at it are not hidden. tests/town-lots.test.mjs holds it.
+ * shed stood behind moved, from x -.30, so the shed and the scene at it are not hidden; and the dog-run house, from (-.24, .25), where it stood
+ * with its front in the river at the ford (2026-12-31). tests/town-lots.test.mjs holds both.
  */
 export const GONZALES_TALL=2.2;
 export const GONZALES_BUILDINGS=[

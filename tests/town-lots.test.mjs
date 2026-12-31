@@ -141,6 +141,15 @@ test('no building of a spread town is drawn over the water the map draws', () =>
       if (wet) faults.push(`${id}: ${b.id} is drawn over ${wet.name}`);
     }
   }
+  // Gonzales by its own art, which this left out: its dog-run house stood with its front in the river at the ford (seen 2026-12-31).
+  const { GONZALES_BUILDINGS, GONZALES_TALL } = gonzalesArt(), town = map.places.gonzales, near = p => ({ x: p.x - town.x, y: p.y - town.y });
+  const rivers = map.watercourses.flatMap(c => c.points.slice(1).map((q, i) => ({ name: c.name, a: near(c.points[i]), b: near(q), half: (c.kind === 'river' ? 0.05 : 0.012) / 2 })))
+    .filter(w => Math.min(Math.hypot(w.a.x, w.a.y), Math.hypot(w.b.x, w.b.y)) < 5);
+  assert.ok(rivers.length > 5, 'no river at Gonzales to stand clear of');
+  for (const b of GONZALES_BUILDINGS) {
+    const wet = rivers.find(w => reach(pictureBox(b.sprite, b, b.height * GONZALES_TALL), w.a, w.b) < w.half);
+    if (wet) faults.push(`gonzales: ${b.id} (${b.x}, ${b.y}) is drawn over ${wet.name}`);
+  }
   assert.deepEqual(faults, []);
 });
 

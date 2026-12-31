@@ -16,7 +16,11 @@ const make = (tag, text, className) => {
   if (className) node.className = className;
   return node;
 };
-const reales = amount => `${amount} ${amount === 1 ? 'real' : 'reales'}`;
+/** A number as a class reads it off a projector: 45,582. */
+export const grouped = amount => Number(amount).toLocaleString('en-US');
+const reales = amount => `${grouped(amount)} ${amount === 1 ? 'real' : 'reales'}`;
+/** A family's name at the head of a line: "The Flashwright family". */
+export const leading = name => name.replace(/^the /, 'The ');
 const signed = amount => `${amount > 0 ? '+' : '−'}${reales(Math.abs(amount))}`;
 
 /**
@@ -36,7 +40,7 @@ function revealView(reveal, lines = null) {
  * played, or one a student played that the computer was running when the class ended - its student away (owner, 2026-09-29:
  * "Any played family", marked if the computer finished it). Only the first is "nobody played them".
  */
-export const familyLabel = family => family.finishedByDirector ? `${family.name} (finished by the computer)` : family.automatic ? `${family.name} (nobody played them)` : family.name;
+export const familyLabel = family => family.finishedByDirector ? `${leading(family.name)} (finished by the computer)` : family.automatic ? `${leading(family.name)} (nobody played them)` : leading(family.name);
 
 /** What came next in Texas, in the film's own words (sim/what-came-next.mjs), and who gained and lost to talk about; the film again. */
 const NEXT = ENDING_PARTS.next.map(shot => ({ years: shot.years, say: shot.say }));
@@ -109,7 +113,7 @@ function familyView(family) {
   // the ending's story, which is the end's to tell.
   const shown = family.interim
     ? [['Coin in the house', reales(family.money)], ['Land promised', family.land ? `${family.acres} acres` : 'none']]
-    : [['Coin in the house', reales(family.money)], ['Glory', String(family.glory)], ['Final number', String(family.final)]];
+    : [['Coin in the house', reales(family.money)], ['Glory', grouped(family.glory)], ['Final number', grouped(family.final)]];
   for (const [term, value] of shown) {
     const pair = make('div');
     pair.append(make('dt', term), make('dd', value));
@@ -211,7 +215,7 @@ function hostView(closing) {
   const parts = [...(closing.film ? [nextView(null, false)] : []), make('h2', 'How the families finished', 'ending-title')];
   const first = closing.winners.map(id => names[id]);
   parts.push(make('p', first.length
-    ? `${first.length > 1 ? `${first.slice(0, -1).join(', ')} and ${first.at(-1)} finished first, level` : `${first[0]} finished first`}, with a final number of ${closing.best}.`
+    ? leading(`${first.length > 1 ? `${first.slice(0, -1).join(', ')} and ${first.at(-1)} finished first, level` : `${first[0]} finished first`}, with a final number of ${grouped(closing.best)}.`)
     : 'No family a student played finished this class.', 'ending-winner'));
   const wrap = make('div', null, 'ending-table-wrap');
   const table = make('table', null, 'ending-table');
@@ -236,9 +240,9 @@ function hostView(closing) {
       make('td', family.farm || '—'),
       make('td', family.prisoners ? String(family.prisoners) : '—'),
       make('td', reales(family.money)),
-      make('td', String(family.glory)),
+      make('td', grouped(family.glory)),
       make('td', family.land ? reales(family.land) : '—'),
-      make('td', String(family.final)),
+      make('td', grouped(family.final)),
     );
     body.append(row);
   }
@@ -284,6 +288,8 @@ export function renderEnding(world) {
     shown = key;
     document.querySelector('#ending-body').replaceChildren(...(ending.host ? hostView(ending.host) : familyView(ending.family)));
   }
+  // Eleven columns read across a room: the Host's panel is as wide as the screen lets it be (public/style.css).
+  panel.toggleAttribute('data-host', Boolean(ending.host && !interim));
   panel.hidden = closed;
   reopen.hidden = !closed;
 }

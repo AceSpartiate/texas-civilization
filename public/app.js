@@ -2,7 +2,7 @@
 import { DAYLIGHT, SHADOW, clump, dayMinute, drawBirds, drawCloudShadows, drawGroundTone, drawHearths, drawLight, lightClock, springMinute, windowsLit } from '/light.js';
 import { SWARD, drawSward, inFlower, thickness } from '/sward.js';
 import { castShadows, drawSprite, drawClip, clipHere, clipInfo, clipKnown, clipReady, hasSprite, loadArt, onArtReady, paintOnly, paintsAt, pickSprite, sheetsFirstDrawn, spriteFrame, spriteReady, watchMissing } from '/art.js';
-import { drawArmy } from '/army-view.js';
+import { drawArmy, namesDown } from '/army-view.js';
 import { drawFamous, famousArt } from '/famous-view.js';
 import { ProjectionMotion, takenAway, GaitClock, clipGait, STRIDE, entityClip, drawnClipName, travelHeading, travelDirection, figureScale, carryingInfantClip, mountedInfantClip, carriedWithRider, mountOf, seatOf, teamDrivenBy, wagonTeams, seatedClip, seatLayout, wagonRigClip, openCoverClip, OPEN_WAGON, rigReach, DrawnHeading, passengersOf, bedLayout, passengerClip, SEAT, walksBeside, drawnAlone, mounted, MOUNTED_HEIGHT, figureOf, alongRoute, drawnHeightsPerSecond, drawnMilesASecond, fadeToward, FADE_STALE_MS, GAIT_CEILING, landRuns, paceMilesASecond, travelMilesATick, travelSight, passBegin, passRide, passStep, sameRoad, PASS_BEFORE_MILES, routeIndexAfter, sameJourney, gaitMilesASecond, trailHolds, walkToward, roundCorners } from '/motion.js';
 import { emptyPauseWords, familyRows, HUNGER_LABELS, hungerView, PRESENCE_LABELS, sicknessView, steadyView, storyView, spotlightBanner, spotlightCamera } from '/live-page.js';
@@ -37,11 +37,11 @@ import { renderInterior, clearInteriorChoice } from '/interior.js';
 import { TOWN_LAYOUTS, townPoint } from '/town-layouts.js';
 import { SHORE_MILES, clipToLand, inOpenWater, inSight, waterTest } from '/open-water.js';
 import { drawWaterBody, naturalShore } from '/water-body.js';
-import {drawTrodden,landings} from '/trodden.js';
-import {drawWater,drawCrossing,drawFerry,crossingAngle} from '/landscape-art.js';
+import {drawTrodden,landings,roadOverWater} from '/trodden.js';
+import {drawWater,drawCrossing,drawFerry,drawFerryWater,crossingAngle} from '/landscape-art.js';
 import {groundPattern,layPrairie,paveWay} from '/ground-texture.js';
 import {curveNear, visibleSegments} from '/curve.js';
-import { WATER_HIGH, waterStep, GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawRiverGlints, riverGlints, drawWeatherAir, drawWeatherLight, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
+import { curvePoints, WATER_HIGH, waterStep, GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawRiverGlints, riverGlints, drawWeatherAir, drawWeatherLight, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
 /** The weather with the day fully up, for everything drawn into the kept ground (public/weather-art.js `weatherMix`). */
 const STEADY = Object.freeze({ fade: false });
 import { drawHousePlot, houseCardLine, houseCardPicture, houseFootprint, plotCell, plotted, renderHousePlot } from '/house-plot.js';
@@ -73,7 +73,7 @@ import { DEFAULT_GROUND, groundClass, groundClassAt, markFor } from '/ground-cla
 import { decodeLand, decodeOutside, decodeProvince, emptyMiddle, landWeights, lineBand, tileGrid, withoutClaims } from '/land-levels.js';
 import { drawPacing, frameTransform, gestureView, isTap, keyView, nearestSpot, reproject, tapSlop, wheelZoomFactor, worldAt, zoomAbout } from '/map-camera.js';
 const $ = selector => document.querySelector(selector);
-import { askedOnCard, EYEBROWS, ICONS, URGENT, callCue, militaryNotices } from '/military-attention.js';
+import { cardShown, askedOnCard, EYEBROWS, ICONS, URGENT, callCue, militaryNotices } from '/military-attention.js';
 import { mountHuntAim } from '/hunt-aim.js';
 // Read aloud (owner, 2026-09-30, D15; docs/READ_ALOUD.md): a button on the words, played in a voice made on the teacher's laptop.
 import { cardLines, createReadAloud, voiceOfPerson } from '/read-aloud.js';
@@ -4671,7 +4671,11 @@ function drawWorldNow(world) {
   // Worn dirt, not a drafting line: a soft verge with a packed track down the middle.
   const worldOrigin = groundCamera.toScreen({ x: 0, y: 0 }), roadTile = Math.max(40, Math.min(46, groundCamera.scale * .012 + groundCamera.figure * .22) * 2.6);
   // Every way in view is gathered and laid as one trodden ground (public/trodden.js), the towns' streets and squares with the roads.
-  const trod = { ways: [], squares: [], aprons: [] }, crossings = [];
+  const trod = { ways: [], squares: [], aprons: [] }, crossings = [], overFlood = [];
+  // The ways and the water in view as they are drawn, worked out once for the ground being drawn and only if a crossing asks.
+  let waysHere = null, coursesHere = null;
+  const waysNow = () => waysHere ??= Object.values(world.map?.routes || {}).filter(route => wayShows(route, groundCamera, groundView, 46)).map(route => curvePoints(route.points.filter(Boolean).map(groundCamera.toScreen), 8));
+  const coursesNow = () => coursesHere ??= weatherCourses(world, groundCamera, groundView).filter(course => course.shown > .02).map(course => curvePoints(course.points, 8));
   // A road that comes to a ferry over open water stops at each bank, and only the ferry goes over (`ferryBanks`).
   const banks = ground ? Object.values(world.map?.sites || {}).filter(site => site.kind === 'ferry' && site.span).map(site => ferryBanks(world, levelsOf(world), groundCamera, site)).filter(Boolean) : [];
   if (ground) for (const route of Object.values(world.map?.routes || {})) {
@@ -4945,15 +4949,24 @@ function drawWorldNow(world) {
       if (ground && shown) {
         const at = groundCamera.toScreen(site.over || site), angle = Number.isFinite(site.across) ? site.across : crossingAngle(site, world.map?.terrain || [], groundCamera.toScreen);
         const width = creek ? waterWidth(WATER.creek.miles, groundCamera.scale, WATER.creek.floor) : waterWidth(WATER.river.miles, groundCamera.scale, WATER.river.floor);
+        // A ford or a bridge lies where its road is drawn over the water, and the way the road goes (`roadOverWater`).
+        const meets = site.kind === 'ferry' ? null : roadOverWater(waysNow(), coursesNow(), at, Math.max(24, .16 * groundCamera.scale));
+        const road = Math.min(46, groundCamera.scale * .012 + groundCamera.figure * .22);
         // Open water drawn as the sea's, not as a line (Lynch's ferry): the build measured it bank to bank (`span`).
         const length = world.map?.source ? Math.max(creek ? 8 : 12, creek ? width * 2.2 : groundCamera.scale * .065, (site.span || 0) * groundCamera.scale * 1.1) : Math.max(12, groundCamera.figure * 1.8);
         // The road's width as the roads above are drawn, so the river can be laid back over it between the landings.
         const banked = ferryBanks(world, levelsOf(world), groundCamera, site);
         // Over open water, from the one landing to the other, where its road stops.
         if (!audit && banked) (window.__ferryBanks ||= {})[site.id] = banked;
-        if (banked) { const a = groundCamera.toScreen(banked.a), b = groundCamera.toScreen(banked.b); drawFerry(ground, (a.x + b.x) / 2, (a.y + b.y) / 2, Math.hypot(b.x - a.x, b.y - a.y), Math.atan2(b.y - a.y, b.x - a.x), groundCamera.figure); }
-        else if (site.kind === 'ferry') drawFerry(ground, at.x, at.y, Math.max(length, width * 1.8 * (site.oblique || 1)), angle, groundCamera.figure, Math.max(2, Math.min(46, groundCamera.scale * .012 + groundCamera.figure * .22)));
-        else drawCrossing(ground, at.x, at.y, length, angle, site.kind === 'bridge');
+        if (banked) overFlood.push(() => { const a = groundCamera.toScreen(banked.a), b = groundCamera.toScreen(banked.b); drawFerry(ground, (a.x + b.x) / 2, (a.y + b.y) / 2, Math.hypot(b.x - a.x, b.y - a.y), Math.atan2(b.y - a.y, b.x - a.x), groundCamera.figure); });
+        else if (site.kind === 'ferry') {
+          const over = Math.max(length, width * 1.8 * (site.oblique || 1));
+          drawFerryWater(ground, at.x, at.y, over, angle, Math.max(2, road)); overFlood.push(() => drawFerry(ground, at.x, at.y, over, angle, groundCamera.figure));
+        }
+        // A bridge and a ferry stand over the high water, as Vince's did on the 21st of April; a ford is under it.
+        else if (site.kind === 'bridge') overFlood.push(() => drawCrossing(ground, meets?.x ?? at.x, meets?.y ?? at.y, meets ? Math.max(length, (width * 1.35 + road * .3) * meets.slant) : length, meets?.way ?? angle, true, road));
+        else drawCrossing(ground, meets?.x ?? at.x, meets?.y ?? at.y, length * (meets?.slant ?? 1), meets?.way ?? angle, false, road);
+        if (meets) { at.x = meets.x; at.y = meets.y; }
         if (!audit) (window.__crossingsDrawn ||= {})[site.id] = { kind: site.kind, x: Math.round(at.x), y: Math.round(at.y) };
       }
     } else if (site.kind === 'camp') {
@@ -5234,6 +5247,8 @@ function drawWorldNow(world) {
       window.__weatherGround = { courses: courses.length, flooded: drawn.drawn, over: drawn.shut, fog: fogBase.shapes, key: weatherGroundKey(weather) };
     }
   } else if (ground && !audit) { fogBase.shapes = 0; floodCurrents=[]; window.__weatherGround = null; }
+  // Over the high water, where it has been laid.
+  for (const draw of overFlood) draw();
   // A river in flood has its own current drawn on it, and no glints: short white lines down a dark band are a paved road's (seen 2026-12-29).
   if (ground && !audit) glints = floodCurrents.length ? [] : riverGlints(weatherCourses(world, groundCamera, groundView), groundView).filter(mark => !waterTest(openWaters(levelsOf(world), groundCamera, groundView))(mark.x, mark.y));
   // The ground goes down whole, and the drawing state it ended in is carried over, as when it was drawn on this canvas.
@@ -5324,7 +5339,8 @@ function drawWorldNow(world) {
   window.__callBeacons = pending.filter(mark => mark.call).map(mark => ({ id: mark.id, x: Math.round(mark.x), y: Math.round(mark.foot), size: Math.round(mark.size), reach: Math.round(mark.reach || 0) }));
   // The armies standing in the country (sim/armies.mjs, public/army-view.js): a camp with its men close up, a marker far
   // off, so a man who joined an army is drawn among an army (owner, 2026-09-17).
-  const armyNames = [];
+  // An army's name goes over the names already down: "Sesma's column" was written across Gonzales and a family beside it (2026-12-31).
+  const armyNames = namesDown(window.__labelsDrawn.drawn);
   window.__armiesDrawn = (world.armies || []).map(army => {
     const at = camera.toScreen(army);
     // A camp fire in a hard norther: the smoke does not rise, it lies over and streams away, which is Astra's
@@ -9026,17 +9042,20 @@ function renderMilitaryNotice(world) {
   const portrait = $('#military-portrait');
   if (portrait.hidden !== !member) portrait.hidden = !member;
   const face = member ? `${member.id}:${member.band || ''}:${JSON.stringify(member.appearance || null)}` : '';
+  // Kept as drawn only once it was: a card up before the pictures had come showed an empty circle for as long as it stood (2026-12-31).
   if (member && portrait.dataset.face !== face) {
-    portrait.dataset.face = face;
-    if (member.appearance) drawAvatarPortrait(portrait, member.appearance, member.sex, member);
-    else { const figure = figureOf(member); drawPortrait(portrait, { clip: `${figure}-idle-s`, figure, band: member.band, principal: member.principal, tint: hashOf(member.id) }, { drawClip, drawSprite, spriteFrame }); }
+    let drawn;
+    if (member.appearance) drawn = drawAvatarPortrait(portrait, member.appearance, member.sex, member);
+    else { const figure = figureOf(member); drawn = drawPortrait(portrait, { clip: `${figure}-idle-s`, figure, band: member.band, principal: member.principal, tint: hashOf(member.id) }, { drawClip, drawSprite, spriteFrame }); }
+    if (drawn) portrait.dataset.face = face; else delete portrait.dataset.face;
   }
   write('#military-title', notice.title);
-  write('#military-words', notice.text);
+  const card = cardShown({ eyebrow: notice.kind === 'call' && world.request?.kind !== 'call' ? 'Asked of the family' : EYEBROWS[notice.kind] || '', title: notice.title, words: notice.text }, member);
+  write('#military-words', card.words); $('#military-words').hidden = !card.words;
   write('#military-go', notice.action);
   // In the story cards' frame (owner, 2026-09-29): the moment's own accent, eyebrow and icon, and the time left where it lapses.
   setData(panel, 'accent', notice.kind);
-  write('#military-eyebrow', notice.kind === 'call' && world.request?.kind !== 'call' ? 'Asked of the family' : EYEBROWS[notice.kind] || '');
+  write('#military-eyebrow', card.eyebrow); $('#military-eyebrow').hidden = !card.eyebrow;
   militaryDeadline = Number.isFinite(notice.leftMs) ? performance.now() + notice.leftMs : null;
   // Somebody very sick has a minute in which they cannot die (owner, 2026-09-29, C4): the time is the time to nurse them.
   militaryLeftTo = notice.kind === 'sick' ? 'to nurse them' : notice.kind === 'hunger' ? 'to find food' : 'to answer';

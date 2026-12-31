@@ -84,6 +84,14 @@ export function crossingAngle(site,features,toScreen){
     if(d<best){best=d;angle=Math.atan2(dy,dx)+Math.PI/2;}
   }return angle;
 }
+/** The river laid back over the road between a ferry's landings: drawn with the ground, so that high water goes over it, and the ferry after both. */
+export function drawFerryWater(ctx,x,y,length,angle,road){
+  const half=length/2;ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.lineCap='round';
+  // The road stops at the water: the river is laid back over the road between the landings, so the way over is the boat.
+  if(road>0){const w=road*.62,run=half/1.9;ctx.fillStyle='#6a9e9c';ctx.beginPath();ctx.moveTo(-run,-w);ctx.lineTo(run,-w);ctx.quadraticCurveTo(run+w*.6,0,run,w);ctx.lineTo(-run,w);ctx.quadraticCurveTo(-run-w*.6,0,-run,-w);ctx.fill();
+    ctx.strokeStyle='#abd0c0';ctx.globalAlpha=.5;ctx.lineWidth=Math.max(.7,w*.08);for(const f of [-.45,.1,.5]){ctx.beginPath();ctx.moveTo(-run*.6+f*run*.4,f*w*.8);ctx.lineTo(-run*.2+f*run*.4,f*w*.8);ctx.stroke();}ctx.globalAlpha=1;}
+  ctx.restore();
+}
 /**
  * A ferry: the rope stretched bank to bank on a post at each end, and the boat lying at one bank on it (`HIST-TEX-140`: "a
  * flat raft-like barge" on "a bank-to-bank cable"; Lynch's "a flatboat service with a hand-pulled rope", `HIST-TEX-150`).
@@ -98,12 +106,9 @@ export function crossingAngle(site,features,toScreen){
  * wagon, an ox team and the ferryman working the cable - is registered and unused, because nothing on this map says who
  * is on the water at this moment; a crossing that knew would draw it.
  */
-export function drawFerry(ctx,x,y,length,angle,figure,road=0){
+export function drawFerry(ctx,x,y,length,angle,figure){
   const half=length/2,post=Math.max(2,length*.035),dx=Math.cos(angle),dy=Math.sin(angle);
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.lineCap='round';
-  // The road stops at the water: the river is laid back over the road between the landings, so the way over is the boat.
-  if(road>0){const w=road*.62,run=half/1.9;ctx.fillStyle='#6a9e9c';ctx.beginPath();ctx.moveTo(-run,-w);ctx.lineTo(run,-w);ctx.quadraticCurveTo(run+w*.6,0,run,w);ctx.lineTo(-run,w);ctx.quadraticCurveTo(-run-w*.6,0,-run,-w);ctx.fill();
-    ctx.strokeStyle='#abd0c0';ctx.globalAlpha=.5;ctx.lineWidth=Math.max(.7,w*.08);for(const f of [-.45,.1,.5]){ctx.beginPath();ctx.moveTo(-run*.6+f*run*.4,f*w*.8);ctx.lineTo(-run*.2+f*run*.4,f*w*.8);ctx.stroke();}ctx.globalAlpha=1;}
   // The landings: bare, trodden bank at each end, where the gullies were filled for the boat.
   ctx.fillStyle='#c5bc90';ctx.globalAlpha=.7;for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(s*half,0,Math.max(3,length*.09),Math.max(3,length*.12),0,0,Math.PI*2);ctx.fill();}
   ctx.globalAlpha=1;
@@ -124,9 +129,22 @@ export function drawFerry(ctx,x,y,length,angle,figure,road=0){
   const bx=x-dx*half*.55,by=y-dy*half*.55,height=Math.max(8,Math.min(length*.45,figure*2.4));
   if(!drawSprite(ctx,'ferry-flatboat',bx,by+height*.35,height))drawSprite(ctx,'ferry-raft',bx,by+height*.35,height);
 }
-export function drawCrossing(ctx,x,y,length,angle,bridge=false){
-  ctx.save();ctx.translate(x,y);ctx.rotate(angle);const half=length/2,wide=Math.max(4,length*.12);
-  if(bridge){ctx.fillStyle='#263c3440';ctx.fillRect(-half+4,-wide+5,length,wide*2);ctx.fillStyle='#4e4938';ctx.fillRect(-half,-wide,length,wide*2);let n=0;for(let p=-half;p<half;p+=Math.max(3,length/16)){ctx.fillStyle=n++%3?'#aa8453':'#bc975f';ctx.fillRect(p,-wide,Math.max(2,length/16-1),wide*2);ctx.strokeStyle='#705333';ctx.lineWidth=.7;for(const f of [-.6,0,.6]){ctx.beginPath();ctx.moveTo(p+1,f*wide);ctx.lineTo(p+length/16-2,f*wide+1);ctx.stroke();}}ctx.strokeStyle='#60482e';ctx.lineWidth=2;for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(-half,s*wide);ctx.lineTo(half,s*wide);ctx.stroke();for(let p=-half;p<=half;p+=length/4){ctx.fillStyle='#59452d';ctx.fillRect(p-2,s*wide-3,4,6);ctx.fillStyle='#c1a170';ctx.fillRect(p-2,s*wide-3,3,2);}}}
+/** A ford's trodden gravel, or a log bridge: a plank deck on two logs, as wide as the road that comes to it (`road`, its width drawn). */
+export function drawCrossing(ctx,x,y,length,angle,bridge=false,road=0){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);const half=length/2,wide=Math.max(bridge?5:4,length*.12,road*(bridge?.4:.34));
+  if(bridge){
+    // Its shade on the water, the deck board by board, the wheels' worn tracks, then a log down each side with its light and its posts.
+    const board=Math.max(2.5,length/22),edge=Math.max(1.6,wide*.2);let n=0;
+    ctx.fillStyle='#13262a66';ctx.fillRect(-half+wide*.3,-wide+wide*.45,length-wide*.6,wide*2);
+    ctx.fillStyle='#3d3323';ctx.fillRect(-half,-wide,length,wide*2);
+    for(let p=-half;p<half-.5;p+=board){const run=Math.min(board-.7,half-p),lap=((n*7)%5-2)*wide*.03;ctx.fillStyle=['#a98553','#96744a','#b08d5c','#8b6b43','#a27e4f'][n++%5];ctx.fillRect(p,-wide*.94+lap,run,wide*1.88);}
+    ctx.fillStyle='#d8bd8638';for(const s of [-1,1])ctx.fillRect(-half,s*wide*.45-wide*.13,length,wide*.26);
+    for(const s of [-1,1]){
+      ctx.fillStyle='#4a3822';ctx.fillRect(-half-edge*.6,s*wide-edge/2,length+edge*1.2,edge);
+      ctx.fillStyle='#8d7048';ctx.fillRect(-half-edge*.6,s*wide-edge/2,length+edge*1.2,edge*.4);
+      for(const p of [-half,0,half]){ctx.fillStyle='#3a2c1b';ctx.beginPath();ctx.arc(p,s*wide,edge*.95,0,Math.PI*2);ctx.fill();ctx.fillStyle='#b69663';ctx.beginPath();ctx.arc(p-edge*.15,s*wide-edge*.2,edge*.6,0,Math.PI*2);ctx.fill();}
+    }
+  }
   else{ctx.fillStyle='#c5bc90';ctx.globalAlpha=.65;ctx.beginPath();ctx.ellipse(0,0,half,wide*1.4,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
     for(let i=0;i<9;i++){const p=-half+length*(i+.5)/9;ctx.fillStyle=i%2?'#929883':'#b8bda4';ctx.beginPath();ctx.ellipse(p,Math.sin(i*2.4)*wide*.5,Math.max(1,length*.025),Math.max(1,wide*.25),i,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d6e4cf';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(p,wide*.45,Math.max(2,wide*.35),0,Math.PI*.8);ctx.stroke();}}
   ctx.restore();

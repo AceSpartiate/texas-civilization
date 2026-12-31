@@ -234,3 +234,28 @@ export function drawTrodden(ctx, { ways, squares = [], aprons = [], scale, origi
   ctx.restore(); ctx.globalAlpha = base;
   return Boolean(pattern);
 }
+
+/**
+ * Where a road goes over the water **as both are drawn**: `{ x, y, way, across, slant }`, the crossing of a way and a course nearest to `near` and no
+ * further than `reach`, the road's own angle there, the angle straight over the water, and how much longer the road's way over is than the
+ * straight one (1 for a square crossing). Null when none is so near. In whatever unit the points are in. A ford and a bridge lay at the place
+ * the map gives them, a little off the creek the zoom draws and turned square to it: Vince's bridge lay beside its road (2026-12-31).
+ */
+export function roadOverWater(ways, courses, near, reach) {
+  let best = null;
+  for (const way of ways) for (let i = 1; i < way.length; i++) {
+    const a = way[i - 1], b = way[i], rx = b.x - a.x, ry = b.y - a.y;
+    if (Math.min(a.x, b.x) > near.x + reach || Math.max(a.x, b.x) < near.x - reach || Math.min(a.y, b.y) > near.y + reach || Math.max(a.y, b.y) < near.y - reach) continue;
+    for (const course of courses) for (let j = 1; j < course.length; j++) {
+      const c = course[j - 1], d = course[j], sx = d.x - c.x, sy = d.y - c.y, cross = rx * sy - ry * sx;
+      if (!cross) continue;
+      const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / cross, u = ((c.x - a.x) * ry - (c.y - a.y) * rx) / cross;
+      if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+      const x = a.x + rx * t, y = a.y + ry * t, off = Math.hypot(x - near.x, y - near.y);
+      if (off > reach || (best && off >= best.off)) continue;
+      const sine = Math.abs(cross) / (Math.hypot(rx, ry) * Math.hypot(sx, sy));
+      best = { x, y, off, way: Math.atan2(ry, rx), across: Math.atan2(sy, sx) + Math.PI / 2, slant: 1 / Math.max(.45, sine) };
+    }
+  }
+  return best && { x: best.x, y: best.y, way: best.way, across: best.across, slant: best.slant };
+}

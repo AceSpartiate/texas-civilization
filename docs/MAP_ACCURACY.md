@@ -849,6 +849,18 @@ Creek, the Guadalupe above Victoria and at Gonzales, the Colorado at Matagorda a
 ordinary day and with a shut river under the morning fog; the crossings (21 shots, PASS), farm and host-view proofs rerun and PASS. The weather proof
 fails before its first picture at HEAD too (it waits for a solo game to be running before the family is met) and was not rerun.
 
+### 10.9 A crossing lies on its road and its water as both are drawn (2026-12-31)
+
+Vince's Bridge vanished under the high water of April (the flood was laid over it, though a bridge stands above a flood) and lay a
+little off its own road; the ford on Cypress Creek lay beside the creek, turned square to where the creek had been before both lines were
+drawn as curves. A ford and a bridge are now drawn where the road's curve goes over the water's curve nearest to the crossing's place, the
+way the road goes, longer for a slant (`roadOverWater`, `public/trodden.js`; `tests/trodden.test.mjs`, seen failing). The bridge is a
+plank deck on two logs as wide as its road. Bridges and ferries are laid after the high water; a ford stays under it, which is what shuts
+it. Nothing in the map data, the way a family travels or what a crossing costs moved.
+
+At Gonzales the invented dog-run house at (-.24, .25) stood with its front in the river by the ford. It stands at (-.17, .17) now, and
+`tests/town-lots.test.mjs` holds Gonzales to the rule the other towns were already held to: no building over drawn water.
+
 ## 11. The places past the box (2026-09-19)
 
 Owner, by multiple choice: the places past the old box. The colonies' box is where the game is played; the country round it was

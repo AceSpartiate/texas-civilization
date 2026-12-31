@@ -156,5 +156,14 @@ export const MOMENTS = Object.freeze({
 });
 /** Each kind's eyebrow, over its title. */
 export const EYEBROWS = Object.freeze({ sighting: 'On the hunt', alto: '¡Alto!', road: 'On the road', flight: 'The order to leave', call: 'A call to arms', sick: 'Very sick', hunger: 'No food', rider: 'A rider', courier: 'Riders wanted', orders: 'In camp', battle: 'The fighting', account: 'After the fight', siege: 'Inside the Alamo' });
+/**
+ * What of a card is shown, each thing once: `{ eyebrow, words }`, empty where the title already says it ("A CALL TO ARMS / A call to arms",
+ * "Polly is starving / Polly Proofwright is starving.", seen 2026-12-31). `person` is who it is about.
+ */
+export function cardShown({ eyebrow = '', title = '', words = '' }, person = null) {
+  const plain = text => String(text || '').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, '').replace(/\s+/g, ' ').trim(), said = plain(title);
+  const short = person?.name && person.given ? String(words).replace(person.name, person.given) : words;
+  return { eyebrow: said.includes(plain(eyebrow)) ? '' : eyebrow, words: plain(short) === said ? '' : words };
+}
 /** Each kind's icon, from the family panel's own icons (Astra's, and Claude's where hers is missing). */
 export const ICONS = Object.freeze({ sighting: 'icon-hunt-land', alto: 'icon-flee-hide', road: 'icon-road-lookout', flight: 'icon-flee-bundle', call: 'icon-enlist-auxiliary', sick: 'icon-nurse-home', hunger: 'icon-sell-food', rider: 'mark-need-rider', courier: 'icon-join-relief', orders: 'icon-camp-drill', battle: 'icon-camp-guard', account: 'icon-travel-home', siege: 'icon-join-garrison' });

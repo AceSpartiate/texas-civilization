@@ -179,6 +179,9 @@ export function drawArmyLabel(ctx, army, at, colours, names = null) {
   ctx.restore();
 }
 
+/** The map's names already written (public/app.js `layOutCaptions`), as an army's name keeps clear of them (`nameLine`). */
+export const namesDown = drawn => (drawn || []).map(({ box, y }) => ({ left: box.x, right: box.x + box.w, y }));
+
 /** The line a name from `left` to `right` stands on: the one asked for, or the first above it clear of the names up already. Adds it to the list. */
 export function nameLine(names, left, right, y, high = 15) {
   for (let again = true; again;) {

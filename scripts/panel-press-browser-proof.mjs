@@ -18,6 +18,7 @@
 //   the popup and sends nothing, the popup stays through further snapshots, and the second tap sends.
 //
 // Run: npm run test:panel-press
+import { amuseTheLittleOnes } from './support/little-ones.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -78,6 +79,9 @@ try {
   await page.waitForFunction(() => window.__snapshot?.world.status === 'running');
   await page.waitForFunction(() => window.__snapshot.world.entities.filter(e => e.kind === 'person').every(e => !e.travel), null, { timeout: 30000 });
   const studentCookie = (await context.cookies()).map(cookie => `${cookie.name}=${cookie.value}`).join('; ');
+  // Rest and Work are what is pressed here, and a father stopped by a child has neither (scripts/support/little-ones.mjs).
+  amuseTheLittleOnes(world);
+  await page.waitForFunction(() => { const world = window.__snapshot.world; return !world.entities.find(one => one.id === world.household.principalId)?.aside; }, null, { timeout: 15000 });
 
   // ---------------------------------------------------------------------------------- a quiet stretch, nothing pressed
   // The elements the page makes while nothing is pressed, list by list (docs/PERFORMANCE_RENDER.md, "DOM rebuilds"): the journal's
@@ -159,6 +163,7 @@ try {
     // Back to nothing, so the next press finds the same bar: whatever the last press set him to is stopped, as a student would.
     if (world().entities[father].chore) await post('/api/command', { id: `proof-stop-${crypto.randomUUID()}`, action: 'stop-chore', entityId: father }, studentCookie).catch(() => {});
     await drawnWhen('free', 'the father free again', await page.evaluate(() => window.__panelDrawn));
+    await openMore(page, father);
   };
   const iconBox = async key => {
     const box = await page.locator(`.panel-row[data-entity-id="${father}"] .panel-icon[data-key="${key}"]`).boundingBox();
@@ -190,7 +195,7 @@ try {
   for (let press = 0; pausedRuns.filter(run => run.offTheBar).length < PAUSED_PRESSES; press++) {
     assert.ok(press < PAUSED_PRESSES * 3, `only ${pausedRuns.filter(run => run.offTheBar).length} of ${press} paused snapshots took the pressed icon off the bar`);
     const key = await pickIcon();
-    assert.ok(key, 'the father has nothing on his bar that sends at once');
+    assert.ok(key, `the father has nothing on his bar that sends at once: ${await page.evaluate(id => JSON.stringify([...document.querySelectorAll(`.panel-row[data-entity-id="${id}"] .panel-icon`)].map(one => [one.dataset.key, one.dataset.active, one.getAttribute('aria-disabled')])), father)}; ${JSON.stringify([world().entities[father].aside, world().entities[father].task])}`);
     const task = await doingNow();
     const node = await page.locator(`.panel-row[data-entity-id="${father}"] .panel-icon[data-key="${key}"]`).elementHandle();
     const point = await iconBox(key);

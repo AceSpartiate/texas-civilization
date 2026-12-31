@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { clearOf, drawTrodden, landings, pieces, sides, stretches, turned, wornRing } from '../public/trodden.js';
+import { clearOf, drawTrodden, landings, pieces, roadOverWater, sides, stretches, turned, wornRing } from '../public/trodden.js';
 import { curvePoints } from '../public/weather-art.js';
 import { useTextureSource } from '../public/ground-texture.js';
 
@@ -101,5 +101,15 @@ test('the page cuts the road at Lynch\'s landings and draws the ferry between th
   const page = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(page, /splitAlong\(route\.points\.filter\(Boolean\), over\.from\)\[0\], splitAlong\(route\.points\.filter\(Boolean\), over\.to\)\[1\]/);
   assert.match(page, /if \(!over\) trod\.ways\.push/);
-  assert.match(page, /if \(banked\) \{ const a = groundCamera\.toScreen\(banked\.a\), b = groundCamera\.toScreen\(banked\.b\); drawFerry\(/);
+  assert.match(page, /if \(banked\) overFlood\.push\(\(\) => \{ const a = groundCamera\.toScreen\(banked\.a\), b = groundCamera\.toScreen\(banked\.b\); drawFerry\(/);
+});
+
+test('a ford or a bridge lies where its road is drawn over the water, the way the road goes', () => {
+  const road = [{ x: 0, y: 0 }, { x: 40, y: 40 }, { x: 100, y: 100 }], creek = [{ x: 0, y: 52 }, { x: 100, y: 52 }], far = [{ x: 0, y: 90 }, { x: 100, y: 90 }];
+  const met = roadOverWater([road], [far, creek], { x: 60, y: 30 }, 60);
+  assert.ok(Math.abs(met.x - 52) < 1e-9 && Math.abs(met.y - 52) < 1e-9, `the nearer water: ${JSON.stringify(met)}`);
+  assert.ok(Math.abs(met.way - Math.PI / 4) < 1e-9, 'it lies the way the road goes');
+  assert.ok(Math.abs(met.slant - Math.SQRT2) < 1e-9, 'and is longer for going over at a slant');
+  assert.equal(roadOverWater([road], [creek], { x: 60, y: 30 }, 5), null, 'nothing so near');
+  assert.equal(roadOverWater([road], [[{ x: 0, y: 10 }, { x: 5, y: 10 }]], { x: 5, y: 10 }, 60), null, 'water that stops short of the road');
 });

@@ -21,6 +21,7 @@
 // morning San Felipe's call reaches hh-1 and handed over in the lobby, as scripts/army-browser-proof.mjs hands over a class.
 //
 // Same computer only: headless Chrome. Run: npm run test:family-commands
+import { amuseTheLittleOnes } from './support/little-ones.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -484,6 +485,8 @@ try {
   for (const child of world().entities[principalId].aside?.childIds || []) {
     await fetch(url + '/api/command', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: asideCookie }, body: JSON.stringify({ id: `proof-play-${crypto.randomUUID()}`, action: 'chore', entityId: child, chore: 'child-play' }) }).catch(() => {});
   }
+  // Nor by the next, from here on: the rest of this is about journeys and the main person.
+  amuseTheLittleOnes(world);
   if (world().entities[principalId].aside) measured.asideLeft = world().entities[principalId].aside;
   await asMain(page, principalId);
   await openMore(page, principalId);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EYEBROWS, ICONS, MOMENTS, URGENT, askedOnCard, callCue, militaryNotices } from '../public/military-attention.js';
+import {cardShown, EYEBROWS, ICONS, MOMENTS, URGENT, askedOnCard, callCue, militaryNotices } from '../public/military-attention.js';
 const person={id:'p',householdId:'h',name:'Elena',service:{status:'serving',besieged:true}};
 const view=(entities=[person])=>({role:'student',householdId:'h',entities});
 test('military invitations expose only the owning household and no sealed outcome',()=>{
@@ -121,4 +121,12 @@ test('a question of the road is on the screen once: folded while the card that a
  assert.equal(askedOnCard({kind:'road',entityId:'p'},'q'),false,'folded with somebody else\'s card open: the question is nowhere on the screen');
  assert.equal(askedOnCard({kind:'road',entityId:'p'},null),false);assert.equal(askedOnCard(undefined,'p'),false);
  for(const kind of ['battle','sick','hunger','sighting','rider','call'])assert.equal(askedOnCard({kind,entityId:'p'},'p'),false,kind);
+});
+
+test('a card says each thing once',()=>{
+ const polly={name:'Polly Proofwright',given:'Polly'};
+ assert.deepEqual(cardShown({eyebrow:'No food',title:'Polly is starving',words:'Polly Proofwright is starving.'},polly),{eyebrow:'No food',words:''});
+ assert.equal(cardShown({eyebrow:'No food',title:'Polly is starving',words:'Polly and Eli Proofwright are starving.'},polly).words,'Polly and Eli Proofwright are starving.');
+ assert.deepEqual(cardShown({eyebrow:'A call to arms',title:'A call to arms',words:'Polly can answer.'},polly),{eyebrow:'',words:'Polly can answer.'});
+ assert.equal(cardShown({eyebrow:'¡Alto!',title:'¡Alto! Soldiers on the road',words:'x'}).eyebrow,'');
 });
