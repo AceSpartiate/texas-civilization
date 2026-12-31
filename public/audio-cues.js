@@ -202,7 +202,10 @@ export function frameCues(state, input, now) {
     state.thunderAt ??= now + 4000 + state.random() * 8000;
     if (now >= state.thunderAt) { cues.push({ id: 'thunder', gain: Math.min(1, 0.4 + storm * 0.6), pan: (state.random() - 0.5) * 0.8, far: storm < 0.6 ? 1 : 0, opts: { far: storm < 0.6 } }); state.thunderAt = now + 12000 + state.random() * 16000; }
   } else state.thunderAt = null;
-  const river = riverLevel(world, camera, size) * zoom;
+  // Twice a second and not every frame: with the whole country in the view it is thousands of points of river, and a sound this slow to change
+  // does not need them twelve times over (found on the road east, 2026-12-31).
+  if (!(now - state.riverAt < 450 && now >= state.riverAt)) { state.riverAt = now; state.river = riverLevel(world, camera, size); }
+  const river = state.river * zoom;
   const fire = fireLevel(world, camera, size, home);
   return { cues, beds: { rain: +rain.toFixed(3), wind: +wind.toFixed(3), river: +river.toFixed(3), fire: +fire.toFixed(3) } };
 }

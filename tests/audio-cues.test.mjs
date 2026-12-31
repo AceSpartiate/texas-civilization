@@ -178,3 +178,14 @@ test('a river is as loud as its nearest reach, however far the rest of it runs, 
   }
   assert.ok(heard > 10, `only ${heard} of the views were in earshot of it`);
 });
+
+test('the river is measured twice a second and not on every frame', () => {
+  let read = 0; const points = [{ get x() { read++; return 0; }, y: -5 }, { x: 0, y: 5 }];
+  const world = { map: { terrain: [{ kind: 'river', points }], sites: {} } }, state = createCueState(), at = { ...camera(), toScreen: p => ({ x: 700 + p.x * 90, y: 400 + p.y * 90 }) };
+  const river = now => frameCues(state, { world, camera: at, size: screen, drawnAt: new Map() }, now).beds.river;
+  const first = river(1000), once = read;
+  assert.ok(first > 0 && once > 0);
+  for (let now = 1080; now < 1440; now += 80) assert.equal(river(now), first);
+  assert.equal(read, once, 'the river was measured again within half a second');
+  river(1500); assert.ok(read > once);
+});
