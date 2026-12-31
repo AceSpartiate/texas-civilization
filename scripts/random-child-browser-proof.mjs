@@ -108,7 +108,10 @@ function crowded() {
   const choosing = up(['#site-choose', '#survey-choose', '#house-plan', '#house-placement']), sheets = up(['#neighbours', '#tips-list', '#family-journal[data-open=true]']), world = window.__snapshot?.world;
   const notice = document.querySelector('#military-notice'), room = notice && !notice.hidden ? notice.getBoundingClientRect().height : 99;
   const over = world?.slice?.complete || world?.status === 'ended';
-  return [room > 1 && room < 38 && 'a message squeezed to a line', choosing.length > 1 && `${choosing.join(' and ')} up together`, sheets.length > 1 && `${sheets.join(' and ')} up together`,
+  const words = document.querySelector('.panel-row[data-focused=true] .panel-icons .panel-reason:not(.panel-travelling)')?.getBoundingClientRect();
+  const card = document.querySelector('#selection'), box = card && !card.hidden && card.getClientRects().length && innerWidth > 760 ? card.getBoundingClientRect() : null;
+  const under = box && ['#site-choose', '#survey-choose', '#neighbours[data-open=true]'].filter(id => up([id]).length).find(id => { const one = document.querySelector(id).getBoundingClientRect(); return Math.min(one.right, box.right) - Math.max(one.left, box.left) > 12 && Math.min(one.bottom, box.bottom) - Math.max(one.top, box.top) > 12; });
+  return [words?.height > words?.width && `a line of words stood on end, ${Math.round(words.width)} by ${Math.round(words.height)}`, under && `the card beside a person stands with ${under} over it`, room > 1 && room < 38 && 'a message squeezed to a line', choosing.length > 1 && `${choosing.join(' and ')} up together`, sheets.length > 1 && `${sheets.join(' and ')} up together`,
     over && [...choosing, ...up(['#flight-open', '#leaving'])].length && `${[...choosing, ...up(['#flight-open', '#leaving'])].join(' and ')} still up when the story is told`].filter(Boolean);
 }
 /** On the page: the middle of every kind of button not yet looked at with the pointer on it. */
@@ -150,7 +153,14 @@ try {
       await meetFamily(page);
     }
     await order('start');
-    const from = app.state.world.tick, begun = Date.now(), look = async () => { for (const words of await page.evaluate(unreadable, UNREADABLE).catch(() => [])) faint.add(words); for (const words of await page.evaluate(crowded).catch(() => [])) crowds.add(`${words} << ${trail.slice(-3).join(' > ')}`); };
+    const from = app.state.world.tick, begun = Date.now(), look = async () => { for (const words of await page.evaluate(unreadable, UNREADABLE).catch(() => [])) faint.add(words); 
+      // A card on its way out of the way is not a fault: only what still stands there most of a second later.
+      const now = await page.evaluate(crowded).catch(() => []); if (!now.length) return;
+      await page.waitForTimeout(800);
+      const still = await page.evaluate(crowded).catch(() => []);
+      for (const words of now) if (still.includes(words)) crowds.add(`${words} << ${trail.slice(-3).join(' > ')}`);
+      if (SHOTS && now.some(words => still.includes(words))) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${part}-crowded-${crowds.size}.png` }).catch(() => {}); }
+    };
     let presses = 0, shot = 0;
     while (Date.now() - begun < FOR) {
       if (app.state.world.status === 'paused') await order('resume');

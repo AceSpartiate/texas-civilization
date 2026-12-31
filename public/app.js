@@ -6738,7 +6738,8 @@ function renderFamilyPanel(world) {
       // (`row.made`) while it is off the bar, so one that comes back is the same button, not drawn again (triage 2.14: a dozen
       // icons in twenty quiet ticks were made afresh as rows went from work to a reason and back).
       const shownIcons = homeIcon ? [...barShown, homeIcon] : barShown;
-      row.icons.style.setProperty('--action-columns', Math.max(makeMain ? 3 : 1, Math.ceil((shownIcons.length + (split.more.length ? 1 : 0)) / 2)));
+      // Four across for a line of words with no icon beside it: in one column it stood a word wide and fourteen lines tall (2026-12-31).
+      row.icons.style.setProperty('--action-columns', Math.max(!visibleIcons.length ? 4 : makeMain ? 3 : 1, Math.ceil((shownIcons.length + (split.more.length ? 1 : 0)) / 2)));
       const wanted = shownIcons.length ? shownIcons.map(icon => {
         let button = row.made.get(icon.key);
         if (!button) { button = panelIcon(id, icon); row.made.set(icon.key, button); }
@@ -7854,13 +7855,14 @@ function placementBoxes() {
     // roof until 2026-09-28, and a card under a long message had 76px left above the map's buttons at 1280x689.)
     // The Host's column down the right (pace, Recover, the join card, class days, late students) is a wall too: the card for a
     // person standing near the right edge opened under the late students' box, its × covered (test:host-view, 2026-10-03).
-    beside: ['#military-notice', '#wagon-load', '#town-scene', '#house-plot', '#house-placement', '#first-days', ...HOST_COLUMN].map(selector => document.querySelector(selector)).filter(element => element && !element.hidden).map(element => element.getBoundingClientRect()).filter(box => box.height && box.left > innerWidth / 2),
+    beside: ['#military-notice', '#wagon-load', '#town-scene', '#house-plot', '#house-placement', '#first-days', '#site-choose', '#survey-choose', '#neighbours[data-open=true]', ...HOST_COLUMN].map(selector => document.querySelector(selector)).filter(element => element && !element.hidden).map(element => element.getBoundingClientRect()).filter(box => box.height && box.left > innerWidth / 2),
+    // With the names shown a land chooser stands on the right, and the neighbours always do: a trade's card opened half under one (2026-12-31).
     // And on the left, a land chooser standing beside the folded faces (docs/FAMILY_PANEL.md §12.13) is part of the family's side.
     aside: ['#site-choose', '#survey-choose'].map(selector => document.querySelector(selector)).filter(element => element && !element.hidden).map(element => element.getBoundingClientRect()).filter(box => box.height && box.right < innerWidth / 2 + 80),
   };
   if (!placement.observer && typeof ResizeObserver === 'function') {
     placement.observer = new ResizeObserver(() => { placement.boxes = null; });
-    for (const element of [canvas, panel, family, $('#journal-toggle'), $('#map-nav'), $('#ending-open'), $('#first-days'), $('#military-notice'), $('#solo-controls'), $('#wagon-load'), $('#town-scene'), $('#house-plot'), $('#house-placement'), $('#error'), $('#site-choose'), $('#survey-choose'), ...HOST_COLUMN.map(selector => $(selector)), ...document.querySelectorAll('.panel-icons')]) if (element) placement.observer.observe(element);
+    for (const element of [canvas, panel, family, $('#journal-toggle'), $('#map-nav'), $('#ending-open'), $('#first-days'), $('#military-notice'), $('#solo-controls'), $('#wagon-load'), $('#town-scene'), $('#house-plot'), $('#house-placement'), $('#error'), $('#site-choose'), $('#survey-choose'), $('#neighbours'), ...HOST_COLUMN.map(selector => $(selector)), ...document.querySelectorAll('.panel-icons')]) if (element) placement.observer.observe(element);
     window.addEventListener('resize', () => { placement.boxes = null; });
   }
   return placement.boxes;
