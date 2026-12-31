@@ -129,6 +129,8 @@ try {
   ];
   observed.cards = {};
   for (const one of cases) {
+    // What the road or the order to leave asks folds to its button while their card, with the answers, is open (`askedOnCard`, 2026-12-31): put away first.
+    if (['alto', 'road', 'flight'].includes(one.kind)) await page.evaluate(() => { const card = document.querySelector('#selection'); if (card && !card.hidden) document.querySelector('#selection-close').click(); });
     const shown = await page.evaluate(({ set, P }) => {
       window.__cleanSnapshot ??= structuredClone(window.__snapshot);
       const base = structuredClone(window.__cleanSnapshot);

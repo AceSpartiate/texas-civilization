@@ -54,7 +54,7 @@ const TEJANO_TOWNS = new Set(['bexar', 'goliad', 'laredo', 'victoria', 'presidio
 const IRISH_TOWNS = new Set(['san-patricio', 'refugio']);
 /** How tall each picture stands beside a grown person (1 is a person's height). */
 const SIZE = Object.freeze({
-  'house-round-log': 2.35, 'house-hewn-log': 2.35, 'house-dog-run': 2.35, 'house-jacal': 2.1, 'cabin-ruin': 1.9, tent: 1.25, campfire: 0.55,
+  'house-round-log': 2.35, 'house-hewn-log': 2.35, 'house-dog-run': 2.35, 'house-jacal': 2.1, 'burned-log-house': 2.35, tent: 1.25, campfire: 0.55,
   'camp-cookpot-tripod': 0.75, storehouse: 1.8, 'cabin-wide': 2, 'shop-tavern': 2.1, 'shop-blacksmith': 2.1, 'shop-carpenter': 2.1,
   'jacal-broad': 1.5, 'town-mexican-river': 2.4, 'church-generic': 2.4, 'village-irish-colony': 2.4, 'alamo-wall-corner': 2.2,
   'post-oak-large': 3.2, 'live-oak-large': 2.6, 'pecan-large': 3.3, cottonwood: 3.6, 'cypress-bald-large': 3.2, 'corn-mature': 0.85,
@@ -93,7 +93,7 @@ export function piecesOf(setting, { painted = false } = {}) {
     const house = setting.house || { shelter: 'camp' };
     if (house.shelter === 'house') put(HOUSE_ART[house.layout] || 'house-round-log', 0.17, 0.3);
     else if (house.shelter === 'building') put(`house-${HOUSE_ART[house.layout] ? house.layout : 'round-log'}-${house.phase || 'site'}`, 0.17, 0.3, 2.35);
-    else if (house.shelter === 'ruined') put('cabin-ruin', 0.17, 0.3);
+    else if (house.shelter === 'ruined') put('burned-log-house', 0.17, 0.3);
     else { put('tent', 0.14, 0.3); put('campfire', 0.27, 0.22); }
     if (setting.field?.crop && setting.field.state !== 'bare') {
       const crop = `${setting.field.crop}-${setting.field.state === 'ripe' ? 'mature' : 'young'}`;

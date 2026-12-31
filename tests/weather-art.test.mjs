@@ -10,10 +10,11 @@
 // Each of these was proven by injecting the exact regression it guards (scripts/weather-injections.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   BLEND_MILES, FADE_MINUTES, FOG_CEILING, GALE, GALE_POSES, MAX_LEAN, REGIONS,
   WIND_STEPS, WATER_HIGH, WATER_SHUT,
-  fogFade, galeForce, galePose, inGale, regionWeights, sinceFade, smoothStep, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean, windStep, windVector, waterStep, zoomBand,
+  drawWeatherAir, drawWeatherLight, fogFade, galeForce, galePose, inGale, regionWeights, sinceFade, smoothStep, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean, windStep, windVector, waterStep, zoomBand,
 } from '../public/weather-art.js';
 import { WATER_HIGH as SIM_WATER_HIGH, WATER_SHUT as SIM_WATER_SHUT, REGIONS as SIM_REGIONS } from '../sim/weather.mjs';
 
@@ -347,4 +348,18 @@ test('what is drawn into the kept ground does not change with the clock', () => 
   );
   // With the fade left on - which is what everything drawn on the page's own canvas uses - it does come up.
   assert.ok(weatherMix(weather, 200, 600).rain < weatherMix(weather, 200, 600 + FADE_MINUTES).rain);
+});
+
+test('the light of a wet or a cold day is laid under the names, and only what falls goes over them', () => {
+  const canvas = () => { const fills = []; return { fills, canvas: { width: 1000, height: 600 }, globalAlpha: 1, globalCompositeOperation: 'source-over', fillStyle: '',
+    createLinearGradient: () => ({ addColorStop() {} }), fillRect() { fills.push(this.globalCompositeOperation); }, beginPath() {}, stroke() {}, save() {}, restore() {}, translate() {}, setTransform() {} }; };
+  const cold = { x: 0, width: 1000, mix: { rain: 0, storm: 0, norther: 0, fog: 0, flat: 0.8, cold: 1, water: 0, wind: { x: 0, y: 1 } } };
+  const light = canvas(), air = canvas();
+  assert.ok(drawWeatherLight(light, [cold], 8) >= 3 && light.fills.includes('screen'), 'the light is not laid at all');
+  drawWeatherAir(air, [cold], { still: true });
+  assert.deepEqual(air.fills, [], 'the light still goes over everything, names and all');
+  // Its place in the frame: before the towns' names and the places' names, except while a fight is drawn further down.
+  const page = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const at = page.indexOf('if (!fightHere) lightWeather();');
+  assert.ok(at > 0 && at < page.indexOf('  drawTownLabels(ctx);') && at < page.indexOf('window.__labelsDrawn = layOutCaptions('));
 });

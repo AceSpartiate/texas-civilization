@@ -125,7 +125,7 @@ try {
     const castIds = server.scene.cast.map(one => one.id).sort();
     assert.deepEqual(talking.scene.drawn.map(one => one.id).sort(), castIds, 'the people drawn are not the people the server put in the scene');
     assert.ok(talking.scene.drawn.every(one => one.drawn), `somebody of the scene was not drawn: ${JSON.stringify(talking.scene.drawn)}`);
-    assert.ok(talking.scene.pieces.some(name => /^house-|^tent$|^cabin-ruin$/.test(name)), `the family's house or camp is not in its yard: ${talking.scene.pieces}`);
+    assert.ok(talking.scene.pieces.some(name => /^house-|^tent$|^burned-log-house$/.test(name)), `the family's house or camp is not in its yard: ${talking.scene.pieces}`);
     // On a Chromebook (633 px of page) every question and Done can be pressed: the second row lay under the strip's edge until 2026-12-31.
     await page.setViewportSize({ width: 1366, height: 633 });
     await page.waitForFunction(() => document.querySelector('#encounter-asks .ask-leave')?.offsetHeight > 0, null, { timeout: 30000 });

@@ -27,6 +27,8 @@ import { drawArmy } from '/army-view.js';
 import { drawTrodden } from '/trodden.js';
 import { placeSprite } from '/place-art.js';
 import { createBattleView } from '/battle-view.js';
+/** The family's house after it was burned (`burned-town`, 2026-12-31), or Astra's broken cabin while that sheet loads. */
+const drawAshes = (ctx, x, y, size) => drawSprite(ctx, 'burned-log-house', x, y, size) || drawSprite(ctx, 'cabin-ruin', x, y, size);
 
 /** The video: 854 × 480 at 20 frames a second, VP8 at about six hundred kilobits a second - four or five megabytes a minute. */
 export const VIDEO = Object.freeze({ width: 854, height: 480, fps: 20, bitrate: 600000, keyEveryMs: 2000 });
@@ -292,7 +294,7 @@ function drawHomes(ctx, prepared, beat, local) {
     const shown = Math.max(0, Math.min(1, (local * 3 - i / Math.max(1, beat.scene.homes.length)) * 4));
     if (shown <= 0) continue;
     ctx.save(); ctx.globalAlpha = shown;
-    if (!(home.mark === 'burned' && drawSprite(ctx, 'cabin-ruin', at.x, at.y, size))) drawSprite(ctx, 'cabin-small', at.x, at.y, size);
+    if (!(home.mark === 'burned' && drawAshes(ctx, at.x, at.y, size))) drawSprite(ctx, 'cabin-small', at.x, at.y, size);
     if (home.mark === 'burned') smoke(ctx, at.x, at.y - size * .4, size * .45, local * 4000);
     const words = home.note ? `${home.label}: ${home.note}` : home.label;
     label(ctx, words, at.x, at.y + 16, 14, { colour: home.mark === 'went' ? '#6b2a1a' : '#3d3222' });
@@ -427,7 +429,7 @@ function drawYard(ctx, script, beat, local, t) {
   const house = scene.house || {};
   const layout = house.layout && YARD_HOUSE[house.layout] ? house.layout : 'round-log';
   const houseAt = (x, height = h * 2.2) => {
-    if (house.shelter === 'ruined') { if (!drawSprite(ctx, 'cabin-ruin', x, ground - h * 0.25, height * 0.8)) art.homesteadHouse(ctx, x, ground - h * 0.25, height * 0.8, script.homeSiteId, { shelter: 'ruined' }); return; }
+    if (house.shelter === 'ruined') { if (!drawAshes(ctx, x, ground - h * 0.25, height * 0.8)) art.homesteadHouse(ctx, x, ground - h * 0.25, height * 0.8, script.homeSiteId, { shelter: 'ruined' }); return; }
     if (house.shelter === 'camp') { art.homesteadHouse(ctx, x, ground - h * 0.25, height * 0.6, script.homeSiteId, { shelter: 'camp' }); return; }
     if (!drawSprite(ctx, YARD_HOUSE[layout], x, ground - h * 0.25, height)) art.homesteadHouse(ctx, x, ground - h * 0.25, height, script.homeSiteId, { shelter: 'house', layout });
   };
@@ -440,7 +442,7 @@ function drawYard(ctx, script, beat, local, t) {
     people.forEach((person, i) => yardPerson(ctx, person, W / 2 + (i - (people.length - 1) / 2) * step, ground + h * 0.18, h, 'back', 'n', t));
   } else if (scene.part === 'rebuild') {
     // The ashes to one side, and the first logs of a new house going up beside them: Astra's house site and walls.
-    drawSprite(ctx, 'cabin-ruin', W * 0.2, ground - h * 0.28, h * 1.5);
+    drawAshes(ctx, W * 0.2, ground - h * 0.28, h * 1.5);
     const stage = local < 0.5 ? 'site' : 'walls';
     if (!drawSprite(ctx, `house-${layout}-${stage}`, W * 0.62, ground - h * 0.22, h * 1.9)) drawSprite(ctx, `house-round-log-${stage}`, W * 0.62, ground - h * 0.22, h * 1.9);
     const working = new Set(scene.working || []);

@@ -41,7 +41,7 @@ import {drawTrodden,landings} from '/trodden.js';
 import {drawWater,drawCrossing,drawFerry,crossingAngle} from '/landscape-art.js';
 import {groundPattern,layPrairie,paveWay} from '/ground-texture.js';
 import {curveNear, visibleSegments} from '/curve.js';
-import { WATER_HIGH, waterStep, GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawRiverGlints, riverGlints, drawWeatherAir, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
+import { WATER_HIGH, waterStep, GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawRiverGlints, riverGlints, drawWeatherAir, drawWeatherLight, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
 /** The weather with the day fully up, for everything drawn into the kept ground (public/weather-art.js `weatherMix`). */
 const STEADY = Object.freeze({ fade: false });
 import { drawHousePlot, houseCardLine, houseCardPicture, houseFootprint, plotCell, plotted, renderHousePlot } from '/house-plot.js';
@@ -73,7 +73,7 @@ import { DEFAULT_GROUND, groundClass, groundClassAt, markFor } from '/ground-cla
 import { decodeLand, decodeOutside, decodeProvince, emptyMiddle, landWeights, lineBand, tileGrid, withoutClaims } from '/land-levels.js';
 import { drawPacing, frameTransform, gestureView, isTap, keyView, nearestSpot, reproject, tapSlop, wheelZoomFactor, worldAt, zoomAbout } from '/map-camera.js';
 const $ = selector => document.querySelector(selector);
-import { EYEBROWS, ICONS, URGENT, callCue, militaryNotices } from '/military-attention.js';
+import { askedOnCard, EYEBROWS, ICONS, URGENT, callCue, militaryNotices } from '/military-attention.js';
 import { mountHuntAim } from '/hunt-aim.js';
 // Read aloud (owner, 2026-09-30, D15; docs/READ_ALOUD.md): a button on the words, played in a voice made on the teacher's laptop.
 import { cardLines, createReadAloud, voiceOfPerson } from '/read-aloud.js';
@@ -5289,6 +5289,12 @@ function drawWorldNow(world) {
   window.__air = { hearths, clouds, birds, smooth: pacing.smooth, plain: pacing.plain };
   // The hour, over the country and everybody in it and under every name, mark and card.
   window.__light = drawLight(ctx, light, battleLit(world) ? [] : lamps, animationTime, { still: reducedMotion.matches });
+  // And the weather's own light with it, so no name is bleached by a grey or a cold day. A fight's names and men are drawn further down and are
+  // lit there, as they were.
+  let weatherLight = 0;
+  const lightWeather = () => { if (!weatherNow) return; weatherLight = drawWeatherLight(main, weatherNow, camera.scale); main.globalAlpha = 1; main.globalCompositeOperation = 'source-over'; };
+  const fightHere = Boolean(world.battle?.sides);
+  if (!fightHere) lightWeather();
   // The names of the towns' buildings, over the towns (public/town-art.js `drawTownLabels`): never under the next roof down.
   drawTownLabels(ctx);
   window.__pathMarker = pathHome ? drawPathMarker(ctx, pathHome, camera) : null;
@@ -5490,7 +5496,8 @@ function drawWorldNow(world) {
   // to south, a distant storm's lightning, and the colour the light has gone. Thin enough to see the whole country
   // through - it says what the day is, it never hides what is in it (public/weather-art.js).
   if (weatherNow) {
-    const layers = drawWeatherAir(ctx, weatherNow, { time: animationTime, scale: camera.scale, still: reducedMotion.matches });
+    if (fightHere) lightWeather();
+    const layers = weatherLight + drawWeatherAir(ctx, weatherNow, { time: animationTime, scale: camera.scale, still: reducedMotion.matches });
     main.globalAlpha = 1; main.globalCompositeOperation = 'source-over';
     // Presentation evidence, on the same contract as `__viewEntities`: what the weather drew this frame, read by proofs
     // and by nothing in the application. There is no weather text anywhere, so this is the only way to ask.
@@ -5678,9 +5685,11 @@ function larderParts(box) {
  * box coloured by where that stands - calm, amber, red, then glowing and pulsing as the family is hungry, weak and starving. It
  * flashes once when a worse level is reached. Its words are only the hover and the screen reader's (`larderLabel`).
  */
-function paintLarder(household) {
+function paintLarder(household, watching = false) {
   const box = $('#food');
-  if (!household) { if (!box.hidden) box.hidden = true; larderWas = null; return; }
+  // Nor for a neighbour family being followed after a student's own has died: nobody keeps that family's food (`larder` comes only with a
+  // played one), and its line said "Food 0.0" beside a full green bar (found by playing, 2026-12-31).
+  if (!household || (watching && !household.larder)) { if (!box.hidden) box.hidden = true; larderWas = null; return; }
   const { count, fill } = larderParts(box);
   if (box.hidden) box.hidden = false;
   const food = Number(household.resources?.food || 0);
@@ -5728,7 +5737,7 @@ function renderHousehold(world) {
   renderSurname();
   // The food as a gauge (owner, 2026-09-30; docs/HUNGER.md §5): the number as ever, a bar of the days it lasts, and a colour from
   // calm to red that glows, then pulses, as the family goes hungry, weak and starving. No sentence.
-  paintLarder(household);
+  paintLarder(household, Boolean(world.watching));
   // Seed, the field and the hoe are the three things that run out. They sit on the map
   // as one quiet line, because a student needs to notice them without being told to.
   // Each is highlighted by where it stands (owner, 2026-09-30): run out in ember, low in amber, the crop ready in gold.
@@ -7802,6 +7811,8 @@ const CARD_WIDTH = 260, CARD_LEAST = 190;
  * A student who opens them anyway has chosen (`crowdingRefused`), and they stay open.
  */
 let cardCrowding = null, crowdingRefused = null;
+/** Whose card is open beside the messages, and the question whose message the student opened again beside its card (`askedOnCard`). */
+let noticeCard = null, askedOpened = null, militaryOnCard = false;
 function releaseCrowding() { if (!cardCrowding) return; cardCrowding = null; placement.boxes = null; renderMilitaryNotice(window.__snapshot?.world); }
 // The window's own size is checked too, and costs nothing: a resize is seen by the observer only after the next layout, and a
 // card placed in between used the wide screen's boxes on a phone (found by the art proof, 2026-09-17).
@@ -7838,7 +7849,9 @@ function placementBoxes() {
 }
 function positionSelection(world, chosen = selectedEntity(world)) {
   const panel = $('#selection');
-  if (panel.hidden || !chosen) { releaseCrowding(); return; }
+  const card = panel.hidden || !chosen ? null : chosen.id;
+  if (card !== noticeCard) { noticeCard = card; placement.boxes = null; renderMilitaryNotice(world); }
+  if (!card) { releaseCrowding(); return; }
   // Beside the person on a wide screen; docked on a phone, where a floating card would
   // simply cover the family it is describing.
   const canvas = $('#world-map');
@@ -8938,7 +8951,10 @@ function renderMilitaryNotice(world) {
   const notice = notices.find(one => one.id === militarySelected) || notices[0];
   militarySelected = notice.id;
   const write = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
-  const folded = militaryCollapsed || Boolean(cardCrowding);
+  // The same question open on their card, with its answers: once on the screen is enough (`askedOnCard`).
+  const onCard = askedOnCard(notice, noticeCard) && askedOpened !== notice.id;
+  militaryOnCard = onCard;
+  const folded = militaryCollapsed || Boolean(cardCrowding) || onCard;
   write('#military-toggle', `${folded ? 'Open messages' : 'Keep playing'} · ${notices.length}`);
   $('#military-toggle').setAttribute('aria-expanded', String(!folded));
   $('#military-message').hidden = folded;
@@ -9066,7 +9082,8 @@ function standClear(panel, notice, kind) {
 }
 $('#military-toggle')?.addEventListener('click', () => {
   // Folded to make room for a card: opening them is the student's choice, and it stands for as long as that card does.
-  if (cardCrowding) { crowdingRefused = cardCrowding; cardCrowding = null; militaryCollapsed = false; placement.boxes = null; } else militaryCollapsed = !militaryCollapsed;
+  if (militaryOnCard) { askedOpened = militarySelected; militaryCollapsed = false; placement.boxes = null; }
+  else if (cardCrowding) { crowdingRefused = cardCrowding; cardCrowding = null; militaryCollapsed = false; placement.boxes = null; } else militaryCollapsed = !militaryCollapsed;
   renderMilitaryNotice(window.__snapshot?.world);
 });
 $('#military-next')?.addEventListener('click', () => {

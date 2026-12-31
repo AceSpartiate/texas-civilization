@@ -900,13 +900,41 @@ export function drawWeatherVeil(ctx, spans, fog, minute, emphasis = 1) {
 }
 
 /**
- * The air, over everything: what is actually falling or being blown past the reader, and the colour the light has gone.
+ * The colour of the light under this weather, across the whole view in one fill so two regions' light meets without a seam. Its own layer since
+ * 2026-12-31: laid with the falling rain, over everything, it bleached every name on the map on a wet or a cold day, which the fog was always
+ * kept from doing (`drawWeatherVeil`'s place in public/app.js). The page lays it under the names, as it lays the hour's (`drawLight`).
+ */
+export function drawWeatherLight(ctx, spans, scale = 1) {
+  const emphasis = farEmphasis(scale);
+  let layers = 0;
+  //  - rain and storm: flat and grey, the colour drained out.
+  //  - a norther: thin and blue, and CLEAR. A little brightness with it, because the air behind a front is hard and
+  //    bright, not gloomy - which is the whole difference between a norther and a wet day, and the record insists on it.
+  layers += washAcross(ctx, spans, [120, 134, 146], mix => (0.1 * mix.flat + 0.13 * mix.storm) * emphasis);
+  // The cold light takes only a little of the far emphasis, and the brightening none of it. What thickens with distance
+  // is CLOUD - a rain cloud's shadow on four hundred miles of country is a real thing to see - and a norther has none:
+  // bleaching the whole country for one made the Host's map look fogged, which is the opposite of what the record says a
+  // norther's sky is (seen 2026-09-20).
+  layers += washAcross(ctx, spans, [122, 160, 206], mix => 0.18 * mix.cold * (1 + (emphasis - 1) * 0.35));
+  // The brightening behind a front, and the blend only where there is one to draw: setting a composite other than
+  // source-over on a canvas costs even when the fill that follows is empty, and a rain day has no cold light in it.
+  if (spans.some(span => span.mix.cold > 0.02)) {
+    const blend = ctx.globalCompositeOperation;
+    ctx.globalCompositeOperation = 'screen';
+    layers += washAcross(ctx, spans, [223, 234, 246], mix => 0.19 * mix.cold);
+    ctx.globalCompositeOperation = blend;
+  }
+  return layers;
+}
+
+/**
+ * The air, over everything: what is actually falling or being blown past the reader. The colour the light has gone is `drawWeatherLight`.
  *
  * `time` is the page's animation clock in milliseconds; `still` is a reader who has asked for reduced motion, for whom
  * the rain hangs rather than falls and the lightning never flashes.
  */
 export function drawWeatherAir(ctx, spans, { time = 0, scale = 1, still = false } = {}) {
-  const band = zoomBand(scale), emphasis = farEmphasis(scale);
+  const band = zoomBand(scale);
   let layers = 0;
   for (const span of spans) {
     const mix = span.mix;
@@ -933,25 +961,6 @@ export function drawWeatherAir(ctx, spans, { time = 0, scale = 1, still = false 
       layers += layFalling(ctx, 'norther', band, span, { alpha: 0.72 * mix.norther, speed: still ? 0 : 700 + band * 320, wind, time: time * 1.27 + 1700, spread: 1 });
       layers += layFalling(ctx, 'norther', band, span, { alpha: 0.5 * mix.norther, speed: still ? 0 : 400 + band * 200, wind, time: time * 0.81 + 5300, spread: 2 });
     }
-  }
-  // The colour of the light, last, over what falls through it, and across the whole view in one fill so two regions'
-  // light meets without a seam.
-  //  - rain and storm: flat and grey, the colour drained out.
-  //  - a norther: thin and blue, and CLEAR. A little brightness with it, because the air behind a front is hard and
-  //    bright, not gloomy - which is the whole difference between a norther and a wet day, and the record insists on it.
-  layers += washAcross(ctx, spans, [120, 134, 146], mix => (0.1 * mix.flat + 0.13 * mix.storm) * emphasis);
-  // The cold light takes only a little of the far emphasis, and the brightening none of it. What thickens with distance
-  // is CLOUD - a rain cloud's shadow on four hundred miles of country is a real thing to see - and a norther has none:
-  // bleaching the whole country for one made the Host's map look fogged, which is the opposite of what the record says a
-  // norther's sky is (seen 2026-09-20).
-  layers += washAcross(ctx, spans, [122, 160, 206], mix => 0.18 * mix.cold * (1 + (emphasis - 1) * 0.35));
-  // The brightening behind a front, and the blend only where there is one to draw: setting a composite other than
-  // source-over on a canvas costs even when the fill that follows is empty, and a rain day has no cold light in it.
-  if (spans.some(span => span.mix.cold > 0.02)) {
-    const blend = ctx.globalCompositeOperation;
-    ctx.globalCompositeOperation = 'screen';
-    layers += washAcross(ctx, spans, [223, 234, 246], mix => 0.19 * mix.cold);
-    ctx.globalCompositeOperation = blend;
   }
   if (!still && scale > 260) layers += drawSplashes(ctx, spans, time);
   drawLightning(ctx, spans, time, still);

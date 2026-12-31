@@ -120,6 +120,12 @@ export function callCue(world) {
   return ids.length ? { id: request.id, ids } : null;
 }
 /**
+ * Whether a message asks what the open card is already asking: the road's question, ¡Alto! or the order to leave, with the card of the person
+ * who answers for the family open and its answers on it. The messages then fold to their button, so one question is on the screen once
+ * (found by playing, 2026-12-31: both stood side by side over half a Chromebook's map). `openId` is whose card is open, or null.
+ */
+export const askedOnCard = (notice, openId) => Boolean(notice && openId && notice.entityId === openId && ['road', 'alto', 'flight'].includes(notice.kind));
+/**
  * The kinds that ask something of the family with a clock on it - a question that lapses, somebody very sick - as against a
  * fight to watch, its account, or the quiet reminder that somebody is inside the Alamo. While one of these is among the
  * messages nothing the student opens may stand on them: the town's scene and the rooms of the house make way (triage

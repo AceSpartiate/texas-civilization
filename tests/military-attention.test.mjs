@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EYEBROWS, ICONS, MOMENTS, URGENT, callCue, militaryNotices } from '../public/military-attention.js';
+import { EYEBROWS, ICONS, MOMENTS, URGENT, askedOnCard, callCue, militaryNotices } from '../public/military-attention.js';
 const person={id:'p',householdId:'h',name:'Elena',service:{status:'serving',besieged:true}};
 const view=(entities=[person])=>({role:'student',householdId:'h',entities});
 test('military invitations expose only the owning household and no sealed outcome',()=>{
@@ -115,4 +115,10 @@ test('a rider who came by with an express\'s word puts up no card and holds back
   // A rider who stops to talk still holds it back, as he always did.
   const stopped = militaryNotices(home({ battleAlert: alert, encounter: { id: 'e', status: 'open', listenerId: 'k' } }));
   assert.ok(stopped.some(one => one.kind === 'rider') && stopped.every(one => one.kind !== 'battle'));
+});
+test('a question of the road is on the screen once: folded while the card that asks it is open, and on nobody else\'s card',()=>{
+ for(const kind of ['road','alto','flight'])assert.equal(askedOnCard({kind,entityId:'p'},'p'),true,kind);
+ assert.equal(askedOnCard({kind:'road',entityId:'p'},'q'),false,'folded with somebody else\'s card open: the question is nowhere on the screen');
+ assert.equal(askedOnCard({kind:'road',entityId:'p'},null),false);assert.equal(askedOnCard(undefined,'p'),false);
+ for(const kind of ['battle','sick','hunger','sighting','rider','call'])assert.equal(askedOnCard({kind,entityId:'p'},'p'),false,kind);
 });
