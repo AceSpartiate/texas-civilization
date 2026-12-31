@@ -6,9 +6,11 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 const FILES = ['tests/teaching.test.mjs'];
-const T = { cards: 'the six cards are short', letter: "Travis's letter is whole", words: 'the words are found where', recap: 'a recap tells a family', talk: 'a talking point is offered', day: 'a day ends with a question', before: '"Previously" is told' };
+const T = { cards: 'the film is short', shots: 'a film shows the words', letter: "Travis's letter is whole", words: 'the words are found where', recap: 'a recap tells a family', talk: 'a talking point is offered', day: 'a day ends with a question', before: '"Previously" is told' };
 const INJECTIONS = [
-  { name: 'a card names a claim HISTORY.md does not have', file: 'sim/how-we-got-here.mjs', from: "'HIST-TEX-1190'", to: "'HIST-TEX-9190'", expect: T.cards },
+  { name: 'a shot names a claim HISTORY.md does not have', file: 'sim/how-we-got-here.mjs', from: "'HIST-TEX-1190'", to: "'HIST-TEX-9190'", expect: T.cards },
+  { name: 'the page writes other words than the voice says', file: 'sim/how-we-got-here.mjs', from: 'Texas is part of Mexico.', to: 'Texas is Mexican now.', expect: T.cards },
+  { name: 'the words run a shot behind', file: 'public/film.js', from: 'seconds >= shot.start', to: 'seconds > shot.start + 4', expect: T.shots },
   { name: 'the voice drops a sentence of the letter', file: 'sim/documents.mjs', from: 'our flag still waves proudly from the walls', to: 'our flag still waves', expect: T.letter },
   { name: 'a word is marked every time it stands', file: 'sim/glossary.mjs', from: 'if (!id || seen.has(id)) continue;', to: 'if (!id) continue;', expect: T.words },
   { name: 'a family is told another family\'s story', file: 'sim/recap.mjs', from: 'event.householdId === householdId && ', to: 'event.householdId && ', expect: T.recap },

@@ -1,19 +1,37 @@
 {
   "record": "teaching-injections",
-  "date": "2026-12-28",
+  "date": "2026-12-31",
   "files": [
     "tests/teaching.test.mjs"
   ],
-  "caught": 17,
-  "of": 17,
+  "caught": 19,
+  "of": 19,
   "injections": [
     {
-      "name": "a card names a claim HISTORY.md does not have",
+      "name": "a shot names a claim HISTORY.md does not have",
       "file": "sim/how-we-got-here.mjs",
-      "expected": "the six cards are short",
+      "expected": "the film is short",
       "caught": true,
       "failed": [
-        "the six cards are short, tell of slavery, Native nations and Mexico's side, and every one has its claim and its picture"
+        "the film is short, tells of slavery, Native nations and Mexico's side, and every shot has its claim, its picture and its time"
+      ]
+    },
+    {
+      "name": "the page writes other words than the voice says",
+      "file": "sim/how-we-got-here.mjs",
+      "expected": "the film is short",
+      "caught": true,
+      "failed": [
+        "the film is short, tells of slavery, Native nations and Mexico's side, and every shot has its claim, its picture and its time"
+      ]
+    },
+    {
+      "name": "the words run a shot behind",
+      "file": "public/film.js",
+      "expected": "a film shows the words",
+      "caught": true,
+      "failed": [
+        "a film shows the words of the moment it is at, and the family walks grown people first with the baby in the wagon"
       ]
     },
     {

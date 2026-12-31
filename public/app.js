@@ -54,6 +54,7 @@ import { createRiderScene } from '/rider-scene.js';
 import { createRoadScene } from '/road-scene.js';
 import { hostTitle, turnToMap } from '/host-title.js';
 import { mountTeaching } from '/teaching.js';
+import { mountFilm } from '/film.js';
 import { mountGlossary } from '/glossary.js';
 import { GLOSSARY } from '/sim/glossary.mjs';
 import { bindNeighbours, openNeighbours, renderNeighbours } from '/neighbours.js';
@@ -316,7 +317,8 @@ const goingPopup = mountGoing({
 // What is happening in the fight, along the bottom of the map (docs/BATTLES.md §18).
 const fightWords = mountFightWords({ $, host: hostPage });
 // The sheet the game teaches from, and the words a student can tap (docs/TEACHING.md).
-const teaching = mountTeaching({ $, element, host: hostPage, api, say, readAloud, words: GLOSSARY });
+const film = mountFilm({ element, sound: () => soundscape?.settings || null });
+const teaching = mountTeaching({ $, element, host: hostPage, api, say, readAloud, words: GLOSSARY, film, family: () => familyCache?.people || [] });
 mountGlossary({ element });
 const autoAsk = mountAutoAsk({
   $, element, api, say,

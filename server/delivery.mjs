@@ -7,7 +7,7 @@
 //
 // Only gzip: Chrome advertises brotli and zstd over HTTPS only, and the classroom server is plain HTTP on the LAN.
 import { createHash } from 'node:crypto';
-import { readFileSync, statSync } from 'node:fs';
+import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { withoutComments } from './plain-code.mjs';
 
@@ -54,6 +54,19 @@ export function sendBody(req, res, status, headers, content, { compressible = fa
   }
   res.writeHead(status, { ...headers, 'Content-Length': content.length });
   return res.end(content);
+}
+
+/**
+ * A film or a recording, whole or the part asked for (RFC 9110 §14, one range). A browser playing a video asks for it in parts, and cannot go to
+ * a place it has not reached on a server that only sends the whole; the opening film on the Host's page is 38 MB (docs/FILMS.md, 2026-12-30).
+ */
+export function sendMedia(req, res, headers, path, size) {
+  const asked = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || ''), all = { ...headers, 'Accept-Ranges': 'bytes' };
+  const stream = (status, extra, from, to) => { res.writeHead(status, { ...all, ...extra, 'Content-Length': to - from + 1 }); return createReadStream(path, { start: from, end: to }).on('error', () => res.destroy()).pipe(res); };
+  if (!asked || (!asked[1] && !asked[2])) return stream(200, {}, 0, size - 1);
+  const from = asked[1] ? Number(asked[1]) : Math.max(0, size - Number(asked[2])), to = asked[1] && asked[2] ? Math.min(size - 1, Number(asked[2])) : size - 1;
+  if (from > to || from >= size) { res.writeHead(416, { ...all, 'Content-Range': `bytes */${size}`, 'Content-Length': 0 }); return res.end(); }
+  return stream(206, { 'Content-Range': `bytes ${from}-${to}/${size}` }, from, to);
 }
 
 // ceiling: a file is recognised by its size and modification time. A file rewritten within the same millisecond at

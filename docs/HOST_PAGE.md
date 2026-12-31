@@ -516,7 +516,8 @@ owner's *"Do 1-6 in order."*
 
 ### 2.21 Cards, a question, a report and talking points (2026-12-28)
 
-**How we got here** stands in the lobby; **Question and report** stands while a class runs; and at six moments a small card offers a question to
+**How we got here**, a film since 2026-12-30 (docs/FILMS.md), is played from the lobby and ends on four questions; the page's own music is
+quiet while it plays; **Question and report** stands while a class runs; and at six moments a small card offers a question to
 pause and ask. All of it is in docs/TEACHING.md. Students' answers are never sent to this page, only how many have come.
 
 ## 3. Proof

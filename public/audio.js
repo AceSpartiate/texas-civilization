@@ -57,12 +57,15 @@ export function createSoundscape({ hostPage = false, win = globalThis.window, do
     if (!ctx) return;
     const levels = busLevels(settings);
     const now = ctx.currentTime;
-    const duck = mixer.ducking(performanceNow()) ? DUCK_TO : 1;
+    // A film brings its own music and its own narrator (public/film.js): the page's is quiet until it is over.
+    const duck = filmOn() ? 0 : mixer.ducking(performanceNow()) ? DUCK_TO : 1;
     const set = (param, value) => { param.cancelScheduledValues(now); param.setValueAtTime(param.value, now); param.linearRampToValueAtTime(value, now + 0.3); };
     set(buses.music.gain, levels.music * duck); set(buses.fx.gain, levels.fx); set(buses.ui.gain, levels.ui);
     if (settings.muted) { music?.setMood(null); for (const bed of beds.values()) bed.set(0); }
     else if (lastWorld) setMood(moodFor(lastWorld, { creating, wedding }));
   }
+  function filmOn() { return Boolean(doc?.body?.dataset?.film); }
+  let filmWas = false;
   function performanceNow() { return win?.performance?.now?.() ?? Date.now(); }
 
   /** A gesture: the browser now allows sound. */
@@ -129,7 +132,8 @@ export function createSoundscape({ hostPage = false, win = globalThis.window, do
     const fire = beds.get('fire'), rain = beds.get('rain');
     if (fire?.level > 0.02) for (let i = 0; i < 3; i++) if (Math.random() < fire.level * 2.5) crackle(ctx, buses.fx, t + Math.random() * 0.25, noise, fire.level * 1.5);
     if (rain?.level > 0.02) for (let i = 0; i < 4; i++) if (Math.random() < rain.level * 2) drop(ctx, buses.fx, t + Math.random() * 0.25, noise, rain.level * 1.5);
-    if (!mixer.ducking(performanceNow()) && buses.music.gain.value < busLevels(settings).music * 0.9) applyLevels();
+    if (filmOn() !== filmWas) { filmWas = evidence.hushed = filmOn(); applyLevels(); }
+    if (!filmWas && !mixer.ducking(performanceNow()) && buses.music.gain.value < busLevels(settings).music * 0.9) applyLevels();
   }
 
   /** Every snapshot: the once-only sounds it brings, and the music it calls for. */

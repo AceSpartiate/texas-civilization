@@ -590,6 +590,33 @@
       "attribution": "Voices: Kokoro-82M by hexgrad (Apache-2.0). Read by a computer voice.",
       "directory": "voice/",
       "file": null
+    },
+    {
+      "id": "film-how-we-got-here-host",
+      "kind": "film",
+      "what": "The Host's copy of the opening film: the narrator over an orchestra",
+      "made": "the narrator is scripts/films/narrate.mjs (Kokoro-82M, Apache-2.0, voice af_heart); the music is ACE-Step 1.5 XL SFT on the owner's own computer from the brief in scripts/films/opening-music.json (take s2); joined by scripts/films/cut.py",
+      "composition": "Written by the model from the brief; no existing tune was named or given to it",
+      "compositionStatus": "project-owned",
+      "compositionEvidence": "The model's own page (huggingface.co/ACE-Step/acestep-v15-xl-sft, read 2026-12-28): MIT licence; \"Generated music can be used for commercial purposes.\"",
+      "licence": "project-owned",
+      "author": "Made for Texas Civilization with Kokoro-82M (Apache-2.0) and ACE-Step 1.5 XL (MIT), 2026-12-30",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "checked": "2026-12-30",
+      "attribution": "Voices: Kokoro-82M by hexgrad (Apache-2.0). Read by a computer voice.",
+      "file": "assets/films/how-we-got-here-host.webm"
+    },
+    {
+      "id": "film-how-we-got-here-student",
+      "kind": "film",
+      "what": "A student's copy of the opening film: the narrator alone",
+      "made": "scripts/films/narrate.mjs (Kokoro-82M, Apache-2.0, voice af_heart), joined by scripts/films/cut.py",
+      "licence": "project-owned",
+      "author": "Made for Texas Civilization with Kokoro-82M (Apache-2.0), 2026-12-30",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "checked": "2026-12-30",
+      "attribution": "Voices: Kokoro-82M by hexgrad (Apache-2.0). Read by a computer voice.",
+      "file": "assets/films/how-we-got-here-student.webm"
     }
   ],
   "speechModel": {

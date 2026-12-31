@@ -1,0 +1,37 @@
+{
+ "length": 103.93,
+ "shots": {
+  "comanche": 0,
+  "karankawa": 6.07,
+  "cherokee": 10.07,
+  "tejanos": 14.92,
+  "independence": 21.36,
+  "settlers": 28.12,
+  "promise": 35.74,
+  "driven": 40.6,
+  "cotton": 47.15,
+  "quarters": 56.84,
+  "soldiers": 62.1,
+  "austin": 72.0,
+  "santa-anna": 81.14,
+  "debate": 90.92,
+  "cannon": 98.43
+ },
+ "said": {
+  "comanche": "Long before the war, Texas is home to many peoples. Comanche riders hold the plains.",
+  "karankawa": "The Karankawa fish along the coast.",
+  "cherokee": "Cherokee families farm in the east, pushed there from the United States.",
+  "tejanos": "Mexican Texans, called Tejanos, have lived around San Antonio for about a hundred years.",
+  "independence": "In 1821 Mexico wins its independence from Spain. Texas is part of Mexico.",
+  "settlers": "Mexico wants more people here, and its land is cheap. Stephen F. Austin brings families from the United States.",
+  "promise": "They promise to become Mexican citizens and to obey Mexican law.",
+  "driven": "But some of that land is already a home. Austin sends armed men to drive the Karankawa away.",
+  "cotton": "Many settlers grow cotton, and some bring enslaved people to do the work. In 1825 about one in four people in Austin’s colony is enslaved.",
+  "quarters": "Mexico moves to end slavery. Some settlers find a way around the law.",
+  "soldiers": "By 1830, people from the United States outnumber Mexicans in Texas. Mexico stops most new settlers, sends soldiers and starts a tax on goods.",
+  "austin": "Settlers ask for their own state inside Mexico. Austin carries the request to Mexico City, and he is locked up for most of 1834.",
+  "santa-anna": "In 1835 President Santa Anna takes power away from Mexico’s states. One of them, Zacatecas, resists. His army crushes it.",
+  "debate": "Texans do not agree about what to do. Some want war. Some want peace. Many only want to be left alone to farm.",
+  "cannon": "Gonzales has a small cannon, lent by Mexico. Now the army wants it back."
+ }
+}

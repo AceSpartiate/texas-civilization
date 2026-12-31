@@ -7,13 +7,12 @@ Proof: `tests/teaching.test.mjs`, `npm run test:teaching-injections`, `npm run t
 
 ## 1. "How we got here"
 
-Six cards before Start: who already lived in Texas, Mexico's invitation to settlers, slavery, Mexico's worry, Anahuac and Austin's arrest, and
-the country splitting in 1835 (`sim/how-we-got-here.mjs`; `HIST-TEX-1188` to `-1193`). At most 80 words each, one picture, one question to
-think about, and Listen. About two minutes.
+A film of a minute and three quarters before Start: who already lived in Texas, Mexico's invitation to settlers, slavery, Mexico's worry, Austin's
+arrest, and the country splitting in 1835 (`sim/how-we-got-here.mjs`; `HIST-TEX-1188` to `-1193`). It took the place of six cards to read on
+2026-12-30 (owner: *"We should ditch the readings and build a high quality cutscene."*). [FILMS.md](FILMS.md) has the whole of it.
 
-- A student sees them once, when the wagon is packed and the class is still waiting. Start closes them.
-- The Host has **How we got here** in the lobby, to go through them with everybody on the projector.
-- They can be read again from the journal.
+- A student sees it once, when the wagon is packed and the class is still waiting. It ends on their own family. Start closes it.
+- The Host can play it on the projector from the lobby, and is then given four questions to ask.
 - Slavery is told as something done to people. The people themselves are never a number to be managed (VISION.md §15).
 
 ## 2. "Previously"

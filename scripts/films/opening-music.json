@@ -1,0 +1,11 @@
+{
+ "opening": {
+  "caption": "A full symphony orchestra scores a short history film about Texas before 1835. It opens like dawn on a wide prairie: a lone wooden flute over soft low strings. A solo violin and nylon-string guitar bring in a warm, hopeful melody as wagons cross a river, and the strings carry it, broad and open. Then it darkens: the melody breaks off and a single cello plays a slow, grieving line with almost nothing under it. Low strings and a distant, steady field drum begin to build tension, step by step, with muted horns, rising to one strong, stormy swell for the whole orchestra. It falls suddenly quiet: a held string note, a few soft plucked guitar notes, waiting. The solo violin remembers the hopeful melody once more, and it ends on a long, glowing, unresolved string chord. Made to sit under a narrator, with plenty of space. Everything is played by real musicians on acoustic instruments and recorded live in a large scoring stage; there are no synthesizers, no drum machines and no electronic sounds anywhere.",
+  "sections": "[Intro - lone wooden flute over low strings]\n[Main theme - solo violin and guitar, strings warm and broad]\n[Quiet lament - solo cello, almost bare]\n[Build - low strings and distant field drum, muted horns]\n[Climax - whole orchestra, one stormy swell]\n[Hush - held strings, plucked guitar]\n[Ending - solo violin, long glowing string chord]",
+  "key": "D minor",
+  "bpm": 84,
+  "secs": 106,
+  "codes": true,
+  "want": "cinematic orchestral film music, hopeful then dark"
+ }
+}

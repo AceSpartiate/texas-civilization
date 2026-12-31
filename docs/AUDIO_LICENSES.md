@@ -95,6 +95,14 @@ purposes."). No existing tune, performer or recording was named or given to it. 
 licence does not settle: music a model made may not be protected by copyright in the United States, so somebody else might be able to
 copy these three; the page's own tunes are not affected.
 
+## The opening film's sound (2026-12-30)
+
+`public/assets/films/how-we-got-here-student.webm` has the narrator alone, the game's own reading voice (**Kokoro-82M**, Apache-2.0, `af_heart`).
+`-host.webm` has the narrator over an orchestral piece made on the owner's own computer with **ACE-Step 1.5 XL SFT** (**MIT**), from the brief in
+`scripts/films/opening-music.json`; no tune, performer or recording was named or given to it. What is said above of the Host's three recordings,
+copyright included, is true of it too. Every word stands 12 dB or more over the music (measured by `scripts/films/cut.py`; nobody has yet said
+how it sounds in a classroom).
+
 ## Adding a recorded sound later (owner question AU3)
 
 1. Take it only from a source whose licence is stated on the item and is CC0 (Kenney.nl's audio packs are published as

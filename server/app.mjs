@@ -5,7 +5,7 @@ import { randomBytes, createHash, createHmac, timingSafeEqual } from 'node:crypt
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { etagFor, fileFacts, notModified, pictureFor, PIN_LENGTH, PINNED_CACHE, REVALIDATE_CACHE, sendBody } from './delivery.mjs';
+import { etagFor, fileFacts, notModified, pictureFor, PIN_LENGTH, PINNED_CACHE, REVALIDATE_CACHE, sendBody, sendMedia } from './delivery.mjs';
 import { setAbsent } from '../sim/absence.mjs';
 import { feedOnHandover } from '../sim/hunger.mjs';
 import { redealHousehold } from '../sim/redeal.mjs';
@@ -131,6 +131,7 @@ const files = new Map([
   ['/road-scene.js', ['../public/road-scene.js', 'text/javascript']],
   // What the game teaches from (docs/TEACHING.md): the sheet, the words to tap, and the report's own page.
   ['/teaching.js', ['../public/teaching.js', 'text/javascript']],
+  ['/film.js', ['../public/film.js', 'text/javascript']],
   ['/host-title.js', ['../public/host-title.js', 'text/javascript']],
   ['/glossary.js', ['../public/glossary.js', 'text/javascript']],
   ['/class-report.css', ['../public/class-report.css', 'text/css']],
@@ -256,6 +257,7 @@ function serveAsset(req, res, rawPath) {
     res.setHeader('Cache-Control', pinned ? PINNED_CACHE : REVALIDATE_CACHE);
     res.setHeader('ETag', etag);
     if (notModified(req, etag)) { res.writeHead(304); return res.end(); }
+    if (['webm', 'mp3'].includes(extension) && info.size) return sendMedia(req, res, { 'Content-Type': assetTypes[extension] }, path, info.size);
     return sendBody(req, res, 200, { 'Content-Type': assetTypes[extension] }, facts.content || readFileSync(path), { compressible, zipped: facts.zipped });
   } catch (error) {
     if (['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM', 'ELOOP'].includes(error.code)) return json(res, 404, { error: 'Not found' });

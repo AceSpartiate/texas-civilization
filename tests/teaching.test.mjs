@@ -1,4 +1,4 @@
-// What the game teaches (docs/TEACHING.md, 2026-12-28, the game review): the cards before Start, "Previously", the question that ends a
+// What the game teaches (docs/TEACHING.md, 2026-12-28, the game review): the film before Start, "Previously", the question that ends a
 // day and the report, Travis's letter, the words to tap and the talking points. Each test was shown to fail with its rule taken out
 // (scripts/teaching-injections.mjs).
 import test from 'node:test';
@@ -15,22 +15,34 @@ import { HOW_WE_GOT_HERE } from '../sim/how-we-got-here.mjs';
 import { classRecap, familyRecap, openingLine, questionsFor } from '../sim/recap.mjs';
 import { TALK, TALK_STANDS, talkNow } from '../sim/talk.mjs';
 import { breakDay, teachingView } from '../server/teaching.mjs';
-import { CARD_PICTURES } from '../public/teaching.js';
+import { shotAt, walkers } from '../public/film.js';
 
 const history = readFileSync('HISTORY.md', 'utf8');
 const words = text => text.trim().split(/\s+/).length;
 
-test('the six cards are short, tell of slavery, Native nations and Mexico\'s side, and every one has its claim and its picture', () => {
-  assert.equal(HOW_WE_GOT_HERE.length, 6);
-  const frames = JSON.parse(readFileSync('public/assets/frontier-v1/atlas.json', 'utf8')).frames;
-  for (const card of HOW_WE_GOT_HERE) {
-    assert.ok(card.lines.length === 3 && words(card.lines.join(' ')) <= 80, `${card.id} is ${words(card.lines.join(' '))} words long`);
-    for (const line of card.lines) for (const sentence of line.split(/(?<=[.!?])\s+/)) assert.ok(words(sentence) <= 24, `too long to read off a wall: ${sentence}`);
-    assert.ok(card.claims.length); for (const claim of card.claims) assert.match(history, new RegExp(`\\*\\*${claim}\\*\\*`), `${claim} is not in HISTORY.md`);
-    assert.ok(frames[CARD_PICTURES[card.id]?.[0]], `${card.id} has no picture`);
+test('the film is short, tells of slavery, Native nations and Mexico\'s side, and every shot has its claim, its picture and its time', () => {
+  const cut = JSON.parse(readFileSync('public/assets/films/how-we-got-here.json', 'utf8'));
+  const shown = HOW_WE_GOT_HERE.filter(shot => shot.id !== 'family');
+  assert.ok(cut.length <= 110, `${cut.length} seconds is too long to sit through`);
+  let last = -1;
+  for (const shot of shown) {
+    for (const sentence of shot.say.split(/(?<=[.!?])\s+/)) assert.ok(words(sentence) <= 24, `too long to read off a wall: ${sentence}`);
+    assert.ok(shot.claims.length); for (const claim of shot.claims) assert.match(history, new RegExp(`\\*\\*${claim}\\*\\*`), `${claim} is not in HISTORY.md`);
+    assert.ok(shot.shows && shot.years, `${shot.id} says nothing to somebody who cannot see it`);
+    assert.ok(cut.shots[shot.id] > last, `${shot.id} has no time of its own in the film`); last = cut.shots[shot.id];
+    assert.equal(cut.said[shot.id], shot.say, `the voice in the film says other words over ${shot.id} than the page writes: narrate and cut it again (docs/FILMS.md)`);
   }
-  const all = HOW_WE_GOT_HERE.map(card => card.lines.join(' ')).join(' ');
-  for (const said of [/enslaved/, /Comanche/, /Karankawa/, /Cherokee/, /Tejanos/, /Mier y Terán/, /April 6, 1830/, /Fredonia/, /Turtle Bayou/, /Zacatecas/]) assert.match(all, said);
+  assert.deepEqual(Object.keys(cut.shots), shown.map(shot => shot.id));
+  assert.equal(HOW_WE_GOT_HERE.at(-1).id, 'family', 'the film does not end on the family');
+  const all = shown.map(shot => shot.say).join(' ');
+  for (const said of [/enslaved/, /Comanche/, /Karankawa/, /Cherokee/, /Tejanos/, /Austin/, /1830/, /Zacatecas/, /Santa Anna/, /cannon/]) assert.match(all, said);
+});
+
+test('a film shows the words of the moment it is at, and the family walks grown people first with the baby in the wagon', () => {
+  const shots = [{ id: 'a', start: 0 }, { id: 'b', start: 4 }, { id: 'c', start: 9 }];
+  assert.deepEqual([0, 3.9, 4, 20].map(at => shotAt(shots, at).id), ['a', 'a', 'b', 'c']);
+  const family = [{ id: 'baby', role: 'son', age: 1 }, { id: 'girl', role: 'daughter', age: 8 }, { id: 'ma', role: 'mother', age: 30, sex: 'female' }, { id: 'boy', role: 'son', age: 15 }, { id: 'pa', role: 'father', age: 33, sex: 'male' }];
+  assert.deepEqual(walkers(family).map(({ id, band, sex }) => [id, band, sex]), [['pa', 'adult', 'male'], ['ma', 'adult', 'female'], ['boy', 'youth', 'male'], ['girl', 'child', 'female']]);
 });
 
 test('Travis\'s letter is whole, and what is read aloud says the same words', () => {

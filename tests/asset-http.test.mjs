@@ -148,3 +148,18 @@ test('every module the page imports by an absolute path is served', async () => 
     assert.deepEqual(missing, [], 'the page imports these and the server does not serve them');
   } finally { await app.close(); }
 });
+
+test('a film is sent in the parts asked for, so a page can go to any moment of it', async () => {
+  const app = createClassroom({ seed: 'film-parts', playerCount: 5 }), port = await app.listen(0, '127.0.0.1');
+  try {
+    const path = '/assets/films/how-we-got-here-student.webm', whole = readFileSync(join(assetsRoot, 'films', 'how-we-got-here-student.webm')), size = whole.length;
+    const all = await request(port, path);
+    assert.equal(all.status, 200); assert.equal(all.headers['accept-ranges'], 'bytes'); assert.ok(all.bytes.equals(whole));
+    for (const [range, from, to] of [['bytes=0-99', 0, 99], ['bytes=5000-', 5000, size - 1], ['bytes=-300', size - 300, size - 1], [`bytes=${size - 10}-${size + 500}`, size - 10, size - 1]]) {
+      const part = await request(port, path, { Range: range });
+      assert.equal(part.status, 206, range); assert.equal(part.headers['content-range'], `bytes ${from}-${to}/${size}`); assert.ok(part.bytes.equals(whole.subarray(from, to + 1)), `${range} is not those bytes`);
+    }
+    const beyond = await request(port, path, { Range: `bytes=${size}-` });
+    assert.equal(beyond.status, 416); assert.equal(beyond.headers['content-range'], `bytes */${size}`);
+  } finally { await app.close(); }
+});

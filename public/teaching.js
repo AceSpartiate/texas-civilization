@@ -1,18 +1,9 @@
-// The sheet of paper the game teaches from (2026-12-28, the game review; docs/TEACHING.md): "How we got here" before Start, "Previously"
+// The sheet of paper the game teaches from (2026-12-28, the game review; docs/TEACHING.md): the film "How we got here" before Start, "Previously"
 // as a class day opens, the question that ends one, Travis's letter, the words to know, and on the Host's page the end of the day
 // and the talking points. One sheet, one thing on it at a time, and every one of them can be closed. It decides nothing.
-import { HOW_WE_GOT_HERE } from '../sim/how-we-got-here.mjs';
+import { HOW_WE_GOT_HERE, HOW_WE_GOT_HERE_ASK } from '../sim/how-we-got-here.mjs';
 import { DOCUMENTS } from '../sim/documents.mjs';
-import { spriteFrame } from './art.js';
-import { createStage } from './cutscene.js';
-/** Each card's painting, what it shows, and how far it is let down so the strip shows what the card is about and not the road before it. */
-export const CARD_PICTURES = Object.freeze({
-  peoples: ['scene-open-country', 'A river through open Texas grassland, with a far-off herd of bison.', 0.45], settlers: ['scene-road-prairie', 'A wagon road across the prairie.', 0.4],
-  slavery: ['scene-cotton-field', 'A cotton field with empty picking baskets.', 0.35], worry: ['scene-street-texian', 'A street in a settlers’ town.', 0.5],
-  anahuac: ['scene-fort-anahuac', 'The brick fort at Anahuac above the bay.', 0.54], split: ['scene-street-gonzales', 'The street at Gonzales.', 0.5],
-});
-
-export function mountTeaching({ $, element, host, api, say, readAloud = null, words = [] }) {
+export function mountTeaching({ $, element, host, api, say, readAloud = null, words = [], film = null, family = () => [] }) {
   const sheet = element('section', '', 'sheet');
   sheet.id = 'sheet'; sheet.hidden = true; sheet.dataset.host = String(host);
   sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-labelledby', 'sheet-title');
@@ -48,21 +39,17 @@ export function mountTeaching({ $, element, host, api, say, readAloud = null, wo
   const dated = lines => { const list = element('ul', '', 'sheet-lines'); list.append(...lines.map(line => { const item = element('li', ''); item.append(element('b', line.date), element('span', line.text)); return item; })); return list; };
   const spoken = lines => lines.map(line => line.text);
 
-  function drawCard() {
-    const card = HOW_WE_GOT_HERE[at], [sprite, seen, lift] = CARD_PICTURES[card.id];
-    const canvas = element('canvas', '', 'sheet-picture'); canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', seen);
-    page(`How we got here · ${at + 1} of ${HOW_WE_GOT_HERE.length} · ${card.years}`, card.title,
-      [canvas, ...card.lines.map(line => element('p', line)), element('p', card.ask, 'sheet-ask')],
-      [button(at === HOW_WE_GOT_HERE.length - 1 ? 'Close' : 'Skip', close, 'quiet'), ...(at ? [button('Back', () => { at--; draw(); }, 'quiet')] : []),
-        ...(at < HOW_WE_GOT_HERE.length - 1 ? [button('Next', () => { at++; draw(); sheet.querySelector('[data-first]')?.focus(); })] : [])],
-      [card.title, ...card.lines, card.ask]);
-    const stage = createStage(canvas), shown = at;
-    const paint = () => {
-      if (kind !== 'cards' || at !== shown || !canvas.isConnected) return;
-      stage.fit();
-      if (!(spriteFrame(sprite) && stage.drawCover(sprite, spriteFrame(sprite), canvas.clientWidth, canvas.clientHeight, lift))) { stage.paintYard(canvas.clientWidth, canvas.clientHeight, 'day', { worn: false }); setTimeout(paint, 300); }
-    };
-    paint();
+  /** The film of how Texas came to this (public/film.js). A student's ends on their own family; the Host's, on something to talk about. */
+  function drawFilm() {
+    sheet.hidden = true;
+    const lines = HOW_WE_GOT_HERE.filter(shot => shot.id !== 'family'), last = HOW_WE_GOT_HERE.at(-1);
+    film.open('how-we-got-here', { title: 'How we got here', lines, host,
+      ending: host || !family().length ? null : { shot: last, button: 'Begin', family },
+      closed: () => { if (kind !== 'cards') return; close(); if (host) open('ask'); } });
+  }
+  function drawAsk() {
+    const list = element('ul', '', 'sheet-lines sheet-asks'); list.append(...HOW_WE_GOT_HERE_ASK.map(text => element('li', text)));
+    page('How we got here', 'Talk about it', [list], [button('Watch again', () => open('cards'), 'quiet'), button('Close', close)]);
   }
   function drawLetter() {
     const letter = DOCUMENTS['travis-letter'], paper = element('div', '', 'letter');
@@ -126,7 +113,7 @@ export function mountTeaching({ $, element, host, api, say, readAloud = null, wo
     try { await api('/api/command', { ...input, id: crypto.randomUUID?.() || `cmd-${Date.now()}-${Math.random().toString(36).slice(2)}` }); key = ''; }
     catch (error) { say(error.message); }
   }
-  const DRAW = { cards: drawCard, letter: drawLetter, words: drawWords, previously: drawPreviously, question: drawQuestion, 'day-end': drawDayEnd, report: drawReport, talk: drawTalk };
+  const DRAW = { cards: drawFilm, ask: drawAsk, letter: drawLetter, words: drawWords, previously: drawPreviously, question: drawQuestion, 'day-end': drawDayEnd, report: drawReport, talk: drawTalk };
   const draw = () => DRAW[kind]?.();
 
   sheet.addEventListener('keydown', event => { if (event.key === 'Escape' && kind !== 'question') { event.stopPropagation(); close(); } });
@@ -145,8 +132,8 @@ export function mountTeaching({ $, element, host, api, say, readAloud = null, wo
       // What has gone from the server goes from the sheet.
       if (kind === 'question' && !teaching.question) { draft = ''; close(); }
       if (kind === 'previously' && !teaching.previously) close();
-      // The teacher has started: the cards are put away, and the journal keeps them.
-      if (kind === 'cards' && !host && lastStatus === 'lobby' && status !== 'lobby') close();
+      // The teacher has started: the film is put away, and the journal keeps it.
+      if (kind === 'cards' && !host && lastStatus === 'lobby' && status !== 'lobby') film.close();
       lastStatus = status;
       if (free && !kind) {
         if (!host && teaching.question && !remembered(`question-${teaching.question.id}`)) open('question');
