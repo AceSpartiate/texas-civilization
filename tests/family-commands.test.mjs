@@ -279,7 +279,7 @@ test('choosing somebody shows their bar and leaves the main person as it was; on
   const star = source.slice(source.indexOf("const star = event.target.closest('[data-focus]');"), source.indexOf("const indoors = event.target.closest('[data-house]');"));
   assert.match(star, /if \(star\) \{ if \(!refusedUnseen\(star\.dataset\.focus\)\) pressStar\(star\.dataset\.focus\); return; \}/, 'the star does not go through the one handler');
   const press = source.slice(source.indexOf('function pressStar(id) {'), source.indexOf('function goToPerson('));
-  assert.match(press, /if \(id !== focusedId\) chooseFocus\(id\);\s*goToPerson\(id\);/, 'the star\'s handler no longer makes them main and goes to them');
+  assert.match(press, /if \(id !== focusedId && !storyOver\(window\.__snapshot\?\.world\)\) chooseFocus\(id\);\s*goToPerson\(id\);/, 'the star\'s handler no longer makes them main and goes to them');
   // The "!" and a notice's Go to still only choose.
   const attention = source.slice(source.indexOf("const attention = event.target.closest('[data-attention]');"), source.indexOf("const sw = event.target.closest('[data-auto]');"));
   assert.doesNotMatch(attention, /chooseFocus|pressStar/, 'the "!" changes the main person');

@@ -98,7 +98,10 @@ async function classroom(seed, factory, { tickMs = 1500 } = {}) {
   await page.waitForFunction(() => window.__snapshot?.world.status === 'running', null, { timeout: 20000 });
   for (const one of [page, host]) await one.evaluate(async () => { const { loadArt } = await import('/art.js'); await loadArt({ all: true }); });
   if (await page.locator('#wagon-done').isVisible()) await page.locator('#wagon-done').click();
-  return { app, page, host };
+  // Each of these pages holds the whole picture library (`loadArt all`, some 4 GB a page, which no student's page asks for): put away with its
+  // class, or the browser grows to 60 GB by the end (2026-12-30).
+  const close = async () => { for (const one of [page, host]) await one.context().close(); await app.close(); };
+  return { app, page, host, close };
 }
 
 /**
@@ -298,7 +301,7 @@ try {
     // Seen walking on a visit, and seen standing at the neighbour's door it walked to: the walk went somewhere.
     const visited = town.walking.filter(id => town.arrived.includes(id));
     check('town: a keeper walked to a neighbour\'s door to talk', visited.length >= 1, `walked and arrived: ${visited.join(', ') || 'nobody'} (walking ${town.walking.length}, arrived ${town.arrived.length})`);
-    await early.app.close();
+    await early.close();
   }
   // ------------------------------------------------------------------------------------------------ the camp
   const late = only && only !== 'camp' ? null : await classroom('chatter-camp', inCamp);
@@ -316,7 +319,7 @@ try {
     check('camp: the force\'s men at the fire, the cards, a rifle - not a body of men standing', poses.size >= 3, `clips: ${[...clips].join(', ')}`);
     check('camp: the men talk among themselves', camp.bubbles.some(one => one.speakerId.startsWith('camp:force:')), camp.bubbles.map(one => one.speakerId).join(', '));
     judge('camp', camp, { people: 0, lines: 1 });
-    await late.app.close();
+    await late.close();
   }
   // ------------------------------------------------------------------------------------------------ many talking at once
   // Owner, 2026-09-29: "When playing, text boxes for npc and player characters overlap frequently." Every bubble of a frame -
@@ -347,7 +350,7 @@ try {
           await page.waitForFunction(() => [...(window.__familySaid || []), ...(window.__townSaid || []), ...(window.__ambientSaid || [])].filter(one => one.box).length >= 3, null, { timeout: 8000, polling: 50 }).catch(() => {});
           await shot(page, `crowd-${place}-${at}`);
         }
-      } finally { await room.app.close(); }
+      } finally { await room.close(); }
     }
     const all = kind => crowd.flatMap(one => one.faults[kind].map(fault => `${one.place} ${one.at}: ${fault}`));
     const crowded = crowd.reduce((sum, one) => sum + one.crowded, 0), most = Math.max(0, ...crowd.map(one => one.most));
