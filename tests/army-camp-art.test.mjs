@@ -22,3 +22,16 @@ test('paused/reduced motion holds props and far zoom stays a marker with no camp
  const far=render('texian',{scale:CAMP_SCALE-1});assert.equal(far.result,'mark');assert.equal(far.calls.length,0);
 });
 test('unavailable artwork preserves canvas camp, fallback people and norther smoke',()=>{const f=render('mexican',{},true);assert.equal(f.result,'camp');assert.equal(f.calls.filter(c=>c.id==='mini').length,menDrawn(24));assert.equal(f.smoke,1);});
+
+test('two armies at one place have their names on two lines, and two apart keep theirs', async () => {
+  const { drawArmy } = await import('../public/army-view.js');
+  const written = [], nothing = () => {};
+  const ctx = new Proxy({ measureText: words => ({ width: words.length * 6 }), fillText: (words, x, y) => written.push({ words, x, y }) }, { get: (own, key) => own[key] ?? nothing, set: () => true });
+  const names = [], view = { scale: 0.001, figure: 12, names };
+  drawArmy(ctx, { id: 'a', name: "Houston's army", side: 'texian' }, { x: 300, y: 200 }, view);
+  drawArmy(ctx, { id: 'b', name: "Sesma's column", side: 'mexican', strength: 750 }, { x: 306, y: 201 }, view);
+  drawArmy(ctx, { id: 'c', name: "Urrea's column", side: 'mexican' }, { x: 900, y: 201 }, view);
+  assert.equal(written.length, 3);
+  assert.ok(written[0].y - written[1].y >= 14, `the two names stand ${written[0].y - written[1].y} px apart`);
+  assert.equal(written[2].y, written[0].y + 1, 'a name with room of its own was moved');
+});

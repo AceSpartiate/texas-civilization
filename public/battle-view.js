@@ -2501,7 +2501,13 @@ export function createBattleView(art) {
   function labelSides(ctx, battle, camera, figurePx, drawn, drawnBy = {}) {
     ctx.font = '13px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     const label = (text, points) => {
-      const x = points.reduce((s, p) => s + p.x, 0) / points.length, y = Math.max(...points.map(p => p.y)) + 16;
+      let x = points.reduce((s, p) => s + p.x, 0) / points.length, y = Math.max(...points.map(p => p.y)) + 16;
+      // Men at the edge keep their name on the picture, clear of the film's bars; men off it have none. (Castaneda's dragoons' was cut in
+      // half by the bar over the opening of Gonzales, 2026-12-31.)
+      const { width, height } = ctx.canvas, half = ctx.measureText(text).width / 2 + 6;
+      if (points.some(p => p.x > 0 && p.x < width && p.y > 0 && p.y < height)) {
+        x = Math.min(Math.max(x, half), width - half); y = Math.min(Math.max(y, height * 0.045 + 18), height * 0.955 - 8);
+      }
       ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(252,249,238,.92)'; ctx.strokeText(text, x, y); ctx.fillStyle = '#26382e'; ctx.fillText(text, x, y);
     };
     for (const side of battle.sides) {

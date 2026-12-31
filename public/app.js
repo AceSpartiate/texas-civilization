@@ -5212,6 +5212,7 @@ function drawWorldNow(world) {
   window.__callBeacons = pending.filter(mark => mark.call).map(mark => ({ id: mark.id, x: Math.round(mark.x), y: Math.round(mark.foot), size: Math.round(mark.size), reach: Math.round(mark.reach || 0) }));
   // The armies standing in the country (sim/armies.mjs, public/army-view.js): a camp with its men close up, a marker far
   // off, so a man who joined an army is drawn among an army (owner, 2026-09-17).
+  const armyNames = [];
   window.__armiesDrawn = (world.armies || []).map(army => {
     const at = camera.toScreen(army);
     // A camp fire in a hard norther: the smoke does not rise, it lies over and streams away, which is Astra's
@@ -5223,6 +5224,7 @@ function drawWorldNow(world) {
     const menDrawn = [];
     const how = drawArmy(ctx, army, at, {
       scale: camera.scale, figure: camera.figure, time: animationTime,
+      names: armyNames,
       paused: world.status !== 'running', reducedMotion: reducedMotion.matches,
       sprite: (id, x, y, size) => drawSprite(ctx, id, x, y, size),
       draw: (clip, x, y, size, key, options) => { if (/^[^:]+:\d+$/.test(String(key))) menDrawn.push(clip); return animated(ctx, clip, x, y, size, key, options); }, mini: miniPerson,

@@ -80,16 +80,16 @@ function campSmoke(ctx, x, y, size, time, smoke) {
  * the page's own person drawing: `draw(clip, x, y, size, key, options)` returns false when the art has not arrived, so the
  * camp falls back to the plain figures the map already uses for anybody.
  */
-export function drawArmy(ctx, army, at, { scale, figure, time = 0, draw = null, sprite = null, mini = null, smoke = null, man = null, onMan = null, prop = null, paused = false, reducedMotion = false }) {
+export function drawArmy(ctx, army, at, { scale, figure, time = 0, draw = null, sprite = null, mini = null, smoke = null, man = null, onMan = null, prop = null, names = null, paused = false, reducedMotion = false }) {
   const colours = army.side === 'mexican' ? MEXICAN : TEXIAN;
-  if (scale < CAMP_SCALE) { drawArmyMark(ctx, army, at, colours, Math.max(11, Math.min(20, figure))); return 'mark'; }
+  if (scale < CAMP_SCALE) { drawArmyMark(ctx, army, at, colours, Math.max(11, Math.min(20, figure)), names); return 'mark'; }
   const size = Math.max(10, Math.min(46, figure * 1.1));
   // A column on the march (sim/advance.mjs): no tents and no fire, the men in files on the road, the horse at the head.
   // stand-in: docs/ART_REQUESTS.md, request 2026-09-26 "the Mexican advance", item 3 - Claude's `regular-march-column` (files of
   // three, the officer riding at the head, the cart behind); while it loads, the battles' marching regulars in files and one
   // dragoon. ceiling: asked for through `draw` (the page's `animated`), so a one-sprite piece is a clip.
   if (army.moving && army.side === 'mexican' && draw && draw('regular-march-column', at.x, at.y, size, `${army.id}:column`, { flip: army.right === false })) {
-    drawArmyLabel(ctx, army, { x: at.x, y: at.y - size * 1.9 }, colours);
+    drawArmyLabel(ctx, army, { x: at.x, y: at.y - size * 1.9 }, colours, names);
     return 'column';
   }
   if (army.moving) {
@@ -104,7 +104,7 @@ export function drawArmy(ctx, army, at, { scale, figure, time = 0, draw = null, 
       const x = at.x - dir * size * 0.9;
       if (!(draw && draw('dragoon-march', x, at.y, size, `${army.id}:head`, { flip: army.right === false })) && mini) mini(ctx, x, at.y, size, { side: army.side, flip: army.right === false });
     }
-    drawArmyLabel(ctx, army, { x: at.x, y: at.y - size * 1.3 }, colours);
+    drawArmyLabel(ctx, army, { x: at.x, y: at.y - size * 1.3 }, colours, names);
     return 'column';
   }
   const held = paused || reducedMotion;
@@ -137,12 +137,12 @@ export function drawArmy(ctx, army, at, { scale, figure, time = 0, draw = null, 
     if (!drawn && mini) mini(ctx, x, y, size, { side: army.side, flip });
     onMan?.(index, x, y, size);
   }
-  drawArmyLabel(ctx, army, { x: at.x, y: at.y - size * 1.5 }, colours);
+  drawArmyLabel(ctx, army, { x: at.x, y: at.y - size * 1.5 }, colours, names);
   return 'camp';
 }
 
 /** A flag on a pole, for an army too far off to draw as a camp. */
-export function drawArmyMark(ctx, army, at, colours, size) {
+export function drawArmyMark(ctx, army, at, colours, size, names = null) {
   ctx.strokeStyle = colours.pole;
   ctx.lineWidth = Math.max(1.5, size * 0.12);
   ctx.beginPath(); ctx.moveTo(at.x, at.y); ctx.lineTo(at.x, at.y - size * 1.6); ctx.stroke();
@@ -153,11 +153,14 @@ export function drawArmyMark(ctx, army, at, colours, size) {
   ctx.lineTo(at.x, at.y - size);
   ctx.closePath();
   ctx.fill();
-  drawArmyLabel(ctx, army, { x: at.x, y: at.y - size * 1.9 }, colours);
+  drawArmyLabel(ctx, army, { x: at.x, y: at.y - size * 1.9 }, colours, names);
 }
 
-/** The army's name, and what the family has in it, over the camp or the flag. */
-export function drawArmyLabel(ctx, army, at, colours) {
+/**
+ * The army's name, and what the family has in it, over the camp or the flag. `names` is this frame's list of names already up (the
+ * caller's, empty each frame): one that would stand on another goes above it, so two armies at one place are two lines, not a blur.
+ */
+export function drawArmyLabel(ctx, army, at, colours, names = null) {
   // A Mexican column carries the record's strength for the stretch it is on (sim/advance.mjs), said as the record says it.
   const words = army.ours > 0 ? `${army.name} · ${army.ours} of yours` : army.side === 'mexican' && army.strength ? `${army.name} · about ${army.strength.toLocaleString('en-US')}` : army.name;
   ctx.save();
@@ -165,8 +168,19 @@ export function drawArmyLabel(ctx, army, at, colours) {
   ctx.textAlign = 'center';
   ctx.lineWidth = 3;
   ctx.strokeStyle = '#f2e6c9';
-  ctx.strokeText(words, at.x, at.y);
+  const half = names ? ctx.measureText(words).width / 2 + 4 : 0, y = names ? nameLine(names, at.x - half, at.x + half, at.y) : at.y;
+  ctx.strokeText(words, at.x, y);
   ctx.fillStyle = colours.ink;
-  ctx.fillText(words, at.x, at.y);
+  ctx.fillText(words, at.x, y);
   ctx.restore();
+}
+
+/** The line a name from `left` to `right` stands on: the one asked for, or the first above it clear of the names up already. Adds it to the list. */
+export function nameLine(names, left, right, y, high = 15) {
+  for (let again = true; again;) {
+    again = false;
+    for (const one of names) if (left < one.right && right > one.left && Math.abs(one.y - y) < high) { y = one.y - high; again = true; }
+  }
+  names.push({ left, right, y });
+  return y;
 }
