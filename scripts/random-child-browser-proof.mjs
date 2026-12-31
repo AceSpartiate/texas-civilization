@@ -110,8 +110,12 @@ function crowded() {
   const over = world?.slice?.complete || world?.status === 'ended';
   const words = document.querySelector('.panel-row[data-focused=true] .panel-icons .panel-reason:not(.panel-travelling)')?.getBoundingClientRect();
   const card = document.querySelector('#selection'), box = card && !card.hidden && card.getClientRects().length && innerWidth > 760 ? card.getBoundingClientRect() : null;
-  const under = box && ['#site-choose', '#survey-choose', '#neighbours[data-open=true]'].filter(id => up([id]).length).find(id => { const one = document.querySelector(id).getBoundingClientRect(); return Math.min(one.right, box.right) - Math.max(one.left, box.left) > 12 && Math.min(one.bottom, box.bottom) - Math.max(one.top, box.top) > 12; });
-  return [words?.height > words?.width && `a line of words stood on end, ${Math.round(words.width)} by ${Math.round(words.height)}`, under && `the card beside a person stands with ${under} over it`, room > 1 && room < 38 && 'a message squeezed to a line', choosing.length > 1 && `${choosing.join(' and ')} up together`, sheets.length > 1 && `${sheets.join(' and ')} up together`,
+  const met = (one, other) => Math.min(one.right, other.right) - Math.max(one.left, other.left) > 12 && Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top) > 12;
+  const boxOf = id => (up([id]).length ? document.querySelector(id).getBoundingClientRect() : null);
+  const under = box && ['#site-choose', '#survey-choose', '#neighbours[data-open=true]', '.panel-row[data-focused=true] .panel-icons'].find(id => { const one = boxOf(id); return one && met(one, box); });
+  const rows = innerWidth > 760 ? [...document.querySelectorAll('#family-panel .panel-row')].map(one => one.getBoundingClientRect()).filter(one => one.height) : [];
+  const onRow = ['#site-choose', '#survey-choose'].find(id => { const one = boxOf(id); return one && rows.some(row => met(row, one)); });
+  return [words?.height > words?.width && `a line of words stood on end, ${Math.round(words.width)} by ${Math.round(words.height)}`, under && `the card beside a person stands with ${under} over it`, onRow && `${onRow} stands over the family's own rows`, room > 1 && room < 38 && 'a message squeezed to a line', choosing.length > 1 && `${choosing.join(' and ')} up together`, sheets.length > 1 && `${sheets.join(' and ')} up together`,
     over && [...choosing, ...up(['#flight-open', '#leaving'])].length && `${[...choosing, ...up(['#flight-open', '#leaving'])].join(' and ')} still up when the story is told`].filter(Boolean);
 }
 /** On the page: the middle of every kind of button not yet looked at with the pointer on it. */

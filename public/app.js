@@ -7674,6 +7674,8 @@ $('#family-collapse')?.addEventListener('click', () => {
   const folded = $('#family-panel')?.dataset.collapsed !== 'true';
   try { localStorage.setItem(COLLAPSE_KEY, folded ? 'yes' : 'no'); } catch { /* a private window is allowed to forget */ }
   setPanelFolded(folded);
+  // The house's or the plot's box stands beside the names from now, not from the class's next tick: at Study it lay over them for nine seconds.
+  if (placingWas) placeCards();
 });
 // After the module body, so the placement boxes this clears already exist.
 queueMicrotask(() => setPanelFolded(panelFolded()));
@@ -7837,7 +7839,10 @@ function releaseCrowding() { if (!cardCrowding) return; cardCrowding = null; pla
 // card placed in between used the wide screen's boxes on a phone (found by the art proof, 2026-09-17).
 const HOST_COLUMN = ['#host-controls', '#host-pace', '#recover', '#join-links', '#class-days', '#late'];
 function placementBoxes() {
-  if (placement.boxes && placement.boxes.viewport === `${innerWidth}x${innerHeight}`) return placement.boxes;
+  // And again twice a second whatever the observer saw: it watches the bars there were when it was made, and a card stood under the bar of
+  // somebody whose row came later, or whose bar came back from behind the town errand (found by pressing at random, 2026-12-31).
+  if (placement.boxes && placement.boxes.viewport === `${innerWidth}x${innerHeight}` && performance.now() - placement.measured < 500) return placement.boxes;
+  placement.measured = performance.now();
   const canvas = $('#world-map'), panel = $('#selection'), family = $('#family-panel');
   const rect = canvas.getBoundingClientRect();
   placement.boxes = {
@@ -10650,6 +10655,8 @@ document.addEventListener('click', async event => {
   say('');
   const action = button.dataset.action;
   // The person's panel is put away so the land is there to tap; the survey panel names who is going.
+  // The tips read again stood on the foot of the box this opens, over its buttons.
+  if (action === 'survey-start' && !$('#tips-list')?.hidden) closeTipsList();
   if (action === 'survey-start') { putAwayPlacing(); surveyFor = button.dataset.entityId; plotJob = button.dataset.chore; plotPick = null; plotFromMap = false; selectedId = null; selectionDismissed = true; suggestedFocus = true; if (window.__snapshot) render(window.__snapshot); return; }
   if (action !== 'start') startAnyway = false;
   if (confirmLabel[confirmKeyOf(button)] && button.dataset.confirming !== 'true') {
