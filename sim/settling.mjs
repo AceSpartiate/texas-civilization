@@ -24,6 +24,7 @@ import { WAGON_SPEED } from './travel.mjs';
 import { onRealLand, paceOf } from './ground.mjs';
 import { loadSentence, wagonsOf } from './wagon.mjs';
 import { drawnVehicles, riddenHorses, setOut } from './company.mjs';
+import { BABY_UNDER } from './furniture.mjs';
 import { CABIN_PEOPLE, PERSON_MILES } from './house-footprint.mjs';
 import { yardLayout } from './yard-layout.mjs';
 
@@ -82,6 +83,21 @@ export function forkOf(world, household) {
 }
 
 /**
+ * Where a baby is set down as the family comes in: beside its mother, or whoever is the eldest woman, or the eldest. A family stands about its land
+ * in the order of its ages, so the baby lay alone at the end of the row, a third of a mile from the tent in a large one, and slept there
+ * (seen 2026-12-31). Null for anybody who can walk.
+ */
+function besideWhom(world, household, entity) {
+  if (entity.kind !== 'person' || !(entity.age < BABY_UNDER)) return null;
+  const others = household.members.map(id => world.entities[id]).filter(one => one && one.id !== entity.id && one.age >= 10);
+  const babies = household.members.filter(id => world.entities[id]?.age < BABY_UNDER);
+  const who = others.find(one => entity.kin?.parents?.includes(one.id) && one.kin?.role === 'mother') || others.find(one => one.kin?.role === 'mother')
+    || others.find(one => entity.kin?.parents?.includes(one.id)) || others.sort((a, b) => b.age - a.age)[0];
+  const at = who?.travel?.purpose === 'arrive' ? who.travel.settle : who?.location;
+  // ceiling: beside where she first stands; she goes about her work and the baby stays by the place, as a baby at home always has.
+  return at ? { x: Math.round((at.x + 0.003 + 0.004 * babies.indexOf(entity.id)) * 10000) / 10000, y: Math.round((at.y + 0.002) * 10000) / 10000 } : null;
+}
+/**
  * The whole family on its own track, not yet moving: the start of a new class.
  *
  * Every member and every piece of property gets the same journey at the wagon's pace, so the
@@ -114,7 +130,8 @@ export function putOnTheRoad(world, household, only = null) {
       }
       continue;
     }
-    const settle = { x: entity.location.x, y: entity.location.y, ...(entity.kind === 'person' && { task: entity.task }) };
+    const by = besideWhom(world, household, entity);
+    const settle = { x: by?.x ?? entity.location.x, y: by?.y ?? entity.location.y, ...(entity.kind === 'person' && { task: entity.task }) };
     entity.travel = { from: fork, to: household.homeSiteId, points: path.points.map(point => ({ ...point })), progress: 0, distance: path.distance, speed: WAGON_SPEED, mode, purpose: 'arrive', silent: true, settle, ...(pace.length && { pace: pace.map(run => [...run]) }) };
     entity.location = { ...path.points[0], siteId: null };
     if (entity.kind === 'person') entity.task = 'travel';

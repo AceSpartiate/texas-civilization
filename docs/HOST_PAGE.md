@@ -602,6 +602,9 @@ Proof: `npm run test:safe-class`, `tests/safe-class.test.mjs`, `npm run test:saf
 - `npm run test:random-child` presses the Host's page too (`PART=host`), never what ends the class. The whole-picture and whole-width rules are held by
   `test:join-card` and `test:teaching`, each seen failing with its rule taken away.
 
+**The Host's journal is the class's** (2026-12-31): *Class journal*, with the news, *Learn more* and *The class so far*. The family's own headings, *Your
+family key* among them, stood there empty: the Host has no family (`.journal-own`, hidden by `renderKnowledge`).
+
 ## 4. Ceilings
 
 - `ceiling:` the spotlight moves the camera and shows a banner; there is no drawn scene of the Alamo's fall or the

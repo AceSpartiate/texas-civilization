@@ -2424,3 +2424,7 @@ choose in at a time, and none left up when the story is told** (`crowded`). What
 - Somebody taken prisoner at home stood on in the yard (`takenAway`, `public/motion.js`). A prisoner of a battle is still that battle's to draw.
 - A refusal stayed on the screen until the next order went through. It goes after twelve seconds.
 - The neighbours, the journal and the tips read again put each other away.
+- A message over the map keeps its room: it stands above the job bar as the bar stands now, or beside the lowest box, and is never squeezed to a line.
+- A line of words on the job bar lies flat across it. A person's card and a trade's card step clear of the bar and of the boxes on the right; the
+  bar is measured again twice a second, for it grows and shrinks between ticks.
+- *Show names* moves an open chooser off the rows at once. It had waited for the next tick, nine seconds at Study.

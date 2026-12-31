@@ -297,3 +297,21 @@ test('the rule: a baby’s row carries one short word for what it is doing, the 
   household.played = false;
   assert.deepEqual(seen(), [undefined, undefined]);
 });
+
+test('a baby is set down beside its mother when the family comes in, not alone at the end of the row', () => {
+  const world = createGonzalesWorld('babies-arrive', 22, { map: 'colonies' });
+  for (const household of Object.values(world.households)) { rollFamily(world, household); household.played = true; }
+  world.status = 'running';
+  let seen = 0;
+  const homes = Object.values(world.households).map(household => {
+    const people = household.members.map(id => world.entities[id]), mother = people.find(one => one.kin?.role === 'mother');
+    return { mother, babies: people.filter(one => one.age < 2) };
+  }).filter(one => one.mother && one.babies.length);
+  for (const { mother, babies } of homes) for (const baby of babies) {
+    const to = one => one.travel?.settle || one.location;
+    assert.ok(Math.hypot(to(baby).x - to(mother).x, to(baby).y - to(mother).y) < 0.02, `${baby.name} is set down ${Math.hypot(to(baby).x - to(mother).x, to(baby).y - to(mother).y).toFixed(3)} miles from ${mother.name}`);
+    seen++;
+  }
+  assert.ok(seen > 5, `only ${seen} babies were dealt, which proves little`);
+  step(world, 40);
+});

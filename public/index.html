@@ -825,7 +825,7 @@
          assistive technology. The visible journal is a secondary, optional view. -->
     <section id="family-journal" class="journal-sheet" data-open="false" aria-labelledby="journal-title">
       <header class="journal-heading">
-        <div><span class="eyebrow">OUR HOUSEHOLD</span><h2 id="journal-title">Family journal</h2></div>
+        <div><span id="journal-eyebrow" class="eyebrow">OUR HOUSEHOLD</span><h2 id="journal-title">Family journal</h2></div>
         <button id="journal-close" aria-label="Close family journal" hidden>×</button>
       </header>
       <div class="journal-body">
@@ -852,21 +852,21 @@
              game had no answer; this is it. -->
         <!-- Who is whose, in sentences. Names are given on the family panel and the last name and looks in the pop-ups after
              the roll (owner, 2026-09-17), so nothing here is edited. -->
-        <section id="family-book">
+        <section id="family-book" class="journal-own">
           <h3>Who we are</h3>
           <ul id="family-kin"></ul>
           <p id="family-book-note" class="journal-note"></p>
         </section>
-        <section><h3 id="family-title">Your family</h3><ul id="family"></ul></section>
+        <section class="journal-own"><h3 id="family-title">Your family</h3><ul id="family"></ul></section>
         <!-- Reaching a neighbour without the canvas. Offering a trade needs one selected,
              so this list is an action channel, not a summary. -->
-        <section><h3>Also here</h3><ul id="others"></ul><p id="others-empty"></p></section>
-        <section><h3>Home &amp; belongings</h3><ul id="property"></ul></section>
+        <section class="journal-own"><h3>Also here</h3><ul id="others"></ul><p id="others-empty"></p></section>
+        <section class="journal-own"><h3>Home &amp; belongings</h3><ul id="property"></ul></section>
         <!-- The key lives here rather than on the map, because it is identity rather
              than news, and a household is only ever shown its own. -->
-        <section><h3>Your family key</h3><p id="family-key" class="family-key"></p><p id="family-key-note"></p></section>
+        <section class="journal-own"><h3>Your family key</h3><p id="family-key" class="family-key"></p><p id="family-key-note"></p></section>
         <section id="journal-learn"><h3>Learn more</h3><div id="journal-sheets"><button type="button" data-sheet="cards">Watch “How we got here”</button><button type="button" data-sheet="words">Words to know</button></div></section>
-        <section><h3>Our remembered story</h3><ol id="event-log"></ol></section>
+        <section><h3 id="journal-story">Our remembered story</h3><ol id="event-log"></ol></section>
       </div>
     </section>
   </div>

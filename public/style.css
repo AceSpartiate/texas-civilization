@@ -43,6 +43,8 @@ button:disabled{opacity:.4;cursor:default}
 #host-controls{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 #host-controls button,#host-controls a.button-link{background:rgba(255,252,242,.94);color:var(--ink);border-color:#8fa392;min-height:38px;padding:6px 12px;font-size:14px}
 #host-controls .careful{color:#8a3b22;border-color:#b0705c}
+#host-controls a.button-link{display:inline-flex;align-items:center;text-decoration:none}
+#event-log:empty::before{content:'Nothing yet.';color:#6d5d3c;font-size:13px}
 #host-controls .careful[data-confirming]{background:#8a3b22;color:#fff}
 /* Play Solo's Pause, Resume and Save: the Host's buttons, on the player's own page. */
 #solo-controls{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}

@@ -152,6 +152,8 @@ they are doing, never how long they will keep at it.
 **This supersedes the owner's rule of 2026-09-21 that an infant under two has nothing** (docs/FAMILY_CREATION.md §3's amendment,
 docs/FAMILY_PANEL.md, docs/SETTLING_IN.md). An infant is still given no work. In a family somebody plays:
 
+- **Coming in**, a baby is set down beside its mother, or whoever is eldest when she is not there (`besideWhom`, sim/settling.mjs, 2026-12-31). A family stands about its land in the
+  order of its ages, and the baby had lain alone at the end of the row, up to a third of a mile from the tent.
 - **Awake**, a baby crawls a few yards this way and that about where it was set down (`CRAWL_REACH`, about nine yards; Rabb's baby
   crawled two hundred yards to the cow pen, `HIST-TEX-636`). Its row: "Crawling about the yard."
 - **Now and then it cries** (`CRY_PER_TICK`, three in a hundred ticks of the farming day, about one cry a morning; twice as often

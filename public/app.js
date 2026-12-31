@@ -8042,6 +8042,12 @@ function renderFamilyBook() {
 function renderKnowledge(world) {
   const host = world.role === 'host';
   $('#knowledge-title').textContent = host ? 'News the community knows' : 'What your family has heard';
+  // The Host has no family: its journal is the class's news and its story, not empty headings with "Your family key" among them (2026-12-31).
+  if (host && $('#journal-title').textContent !== 'Class journal') {
+    $('#journal-eyebrow').textContent = 'THE CLASS'; $('#journal-title').textContent = 'Class journal'; $('#journal-story').textContent = 'The class so far';
+    $('#journal-close').setAttribute('aria-label', 'Close class journal');
+    for (const section of document.querySelectorAll('.journal-own')) section.hidden = true;
+  }
   $('#knowledge-context').textContent = host ? 'These public reports may arrive after nearby families have heard news.' : 'Word can be old, uncertain, or wrong. Other families have heard other things.';
   const reports = [...(world.reports || [])].reverse();
   const describe = report => {
