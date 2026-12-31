@@ -21,7 +21,7 @@ const INJECTIONS = [
   { name: 'the page asks nothing', file: PANEL, from: "ask: 'How many class days do you have?'", to: "ask: ''", expect: 'the Host is asked how many' },
 ];
 const failing = output => [...new Set([...output.matchAll(/^\s*✖ (.+?) \(\d/gm)].map(match => match[1].trim()))];
-const run = () => { const result = spawnSync(process.execPath, ['--test', ...FILES], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); return failing(`${result.stdout}${result.stderr}`); };
+const run = () => { const result = spawnSync(process.execPath, ['--test', ...FILES], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 240000 }); return failing(`${result.stdout}${result.stderr}`); };
 for (const one of INJECTIONS) if (!readFileSync(one.file, 'utf8').replace(/\r\n/g, '\n').includes(one.from)) throw new Error(`Injection pattern not found in ${one.file}: ${one.name}`);
 const clean = run();
 if (clean.length) throw new Error(`The tests fail before anything is injected: ${clean.join('; ')}`);

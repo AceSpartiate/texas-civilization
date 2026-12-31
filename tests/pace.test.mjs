@@ -217,7 +217,8 @@ test('the pace the teacher chose comes back with the class the next day, and a c
 
 test('the class days a teacher has set the pace, are kept with the class, and are refused when they cannot be met or a student asks', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'texas-pace-days-'));
-  const open = () => createClassroom({ seed: 'pace-days', playerCount: 5, savePath: join(dir, 'class.json'), worldFactory: (seed, count) => createGonzalesWorld(seed, count, { map: 'colonies', neighbours: true }), tickMs: PACES.study });
+  let on = null; // closed whatever fails, or the run hangs on it
+  const open = () => on = createClassroom({ seed: 'pace-days', playerCount: 5, savePath: join(dir, 'class.json'), worldFactory: (seed, count) => createGonzalesWorld(seed, count, { map: 'colonies', neighbours: true }), tickMs: PACES.study });
   try {
     const today = open(), port = await today.listen(0, '127.0.0.1');
     const host = client(port), student = client(port);
@@ -230,10 +231,10 @@ test('the class days a teacher has set the pace, are kept with the class, and ar
     for (const days of [40, 0, '5']) assert.equal((await command(host, 'class-days', { days })).status, 400, `${days} days was taken`);
     assert.notEqual((await command(student, 'class-days', { days: 2 })).status, 200, 'a student set the class\'s speed');
     assert.equal(today.pace, pace);
-    await today.close();
+    await today.close(); on = null;
     const tomorrow = open();
-    try { assert.equal(tomorrow.pace, pace, 'the class came back at another speed'); } finally { await tomorrow.close(); }
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+    assert.equal(tomorrow.pace, pace, 'the class came back at another speed');
+  } finally { await on?.close(); rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('each class kept on the computer opens at its own pace, and a new class goes on at the pace in use', async () => {

@@ -49,7 +49,7 @@ const INJECTIONS = [
 
 const failing = output => [...new Set([...output.matchAll(/^\s*✖ (.+?) \(\d/gm)].map(match => match[1].trim()).filter(name => !/^tests[\\/]/.test(name) && name !== 'failing tests:'))];
 /** The suite, or only the test an injection is aimed at with the file it is in, so that the whole list takes minutes. */
-const run = (files = FILES) => { const result = spawnSync(process.execPath, ['--test', ...(files.includes('tests/road.test.mjs') ? ['--test-name-pattern', 'stuck again|question|volunteers|answer|asked|offer|election|letter|on the run|farm|counted'] : []), ...files], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); return failing(`${result.stdout}${result.stderr}`); };
+const run = (files = FILES) => { const result = spawnSync(process.execPath, ['--test', ...(files.includes('tests/road.test.mjs') ? ['--test-name-pattern', 'stuck again|question|volunteers|answer|asked|offer|election|letter|on the run|farm|counted'] : []), ...files], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 240000 }); return failing(`${result.stdout}${result.stderr}`); };
 
 // Every pattern is checked before anything runs, so a stale one fails in a second rather than thirty injections in.
 for (const injection of INJECTIONS) {
