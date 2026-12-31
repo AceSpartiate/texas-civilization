@@ -68,3 +68,10 @@ test('a famous person in a camp has their name under the camp\'s, not across it'
   assert.ok(label.y >= camp.y || label.y + label.h <= camp.y - 12, `the name at ${label.y}-${label.y + label.h} is over the camp's at ${camp.y - 12}-${camp.y}`);
   assert.equal(drawFamous(ctx, [{ ...TRAVIS, x: 1200 }], camera, options)[0].label.y, TRAVIS.y + 3, 'and one nowhere near a camp is where it was');
 });
+
+test('two bodies of men of one name at one place are named once, and somewhere else again', () => {
+  const said = [], ctx = { save() {}, restore() {}, strokeText() {}, fillText: words => said.push(words), measureText: words => ({ width: words.length * 6 }) }, names = [];
+  const camp = (name, x, y) => drawArmyLabel(ctx, { name, side: 'texian' }, { x, y }, {}, names);
+  camp('the auxiliary volunteers', 400, 300); camp('the auxiliary volunteers', 404, 302); camp('the regular army', 402, 300); camp('the auxiliary volunteers', 900, 300);
+  assert.deepEqual(said, ['the auxiliary volunteers', 'the regular army', 'the auxiliary volunteers']);
+});

@@ -271,16 +271,11 @@ try {
   await page.waitForFunction(id => (window.__snapshot.world.household.mainId || window.__snapshot.world.household.principalId) === id, worker, { timeout: 10000 });
   const portraitSays = await page.locator(`.panel-portrait[data-portrait="${otherAdult}"]`).getAttribute('aria-label');
   assert.match(portraitSays, /Make .+ your main person/, `the portrait does not say it makes them main: "${portraitSays}"`);
-  // Somebody the server will not have as main person: the star is refused in the server's own words; the portrait only chooses them -
+  // Somebody the server will not have as main person: no star at all since 2026-12-31 (it could only be refused); the portrait only chooses them -
   // their bar, nothing sent and nothing said (owner, 2026-10-09: "too young to be sent" belongs to sending, not to choosing).
   const young = rows.find(person => person.age < 10)?.id;
   let refusal = null;
   if (young) {
-    await page.evaluate(() => { document.querySelector('#error').textContent = ''; });
-    await starInSight(page, young);
-  await page.locator(`.panel-focus[data-focus="${young}"]`).click();
-    await page.waitForFunction(() => (document.querySelector('#error')?.textContent || '').trim(), null, { timeout: 10000 });
-    const starSaid = (await page.locator('#error').textContent()).trim();
     await page.evaluate(() => { document.querySelector('#error').textContent = ''; });
     const setMains = [];
     const listen = request => { if (request.url().endsWith('/api/command') && request.postDataJSON()?.action === 'set-main') setMains.push(request.postDataJSON()); };
@@ -295,11 +290,13 @@ try {
     assert.equal(await mainNow(), worker, "a small child's portrait changed the main person");
     assert.equal(await page.locator('#selection').isVisible(), false, "a small child's portrait opened a card");
     assert.match(await page.locator(`.panel-portrait[data-portrait="${young}"]`).getAttribute('aria-label'), /Choose /, "a small child's portrait says it makes her main");
-    refusal = starSaid;
+    // Chosen, so in a column of faces this is the one row whose star would be on the screen.
+    assert.equal(await page.locator(`.panel-focus[data-focus="${young}"]`).isVisible(), false, 'a child under ten is offered a star the server always refuses');
+    refusal = 'no star';
     await page.evaluate(() => { document.querySelector('#error').textContent = ''; });
   }
   measured.portrait = { pressed: otherAdult, madeMain: true, sent: 1, starBack: worker, refusal };
-  ok(`the main person's portrait sends nothing, the star makes ${worker} main again${refusal ? `; a child's star is refused ("${refusal}") and her portrait only chooses her, with her bar, saying nothing` : ''}`);
+  ok(`the main person's portrait sends nothing, the star makes ${worker} main again${refusal ? `; a child under ten has no star and her portrait only chooses her, with her bar, saying nothing` : ''}`);
   // Back out first. Choosing the practising worker as the main person (§12: their work has to be on the screen to be
   // pressed) took the camera to them and zoomed it to the stop, and a camera already at the stop cannot zoom in again.
   for (let step = 0; step < 4; step++) await page.locator('#map-nav [data-view=out]').click();

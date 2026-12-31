@@ -772,7 +772,8 @@ body[data-panel=true] #house-plan,body[data-panel=true] #house-plot{z-index:13}
 #site-house-change{margin-top:8px;min-height:32px;padding:4px 10px;font-size:13px;background:#f3ead2;color:#3f3524;border-color:#b09a6d}
 /* "Set the house here" stays in sight (owner, 2026-10-09: the play-through found it below the card's fold, 33px at 1366 wide and 151px at
    1024): held to the foot of the card while the card scrolls, over the paper's own colour, so it is never scrolled out of reach. */
-#site-build{margin-top:9px;position:sticky;bottom:-13px;z-index:1;box-shadow:0 -10px 10px -4px #f0e4c6,0 13px 0 0 #f0e4c6}
+/* As wide as its box: narrower, the words scrolling behind it read on past its end. */
+#site-build{margin-top:9px;width:100%;position:sticky;bottom:-13px;z-index:1;box-shadow:0 -10px 10px -4px #f0e4c6,0 13px 0 0 #f0e4c6}
 /* While the family's land is off the screen - the student is watching Gonzales, say - the chooser folds to its title and a way
    back (public/app.js `foldSiteChooser`): at full size, with its suggested places, it stood 340 px tall over the middle of the
    map and took the clicks meant for the town (the gonzales-town proof, 2026-09-30). Its words and places come back with the land. */
@@ -789,7 +790,7 @@ body[data-panel=true] #house-plan,body[data-panel=true] #house-plot{z-index:13}
 #house-placement button{margin:3px;min-height:36px}
 /* What asks with the clock running stands alone: the boxes for a house and a plot come back when it is answered or put away. "Place your house"
    lay across the names of who goes, the order to leave and a deer with eleven seconds on it (found by playing, 2026-12-31). */
-body:has(:is(#call-menu,#encounter,#leaving,#going):not([hidden])) :is(#house-placement,#house-plan,#house-plot,#survey-choose),
+body:has(:is(#call-menu,#encounter,#leaving,#going):not([hidden])) :is(#house-placement,#house-plan,#house-plot,#site-choose,#survey-choose),
 body:has(#leaving:not([hidden])) #interior,
 body:has(#military-notice[data-urgent=true]:not([hidden]) #military-toggle[aria-expanded=true]) #house-placement{visibility:hidden}
 @media (min-width:761px){

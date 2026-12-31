@@ -2406,3 +2406,6 @@ measured under the pointer. No page error in over 4,000 presses. What they did f
 - **A room opened for the first time** stayed an empty page until something else was pressed; it draws itself when its pictures come.
 - **Auto for a whole class** stopped when a child on Auto died: one flag was left behind (`childAuto`) and the server left Auto out of every tick
   after. `tests/childhood.test.mjs`.
+- **The room shows its shelf.** The picture of a room filled the panel on a Chromebook, and what may be set out in it was below the fold; the room is
+  drawn smaller so the shelf stands under it (`TRAY_ROOM`, `public/interior.js`). The room closes when the family leaves its land.
+- **An army is named once.** The auxiliary volunteers for the war and for the year stand at one place and were written twice, one over the other.

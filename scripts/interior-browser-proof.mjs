@@ -86,6 +86,13 @@ try {
   await student.waitForFunction(() => window.__snapshot?.world.land?.interior?.placed?.['back-wall'] === 'stores:provisions', null, { timeout: 15000 });
   await student.waitForTimeout(400);
   await student.screenshot({ path: 'docs/evidence/interior-student.png' });
+  // On a Chromebook the shelf stands under the room without scrolling: the room filled the panel until 2026-12-31.
+  const wideAs = student.viewportSize();
+  await student.setViewportSize({ width: 1366, height: 633 });
+  const shelfIn = () => { const panel = document.querySelector('#interior'), last = [...panel.querySelectorAll('.interior-tray .interior-note, .interior-tray button')].at(-1); return last.getBoundingClientRect().bottom <= Math.min(innerHeight, panel.getBoundingClientRect().bottom) + 1; };
+  await student.waitForFunction(shelfIn, null, { timeout: 10000 });
+  ok('on 1366 by 633 what may be set out is in sight under the room, without scrolling');
+  await student.setViewportSize(wideAs);
   ok('the iron pot is set by the hearth and a barrel against the back wall: the server holds them, and the picture shows them');
 
   // Moved, then put away.

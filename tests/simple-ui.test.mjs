@@ -159,7 +159,7 @@ test('no button goes dark or pale under its own words when the pointer is on it'
 });
 test('a box for the house or a plot gives way to what asks with the clock running, and goes when the family has left its land', () => {
   const css = source('../public/style.css'), page = source('../public/app.js');
-  assert.match(css, /body:has\(:is\(#call-menu,#encounter,#leaving,#going\):not\(\[hidden\]\)\) :is\(#house-placement,#house-plan,#house-plot,#survey-choose\)/);
+  assert.match(css, /body:has\(:is\(#call-menu,#encounter,#leaving,#going\):not\(\[hidden\]\)\) :is\(#house-placement,#house-plan,#house-plot,#site-choose,#survey-choose\)/);
   assert.match(css, /#military-notice\[data-urgent=true\]:not\(\[hidden\]\) #military-toggle\[aria-expanded=true\]\) #house-placement\{visibility:hidden\}/);
   assert.match(page, /if \(goneFromLand\(world\) && \(housePlacement \|\| housePlanOpen \|\| surveyFor\)\) putAwayPlacing\(\{ plot: true \}\);/);
 });

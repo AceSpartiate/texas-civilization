@@ -77,6 +77,8 @@ try {
   await icon('enlist-regular').waitFor({ state: 'visible', timeout: 30000 });
   // Six jobs stand on the bar and the rest under More since 2026-12-30 (public/short-bar.js `SHOWN_AT_MOST`).
   await student.locator(`[data-more-for="${person.id}"][aria-expanded=false]`).click({ timeout: 2000 }).catch(() => {});
+  // Unfolded on the page's next drawing, not at the press: read a moment too soon it was the short bar.
+  await icon('join-matamoros').waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
   observed.icons = await student.locator(`.panel-icon[data-entity-id="${person.id}"]`).evaluateAll(buttons => buttons.map(button => button.dataset.key));
   for (const key of ['enlist-regular', 'enlist-auxiliary', 'join-garrison', 'join-matamoros']) assert.ok(observed.icons.includes(key), `${key} is not on the panel`);
   ok(`the winter's orders are on ${person.name}'s row: ${observed.icons.filter(key => /enlist|join/.test(key)).join(', ')}`);

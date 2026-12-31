@@ -7,6 +7,8 @@
 import { drawSprite, spriteFrame } from '/art.js';
 import { INTERIORS, INTERIOR_ART } from '/interior-data.js';
 
+/** What the panel's heading and the shelf under the room take of its height: the note, two rows of things and the edges. */
+const TRAY_ROOM = 210;
 let chosenItem = null;
 
 const el = (tag, text, className) => { const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node; };
@@ -30,7 +32,6 @@ export function renderInterior(root, interior, { title, readOnly = false, send, 
 
   const stage = el('div', null, 'interior-stage');
   const canvas = el('canvas', null, 'interior-canvas');
-  const width = Math.min(640, Math.max(280, (root.clientWidth || 640) - 36));
   // The two-pen pictures are wide, each drawn as its own (the saddlebag's is Astra's cutaway of 2026-10-07, the hearths
   // back to back at the centre; sim/interior-data.mjs).
   const sprite = room.sprite;
@@ -38,6 +39,10 @@ export function renderInterior(root, interior, { title, readOnly = false, send, 
   // The picture fills the stage's width. It is drawn from its anchor (its feet, off centre), so the anchor is placed where
   // the picture's own box puts it; the spots are fractions of that same box (sim/interior-data.mjs).
   const frame = spriteFrame(sprite) || { w: 1, h: wide ? 0.44 : 0.87, anchorX: 0.5, anchorY: 0.93 };
+  // Never so tall that the shelf under it is off the foot of the screen: on a Chromebook the room filled the panel, and what to do with it
+  // ("Choose something to set out", the things themselves) could only be found by scrolling (found by playing, 2026-12-31).
+  const tall = Math.max(240, Math.min(globalThis.innerHeight * 0.9 || 810, 900) - TRAY_ROOM);
+  const width = Math.round(Math.min(640, Math.max(280, (root.clientWidth || 640) - 36), tall / (frame.h / frame.w)));
   const pictureWidth = width * 0.98, pictureHeight = pictureWidth * frame.h / frame.w;
   const height = Math.round(pictureHeight * 1.02);
   canvas.width = width; canvas.height = height;

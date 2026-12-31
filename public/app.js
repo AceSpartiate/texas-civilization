@@ -2076,14 +2076,16 @@ function drawnNow(spots) {
 function renderInteriorPanel(world) {
   const panel = $('#interior');
   if (!panel) return;
-  if (!interiorSiteId) { panel.hidden = true; return; }
   const host = hostView(world);
+  // Nobody is at home to set anything out once the family has left its land.
+  if (interiorSiteId && !host && goneFromLand(world)) interiorSiteId = null;
+  if (!interiorSiteId) { panel.hidden = true; return; }
   const land = host ? Object.values(world.overview?.lands || {}).find(entry => entry.homeSiteId === interiorSiteId) : world.land;
   if (!land) { interiorSiteId = null; panel.hidden = true; return; }
   panel.hidden = false;
   // Clear of a question that will not wait before the rooms are drawn at the width that leaves them (triage 2026-09-29, 2.2).
   clearOfNotice();
-  const shown = JSON.stringify([interiorSiteId, land.interior, panel.clientWidth]);
+  const shown = JSON.stringify([interiorSiteId, land.interior, panel.clientWidth, innerHeight]);
   if (panel.dataset.shown === shown && !panel.dataset.dirty) return;
   panel.dataset.shown = shown; delete panel.dataset.dirty;
   window.__interiorShown = renderInterior(panel, land.interior, {

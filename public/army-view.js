@@ -164,12 +164,15 @@ export function drawArmyMark(ctx, army, at, colours, size, names = null) {
 export function drawArmyLabel(ctx, army, at, colours, names = null) {
   // A Mexican column carries the record's strength for the stretch it is on (sim/advance.mjs), said as the record says it.
   const words = army.ours > 0 ? `${army.name} · ${army.ours} ${army.watched ? 'of this family' : 'of yours'}` : army.side === 'mexican' && army.strength ? `${army.name} · about ${army.strength.toLocaleString('en-US')}` : army.name;
+  // Two bodies of men of one name at one place (the auxiliary volunteers for the war and for the year, at San Felipe) are said once.
+  if (names?.some(one => one.words === words && Math.abs((one.left + one.right) / 2 - at.x) < 60 && Math.abs(one.y - at.y) < 60)) return;
   ctx.save();
   ctx.font = '12px Georgia';
   ctx.textAlign = 'center';
   ctx.lineWidth = 3;
   ctx.strokeStyle = '#f2e6c9';
   const half = names ? ctx.measureText(words).width / 2 + 4 : 0, y = names ? nameLine(names, at.x - half, at.x + half, at.y) : at.y;
+  if (names) names.at(-1).words = words;
   ctx.strokeText(words, at.x, y);
   ctx.fillStyle = colours.ink;
   ctx.fillText(words, at.x, y);
