@@ -174,6 +174,7 @@ try {
         // line, in the server's words (`entity.life`), and not that it is too young to be sent.
         baby: Boolean(world.entities.find(one => one.id === id)?.baby),
         life: (one => (one && !one.hidden ? one.textContent : null))(row.querySelector('.panel-life-line')),
+        wordShown: (b => Boolean(b && b.width > 0 && b.height > 0))(row.querySelector('.panel-life-word')?.getBoundingClientRect()), word: row.querySelector('.panel-life-word')?.textContent || null,
         lifeShown: (b => Boolean(b && b.width > 0 && b.height > 0))(row.querySelector('.panel-life-line')?.getBoundingClientRect()),
         lifeSent: world.entities.find(one => one.id === id)?.life || null,
         // A column too short for its rows folds the babies' lines first, on every row but the main person's (public/style.css,
@@ -238,7 +239,8 @@ try {
   const gone = rows.find(row => row.id === takenId);
   measured.captured = { name: gone.name, icons: gone.icons, line: gone.line, sent: gone.sent };
   check(gone.icons === 0, `${gone.name}: a prisoner's row has no icons at all, which is the emptiest bar there is`);
-  check(gone.lineShown && gone.line !== null, `${gone.name}: their row still says why - "${gone.line}"`);
+  // Two faces to a line on a short screen (2026-12-30), one word says it (public/family-panel.js `goneWord`).
+  check((gone.lineShown && gone.line !== null) || (gone.wordShown && gone.word === 'prisoner'), `${gone.name}: their row still says why - "${gone.lineShown ? gone.line : gone.word}"`);
   check(gone.sent.includes(gone.line), `${gone.name}: and it is the server's own sentence for them`);
 
   // ----------------------------------------------------- the main person with an empty bar: the line is in the bar

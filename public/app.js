@@ -6,7 +6,7 @@ import { drawArmy } from '/army-view.js';
 import { drawFamous, famousArt } from '/famous-view.js';
 import { ProjectionMotion, GaitClock, clipGait, STRIDE, entityClip, drawnClipName, travelHeading, travelDirection, figureScale, carryingInfantClip, mountedInfantClip, carriedWithRider, mountOf, seatOf, teamDrivenBy, wagonTeams, seatedClip, seatLayout, wagonRigClip, openCoverClip, OPEN_WAGON, rigReach, DrawnHeading, passengersOf, bedLayout, passengerClip, SEAT, walksBeside, drawnAlone, mounted, MOUNTED_HEIGHT, figureOf, alongRoute, drawnHeightsPerSecond, drawnMilesASecond, fadeToward, FADE_STALE_MS, GAIT_CEILING, landRuns, paceMilesASecond, travelMilesATick, travelSight, passBegin, passRide, passStep, sameRoad, PASS_BEFORE_MILES, routeIndexAfter, sameJourney, gaitMilesASecond, trailHolds, walkToward, roundCorners } from '/motion.js';
 import { emptyPauseWords, familyRows, PRESENCE_LABELS, sicknessView, storyView, spotlightBanner } from '/live-page.js';
-import { portraitSetsMain, herdMarkOf, actingOf, iconPress, takenInWords, autoLabel, autoLine, callMenu, callPlan, columnRoom, drawIcon, drawMark, drawPortrait, focusFor, isIdle, leftWords, lifeLine, lifeWord, meetingFor, nameToSave, needsOf, storyLines, panelActions, panelOrder, rankNeeds, requestFor, rowReason, scrollToShow, sickLine, standing, travellingLine, awayLine, armyAwayWords, RENAME_PAUSE_MS, barPerson, larderLevel, larderFill, larderLabel, larderWorse, hungerOf, HUNGER_WORDS, feedsNow, barIcons, nextSteps, goalRoom, WANT_NAMES, plotStage, plotJobFor, plotWorkFor, plotHand, plotHands, keepList, pressHold } from '/family-panel.js';
+import { portraitSetsMain, herdMarkOf, actingOf, iconPress, takenInWords, autoLabel, autoLine, callMenu, callPlan, columnRoom, drawIcon, drawMark, drawPortrait, focusFor, isIdle, leftWords, lifeLine, goneWord, lifeWord, meetingFor, nameToSave, needsOf, storyLines, panelActions, panelOrder, rankNeeds, requestFor, rowReason, scrollToShow, sickLine, standing, travellingLine, awayLine, armyAwayWords, RENAME_PAUSE_MS, barPerson, larderLevel, larderFill, larderLabel, larderWorse, hungerOf, HUNGER_WORDS, feedsNow, barIcons, nextSteps, goalRoom, WANT_NAMES, plotStage, plotJobFor, plotWorkFor, plotHand, plotHands, keepList, pressHold } from '/family-panel.js';
 import { createLeaving } from './leaving.js';
 import { firstDaysCard, showMe } from '/first-days.js';
 import { TIPS, TIP_GAP_MS, tipToShow, tipsToReread } from '/tips.js';
@@ -6468,7 +6468,7 @@ function renderFamilyPanel(world) {
     if (row.life.hidden !== !life) row.life.hidden = !life;
     setData(row.life, 'kind', entity.aside ? 'stopped' : entity.baby ? 'baby' : entity.talk ? 'talk' : 'child');
     // A baby's short word, which stands in for its sentence when the column is tight (docs/CHILDREN.md §9); the sentence on hover.
-    const shortWord = lifeWord(entity);
+    const shortWord = goneWord(entity) || lifeWord(entity);
     setText(row.word, shortWord);
     if (row.word.hidden !== !shortWord) row.word.hidden = !shortWord;
     if (row.word.title !== life) row.word.title = life;
@@ -6704,7 +6704,8 @@ function fitColumn() {
   const tip = phone && $('#tip') && !$('#tip').hidden ? $('#tip').getBoundingClientRect() : null;
   // While the bar steps aside it is remembered where it stood, not across the whole screen, so the column does not shorten for a meeting.
   const columnBar = bar && barBoxWas ? { top: stage.bottom - barBoxWas.up, left: barBoxWas.left, right: barBoxWas.right, width: barBoxWas.width, height: barBoxWas.height } : bar;
-  const room = columnRoom({ height: stage.bottom, column: { left: box.left, right: box.right }, bar: columnBar, others: [tools, tip].filter(Boolean) });
+  // The line at the map's own foot ("fictional families") is under the column: the last face of a long family stood on it (test:overlap, 2026-12-30).
+  const room = columnRoom({ height: stage.bottom, column: { left: box.left, right: box.right }, bar: columnBar, others: [tools, tip, $('#map-framing')?.getBoundingClientRect()].filter(Boolean) });
   const roomText = `${room}px`;
   if (phone) {
     document.body.style.removeProperty('--column-room');

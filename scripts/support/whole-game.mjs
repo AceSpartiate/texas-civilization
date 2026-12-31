@@ -66,6 +66,8 @@ export async function playWholeGame(ctx) {
   // is 7.2 seconds - and a page slowed by load missed each of them in turn (2026-09-29: a different late step on each run).
   // Nothing checked is changed; the student is given a class's time to do what a student does. Returns the way back.
   const CLASS_PACE_MS = 1000;
+  // Six jobs stand on a bar and the rest under More since 2026-12-30 (public/short-bar.js `SHOWN_AT_MOST`).
+  const openMore = id => student.evaluate(id => document.querySelector(`[data-more-for="${id}"][aria-expanded=false]`)?.click(), id);
   const atClassPace = () => { const was = app.pace; app.setPace(Math.max(was, CLASS_PACE_MS)); return () => app.setPace(was); };
   // A chooser of how they go left open by a refusal is closed, as a student closes it, so it stands over nothing pressed next.
   const closeTheWay = async () => { if (await student.locator('#going').isVisible().catch(() => false)) await student.locator('#going-cancel').click({ timeout: 5000 }).catch(() => {}); };
@@ -182,6 +184,7 @@ export async function playWholeGame(ctx) {
       // changed - and a bar redrawn at every tick of this pace takes it away under the press (seen 2026-09-29 under load: a
       // 30-second wait on a button no longer there). That order is not given; the next person's is.
       if (took !== null) await asMain(student, id);
+      await openMore(id);
       const pressed = await student.locator(`.panel-row[data-entity-id="${id}"] .panel-icon[data-key="${key}"]`).click({ timeout: 5000 }).then(() => true, () => false);
       if (!pressed) { took = 'gone from the bar before it was pressed'; continue; }
       // A work that is a journey asks how they go first (owner, 2026-09-24): the server's suggestion, as a student most often takes.
@@ -291,6 +294,7 @@ export async function playWholeGame(ctx) {
     for (let attempt = 0; attempt < 4 && !took && world().status !== 'ended'; attempt++) {
       await freeOfLittleOnes(id);
       await asMain(student, id);
+      await openMore(id);
       if (await student.locator(`.panel-row[data-entity-id="${id}"] .panel-icon[data-key="${key}"]`).click({ timeout: 5000 }).then(() => true, () => false)) await sendTheWay(student);
       for (const until = Date.now() + 10000; Date.now() < until && !(took = await taken());) await student.waitForTimeout(200);
       if (!took) await closeTheWay();

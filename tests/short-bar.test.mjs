@@ -171,3 +171,10 @@ test('the server\'s hours of dark on the panel are the hours the children sleep 
   const view = projectWorld(world, 'hh-1', 'student', { includeMap: false });
   assert.equal(view.dark ?? false, darkAt(world), 'the projection does not say the dark as the server reckons it');
 });
+
+test('calling somebody home from the war never waits behind More, however many works the camp has', () => {
+  const camp = ['camp-guard', 'camp-buy', 'camp-hunt', 'camp-cook', 'camp-wood', 'camp-drill', 'town-wages', 'town-board', 'send-for'].map(key => icon(key));
+  const { shown, more } = shortBar(camp);
+  assert.ok(keys(shown).includes('send-for'), `"Come home" is not on the bar: ${keys(shown)}`);
+  assert.ok(shown.length <= 6 && more.length >= 2);
+});

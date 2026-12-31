@@ -1301,6 +1301,11 @@ export const lifeLine = entity => (entity?.life ? String(entity.life) : '');
  * there (owner, 2026-09-27, by multiple choice: "Show a short word"; docs/CHILDREN.md §9).
  */
 export const lifeWord = entity => (entity?.lifeWord ? String(entity.lifeWord) : '');
+/**
+ * The word for somebody who has died or been taken, on a row too small for its sentence (2026-12-30): two faces to a line, a mother taken
+ * prisoner looked like a mother at home with nothing said.
+ */
+export const goneWord = entity => ({ dead: 'died', captured: 'prisoner' })[entity?.health?.condition] || '';
 
 /**
  * Draw one of the panel's marks into its canvas: `mark-need`, `mark-need-rider`, `mark-main`, `mark-idle`, `mark-auto-off`

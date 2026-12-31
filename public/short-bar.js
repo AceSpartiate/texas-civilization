@@ -79,6 +79,9 @@ export const SHOWN_AT_MOST = 6;
 /** What gives way first when there are more: travelling to a town the person can go to trade in, then these, then the last on the bar. */
 export const GIVES_WAY = Object.freeze(['work-garden', 'take-small-game', 'child-mind', 'child-water']);
 
+/** What never gives way: rest, and calling somebody home from the war (2026-12-30: "Come home" was behind More on a man's bar at the camp). */
+export const STAYS = Object.freeze(['rest', 'send-for', 'winter-recall']);
+
 /** The house's work: a goal greyed for want of a thing still stands on the bar, as the house's card names it. */
 const HOUSE_WORK = 'build-house';
 
@@ -116,7 +119,7 @@ export function shortBar(icons = [], { named = new Set(), glows = () => false, p
   };
   const more = icons.filter(icon => !keep(icon) && waits(icon));
   // Six at most, and what must stand (above) is never moved to make them so.
-  const spare = icon => !more.includes(icon) && !keep(icon) && icon.key !== 'rest' && icon.key !== field && icon.key !== HOUSE_WORK;
+  const spare = icon => !more.includes(icon) && !keep(icon) && !STAYS.includes(icon.key) && icon.key !== field && icon.key !== HOUSE_WORK;
   for (let over = icons.length - more.length - SHOWN_AT_MOST; over > 0; over--) {
     const shop = icons.some(icon => icon.key === 'visit-shop');
     const next = (shop && icons.find(icon => spare(icon) && /^travel-/.test(icon.key))) || GIVES_WAY.map(key => icons.find(icon => icon.key === key)).find(icon => icon && spare(icon)) || icons.filter(spare).at(-1);

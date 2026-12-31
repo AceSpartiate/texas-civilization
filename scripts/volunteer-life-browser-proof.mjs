@@ -106,12 +106,14 @@ try {
   await shot(student, 'food-row');
   const store = household.resources.food, ration = eatenADay(world(), [father]);
   // The class goes on, and the order is sent at once: the server takes no order while the class is paused.
+  app.setPace(2000);
   await host.getByRole('button', { name: 'Resume' }).click();
   await student.waitForFunction(() => window.__snapshot?.world.status === 'running', null, { timeout: 20000 });
   await student.locator('#going-send').click();
   for (let i = 0; i < 100 && !me().militia; i++) await student.waitForTimeout(200);
   if (!me().militia) console.log('debug', JSON.stringify(await student.evaluate(() => ({ going: window.__going, pending: window.__goingPending, why: document.querySelector('#going-why')?.textContent, error: document.querySelector('#error')?.textContent, status: window.__snapshot?.world.status }))), world().calls['hh-1'], me().travel, world().events.slice(-6).map(e => e.text));
   assert.ok(me().militia, `${father.name} did not go`);
+  app.setPace(300);
   observed.pack = { days: me().militia.days, pack: me().militia.pack, ration, storeBefore: store, storeAfter: household.resources.food };
   assert.equal(me().militia.days, 7);
   // Seven days, less what he has eaten on the road since (a tick or two at most).
@@ -123,15 +125,19 @@ try {
 
   // ------------------------------------------------------------------ at Gonzales: the militia's bar, and a duty pressed
   await student.waitForFunction(id => { const one = window.__snapshot?.world.entities.find(e => e.id === id); return one?.location?.siteId === 'gonzales' && !one.travel; }, father.id, { timeout: 180000 });
+  // Slow while his bar is read and a duty pressed: the men go up the river that night, a few ticks on.
+  app.setPace(2500);
   observed.arrived = { minute: world().minute, upriverCall: momentOf(world(), 'upriver-call'), closes: marchCloses(world()) };
   assert.ok(world().minute <= observed.arrived.closes, `he reached Gonzales too late to go up the river with the men: ${JSON.stringify(observed.arrived)}`);
   await asMain(student, father.id);
   const icon = key => student.locator(`.panel-icon[data-entity-id="${father.id}"][data-key="${key}"]`);
   await icon('send-for').waitFor({ state: 'visible', timeout: 30000 });
+  // Six jobs stand on the bar and the rest under More since 2026-12-30 (public/short-bar.js `SHOWN_AT_MOST`).
+  await student.locator(`[data-more-for="${father.id}"][aria-expanded=false]`).click({ timeout: 2000 }).catch(() => {});
   observed.bar = await student.locator(`.panel-icon[data-entity-id="${father.id}"]`).evaluateAll(buttons => buttons.map(button => button.dataset.key));
   // The page's own House, last on whoever's bar is shown once the family has a house (owner, 2026-09-30), opens the rooms and sends
   // nothing: not the farm's work.
-  const strangers = observed.bar.filter(key => !CAMP_CHORES.includes(key) && !['send-for', 'stop-chore', 'go-inside'].includes(key));
+  const strangers = observed.bar.filter(key => !CAMP_CHORES.includes(key) && !['send-for', 'stop-chore', 'go-inside', 'more'].includes(key));
   assert.deepEqual(strangers, [], `his bar carries the farm's work or orders: ${strangers.join(', ')}`);
   assert.ok(observed.bar.some(key => CAMP_CHORES.includes(key)), `his bar has none of the camp's work: ${observed.bar}`);
   observed.selfBegun = me().chore?.id || null;
@@ -145,6 +151,7 @@ try {
   // Set to it by the server - said in the family's story - however soon a short duty is over (the mess's fire is two ticks).
   for (let i = 0; i < 100 && !world().events.slice(before).some(event => event.actorId === father.id && /set out:/.test(event.text)); i++) await student.waitForTimeout(100);
   assert.ok(world().events.slice(before).some(event => event.actorId === father.id && /set out:/.test(event.text)), `pressing ${duty} did not set him to it`);
+  app.setPace(300);
   await student.waitForTimeout(2500);
   const town = world().map.sites.gonzales;
   observed.atCamp = { duty, from: Math.round(Math.hypot(me().location.x - town.x, me().location.y - town.y) * 1000) / 1000 };

@@ -77,7 +77,7 @@ async function tapPlace(page, siteId) {
   // since grown a second row (the greyed things a person wants, docs/FAMILY_PANEL.md §23, and House) and at 1024x768 that spot is
   // under it, where a student could not tap the map either (the release candidate's run, 2026-10-01: "over BUTTON#", the bar's
   // "Go and join General Houston's army").
-  const open = await page.evaluate(() => {
+  const spotsNow = () => page.evaluate(() => {
     const r = document.querySelector('#world-map').getBoundingClientRect();
     const map = (x, y) => document.elementFromPoint(x, y)?.id === 'world-map';
     const clear = (x, y) => [[0, 0], [-40, 0], [40, 0], [0, -40], [0, 40], [-40, -40], [40, 40], [-40, 40], [40, -40]].every(([dx, dy]) => map(x + dx, y + dy));
@@ -88,15 +88,23 @@ async function tapPlace(page, siteId) {
     }
     return spots;
   });
-  assert.ok(open.length >= 2, 'no open map to tap on, anywhere in its lower left: the cards and the bar cover it');
-  const free = open[0], start = open.find(spot => Math.hypot(spot.x - free.x, spot.y - free.y) > 80) || open.at(-1);
+  const twoSpots = async () => {
+    const open = await spotsNow();
+    assert.ok(open.length >= 2, 'no open map to tap on, anywhere in its lower left: the cards and the bar cover it');
+    return { free: open[0], start: open.find(spot => Math.hypot(spot.x - open[0].x, spot.y - open[0].y) > 80) || open.at(-1) };
+  };
+  let { free, start } = await twoSpots();
   for (let i = 0; i < 12 && at.scale > 40; i++) { await page.mouse.move(free.x, free.y); await page.mouse.wheel(0, 240); await page.waitForTimeout(200); at = await where(); }
-  // Drag from a free spot of the map by the distance the place has to come.
-  const to = { x: free.x, y: free.y };
-  await page.mouse.move(start.x, start.y); await page.mouse.down();
-  for (let i = 1; i <= 10; i++) await page.mouse.move(start.x + (to.x - at.x) * i / 10, start.y + (to.y - at.y) * i / 10);
-  await page.mouse.up(); await page.waitForTimeout(400);
-  at = await where();
+  // Drag from a free spot of the map by the distance the place has to come: again if the press caught the map still settling.
+  // The open spots are found again each time: a tip may have come up over the one found before (2026-12-30).
+  for (let tries = 0; tries < 4 && !(at.onMap && Math.hypot(at.x - free.x, at.y - free.y) < 60); tries++) {
+    ({ free, start } = await twoSpots());
+    const to = free;
+    await page.mouse.move(start.x, start.y); await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(start.x + (to.x - at.x) * i / 10, start.y + (to.y - at.y) * i / 10);
+    await page.mouse.up(); await page.waitForTimeout(400);
+    at = await where();
+  }
   if (!at.onMap) throw new Error(`${siteId} is not on the map to tap: ${JSON.stringify(at)}`);
   await page.mouse.click(at.x, at.y);
   return at;
@@ -220,23 +228,19 @@ async function run({ width, height, answer }) {
     app.setPace(10000);
     const scene = sceneFor(world(), { kind: 'cavalry', how: 'wagon' });
     assert.ok(household().flight.chase, `the dragoons did not see the family: ${JSON.stringify({ at: dateOf(world(), world().minute).toISOString(), seen: sightMiles(world(), household()), watchers: watchersNow(world()).map(one => [one.id, Math.round(Math.hypot(one.x - familyPoint(world(), household()).x, one.y - familyPoint(world(), household()).y) * 100) / 100]) })}`);
-    // Design audit 2026-09-28 B11 put a check here: somebody grown on auto, their portrait pressed in the chase, and the main person
-    // unchanged. The owner reversed that on 2026-09-29 (a portrait does what the star does) and then chose "Warn, then allow"
-    // (docs/FAMILY_PANEL.md §20c): the person pressed becomes main, and the refusal line says in one plain sentence that on auto they
-    // will answer the soldiers themselves. Then the student's own main person is pressed back, and the order to halt below is still
-    // the student's to answer. What B11 also fixed, the chase reading one main person (audit M32), is held by tests/scrape-pursuit.test.mjs.
+    // A portrait does what the star does (owner, 2026-09-29; docs/FAMILY_PANEL.md §20c), in the chase too. Then the student's own main
+    // person is pressed back, and the order to halt below is still the student's to answer. What the design audit's B11 fixed, the chase
+    // reading one main person (audit M32), is held by tests/scrape-pursuit.test.mjs.
     if (tag === '1366') {
       const son = scene.household.members.map(id => world().entities[id]).find(one => one.id !== scene.main.id && one.kind === 'person' && !(one.age < 16) && one.travel && !['dead', 'captured'].includes(one.health?.condition));
       assert.ok(son, 'the family has nobody grown on the road but its main person');
-      // Pressed as the page's own buttons, wherever the column has them (a folded column keeps them in the DOM).
-      await student.evaluate(id => document.querySelector(`.panel-row[data-entity-id="${id}"] [data-auto="${id}"]`).click(), son.id);
-      await student.waitForFunction(id => window.__snapshot?.world.entities.find(one => one.id === id)?.auto, son.id, { timeout: 15000 });
+      // Auto is off on the road since 2026-12-30 (owner: "Turn it off and say so"; sim/auto-road.mjs), so there is nobody on auto to be warned
+      // about here: the switch is shut, and the portrait pressed makes them main with nothing said.
+      assert.equal(await student.evaluate(id => document.querySelector(`.panel-row[data-entity-id="${id}"] [data-auto="${id}"]`).disabled, son.id), true, `${son.name} can be put on auto on the road`);
       await student.evaluate(id => document.querySelector(`[data-portrait="${id}"]`).click(), son.id);
-      await student.waitForFunction(() => /is on auto, so (he|she|they) will answer the soldiers (himself|herself|themselves)\./.test(document.querySelector('#error')?.textContent || ''), null, { timeout: 10000 });
+      for (const until = Date.now() + 10000; household().mainId !== son.id && Date.now() < until;) await new Promise(resolve => setTimeout(resolve, 100));
       assert.equal(household().mainId, son.id, `pressing ${son.name}'s portrait did not make them the main person`);
-      const warned = await student.evaluate(() => { const line = document.querySelector('#error'), box = line.getBoundingClientRect(); return { words: line.textContent, shown: box.width > 0 && box.height > 0 && getComputedStyle(line).visibility !== 'hidden' }; });
-      assert.ok(warned.shown, 'the warning is not on the screen');
-      // The student's own main person pressed back: no warning for somebody who is not on auto, and the line cleared. The press on a
+      // The student's own main person pressed back. The press on a
       // portrait took the camera close in on the running family, and there the page draws nothing of them (public/motion.js
       // `travelSight`), so their rows are greyed and cannot be chosen (owner, 2026-09-29): Follow first, as a student would, until
       // his row is live again.
@@ -248,8 +252,8 @@ async function run({ width, height, answer }) {
       const said = await student.evaluate(() => ({ line: document.querySelector('#error').textContent, unseen: [...(window.__unseenOnRoad || new Map()).keys()], sight: Object.fromEntries([...(window.__travelSight || new Map())].map(([id, one]) => [id, { alpha: one.alpha, journey: Boolean(one.journey) }])) }));
       assert.equal(household().mainId, scene.main.id, `pressing ${scene.main.name}'s portrait back did not make them main again: ${JSON.stringify(said)}`);
       assert.equal(await student.evaluate(() => document.querySelector('#error').textContent), '', 'a warning was said for somebody not on auto');
-      observed.warnedAuto = { son: son.id, main: son.id, words: warned.words, backTo: scene.main.id };
-      ok(`${tag}: ${son.name} on auto and their portrait pressed in the chase: made main, warned "${warned.words}", and ${scene.main.name} made main again by their portrait`);
+      observed.mainInTheChase = { son: son.id, autoShut: true, backTo: scene.main.id };
+      ok(`${tag}: ${son.name}'s auto is shut in the chase and their portrait makes them main, and ${scene.main.name} made main again by their portrait`);
     }
     app.setPace(1500);
     await student.waitForFunction(() => window.__snapshot?.world.flight?.chase, null, { timeout: 20000 });

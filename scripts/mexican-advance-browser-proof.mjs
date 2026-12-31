@@ -178,7 +178,8 @@ try {
     assert.ok(actor, `nobody answers for ${householdId}: ${JSON.stringify(household().members.map(id => [id, world().entities[id]?.location?.siteId, world().entities[id]?.travel?.purpose || null]))}`);
     const food = Math.min(Math.floor(shown.room / shown.space.food), shown.have.food);
     assert.equal(await command(page, { action: 'flee', entityId: actor.id, take: { food }, refuge: refuge.id }), 'ok', 'the family could not leave');
-    assert.equal(await command(page, { action: 'set-auto', entityId: household().mainId || household().principalId, auto: true }), 'ok');
+    // Auto is off on the road since 2026-12-30 (owner: "Turn it off and say so"; sim/auto-road.mjs): the switch is refused, in words.
+    assert.match(await command(page, { action: 'set-auto', entityId: household().mainId || household().principalId, auto: true }), /Auto is off until the family is home/);
     return refuge.id;
   };
   const firstRefuge = await flee(burned, BURNED, refuges => refuges.at(-1));
