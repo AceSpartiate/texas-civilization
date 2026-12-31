@@ -1,6 +1,6 @@
 {
   "proof": "npm run test:lone-parent",
-  "when": "2026-10-27T05:37:50.515Z",
+  "when": "2026-12-31T07:02:20.721Z",
   "pass": [
     "on the land, before the house site is chosen: the ability is there, says to choose the site first, and cannot be pressed",
     "on the land the ability waits, glowing (card-glow), with the land marked on the map, standing on nothing: \"Take the children to the farms nearby and ask the neighbours to help Lucinda raise a house.\"",
@@ -10,7 +10,7 @@
     "the four scenes in order, 38 presses of Continue, 6 fades to and from black, every figure and building drawn",
     "home: 6 people, two parents on the panel, a round-log house standing, and the ability gone",
     "the family took his name - the page reads \"The Whitlow family\" - and Elias, the new husband, is its main person and principal",
-    "fades to black take 1108, 1114 ms; with less motion asked for, 296 ms - shorter, never a cut",
+    "fades to black take 1105, 1110 ms; with less motion asked for, 298 ms - shorter, never a cut",
     "no page errors on the student's, the other student's or the Host's page"
   ],
   "observed": {
@@ -38,9 +38,9 @@
       "glow": "card-glow",
       "shadow": "rgb(255, 243, 207) 0px 0px 0px 1px inset, rgba(194, 88, 44, ",
       "marker": {
-        "x": 697,
-        "y": 317,
-        "r": 12
+        "x": 666,
+        "y": 252,
+        "r": 25
       },
       "icon": "drawn"
     },
@@ -48,7 +48,7 @@
       "left": 16,
       "top": 207.78125,
       "right": 312,
-      "bottom": 310.625
+      "bottom": 382.765625
     },
     "between": {
       "mode": "between",
@@ -57,7 +57,7 @@
     },
     "fades": [
       0.39,
-      0.61
+      0.62
     ],
     "reload": {
       "scene": "second",
@@ -171,7 +171,7 @@
           },
           {
             "step": 1,
-            "who": "Lucinda Hollister",
+            "who": "Lucinda Whitlow",
             "said": "Then you know why we've come. I'm asking for a day's help with a house."
           },
           {
@@ -186,7 +186,7 @@
           },
           {
             "step": 4,
-            "who": "Lucinda Hollister",
+            "who": "Lucinda Whitlow",
             "said": "Then I hope she's right about you."
           },
           {
@@ -206,12 +206,12 @@
           },
           {
             "step": 8,
-            "who": "Micajah",
+            "who": "Micajah Whitlow",
             "said": "We'll come and help too. I can notch a log."
           },
           {
             "step": 9,
-            "who": "Orpha Hollister",
+            "who": "Orpha Whitlow",
             "said": "I like him."
           },
           {
@@ -294,12 +294,12 @@
       },
       {
         "id": "wedding",
-        "where": "Your own land · Midday",
+        "where": "Your own land · Morning",
         "lines": [
           {
             "step": 0,
             "who": "",
-            "said": "By midday a cabin stands where you camped."
+            "said": "By mid-morning a cabin stands where you camped."
           },
           {
             "step": 1,
@@ -313,7 +313,7 @@
           },
           {
             "step": 3,
-            "who": "Lucinda Hollister",
+            "who": "Lucinda Whitlow",
             "said": "I will."
           },
           {
@@ -328,12 +328,12 @@
           },
           {
             "step": 6,
-            "who": "Lucinda Hollister",
+            "who": "Lucinda Whitlow",
             "said": "I take you, Elias, to be my husband, and I will keep faith with you alone."
           },
           {
             "step": 7,
-            "who": "Jasper Hollister",
+            "who": "Jasper Whitlow",
             "said": "Can I sign too?"
           },
           {
@@ -465,7 +465,7 @@
             "drawn": true
           }
         ],
-        "backdrop": "courtship-yard-noon",
+        "backdrop": "courtship-yard-morning",
         "buildings": [
           "house-round-log",
           "home-table"
@@ -567,7 +567,7 @@
             "drawn": true
           }
         ],
-        "backdrop": "courtship-yard-noon",
+        "backdrop": "courtship-yard-morning",
         "buildings": [
           "house-round-log"
         ],
@@ -618,11 +618,11 @@
     },
     "fadeMs": {
       "full": [
-        1108,
-        1114
+        1105,
+        1110
       ],
       "reduced": [
-        296
+        298
       ]
     }
   },

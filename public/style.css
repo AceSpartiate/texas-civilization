@@ -1676,7 +1676,7 @@ body:has(#wagon-load:not([hidden])) #military-notice{display:none}
 body:has(#tips-list:not([hidden])) #selection,body:has(#encounter:not([hidden])) #selection,body:has(#call-menu:not([hidden])) #selection{display:none}
 /* The land choosers stop above the bar (at 1024x600 the site chooser ran 127px down over its icons), and short of the
    middle of the screen, where the camera keeps the person the student has chosen (at 1024 it stood on them). */
-body[data-placing=true] #site-choose,body[data-placing=true] #survey-choose{max-height:calc(100% - var(--place-top,64px) - var(--card-foot,var(--bar-room,12px)) - 8px)}
+body[data-placing=true] #site-choose,body[data-placing=true] #survey-choose{max-height:calc(100% - var(--place-top,64px) - max(18px,var(--card-foot,var(--bar-room,12px))) - 8px)}
 @media (min-width:761px){body[data-placing=true] #site-choose,body[data-placing=true] #survey-choose{width:min(24rem,calc(100% - var(--place-left,12px) - 12px),calc(40% - var(--place-left,12px)))}}
 @media (min-width:761px){body[data-placing=true][data-cards-right=true] #site-choose,body[data-placing=true][data-cards-right=true] #survey-choose{left:auto;right:12px;width:min(19rem,34%)}}
 /* The lines the page says, in the status column (public/index.html): as wide as the column at most, in its flow. */
