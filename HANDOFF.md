@@ -1,5 +1,13 @@
 # Claude handoff — Astra foundation
 
+## Released as v2026.12.31.4 — 2026-12-31
+
+fd22c892: field strips round the towns, Spanish help (**no Spanish speaker has read it**), windows that fit a Chromebook, one question at a time, people drawn as themselves in scenes,
+rivers and bushes that stay in sight, the road's question first on its card, and a long freeze gone (`nearLine`, docs/PERFORMANCE_RENDER.md). Unit suite 0 fail (on 2f03336e; the
+map's own tests again on fd22c892). Browser proofs, 131 on dd98bca1: fifteen failed; four were real faults and are mended (a call's window closed while its answer was being sent;
+bushes thinned by the wrong size; the shop window over the foot of the screen; a proof's ambiguous Join), the rest pass with the PC quiet. All the failed ones pass on the released
+code, `navigation` and `trees-front` on a run of their own. Spring 1836 was played through to its ending film. The packaged game was started from its zip. Same computer only.
+
 ## Released as v2026.12.31.3 — 2026-12-31
 
 Groups 7 and 8 of the second study (d5ee1b34): an ending film for every family and one for the Host's screen, history on the last screen, a teacher's sheet, a class that cannot be

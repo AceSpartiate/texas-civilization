@@ -282,3 +282,12 @@ test('the tip about enlisting is for a family that has somebody who can, and not
   assert.ok(!tipsPresent(world(false)).includes('enlist'), 'a tip for work nobody of the family can do');
   assert.ok(!tipsPresent(world(true, { status: 'fled' })).includes('enlist'), 'a tip about enlisting on the road east');
 });
+
+test('while the road is asking, no tip stands but the one about it', () => {
+  const world = { role: 'student', status: 'running', householdId: 'hh-1', household: { members: ['a', 'b'], tipsSeen: [], resources: { food: 9 }, larder: { days: 20 } }, entities: ['a', 'b'].map(id => ({ id, kind: 'person', given: 'Ben', health: { condition: 'well' } })), work: {}, flight: { status: 'fled' } };
+  assert.equal(tipToShow(world, { seen: ['route'] }).show, 'star');
+  const asked = { ...world, flight: { status: 'fled', ask: { id: 'bog', options: [] } } };
+  assert.equal(tipToShow(asked, { seen: ['route'] }).show, 'road');
+  assert.deepEqual(tipToShow(asked, { seen: ['route', 'road'] }), { show: null, retire: null, waiting: 'star' });
+  assert.deepEqual(tipToShow(asked, { seen: ['route'], showing: 'star' }), { show: null, retire: null, waiting: 'star' }, 'a tip already up stood over the question');
+});

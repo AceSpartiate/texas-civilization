@@ -162,7 +162,7 @@ export function weatherMix(weather, x, minute, { fade = true } = {}) {
  * working in the gusts. Swaying trees drawn on each frame over the kept ground is the way out (public/app.js's own
  * ceiling on the oaks' wind says the same).
  */
-export const MAX_LEAN = 0.44;
+export const MAX_LEAN = 0.44, LEAN_STEP = 0.18;
 // The shear is now the LESSER wind's alone. Astra's gale poses landed on 2026-09-21
 // (docs/ART_DELIVERY_2026-09-21-WEATHER-NORTHER.md) and a hard norther is drawn with them instead (`galePose` below); a
 // storm, a rainy blow and the light air of a fair day still bend the library's own upright sprite about its foot, which
@@ -176,7 +176,9 @@ export function windLean(mix) {
   // student could not see. `ceiling:` the lean is across the page where the wind is into it; a canopy pressed down and
   // foreshortened would be truer, and wants tree art drawn from above.
   const across = Math.abs(mix.wind.x) > 0.12 ? mix.wind.x : (mix.wind.y > 0 ? 0.85 : -0.85);
-  return clamp01(force) * MAX_LEAN * Math.max(-1, Math.min(1, across));
+  // In steps, which the eye does not tell from a slide: the light air of a fair day bends nothing, and the wind going round a little from one
+  // day to the next does not have the whole map drawn again (`weatherGroundKey`).
+  return Math.round(clamp01(force) * MAX_LEAN * Math.max(-1, Math.min(1, across)) / LEAN_STEP) * LEAN_STEP;
 }
 
 /**
@@ -330,20 +332,26 @@ export const GALE_SMOKE = 'smoke-streaming';
  * and the fog's shape. The ground is drawn again when this changes (public/map-base.js `groundInputs`), so a day that
  * turns redraws it once and a day that holds costs nothing.
  *
- * Quantised deliberately. `water` falls about 0.15 a day and would otherwise redraw the whole country on every tick that
- * moved it a thousandth; a tenth is finer than the picture can show.
+ * Quantised deliberately, and what is drawn is quantised with it (`waterStep`, `LEAN_STEP`).
+ *
+ * And only what shows: until 2026-12-31 it held every region's kind and wind, so the ground was drawn again each morning of the
+ * winter because the light air had gone round, or because it rained two hundred miles off: about a second's stop on a slow computer.
+ * `left` to `right` is the country in the view, in miles; without them, all of it. The rain itself and the wet earth are the page's, every frame.
  */
-export function weatherGroundKey(weather) {
+export function weatherGroundKey(weather, left = -Infinity, right = Infinity) {
   if (!weather?.regions) return '';
-  const step = value => Math.round(clamp01(value || 0) * 10);
-  return [
-    Math.round(weather.bounds?.westOf ?? 0), Math.round(weather.bounds?.eastOf ?? 0),
-    ...REGIONS.map(name => {
-      const region = weather.regions[name];
-      if (!region) return '-';
-      return `${region.kind || 'fair'}:${step(region.water)}:${step(region.wind?.force)}:${Math.round((region.wind?.from ?? 0) * 8)}`;
-    }),
-  ].join('|');
+  const westOf = weather.bounds?.westOf ?? 0, eastOf = weather.bounds?.eastOf ?? 0, half = BLEND_MILES / 2;
+  const reaches = { west: left < westOf + half, centre: right > westOf - half && left < eastOf + half, east: right > eastOf - half };
+  const parts = REGIONS.map(name => {
+    const region = weather.regions[name];
+    if (!region || !reaches[name]) return '';
+    const high = Math.round(waterStep(clamp01(region.water || 0)) * 100);
+    const vector = windVector(region.wind), force = clamp01(region.wind?.force ?? (region.kind === 'norther' ? 1 : 0));
+    const mix = { norther: region.kind === 'norther' ? 1 : 0, wind: { x: vector.x * force, y: vector.y * force } };
+    const lean = Math.round(windLean(mix) / LEAN_STEP), air = `${lean || ''}${inGale(mix) ? 'g' : ''}${region.kind === 'fog' ? 'f' : ''}`;
+    return air || high ? `${air}:${high || ''}` : '';
+  });
+  return parts.some(Boolean) ? [Math.round(westOf), Math.round(eastOf), ...parts].join('|') : '';
 }
 
 /** Whether there is anything at all to draw: a fair, dry day is not drawn, and costs nothing. */
@@ -588,6 +596,13 @@ export function washAcross(ctx, spans, [r, g, b], alphaOf) {
  * the country down with it - Harris on the Trinity, "Drift wood covered the water as far as we could see".
  */
 export const WATER_HIGH = 0.3, WATER_SHUT = 0.85;
+/**
+ * The level the rivers are drawn at, in six steps: they rise and fall every day of a wet winter, and drawn to the hundredth each day had the whole map
+ * drawn again for a difference nobody could see. The lowest begins where a wade
+ * starts to cost, and the top one where the fords are shut, so that is still read at a glance.
+ */
+const WATER_STEPS = [[WATER_SHUT, .95], [.77, .82], [.66, .71], [.52, .59], [.4, .46], [WATER_HIGH, .35]];
+export const waterStep = water => WATER_STEPS.find(([from]) => water >= from)?.[1] || 0;
 /** The river in flood: its dark silty edge, its muddy olive body, the light ripples of the current on it, and the dark drift once it is over its banks. */
 export const FLOOD = Object.freeze({ bank: '#3f5d3c', body: '#526d47', sheen: '#6f8a63', ripple: '#c5d1b9', drift: '#3a3226', foam: '#d3e2d6' });
 /**

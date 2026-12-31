@@ -160,6 +160,8 @@ export const TIP_GAP_MS = 15000;
 export function tipToShow(world, { seen = [], showing = null, errandOpen = false, held = false, now = 0, quietUntil = 0 } = {}) {
   const done = new Set(seen);
   const present = tipsPresent(world, { errandOpen });
+  // The road's question, with soldiers coming up or the wagon in the mud, has its seconds running: only the tip about it stands meanwhile.
+  if (world?.flight?.ask && !['alto', 'road'].includes(showing && !done.has(showing) ? showing : present.find(id => !done.has(id)))) held = true;
   if (errandOpen) return { show: present.includes('store') && !done.has('store') ? 'store' : null, retire: null };
   let next;
   if (showing && !done.has(showing)) {

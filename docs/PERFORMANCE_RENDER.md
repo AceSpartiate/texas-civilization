@@ -598,3 +598,10 @@ are drawn on (ten pieces for one), one drawing of a wooded farm by the river too
 (public/map-base.js) puts boxes round the pieces, so only the stretch beside the place is measured: 2.3 s, of which the river is a hundredth. Same computer only.
 
 Tests: `tests/map-base.test.mjs` (the same answer as measuring all of it, and under thirty pieces measured for a place).
+
+## The weather that shows, and no other (2026-12-31)
+
+The ground was drawn again every morning of the winter: its key held the kind and the wind of all three regions, so a light air going round, or rain two hundred miles
+off, drew the student's farm again. `weatherGroundKey(weather, left, right)` holds only the regions the view reaches, and only what is drawn into the ground: the trees' lean in
+steps (`LEAN_STEP`), the gale's poses, a fog, and the rivers' level in steps (`waterStep`), all of them drawn in the same steps. Over 34 winter days in the middle country the
+ground was drawn again on 34 before; a dry spell now draws it on none, a wet one still on most. `tests/weather-art.test.mjs`: whatever has one key is drawn one way.

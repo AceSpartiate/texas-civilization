@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import {
   BLEND_MILES, FADE_MINUTES, FOG_CEILING, GALE, GALE_POSES, MAX_LEAN, REGIONS,
   WIND_STEPS, WATER_HIGH, WATER_SHUT,
-  fogFade, galeForce, galePose, inGale, regionWeights, sinceFade, smoothStep, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean, windStep, windVector, zoomBand,
+  fogFade, galeForce, galePose, inGale, regionWeights, sinceFade, smoothStep, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean, windStep, windVector, waterStep, zoomBand,
 } from '../public/weather-art.js';
 import { WATER_HIGH as SIM_WATER_HIGH, WATER_SHUT as SIM_WATER_SHUT, REGIONS as SIM_REGIONS } from '../sim/weather.mjs';
 
@@ -202,7 +202,26 @@ test('the kept ground is drawn again when the day turns, and not when the rivers
   // second, which is the state the kept ground was built to end.
   const fair = weatherOf({});
   assert.equal(weatherGroundKey(fair), weatherGroundKey(weatherOf({})), 'the same day is the same key');
-  assert.notEqual(weatherGroundKey(weatherOf({ west: 'rain' })), weatherGroundKey(fair), 'a day that turns redraws it');
+  assert.notEqual(weatherGroundKey(weatherOf({ west: 'norther' })), weatherGroundKey(fair), 'a day that turns redraws it');
+  assert.notEqual(weatherGroundKey(weatherOf({ west: 'fog' })), weatherGroundKey(fair), 'and a fog, which lies along the water');
+  // Only what shows (2026-12-31): the light air going round, and what the weather is doing in a country the view does not reach.
+  const air = from => weatherOf({}, { west: { wind: { from, force: .2 } } });
+  assert.equal(weatherGroundKey(air(1.6)), weatherGroundKey(air(4.7)), 'a fair day\'s light air going round redrew the country');
+  const { westOf } = fair.bounds, east = [westOf + BLEND_MILES, westOf + BLEND_MILES + 4], west = [westOf - BLEND_MILES - 4, westOf - BLEND_MILES];
+  assert.equal(weatherGroundKey(weatherOf({ west: 'norther' }), ...east), weatherGroundKey(fair, ...east), 'a norther over the horizon redrew the country');
+  assert.notEqual(weatherGroundKey(weatherOf({ west: 'norther' }), ...west), weatherGroundKey(fair, ...west));
+  assert.notEqual(weatherGroundKey(weatherOf({ west: 'norther' }), westOf + 1, westOf + 3), weatherGroundKey(fair, westOf + 1, westOf + 3), 'within the blend it is felt');
+  for (const water of [0, .2, .35, .36, .5, .64, .66, .8, .84, .85, 1]) {
+    assert.equal(weatherGroundKey(weatherOf({}, { west: { water } })) === weatherGroundKey(fair), waterStep(water) === 0, `the river at ${water}`);
+    assert.equal(waterStep(water) >= WATER_SHUT, water >= WATER_SHUT, 'the river is drawn over its banks when its fords are shut, and only then');
+  }
+  // Whatever the key says is the same, the trees are drawn the same: every wind there is, at both ends of its steps.
+  const drawn = (weather, x) => { const mix = weatherMix(weather, x, 600, { fade: false }); return [windLean(mix), inGale(mix)].join(); };
+  const byKey = new Map();
+  for (const kind of ['fair', 'rain', 'storm', 'norther', 'fog']) for (let from = 0; from < 6.28; from += .1) for (let force = 0; force <= 1; force += .1) {
+    const weather = weatherOf({ west: kind }, { west: { wind: { from, force } } }), key = weatherGroundKey(weather, ...west), seen = drawn(weather, west[0]);
+    if (byKey.has(key)) assert.equal(byKey.get(key), seen, `${key} is two pictures`); else byKey.set(key, seen);
+  }
   const wet = weatherOf({ west: 'rain' }, { west: { water: 0.62 } });
   const trickle = weatherOf({ west: 'rain' }, { west: { water: 0.6207 } });
   assert.equal(weatherGroundKey(wet), weatherGroundKey(trickle), 'a river falling a thousandth does not');

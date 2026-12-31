@@ -40,7 +40,7 @@ import {drawTrodden,landings} from '/trodden.js';
 import {drawWater,drawCrossing,drawFerry,crossingAngle} from '/landscape-art.js';
 import {groundPattern,layPrairie,paveWay} from '/ground-texture.js';
 import {curveNear, visibleSegments} from '/curve.js';
-import { WATER_HIGH, GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawRiverGlints, riverGlints, drawWeatherAir, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
+import { WATER_HIGH, waterStep, GALE_POSES, GALE_SMOKE, drawWeatherTree, drawFogShape, drawHighWater, floodCurrentMarks, drawFloodCurrent, drawRiverGlints, riverGlints, drawWeatherAir, drawWeatherVeil, drawWetGround, farEmphasis, inGale, weatherGroundKey, weatherMix, weatherShown, weatherSpans, windLean } from '/weather-art.js';
 /** The weather with the day fully up, for everything drawn into the kept ground (public/weather-art.js `weatherMix`). */
 const STEADY = Object.freeze({ fade: false });
 import { drawHousePlot, houseCardLine, houseCardPicture, houseFootprint, plotCell, plotted, renderHousePlot } from '/house-plot.js';
@@ -3041,7 +3041,11 @@ function ferryBanks(world, levels, camera, site) {
 /** The water laid down when the ground was last drawn (public/water-body.js), and what each course's level was then. */
 let laidWater = null;
 /** The level where a course runs, read at its own middle: a river crossing a region boundary takes what it meets. Of the fade-free weather, as the ground's. */
-const levelAt = (weather, world, camera) => course => weather ? weatherMix(weather, camera.toWorld(course.points[Math.floor(course.points.length / 2)]).x, world.minute, STEADY).water : 0;
+// The level where a course runs, read at its own middle, or as near to it as the country in the view (`groundSpan`, which is what the ground is
+// keyed on), and in steps: a river crossing a region boundary takes what it meets.
+const levelAt = (weather, world, camera) => course => weather ? waterStep(weatherMix(weather, clampTo(camera.toWorld(course.points[Math.floor(course.points.length / 2)]).x, groundSpan), world.minute, STEADY).water) : 0;
+/** The country a drawing of the ground can hold, west to east in miles: the screen, and as much again for a margin (`groundPlan`). Set each frame. */
+let groundSpan = { min: -Infinity, max: Infinity };
 /** Every river, creek, bay, lake and pond of the real land in view, as one body of water (public/water-body.js). */
 function layWater(ctx, world, camera, weather) {
   const level = levelAt(weather, world, camera), shown = weatherCourses(world, camera, ctx.canvas).filter(course => course.shown > .02);
@@ -4549,7 +4553,8 @@ function drawWorldNow(world) {
     : null;
   // What the ground is drawn from, the camera apart. A camera on the move is given a ground drawn larger than the screen, which is then slid
   // under the people for as long as it covers it, instead of the whole country being drawn again for every step (`groundPlan`, public/map-base.js).
-  const drawnFrom = [mapBaseEpoch, groundInputs(world), pick, weather ? weatherGroundKey(weather) : '', world.map, inFlower(springMinute(world)), canvas.width, canvas.height];
+  groundSpan = { min: camera.toWorld({ x: -canvas.width / 2, y: 0 }).x, max: camera.toWorld({ x: canvas.width * 1.5, y: 0 }).x };
+  const drawnFrom = [mapBaseEpoch, groundInputs(world), pick, weather ? weatherGroundKey(weather, groundSpan.min, groundSpan.max) : '', world.map, inFlower(springMinute(world)), canvas.width, canvas.height];
   const plan = groundPlan(mapBase, drawnFrom, camera, canvas, frameNow);
   // `ground` is the context the ground is drawn into this frame, or null when the kept ground is still right.
   let ground = null, audit = null;
@@ -5192,8 +5197,7 @@ function drawWorldNow(world) {
     // and the dawn mist at Gonzales stopped at a straight edge where the screen used to end (seen 2026-12-30).
     const weatherSteady = weatherSpans(weather, world.minute, groundCamera.toWorld({ x: 0, y: 0 }).x, groundCamera.toWorld({ x: groundView.width, y: 0 }).x, groundView.width, 12, STEADY);
     const courses = weatherCourses(world, groundCamera, groundView);
-    // The level where this course runs, read at its own middle: a river crossing a region boundary takes what it meets.
-    const level = course => weatherMix(weather, groundCamera.toWorld(course.points[Math.floor(course.points.length / 2)]).x, world.minute, STEADY).water;
+    const level = levelAt(weather, world, groundCamera);
     // On the real land the water has been laid already, high and muddy, and goes over the roads and the fords it has shut; only what
     // floats on it is left to draw, and only on the land: in the bays and ponds the current is lost.
     const waters = openWaters(levelsOf(world), groundCamera, groundView); let drawn;
@@ -9233,25 +9237,23 @@ function placeTip(panel) {
   const columnBox = column && !column.hidden && innerWidth > 760 ? column.getBoundingClientRect() : null;
   const edge = innerWidth > 760 ? 12 : 8;
   const left = columnBox && columnBox.width > 1 ? Math.round(columnBox.right + 8) : edge;
-  const base = tipBottom ?? 150;
-  const put = ({ bottom = base, from = left, to = edge } = {}) => {
+  const put = ({ bottom = tipBottom ?? 150, from = left, to = edge } = {}) => {
     for (const [key, value] of [['bottom', `${bottom}px`], ['left', `${from}px`], ['right', `${to}px`]]) if (panel.style[key] !== value) panel.style[key] = value;
     return panel.getBoundingClientRect();
   };
   const over = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   const standing = TIP_CLEAR_OF.map(selector => $(selector)).filter(one => one && !one.hidden && getComputedStyle(one).visibility !== 'hidden' && getComputedStyle(one).display !== 'none')
     .map(one => one.getBoundingClientRect()).filter(box => box.width > 1 && box.height > 1);
-  // Tried first clear of the person the card is about as well, where the map drew them (the overlap proof, 2026-09-28: at
-  // 1024x600 the tip stood on the person being given an order), and only then as before, clear of the panels alone.
-  const card = $('#selection'), spot = card && !card.hidden && drawnAt.get(card.dataset.entityId);
-  const person = [];
-  if (spot) {
-    const canvas = $('#world-map'), frame = canvas.getBoundingClientRect(), k = frame.width / (canvas.width || 1);
-    person.push({ left: frame.left + (spot.x - spot.size * .35) * k, right: frame.left + (spot.x + spot.size * .35) * k, top: frame.top + (spot.y - spot.size * .6) * k, bottom: frame.top + (spot.y + spot.size * .55) * k });
-  }
-  const attempt = obstacles => {
+  // Tried first clear of the family as well, where the map drew them - above the bar, then at the head of the screen: on a Chromebook the bar
+  // is under the middle of the map, and the tip stood over the very people it was about, with the soldiers coming up to them (found by playing,
+  // 2026-12-31). Then clear of the one the card is about (the overlap proof, 2026-09-28), and only then of the panels alone.
+  const card = $('#selection'), canvas = $('#world-map'), frame = canvas.getBoundingClientRect(), k = frame.width / (canvas.width || 1);
+  const drawn = ids => ids.map(id => drawnAt.get(id)).filter(spot => spot?.size)
+    .map(spot => ({ left: frame.left + (spot.x - spot.size * .35) * k, right: frame.left + (spot.x + spot.size * .35) * k, top: frame.top + (spot.y - spot.size * .6) * k, bottom: frame.top + (spot.y + spot.size * .55) * k }));
+  const person = card && !card.hidden ? drawn([card.dataset.entityId]) : [], people = drawn(window.__snapshot?.world?.household?.members || []);
+  const attempt = (obstacles, base = tipBottom ?? 150) => {
     const clear = box => box.top >= 48 && !obstacles.some(one => over(box, one));
-    let box = put();
+    let box = put({ bottom: base });
     if (clear(box)) return true;
     const hit = obstacles.filter(one => over(box, one));
     // Beside whatever stands at the bar's height, in the widest stretch left free there...
@@ -9263,7 +9265,7 @@ function placeTip(panel) {
     // ceiling: 200px, where the words stand on their own lines under "Tip" and "Got it" (public/style.css); narrower than that a
     // tip is a column of single words, and it waits under the card instead. A card that could make room is the way out.
     if (to - from >= 200) {
-      box = put({ from: Math.round(from), to: Math.round(innerWidth - to) });
+      box = put({ bottom: base, from: Math.round(from), to: Math.round(innerWidth - to) });
       if (clear(box)) return true;
     }
     // ...or above it...
@@ -9271,6 +9273,7 @@ function placeTip(panel) {
     return clear(box);
   };
   window.__tipWaiting = null;
+  if (people.length && (attempt([...standing, ...people]) || attempt([...standing, ...people], innerHeight - 52 - put().height))) return;
   if (person.length && attempt([...standing, ...person])) return;
   if (attempt(standing)) return;
   // ...and where there is no room anywhere, it waits: what the student opened outranks a tip, and a tip under it can be neither
